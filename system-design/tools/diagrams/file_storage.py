@@ -13,38 +13,40 @@ PATTERN = "file-storage"
 
 
 def architecture() -> Canvas:
-    c = Canvas(920, "File storage: blocks, versions, delta sync",
+    c = Canvas(940, "File storage: blocks, versions, delta sync",
                "file-storage/ (Node.js, zero dependencies). Clients send hashes first and bytes only for blocks the "
                "server is missing; metadata and blocks live apart.")
     dc = box(c, 50, 190, 300, 350, "Desktop client", ["sync.js: chunk (CDC),", "SHA-256 each block,", "local block cache"],
              "amber")
-    br = box(c, 50, 520, 300, 640, "Browser / script", ["simple upload:", "the whole file"], "gray")
+    br = box(c, 50, 500, 300, 620, "Browser / script", ["simple upload:", "the whole file"], "gray")
     zone(c, 370, 150, 1330, 800, "File service (service.js)", "blue")
-    hd = box(c, 400, 200, 800, 350, "node:http handler", ["1. POST /blocks/missing", "2. PUT /blocks/:hash (missing)",
-                                                          "3. POST /files/:id/versions"], "blue")
+    hd = box(c, 400, 200, 800, 380, "node:http handler", ["1. POST /blocks/missing", "2. PUT /blocks/:hash (missing)",
+                                                          "3. POST /files/:id/versions",
+                                                          "or POST /files/upload (whole file)"], "blue")
     ch = box(c, 400, 500, 800, 620, "chunking.js", ["fixed or content-defined", "(rolling hash) blocks"], "amber")
     fs = box(c, 880, 200, 1300, 380, "FileService (files.js)", ["files, versions (block lists),", "baseVersion check ->",
                                                                 "conflicted copy, viewer / editor"], "blue")
-    bs = box(c, 880, 500, 1300, 660, "BlockStore", ["blockstore.js: name = SHA-256,", "stored once, refcounted,",
+    bs = box(c, 880, 500, 1300, 640, "BlockStore", ["blockstore.js: name = SHA-256,", "stored once, refcounted,",
                                                     "garbage-collected"], "green")
     c.text(400, 700, "The server re-hashes every block it receives and only lets a user reference blocks they", 17,
            color=QUIET)
     c.text(400, 726, "uploaded or can already read (de-duplication must not leak other users' files).", 17, color=QUIET)
-    md = box(c, 1400, 200, 1770, 320, "Metadata database", ["sharded SQL: files, versions,", "ACLs, block lists"], "gray")
-    ob = box(c, 1400, 380, 1770, 500, "Object storage", ["blocks by hash, replicated", "or erasure-coded"], "gray")
-    nt = box(c, 1400, 560, 1770, 680, "Change notifications", ["long poll / push: 'file f1", "has version 3'"], "gray")
+    md = box(c, 1400, 200, 1740, 320, "Metadata database", ["sharded SQL: files, versions,", "ACLs, block lists"], "gray")
+    ob = box(c, 1400, 520, 1740, 640, "Object storage", ["blocks by hash, replicated", "or erasure-coded"], "gray")
+    nt = box(c, 1400, 360, 1740, 480, "Change notifications", ["long poll / push: 'file f1", "has version 3'"], "gray")
 
     c.arrow([(dc.x1, 230), (hd.x0, 230)], "1", at=(335, 212))
     c.arrow([(dc.x1, 275), (hd.x0, 275)], "2", at=(335, 257))
     c.arrow([(dc.x1, 320), (hd.x0, 320)], "3", at=(335, 302))
-    c.arrow([(br.x1, 580), (ch.x0, 580)], "bytes", at=(335, 562))
+    c.arrow([(br.x1, 560), (335, 560), (335, 360), (hd.x0, 360)], "bytes", at=(335, 460))
     c.arrow([(hd.x1, 270), (fs.x0, 270)])
-    c.arrow([(ch.x1, 560), (bs.x0, 560)], "putBlock", at=(840, 540))
-    c.arrow([(1090, fs.y1), (1090, bs.y0)], "retain / read", at=(1090, 440))
+    c.arrow([(600, hd.y1), (600, ch.y0)], "whole file", at=(600, 438))
+    c.arrow([(ch.x1, 560), (840, 560), (840, 345), (fs.x0, 345)], "putBlock", at=(840, 460))
+    c.arrow([(1090, fs.y1), (1090, bs.y0)], "put, retain, read", at=(1090, 438))
     c.arrow([(fs.x1, 260), (md.x0, 260)], dash=True)
-    c.arrow([(bs.x1, 580), (1350, 580), (1350, 440), (ob.x0, 440)], dash=True)
-    c.arrow([(fs.x1, 340), (1365, 340), (1365, 620), (nt.x0, 620)], dash=True)
-    c.arrow([(nt.cx, nt.y1), (nt.cx, 840), (25, 840), (25, 270), (dc.x0, 270)], dash=True)
+    c.arrow([(bs.x1, 580), (ob.x0, 580)], dash=True)
+    c.arrow([(fs.x1, 340), (1365, 340), (1365, 420), (nt.x0, 420)], dash=True)
+    c.arrow([(nt.x1, 420), (1772, 420), (1772, 840), (25, 840), (25, 270), (dc.x0, 270)], dash=True)
     c.text_c(900, 840, "production: other devices learn about a new version and pull it", 17, color=QUIET, bg=WHITE)
     legend(c, [("blue", "metadata / API"), ("amber", "chunking"), ("green", "block storage"),
                ("gray", "client / production only"), ("arrow", "request"), ("dash", "production-only path")])

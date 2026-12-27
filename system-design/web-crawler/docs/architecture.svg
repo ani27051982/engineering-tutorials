@@ -1,110 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="960" viewBox="0 0 1800 960" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Web crawler: frontier, filters and a worker pool">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1052" viewBox="0 0 1800 1052" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Web crawler: frontier, filters and a worker pool">
 <title>Web crawler: frontier, filters and a worker pool</title>
-<rect x="0" y="0" width="1800" height="960" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1052" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Web crawler: frontier, filters and a worker pool</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">web-crawler/ (Go). One coordinator owns every data structure; workers only fetch and parse. Time comes from an injected Clock.</text>
-<rect x="30" y="200" width="200" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="130" y="249" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Seeds</text>
-<text x="130" y="277" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Config.Seeds</text>
-<rect x="280" y="150" width="970" height="710" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
-<text x="298" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Coordinator  (crawler.go, Crawl)</text>
-<rect x="320" y="200" width="320" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="480" y="235.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Normalize</text>
-<text x="480" y="263.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">normalize.go: lower-case host,</text>
-<text x="480" y="290.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">drop #fragment, sort query</text>
-<rect x="700" y="200" width="510" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="955" y="245.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Filters, cheapest first</text>
-<text x="955" y="273.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">scope -&gt; depth &lt;= MaxDepth -&gt; seen set</text>
-<text x="955" y="300.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">-&gt; robots.txt Allow / Disallow</text>
-<rect x="320" y="380" width="320" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="480" y="429" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Seen set</text>
-<text x="480" y="457" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedup.go: each URL once</text>
-<rect x="700" y="380" width="510" height="120" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="955" y="420.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">robots.txt cache, per host</text>
-<text x="955" y="448.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">robots.go: fetched once per host,</text>
-<text x="955" y="475.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">5xx -&gt; disallow all, Crawl-delay</text>
-<rect x="320" y="560" width="890" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="765" y="610.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">URL frontier  (frontier.go)</text>
-<text x="765" y="638.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one FIFO queue per host + next-allowed time on the Clock</text>
-<text x="765" y="665.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Pop: an idle host past its delay; delay counts from when the fetch ends</text>
-<rect x="320" y="745" width="400" height="95" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="520" y="786.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Limits</text>
-<text x="520" y="814.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">MaxPages, MaxDepth (crawler traps)</text>
-<rect x="760" y="745" width="450" height="95" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="985" y="786.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Content de-duplication</text>
-<text x="985" y="814.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">exact: content hash; near: SimHash &lt;= 3 bits</text>
-<rect x="1310" y="150" width="460" height="490" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
-<text x="1328" y="178" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Worker pool  (Workers goroutines)</text>
-<rect x="1350" y="200" width="380" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1540" y="244" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker 1</text>
-<text x="1540" y="272" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Fetcher.Fetch -&gt; ParseHTML</text>
-<rect x="1350" y="330" width="380" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1540" y="374" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker 2</text>
-<text x="1540" y="402" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Fetcher.Fetch -&gt; ParseHTML</text>
-<rect x="1350" y="460" width="380" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1540" y="504" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker 3</text>
-<text x="1540" y="532" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Fetcher.Fetch -&gt; ParseHTML</text>
-<rect x="1310" y="700" width="460" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1540" y="750.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">The web</text>
-<text x="1540" y="778.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">a.test (Crawl-delay 2 s)</text>
-<text x="1540" y="805.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">b.test, c.test ...</text>
-<polyline points="230,255 310,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="320,255 305.4,261.5 305.4,248.5" fill="#646e7d"/>
-<polyline points="640,255 690,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="700,255 685.4,261.5 685.4,248.5" fill="#646e7d"/>
-<polyline points="800,330 800,355 480,355 480,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="480,380 473.5,365.4 486.5,365.4" fill="#646e7d"/>
-<rect x="589.9" y="342" width="100.2" height="26" rx="6" fill="#ffffff"/>
-<text x="640" y="361" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">new URL?</text>
-<polyline points="1100,330 1100,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1100,380 1093.5,365.4 1106.5,365.4" fill="#646e7d"/>
-<rect x="1054.6" y="342" width="90.8" height="26" rx="6" fill="#ffffff"/>
-<text x="1100" y="361" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">allowed?</text>
-<polyline points="480,490 480,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="480,560 473.5,545.4 486.5,545.4" fill="#646e7d"/>
-<rect x="452.2" y="514" width="55.6" height="26" rx="6" fill="#ffffff"/>
-<text x="480" y="533" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">push</text>
-<polyline points="1210,610 1290,610 1290,250 1340,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1350,250 1335.4,256.5 1335.4,243.5" fill="#646e7d"/>
-<text x="1350" y="588" font-size="17" fill="#4b5563" xml:space="preserve">a batch: at most one URL per ready</text>
-<text x="1350" y="612" font-size="17" fill="#4b5563" xml:space="preserve">host, results handled in order</text>
-<polyline points="1290,380 1340,380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1350,380 1335.4,386.5 1335.4,373.5" fill="#646e7d"/>
-<polyline points="1290,510 1340,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1350,510 1335.4,516.5 1335.4,503.5" fill="#646e7d"/>
-<polyline points="1690,570 1690,690" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1690,700 1683.5,685.4 1696.5,685.4" fill="#646e7d"/>
-<polygon points="1690,560 1696.5,574.6 1683.5,574.6" fill="#646e7d"/>
-<rect x="1665.8" y="659" width="48.3" height="26" rx="6" fill="#ffffff"/>
-<text x="1690" y="678" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET</text>
-<polyline points="1712,200 1712,126 955,126 955,190" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="955,200 948.5,185.4 961.5,185.4" fill="#646e7d"/>
-<rect x="1107.8" y="113" width="284.5" height="26" rx="6" fill="#ffffff"/>
-<text x="1250" y="132" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">normalised links, at depth + 1</text>
-<polyline points="1350,530 1270,530 1270,792 1220,792" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1210,792 1224.6,785.5 1224.6,798.5" fill="#646e7d"/>
-<rect x="1220.9" y="709" width="98.2" height="26" rx="6" fill="#ffffff"/>
-<text x="1270" y="728" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">page text</text>
-<polyline points="700,450 660,450 660,290 690,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="700,290 685.4,296.5 685.4,283.5" fill="#646e7d"/>
-<rect x="20" y="896" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="926" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="909" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">URL handling</text>
-<rect x="332" y="909" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="374" y="926" font-size="18" fill="#4b5563" xml:space="preserve">filters</text>
-<rect x="455.2" y="909" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="497.2" y="926" font-size="18" fill="#4b5563" xml:space="preserve">frontier</text>
-<rect x="593.6" y="909" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="635.6" y="926" font-size="18" fill="#4b5563" xml:space="preserve">robots.txt</text>
-<rect x="753" y="909" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="795" y="926" font-size="18" fill="#4b5563" xml:space="preserve">workers</text>
-<rect x="895.8" y="909" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="937.8" y="926" font-size="18" fill="#4b5563" xml:space="preserve">duplicates</text>
-<polyline points="1060.5,920 1096.5,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1106.5,920 1091.8,926.5 1091.8,913.5" fill="#646e7d"/>
-<text x="1118.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">URL flow</text>
-<polyline points="1227,920 1263,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1273,920 1258.3,926.5 1258.3,913.5" fill="#646e7d"/>
-<text x="1285" y="926" font-size="18" fill="#4b5563" xml:space="preserve">results</text>
+<rect x="30" y="185" width="180" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="234" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Seeds</text>
+<text x="120" y="262" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Config.Seeds</text>
+<rect x="270" y="150" width="960" height="782" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="288" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Coordinator  (crawler.go, Crawl)</text>
+<rect x="345" y="200" width="315" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="502.5" y="235.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Normalize</text>
+<text x="502.5" y="263.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">normalize.go: lower-case host,</text>
+<text x="502.5" y="290.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">drop #fragment, sort query</text>
+<rect x="740" y="200" width="460" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="970" y="235.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Filters, cheapest first</text>
+<text x="970" y="263.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">scope -&gt; depth &lt;= MaxDepth -&gt; seen set</text>
+<text x="970" y="290.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">-&gt; robots.txt Allow / Disallow</text>
+<rect x="345" y="390" width="315" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="502.5" y="439" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Seen set</text>
+<text x="502.5" y="467" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedup.go: each URL once</text>
+<rect x="740" y="390" width="460" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="970" y="425.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">robots.txt cache, per host</text>
+<text x="970" y="453.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">robots.go: fetched once per host,</text>
+<text x="970" y="480.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">5xx -&gt; disallow all, Crawl-delay</text>
+<rect x="345" y="580" width="855" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="772.5" y="620.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">URL frontier  (frontier.go)</text>
+<text x="772.5" y="648.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one FIFO queue per host + next-allowed time on the Clock</text>
+<text x="772.5" y="675.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Pop: an idle host past its delay; delay counts from when the fetch ends</text>
+<rect x="345" y="765" width="315" height="107" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="502.5" y="799" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Limits</text>
+<text x="502.5" y="827" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">MaxPages; MaxDepth in the</text>
+<text x="502.5" y="854" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">filters (crawler traps)</text>
+<rect x="740" y="765" width="460" height="107" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="970" y="812.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Content de-duplication</text>
+<text x="970" y="840.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">exact: content hash; near: SimHash &lt;= 3 bits</text>
+<rect x="1340" y="150" width="430" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1555" y="200.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">The web</text>
+<text x="1555" y="228.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">a.test (Crawl-delay 2 s)</text>
+<text x="1555" y="255.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">b.test, c.test ...</text>
+<rect x="1340" y="370" width="430" height="502" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1358" y="398" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Worker pool  (Workers goroutines)</text>
+<rect x="1380" y="420" width="350" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1555" y="459" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker 1</text>
+<text x="1555" y="487" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Fetcher.Fetch -&gt; ParseHTML</text>
+<rect x="1380" y="535" width="350" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1555" y="574" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker 2</text>
+<text x="1555" y="602" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Fetcher.Fetch -&gt; ParseHTML</text>
+<rect x="1380" y="650" width="350" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1555" y="689" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker 3</text>
+<text x="1555" y="717" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Fetcher.Fetch -&gt; ParseHTML</text>
+<text x="1380" y="774" font-size="17" fill="#4b5563" xml:space="preserve">a batch: at most one URL per</text>
+<text x="1380" y="798" font-size="17" fill="#4b5563" xml:space="preserve">ready host, results handled in order</text>
+<polyline points="210,240 335,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="345,240 330.4,246.5 330.4,233.5" fill="#646e7d"/>
+<polyline points="660,255 730,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,255 725.4,261.5 725.4,248.5" fill="#646e7d"/>
+<polyline points="900,310 900,350 502,350 502,380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="502,390 495.5,375.4 508.5,375.4" fill="#646e7d"/>
+<rect x="611.1" y="337" width="177.9" height="26" rx="6" fill="#ffffff"/>
+<text x="700" y="356" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">in scope, depth ok</text>
+<polyline points="660,445 730,445" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,445 725.4,451.5 725.4,438.5" fill="#646e7d"/>
+<text x="700" y="432.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">new</text>
+<polyline points="810,500 810,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="810,580 803.5,565.4 816.5,565.4" fill="#646e7d"/>
+<text x="822" y="544" font-size="17" fill="#4b5563" xml:space="preserve">allowed: push</text>
+<polyline points="1070,500 1070,570" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1070,580 1063.5,565.4 1076.5,565.4" fill="#dc2626"/>
+<text x="1082" y="544" font-size="17" fill="#dc2626" xml:space="preserve">Crawl-delay</text>
+<polyline points="1210,445 1260,445 1260,220 1330,220" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1340,220 1325.4,226.5 1325.4,213.5" fill="#dc2626"/>
+<polygon points="1200,445 1214.6,438.5 1214.6,451.5" fill="#dc2626"/>
+<text x="1272" y="341" font-size="17" fill="#dc2626" xml:space="preserve">GET /robots.txt</text>
+<polyline points="1200,640 1300,640 1300,465 1370,465" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,465 1365.4,471.5 1365.4,458.5" fill="#646e7d"/>
+<polyline points="1200,640 1300,640 1300,580 1370,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,580 1365.4,586.5 1365.4,573.5" fill="#646e7d"/>
+<polyline points="1200,640 1300,640 1300,695 1370,695" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,695 1365.4,701.5 1365.4,688.5" fill="#646e7d"/>
+<polyline points="1555,360 1555,300" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1555,290 1561.5,304.6 1548.5,304.6" fill="#0d9488"/>
+<polygon points="1555,370 1548.5,355.4 1561.5,355.4" fill="#0d9488"/>
+<text x="1567" y="336" font-size="17" fill="#0d9488" xml:space="preserve">GET pages</text>
+<polyline points="1340,818 1210,818" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1200,818 1214.6,811.5 1214.6,824.5" fill="#0d9488"/>
+<text x="1285" y="801.5" font-size="17" fill="#0d9488" text-anchor="middle" xml:space="preserve">pages</text>
+<polyline points="970,872 970,902 305,902 305,280 335,280" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="345,280 330.4,286.5 330.4,273.5" fill="#646e7d"/>
+<rect x="487.2" y="889" width="305.6" height="26" rx="6" fill="#ffffff"/>
+<text x="640" y="908" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">new page: its links, at depth + 1</text>
+<polyline points="502.5,765 502.5,710" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="502.5,700 509,714.6 496,714.6" fill="#646e7d"/>
+<text x="514.5" y="738" font-size="17" fill="#4b5563" xml:space="preserve">MaxPages</text>
+<rect x="20" y="954" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="984" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="967" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="984" font-size="18" fill="#4b5563" xml:space="preserve">coordinator, URL handling</text>
+<rect x="446.8" y="967" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="488.8" y="984" font-size="18" fill="#4b5563" xml:space="preserve">filters</text>
+<rect x="570" y="967" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="612" y="984" font-size="18" fill="#4b5563" xml:space="preserve">frontier</text>
+<rect x="708.4" y="967" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="750.4" y="984" font-size="18" fill="#4b5563" xml:space="preserve">robots.txt</text>
+<rect x="867.8" y="967" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="909.8" y="984" font-size="18" fill="#4b5563" xml:space="preserve">workers</text>
+<rect x="1010.6" y="967" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1052.6" y="984" font-size="18" fill="#4b5563" xml:space="preserve">duplicates</text>
+<rect x="1175.2" y="967" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1217.2" y="984" font-size="18" fill="#4b5563" xml:space="preserve">outside, config</text>
+<polyline points="1380.1,978 1416.1,978" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1426.1,978 1411.5,984.5 1411.5,971.5" fill="#646e7d"/>
+<text x="1438.1" y="984" font-size="18" fill="#4b5563" xml:space="preserve">URL flow</text>
+<polyline points="1546.6,978 1582.6,978" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1592.6,978 1578,984.5 1578,971.5" fill="#dc2626"/>
+<text x="1604.6" y="984" font-size="18" fill="#4b5563" xml:space="preserve">robots.txt rules</text>
+<polyline points="140.5,1012 176.5,1012" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1012 171.9,1018.5 171.9,1005.5" fill="#0d9488"/>
+<text x="198.5" y="1018" font-size="18" fill="#4b5563" xml:space="preserve">fetched pages</text>
+<polyline points="356.8,1012 392.8,1012" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="402.8,1012 388.2,1018.5 388.2,1005.5" fill="#646e7d"/>
+<text x="414.8" y="1018" font-size="18" fill="#4b5563" xml:space="preserve">limits</text>
 </svg>

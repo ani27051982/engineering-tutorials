@@ -302,7 +302,7 @@ def algorithms() -> Canvas:
     _migration_panel(c)
     _cutover_panel(c)
     legend(c, [("green", "correct or safe"), ("amber", "costly but correct"), ("red", "bug or anomaly"),
-               ("blue", "routing"), ("purple", "shadow")])
+               ("blue", "routing"), ("purple", "shadow"), ("gray", "not read before the crash")])
     return c
 
 

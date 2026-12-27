@@ -38,21 +38,21 @@
 <text x="179.8" y="530.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">versioned: refused, fresh at 13 ms</text>
 <rect x="311.5" y="514" width="164.5" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="393.7" y="530.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">plain: stale until 10.0 s</text>
-<text x="40" y="563" font-size="14" fill="#1f2937" xml:space="preserve">slow L2 fill of v1 lands after the write of v2</text>
-<rect x="60" y="574" width="166.1" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="143.1" y="590.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">versioned: L2 keeps v2</text>
-<rect x="238.1" y="574" width="239.3" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="357.8" y="590.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">plain: v1 for every instance, 5 min</text>
-<text x="40" y="623" font-size="14" fill="#1f2937" xml:space="preserve">writer reads right after its write</text>
-<rect x="60" y="634" width="128.9" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="124.4" y="650.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-through: v2</text>
-<rect x="200.9" y="634" width="179.7" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="290.7" y="650.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">bus only: v1 until the TTL</text>
-<text x="40" y="683" font-size="14" fill="#1f2937" xml:space="preserve">messages for v3, v2, v3 arrive in that order</text>
-<rect x="60" y="694" width="148" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="134" y="710.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2 message ignored</text>
-<rect x="220" y="694" width="74.2" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="257" y="710.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">keeps v3</text>
+<text x="40" y="559" font-size="14" fill="#1f2937" xml:space="preserve">slow L2 fill of v1 lands after the write of v2</text>
+<rect x="60" y="570" width="166.1" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="143.1" y="586.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">versioned: L2 keeps v2</text>
+<rect x="238.1" y="570" width="239.3" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="357.8" y="586.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">plain: v1 for every instance, 5 min</text>
+<text x="40" y="615" font-size="14" fill="#1f2937" xml:space="preserve">writer reads right after its write</text>
+<rect x="60" y="626" width="128.9" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="124.4" y="642.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-through: v2</text>
+<rect x="200.9" y="626" width="179.7" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="290.7" y="642.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">bus only: v1 until the TTL</text>
+<text x="40" y="671" font-size="14" fill="#1f2937" xml:space="preserve">messages for v3, v2, v3 arrive in that order</text>
+<rect x="60" y="682" width="148" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="134" y="698.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2 message ignored</text>
+<rect x="220" y="682" width="74.2" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="257" y="698.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">keeps v3</text>
 <rect x="910" y="140" width="870" height="580" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Eviction and admission (admission.json)</text>
 <text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">One instance's 200,507 reads (Zipf s = 1.0 over 100,000 items, 5% crawler (uniform), 1% missing ids). No</text>
@@ -239,15 +239,17 @@
 <rect x="20" y="1356" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1386" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1369" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="182.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">L1 / W-TinyLFU</text>
-<rect x="344.4" y="1369" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="386.4" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">L2 / correct</text>
-<rect x="518.5" y="1369" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="560.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">SLRU / bound</text>
-<rect x="711.8" y="1369" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="753.8" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">LRU</text>
-<rect x="819.5" y="1369" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="861.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">stale or overloaded</text>
-<rect x="1066" y="1369" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1108" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">invalidation</text>
+<text x="182.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">L1 / W-TinyLFU / jitter 20%</text>
+<rect x="450.3" y="1369" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="492.3" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">L2</text>
+<rect x="543.8" y="1369" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="585.8" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">correct</text>
+<rect x="678.8" y="1369" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="720.8" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">SLRU / bound / jitter 10%</text>
+<rect x="978" y="1369" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1020" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">LRU</text>
+<rect x="1085.7" y="1369" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1127.7" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">stale or overloaded</text>
+<rect x="1332.2" y="1369" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1374.2" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">invalidation</text>
 </svg>

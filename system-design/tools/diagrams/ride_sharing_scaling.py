@@ -75,8 +75,8 @@ def location_path(c, ingest, load):
         c.text(300, y + 6, p["note"], 15, color=QUIET)
     hot = ingest["hotCell"]
     c.text(560, 232, f"Hot cell {hot['split'][0]} split into 32:", 16, bold=True)
-    bars(c, 560, 286, hot["pingsByPartitionBefore"], 150, 90, "red", "before")
-    bars(c, 720, 286, hot["pingsByPartitionAfter"], 150, 90, "green", "after")
+    bars(c, 548, 286, hot["pingsByPartitionBefore"], 150, 90, "red", "before")
+    bars(c, 723, 286, hot["pingsByPartitionAfter"], 150, 90, "green", "after")
     ing = load["ingestion"]
     lines(c, 46, 462, [
         (f"{ing['pingsReceived']:,} pings in {w['durationSec']} s ({ing['pingsPerSec']:,.0f}/s); "
@@ -108,7 +108,7 @@ def street(c, x0, x1, y, positions, offers, kind, title):
         c.text_c(px(m), y + 22, name if rider else f"d{name[1]}", 14, bold=True, color=QUIET)
     for o in offers:
         a, b = px(positions[o["driver"]]), px(positions[o["trip"]])
-        lift = 26 if o["trip"] == "r1" else 14
+        lift = 30 if abs(positions[o["driver"]] - positions[o["trip"]]) > 1_000 else 14
         c.arrow([(a, y - 12), ((a + b) / 2, y - 12 - lift), (b, y - 12)], color=PAL[kind][0], sw=2.5)
 
 
@@ -215,11 +215,14 @@ def eta_regions(c, eta, reg):
     a = chip(c, 940, 1116, f"{before['home']} (home, epoch {before['epoch']})", "blue", size=15)
     b = chip(c, 1360, 1116, f"{before['standby']} (standby)", "gray", size=15)
     c.arrow([(a.x1, a.cy), (b.x0, b.cy)], label=f"async, {reg['replicationLagWrites']} behind", label_size=14)
-    a2 = chip(c, 940, 1176, f"{before['home']}: fenced", "red", size=15)
-    b2 = chip(c, 1360, 1176, f"{after['home']} (home, epoch {after['epoch']})", "green", size=15, bold=True)
-    c.arrow([(b2.x0, b2.cy), (a2.x1, a2.cy)], dash=True, label="failover", label_size=14)
+    a2 = chip(c, 940, 1212, f"{before['home']}: fenced", "red", size=15)
+    b2 = chip(c, 1360, 1212, f"{after['home']} (home, epoch {after['epoch']})", "green", size=15, bold=True)
+    c.arrow([(1020, a.y1), (1020, a2.y0)], dash=True)
+    c.text(1034, 1172, f"back with epoch {before['epoch']}", 15, color=QUIET)
+    c.arrow([(1440, b.y1), (1440, b2.y0)], dash=True)
+    c.text(1454, 1172, "takes over", 15, color=QUIET)
     lost = ", ".join(f"{w['tripId']} {w['status'].lower()}" for w in reg["lostOnFailover"])
-    lines(c, 940, 1236, [
+    lines(c, 940, 1268, [
         (f"Lost on failover (the RPO): {lost}. The phones re-send them and the new home accepts them under "
          f"epoch {after['epoch']}.", QUIET, False),
         ("The old home comes back with epoch 1 and every write is refused: no split brain.",
@@ -269,7 +272,7 @@ def scaling() -> Canvas:
     eta = golden(PATTERN, "eta.json")
     reg = golden(PATTERN, "region_failover.json")
     load = golden(PATTERN, "load_test.json")
-    c = Canvas(1860, "Ride sharing at scale (an Uber style system): pings, dispatch, trips, surge, regions",
+    c = Canvas(1886, "Ride sharing at scale (an Uber style system): pings, dispatch, trips, surge, regions",
                "ride-sharing/ (Java 21). Positions, counts, ETAs and numbers are read from "
                "tests/regression/golden/.")
     location_path(c, ingest, load)
@@ -279,7 +282,9 @@ def scaling() -> Canvas:
     eta_regions(c, eta, reg)
     load_table(c, load)
     legend(c, [("green", "correct or improved"), ("teal", "cached or coalesced"), ("amber", "stale but served"),
-               ("red", "lost, doubled or raw"), ("purple", "source of truth"), ("gray", "outside the system")])
+               ("red", "lost, doubled or raw"), ("purple", "source of truth"), ("gray", "outside the system, driver or idle"),
+               ("blue", "system part, rider or baseline"), ("arrow", "next step"), ("dash", "after the failover"),
+               ("arrow-red", "greedy offer"), ("arrow-green", "batched offer")])
     return c
 
 

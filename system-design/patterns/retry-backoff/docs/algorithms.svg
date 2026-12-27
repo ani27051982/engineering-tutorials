@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1340" viewBox="0 0 1800 1340" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Retry with backoff: policies, herds, what to retry, deadlines and hedging">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1352" viewBox="0 0 1800 1352" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Retry with backoff: policies, herds, what to retry, deadlines and hedging">
 <title>Retry with backoff: policies, herds, what to retry, deadlines and hedging</title>
-<rect x="0" y="0" width="1800" height="1340" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1352" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Retry with backoff: policies, herds, what to retry, deadlines and hedging</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Worked examples computed by the lesson's code (internal/scenarios); every number comes from patterns/retry-backoff/tests/regression/golden/.</text>
 <rect x="20" y="135" width="870" height="505" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
@@ -82,8 +82,8 @@
 <rect x="623" y="532.7" width="44" height="41.3" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
 <text x="700" y="544" font-size="15" fill="#1f2937" xml:space="preserve">total 10.9 s</text>
 <text x="700" y="565" font-size="14" fill="#4b5563" xml:space="preserve">retry 5: 100-2000 ms</text>
-<text x="40" y="608" font-size="15" fill="#4b5563" xml:space="preserve">Right column: the range of the 5th delay over 10,000 clients. A range of one value (fixed, exponential,</text>
-<text x="40" y="630" font-size="15" fill="#4b5563" xml:space="preserve">capped) means every client that failed together retries together.</text>
+<text x="40" y="599" font-size="15" fill="#4b5563" xml:space="preserve">Right column: the range of the 5th delay over 10,000 clients. A range of one value (fixed, exponential,</text>
+<text x="40" y="621" font-size="15" fill="#4b5563" xml:space="preserve">capped) means every client that failed together retries together.</text>
 <rect x="910" y="135" width="870" height="505" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="928" y="163" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Thundering herd: retries per 10 ms (thundering_herd.json)</text>
 <text x="930" y="187" font-size="16" fill="#4b5563" xml:space="preserve">1,000 clients fail at t = 0; the server serves 20 per 10 ms (dashed line). First 2 s shown; bars above</text>
@@ -313,7 +313,7 @@
 <text x="1360" y="612.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
 <text x="1560" y="612.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">1.5 s</text>
 <text x="1760" y="612.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">2 s</text>
-<rect x="20" y="660" width="870" height="590" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<rect x="20" y="660" width="870" height="602" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Which failures are retried (retryable_errors.json)</text>
 <text x="40" y="717" font-size="15" fill="#1f2937" xml:space="preserve">503 Service Unavailable</text>
 <rect x="560" y="700" width="126.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
@@ -393,7 +393,7 @@
 <rect x="1662" y="790" width="78" height="52" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
 <text x="1701" y="820.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">try 3</text>
 <text x="930" y="913" font-size="14" fill="#4b5563" xml:space="preserve">Try 3 got 100 ms, not 300; grey = backoff. Then: stop: deadline.</text>
-<rect x="910" y="950" width="870" height="300" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="910" y="950" width="870" height="312" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="978" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Hedged requests (hedged_requests.json)</text>
 <text x="930" y="1000" font-size="15" fill="#4b5563" xml:space="preserve">19,000 requests, two replicas; bar = p99 latency.</text>
 <text x="930" y="1039" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">no hedging</text>
@@ -411,20 +411,22 @@
 <text x="930" y="1207" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">hedge after p99</text>
 <rect x="1110" y="1188" width="329.1" height="26" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
 <text x="1449.1" y="1205" font-size="14" fill="#1f2937" xml:space="preserve">p99 300 ms, +1.4% requests</text>
-<rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1289" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="182.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">capped / a try</text>
-<rect x="338.1" y="1289" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="380.1" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">full jitter</text>
-<rect x="486.2" y="1289" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="528.2" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">decorrelated / hedge</text>
-<rect x="746.3" y="1289" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="788.3" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">equal jitter</text>
-<rect x="916.5" y="1289" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="958.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">no jitter / stop</text>
-<rect x="1115.7" y="1289" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1157.7" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">retry / capacity</text>
-<rect x="1324.4" y="1289" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1366.4" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">fixed / backoff wait</text>
+<rect x="20" y="1288" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1318" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1301" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">capped / a try</text>
+<rect x="338.1" y="1301" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="380.1" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">full jitter</text>
+<rect x="486.2" y="1301" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="528.2" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">decorrelated / hedge</text>
+<rect x="746.3" y="1301" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="788.3" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">equal jitter</text>
+<rect x="916.5" y="1301" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="958.5" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">no jitter / stop</text>
+<rect x="1115.7" y="1301" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1157.7" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">retry</text>
+<polyline points="1230.9,1312 1266.9,1312" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1288.9" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">capacity</text>
+<rect x="1394.9" y="1301" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1436.9" y="1318" font-size="18" fill="#4b5563" xml:space="preserve">fixed / backoff / no hedge</text>
 </svg>

@@ -16,48 +16,58 @@ PATTERN = "web-crawler"
 
 
 def architecture() -> Canvas:
-    c = Canvas(960, "Web crawler: frontier, filters and a worker pool",
+    c = Canvas(1052, "Web crawler: frontier, filters and a worker pool",
                "web-crawler/ (Go). One coordinator owns every data structure; workers only fetch and parse. "
                "Time comes from an injected Clock.")
-    seeds = box(c, 30, 200, 230, 310, "Seeds", ["Config.Seeds"], "gray")
-    zone(c, 280, 150, 1250, 860, "Coordinator  (crawler.go, Crawl)", "purple")
-    norm = box(c, 320, 200, 640, 310, "Normalize", ["normalize.go: lower-case host,", "drop #fragment, sort query"],
+    red, teal = PAL["red"][0], PAL["teal"][0]
+    seeds = box(c, 30, 185, 210, 295, "Seeds", ["Config.Seeds"], "gray")
+    zone(c, 270, 150, 1230, 932, "Coordinator  (crawler.go, Crawl)", "blue")
+    norm = box(c, 345, 200, 660, 310, "Normalize", ["normalize.go: lower-case host,", "drop #fragment, sort query"],
                "blue")
-    filt = box(c, 700, 200, 1210, 330, "Filters, cheapest first",
+    filt = box(c, 740, 200, 1200, 310, "Filters, cheapest first",
                ["scope -> depth <= MaxDepth -> seen set", "-> robots.txt Allow / Disallow"], "amber")
-    seen = box(c, 320, 380, 640, 490, "Seen set", ["dedup.go: each URL once"], "blue")
-    robots = box(c, 700, 380, 1210, 500, "robots.txt cache, per host",
+    seen = box(c, 345, 390, 660, 500, "Seen set", ["dedup.go: each URL once"], "blue")
+    robots = box(c, 740, 390, 1200, 500, "robots.txt cache, per host",
                  ["robots.go: fetched once per host,", "5xx -> disallow all, Crawl-delay"], "red")
-    front = box(c, 320, 560, 1210, 700, "URL frontier  (frontier.go)",
+    front = box(c, 345, 580, 1200, 700, "URL frontier  (frontier.go)",
                 ["one FIFO queue per host + next-allowed time on the Clock",
                  "Pop: an idle host past its delay; delay counts from when the fetch ends"], "green")
-    box(c, 320, 745, 720, 840, "Limits", ["MaxPages, MaxDepth (crawler traps)"], "gray")
-    dup = box(c, 760, 745, 1210, 840, "Content de-duplication",
+    lim = box(c, 345, 765, 660, 872, "Limits", ["MaxPages; MaxDepth in the", "filters (crawler traps)"], "gray")
+    dup = box(c, 740, 765, 1200, 872, "Content de-duplication",
               ["exact: content hash; near: SimHash <= 3 bits"], "purple")
 
-    zone(c, 1310, 150, 1770, 640, "Worker pool  (Workers goroutines)", "teal")
-    work = [box(c, 1350, 200 + i * 130, 1730, 300 + i * 130, f"Worker {i + 1}",
+    web = box(c, 1340, 150, 1770, 290, "The web", ["a.test (Crawl-delay 2 s)", "b.test, c.test ..."], "gray")
+    zone(c, 1340, 370, 1770, 872, "Worker pool  (Workers goroutines)", "teal")
+    work = [box(c, 1380, 420 + i * 115, 1730, 510 + i * 115, f"Worker {i + 1}",
                 ["Fetcher.Fetch -> ParseHTML"], "teal") for i in range(3)]
-    web = box(c, 1310, 700, 1770, 840, "The web", ["a.test (Crawl-delay 2 s)", "b.test, c.test ..."], "gray")
+    c.text(1380, 758, "a batch: at most one URL per", 17, color=QUIET)
+    c.text(1380, 782, "ready host, results handled in order", 17, color=QUIET)
 
-    c.arrow([(seeds.x1, 255), (norm.x0, 255)])
+    c.arrow([(seeds.x1, 240), (norm.x0, 240)])
     c.arrow([(norm.x1, 255), (filt.x0, 255)])
-    c.arrow([(800, filt.y1), (800, 355), (480, 355), (480, seen.y0)], "new URL?", at=(640, 355))
-    c.arrow([(1100, filt.y1), (1100, robots.y0)], "allowed?", at=(1100, 355))
-    c.arrow([(480, seen.y1), (480, front.y0)], "push", at=(480, 527))
-    c.arrow([(front.x1, 610), (1290, 610), (1290, 250), (work[0].x0, 250)])
-    c.text(1350, 572, "a batch: at most one URL per ready", 17, color=QUIET)
-    c.text(1350, 596, "host, results handled in order", 17, color=QUIET)
-    c.arrow([(1290, 380), (work[1].x0, 380)])
-    c.arrow([(1290, 510), (work[2].x0, 510)])
-    c.arrow([(1690, work[2].y1), (1690, web.y0)], "GET", at=(1690, 672), both=True)
-    c.arrow([(1712, work[0].y0), (1712, 126), (955, 126), (955, filt.y0)], "normalised links, at depth + 1",
-            at=(1250, 126), dash=True)
-    c.arrow([(work[2].x0, 530), (1270, 530), (1270, 792), (dup.x1, 792)], "page text", at=(1270, 722),
-            dash=True)
-    c.arrow([(robots.x0, 450), (660, 450), (660, 290), (filt.x0, 290)], dash=True)
-    legend(c, [("blue", "URL handling"), ("amber", "filters"), ("green", "frontier"), ("red", "robots.txt"),
-               ("teal", "workers"), ("purple", "duplicates"), ("arrow", "URL flow"), ("dash", "results")])
+    c.arrow([(900, filt.y1), (900, 350), (502, 350), (502, seen.y0)], "in scope, depth ok", at=(700, 350))
+    c.arrow([(seen.x1, 445), (robots.x0, 445)])
+    c.text_c(700, 427, "new", 17, color=QUIET)
+    c.arrow([(810, robots.y1), (810, front.y0)])
+    c.text(822, 528, "allowed: push", 17, color=QUIET)
+    c.arrow([(1070, robots.y1), (1070, front.y0)], color=red)
+    c.text(1082, 528, "Crawl-delay", 17, color=red)
+    c.arrow([(robots.x1, 445), (1260, 445), (1260, 220), (web.x0, 220)], color=red, both=True)
+    c.text(1272, 325, "GET /robots.txt", 17, color=red)
+
+    for b in work:
+        c.arrow([(front.x1, 640), (1300, 640), (1300, b.cy), (b.x0, b.cy)])
+    c.arrow([(1555, 370), (1555, web.y1)], color=teal, both=True)
+    c.text(1567, 320, "GET pages", 17, color=teal)
+    c.arrow([(1340, 818), (dup.x1, 818)], color=teal)
+    c.text_c(1285, 796, "pages", 17, color=teal)
+    c.arrow([(970, dup.y1), (970, 902), (305, 902), (305, 280), (norm.x0, 280)], "new page: its links, at depth + 1",
+            at=(640, 902))
+    c.arrow([(lim.cx, lim.y0), (lim.cx, front.y1)], dash=True)
+    c.text(lim.cx + 12, 722, "MaxPages", 17, color=QUIET)
+    legend(c, [("blue", "coordinator, URL handling"), ("amber", "filters"), ("green", "frontier"), ("red", "robots.txt"),
+               ("teal", "workers"), ("purple", "duplicates"), ("gray", "outside, config"), ("arrow", "URL flow"),
+               ("arrow-red", "robots.txt rules"), ("arrow-teal", "fetched pages"), ("dash", "limits")])
     return c
 
 

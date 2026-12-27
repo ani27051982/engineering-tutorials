@@ -49,7 +49,7 @@
 <text x="40" y="559" font-size="15" fill="#4b5563" xml:space="preserve">Sequential: the slow calls eat the budget and three healthy widgets never get a turn.</text>
 <text x="40" y="580" font-size="15" fill="#4b5563" xml:space="preserve">No per-call timeouts: reviews arrive at 123 ms, but the page waits for the hung call</text>
 <text x="40" y="601" font-size="15" fill="#4b5563" xml:space="preserve">until the deadline. A page that queued 150 ms still answers in the 45 ms left.</text>
-<text x="40" y="653" font-size="13" fill="#4b5563" xml:space="preserve">rows inside a block: catalogue, price, inventory, reviews, recommendations, personalisation, ads, shipping</text>
+<text x="40" y="640" font-size="13" fill="#4b5563" xml:space="preserve">rows inside a block: catalogue, price, inventory, reviews, recommendations, personalisation, ads, shipping</text>
 <rect x="910" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. One dependency down: hot (cached) and cold product</text>
 <text x="930" y="194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">down</text>
@@ -487,4 +487,6 @@
 <text x="1207.6" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">level 3</text>
 <rect x="1297.6" y="1219" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="1339.6" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">hidden, skipped</text>
+<polyline points="1512.9,1230 1548.9,1230" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1570.9" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">deadline</text>
 </svg>

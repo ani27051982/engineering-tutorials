@@ -169,7 +169,7 @@ def _policies_panel(c: Canvas) -> None:
                 c.poly([(x + 14, y0 + 2), (x + 30, y0 + 2), (x + 22, y0 - 6)], PAL["red"][0])
         c.text(700, y0 + 4, f"total {row['total_wait_ms'] / 1000:.1f} s", 15)
         c.text(700, y0 + 26, f"retry 5: {row['min_retry5_ms']:.0f}-{row['max_retry5_ms']:.0f} ms", 14, color=QUIET)
-    note(c, 40, 594, "Right column: the range of the 5th delay over 10,000 clients. A range of one value "
+    note(c, 40, 585, "Right column: the range of the 5th delay over 10,000 clients. A range of one value "
                               "(fixed, exponential, capped) means every client that failed together retries "
                               "together.", 830, 15)
 
@@ -207,7 +207,7 @@ def _herd_panel(c: Canvas) -> None:
 
 def _errors_panel(c: Canvas) -> None:
     rows = g("retryable_errors")
-    zone(c, 20, 660, 890, 1250, "3. Which failures are retried (retryable_errors.json)", "purple")
+    zone(c, 20, 660, 890, 1262, "3. Which failures are retried (retryable_errors.json)", "purple")
     y = 700
     for r in rows:
         c.text(40, y + 3, f"{r['case']}", 15)
@@ -245,7 +245,7 @@ def _deadline_panel(c: Canvas) -> None:
 
 def _hedge_panel(c: Canvas) -> None:
     data = g("hedged_requests")
-    zone(c, 910, 950, 1780, 1250, "5. Hedged requests (hedged_requests.json)", "teal")
+    zone(c, 910, 950, 1780, 1262, "5. Hedged requests (hedged_requests.json)", "teal")
     c.text(930, 986, f"{data['requests']:,} requests, two replicas; bar = p99 latency.", 15, color=QUIET)
     top = max(r["p99_ms"] for r in data["rows"])
     for i, r in enumerate(data["rows"]):
@@ -257,8 +257,18 @@ def _hedge_panel(c: Canvas) -> None:
         c.text(1110 + w + 10, y + 4, f"p99 {r['p99_ms']:.0f} ms{extra}", 14)
 
 
+def _key(c: Canvas, items):
+    """The legend, with a plain end on its dashed lines: here a dash marks a value or a moment, it is no arrow."""
+    n = len(c.ops)
+    legend(c, items)
+    heads = [op for op in c.ops[n:] if op[0] == "poly"]
+    for op, kind in zip(heads, [k for k, _ in items if k.startswith(("arrow", "dash"))]):
+        if kind.startswith("dash"):
+            c.ops.remove(op)
+
+
 def algorithms() -> Canvas:
-    c = Canvas(1340, "Retry with backoff: policies, herds, what to retry, deadlines and hedging",
+    c = Canvas(1352, "Retry with backoff: policies, herds, what to retry, deadlines and hedging",
                "Worked examples computed by the lesson's code (internal/scenarios); every number comes from "
                "patterns/retry-backoff/tests/regression/golden/.")
     _policies_panel(c)
@@ -266,9 +276,9 @@ def algorithms() -> Canvas:
     _errors_panel(c)
     _deadline_panel(c)
     _hedge_panel(c)
-    legend(c, [("amber", "capped / a try"), ("blue", "full jitter"), ("teal", "decorrelated / hedge"),
-               ("purple", "equal jitter"), ("red", "no jitter / stop"), ("green", "retry / capacity"),
-               ("gray", "fixed / backoff wait")])
+    _key(c, [("amber", "capped / a try"), ("blue", "full jitter"), ("teal", "decorrelated / hedge"),
+             ("purple", "equal jitter"), ("red", "no jitter / stop"), ("green", "retry"),
+             ("dash-green", "capacity"), ("gray", "fixed / backoff / no hedge")])
     return c
 
 

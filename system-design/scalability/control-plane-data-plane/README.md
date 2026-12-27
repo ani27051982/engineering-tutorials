@@ -145,7 +145,7 @@ sequenceDiagram
     P->>S: pointer: 42 instead of 41, if it is still 41
     A->>S: pointer?
     A->>S: settings-rest-42
-    Note over A: 8 checks; one fails: keep version 7
+    Note over A: 8 checks, one fails: keep version 7
     A->>D: write aside, force, rename
     A->>G: version 8 is in memory
     G-->>C: answer from version 7

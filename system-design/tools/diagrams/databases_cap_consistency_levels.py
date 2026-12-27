@@ -376,7 +376,7 @@ def _latency_panel(c: Canvas) -> None:
           830, 15, step=21)
     x0, x1 = 1180, 1690
     xp = _log(0.5, 200, x0, x1)
-    y = 250
+    y = 238
     for v in [0.5, 1, 2, 5, 10, 20, 50, 100, 200]:
         c.line([(xp(v), y), (xp(v), y + 5 * 76 + 6)], GRID, 1.2)
         c.text(xp(v), y + 5 * 76 + 10, f"{v:g} ms", 12, color=QUIET, anchor="m")
@@ -469,7 +469,7 @@ def scaling() -> Canvas:
     _latency_panel(c)
     _guarantee_panel(c)
     _scale_panel(c)
-    legend(c, [("red", "ONE"), ("amber", "ONE + session tokens"), ("purple", "LOCAL_QUORUM"), ("blue", "QUORUM"),
+    legend(c, [("red", "ONE / hash mod N"), ("amber", "ONE + session tokens"), ("purple", "LOCAL_QUORUM"), ("blue", "QUORUM"),
                ("green", "ALL / ring"), ("gray", "ideal")])
     return c
 

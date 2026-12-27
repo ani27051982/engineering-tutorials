@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Photo feed: the four algorithms that make it work">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1154" viewBox="0 0 1800 1154" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Photo feed: the four algorithms that make it work">
 <title>Photo feed: the four algorithms that make it work</title>
-<rect x="0" y="0" width="1800" height="1120" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1154" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Photo feed: the four algorithms that make it work</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is from the lesson's golden files (tests/regression/golden/), produced by the same code that serves the API.</text>
 <rect x="20" y="125" width="875" height="485" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
@@ -146,16 +146,21 @@
 <text x="929" y="903" font-size="15" fill="#1f2937" xml:space="preserve">two variants never acks; the lease expires and another worker redoes it: 5 writes, 3 objects (same keys).</text>
 <text x="929" y="925" font-size="15" fill="#1f2937" xml:space="preserve">Variants: thumb 9,000 B, feed 291,600 B, full 566,232 B from a 3.05 MB original; metadata left: none. A</text>
 <text x="929" y="947" font-size="15" fill="#1f2937" xml:space="preserve">repost of the same bytes writes 0 variants.</text>
-<rect x="20" y="1056" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<rect x="20" y="1056" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1086" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1069" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="182.5" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">right answer or chosen</text>
 <rect x="419.5" y="1069" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="461.5" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">wrong or costly</text>
 <rect x="630" y="1069" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="672" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">measured cost</text>
-<rect x="835" y="1069" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="877" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">ranked post</text>
-<rect x="1013.7" y="1069" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1055.7" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">no work</text>
+<text x="672" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">measured cost, worker busy</text>
+<rect x="956.4" y="1069" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="998.4" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">post of a friend, bytes arrive</text>
+<rect x="1284.5" y="1069" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1326.5" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">zero, not started or crashed</text>
+<rect x="1607.6" y="1069" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1649.6" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">upload</text>
+<polyline points="140.5,1114 176.5,1114" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1114 171.9,1120.5 171.9,1107.5" fill="#646e7d"/>
+<text x="198.5" y="1120" font-size="18" fill="#4b5563" xml:space="preserve">next state</text>
 </svg>

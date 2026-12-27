@@ -122,7 +122,7 @@ sequenceDiagram
     V->>V: |now - t| <= 300 s, HMAC-SHA256(secret, t + "." + body), constant-time compare
     V-->>H: ok
     H->>S: handleWebhook
-    S->>S: evt_1 not seen before; pay_1 UNKNOWN -> SUCCEEDED
+    S->>S: evt_1 not seen before, so pay_1 UNKNOWN -> SUCCEEDED
     S->>L: CAPTURE (once)
     S-->>P: 200 APPLIED
     P->>H: the same event again (at-least-once delivery)

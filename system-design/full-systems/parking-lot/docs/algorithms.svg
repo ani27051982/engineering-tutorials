@@ -202,10 +202,12 @@
 <text x="756.7" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">tickets, pricing</text>
 <rect x="918.9" y="1449" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="960.9" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">lost</text>
-<polyline points="1023.4,1460 1059.4,1460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1069.4,1460 1054.8,1466.5 1054.8,1453.5" fill="#646e7d"/>
-<text x="1081.4" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">transition</text>
-<polyline points="1197.1,1460 1233.1,1460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1243.1,1460 1228.5,1466.5 1228.5,1453.5" fill="#646e7d"/>
-<text x="1255.1" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">no payment</text>
+<rect x="1023.4" y="1449" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1065.4" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">exited</text>
+<polyline points="1151.4,1460 1187.4,1460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1197.4,1460 1182.7,1466.5 1182.7,1453.5" fill="#646e7d"/>
+<text x="1209.4" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">transition</text>
+<polyline points="1325.1,1460 1361.1,1460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1371.1,1460 1356.5,1466.5 1356.5,1453.5" fill="#646e7d"/>
+<text x="1383.1" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">no payment</text>
 </svg>

@@ -100,7 +100,7 @@
 <text x="78" y="1057" font-size="13" fill="#4b5563" xml:space="preserve">+ waiting room</text>
 <polyline points="320,1053 350,1053" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="358" y="1057" font-size="13" fill="#4b5563" xml:space="preserve">+ pushed seat deltas</text>
-<text x="120" y="586" font-size="12" fill="#4b5563" xml:space="preserve">square-root time axis</text>
+<text x="120" y="586" font-size="12" fill="#4b5563" xml:space="preserve">square-root time axis; one line color per configuration, named below the chart</text>
 <rect x="900" y="540" width="880" height="280" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="918" y="568" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. A hot show next to ordinary shows</text>
 <text x="920" y="601" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">placement</text>
@@ -151,6 +151,6 @@
 <text x="612.4" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">hot show</text>
 <rect x="724.1" y="1149" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="766.1" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">flash sale</text>
-<rect x="881.5" y="1149" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="923.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">panel 2: one line colour per configuration</text>
+<rect x="881.5" y="1149" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="923.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">per-account limits</text>
 </svg>

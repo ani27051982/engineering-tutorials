@@ -101,17 +101,19 @@
 <text x="1270" y="856" font-size="17" fill="#4b5563" xml:space="preserve">browsers cache the redirect.</text>
 <rect x="20" y="946" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="976" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="959" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="976" font-size="18" fill="#4b5563" xml:space="preserve">timestamp / response</text>
-<rect x="408.8" y="959" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="450.8" y="976" font-size="18" fill="#4b5563" xml:space="preserve">worker id / base62 digit</text>
-<rect x="693.3" y="959" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="735.3" y="976" font-size="18" fill="#4b5563" xml:space="preserve">sequence</text>
-<rect x="852" y="959" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="894" y="976" font-size="18" fill="#4b5563" xml:space="preserve">cache hit / store</text>
-<rect x="1069.6" y="959" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1111.6" y="976" font-size="18" fill="#4b5563" xml:space="preserve">not found</text>
-<polyline points="1228.4,970 1264.4,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1274.4,970 1259.8,976.5 1259.8,963.5" fill="#646e7d"/>
-<text x="1286.4" y="976" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
+<rect x="140.5" y="959" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="976" font-size="18" fill="#4b5563" xml:space="preserve">sign bit, always 0</text>
+<rect x="369.3" y="959" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="411.3" y="976" font-size="18" fill="#4b5563" xml:space="preserve">timestamp / response</text>
+<rect x="637.7" y="959" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="679.7" y="976" font-size="18" fill="#4b5563" xml:space="preserve">worker id / base62 digit / miss</text>
+<rect x="980.9" y="959" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1022.9" y="976" font-size="18" fill="#4b5563" xml:space="preserve">sequence</text>
+<rect x="1139.7" y="959" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1181.7" y="976" font-size="18" fill="#4b5563" xml:space="preserve">cache hit / store</text>
+<rect x="1357.2" y="959" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1399.2" y="976" font-size="18" fill="#4b5563" xml:space="preserve">not found</text>
+<polyline points="1516,970 1552,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1562,970 1547.4,976.5 1547.4,963.5" fill="#646e7d"/>
+<text x="1574" y="976" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
 </svg>

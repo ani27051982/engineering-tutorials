@@ -115,7 +115,7 @@ def architecture() -> Canvas:
     c.text_c(870, 1070, "writes each step into the journal; the change of the map is the point of no return", 15, color=QUIET, bg=WHITE)
     c.arrow([(1600, rc.y0), (1600, 690)], both=True)
     c.text_c(1600, 750, "deploys, reads health", 15, color=QUIET, bg=WHITE)
-    legend(c, [("blue", "edge"), ("teal", "a cell"), ("amber", "its data"), ("purple", "who lives where"), ("red", "moves"),
+    legend(c, [("gray", "outside"), ("blue", "edge"), ("teal", "a cell"), ("amber", "its data"), ("purple", "who lives where"), ("red", "moves"),
                ("green", "placement, releases"), ("arrow", "call"), ("dash", "polled")])
     return c
 
@@ -193,7 +193,6 @@ def _crash_panel(c: Canvas) -> None:
             c.line([(40, y - 8), (870, y - 8)], PAL["red"][0], 3, dash=True)
             c.text(455, y + 2, "the map changes here: the only point of no return", 16, bold=True, color=PAL["red"][0], anchor="m")
             y += 40
-            prev = None
         b = chip(c, 50, y, name, kinds[name], size=17, h=36, pad=14, bold=True)
         if prev:
             c.arrow([(70, prev.y1), (70, b.y0)], sw=2)
@@ -266,6 +265,16 @@ def _release_panel(c: Canvas) -> None:
                        f"{_num(b[10]['good_release_hours'])}.", 1700, 16)
 
 
+def _key(c: Canvas, items):
+    """The legend, with a plain end on its dashed lines: here a dash marks a value or a moment, it is no arrow."""
+    n = len(c.ops)
+    legend(c, items)
+    heads = [op for op in c.ops[n:] if op[0] == "poly"]
+    for op, kind in zip(heads, [k for k, _ in items if k.startswith(("arrow", "dash"))]):
+        if kind.startswith("dash"):
+            c.ops.remove(op)
+
+
 def algorithms() -> Canvas:
     c = Canvas(1650, "Cell-based architecture: moves, sizes and releases",
                "Every number is read from scalability/cell-based-architecture/tests/regression/golden/ (virtual clock, fixed seeds).")
@@ -273,8 +282,8 @@ def algorithms() -> Canvas:
     _crash_panel(c)
     _size_panel(c)
     _release_panel(c)
-    legend(c, [("green", "right / cell by cell"), ("red", "wrong / fenced / all at once"), ("amber", "waiting, called off"), ("blue", "copy"),
-               ("purple", "follow"), ("teal", "cell")])
+    _key(c, [("green", "right / cell by cell"), ("red", "wrong / fenced / all at once"), ("amber", "waiting, called off"), ("blue", "copy"),
+             ("purple", "follow"), ("teal", "cell"), ("arrow", "next state"), ("dash", "a limit, named beside it")])
     return c
 
 

@@ -277,7 +277,7 @@ def _lifecycle(c, qs):
     c.arrow([(una.x0 + 20, una.y1), (una.x0 + 20, 258), (rdy.cx, 258), (rdy.cx, rdy.y1)])
     c.text(1100, 264, "nack or reject with requeue, or channel closed:", 13, color=QUIET)
     c.text(1100, 282, "back at its original place, redelivered = true", 13, color=QUIET)
-    dlx = box(c, 1260, 320, 1520, 380, "dead-letter exchange", ["+ x-death entry"], "red", title_size=15,
+    dlx = box(c, 1272, 320, 1520, 380, "dead-letter exchange", ["+ x-death entry"], "red", title_size=15,
               line_size=13)
     c.arrow([(una.x1 - 20, una.y1), (una.x1 - 20, 244), (1560, 244), (1560, dlx.cy), (dlx.x1, dlx.cy)])
     c.text(1570, 300, "reject(requeue=false),", 13, color=PAL["red"][0])
@@ -414,15 +414,15 @@ def _ordering(c, od):
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1450, "RabbitMQ-style routing: matching, message life, replication, ordering",
+    c = Canvas(1484, "RabbitMQ-style routing: matching, message life, replication, ordering",
                "Every row is a worked example from messaging/rabbitmq-routing/tests/regression/golden/ (make golden).")
     _trie(c, golden(PATTERN, "topic_matching.json"))
     _lifecycle(c, golden(PATTERN, "queue_semantics.json"))
     _replication(c, golden(PATTERN, "durability.json"))
     _ordering(c, golden(PATTERN, "ordering.json"))
-    legend(c, [("blue", "trie node"), ("green", "binding end, in order, kept"), ("teal", "unacked"),
+    legend(c, [("blue", "trie node, thin line to the next word"), ("green", "binding end, in order, kept"), ("teal", "unacked"),
                ("amber", "late or unavailable"), ("red", "lost, dead-lettered or slow path"),
-               ("purple", "replication")])
+               ("purple", "replication"), ("gray", "outside the queue"), ("arrow", "a message moves")])
     return c
 
 

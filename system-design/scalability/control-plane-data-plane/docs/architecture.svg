@@ -126,10 +126,10 @@
 <polygon points="1360,975 1374.6,968.5 1374.6,981.5" fill="#646e7d"/>
 <rect x="1483.7" y="774" width="112.6" height="22" rx="6" fill="#ffffff"/>
 <text x="1540" y="790" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">every second</text>
-<polyline points="940,930 940,785 820,785 820,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="820,720 826.5,734.6 813.5,734.6" fill="#646e7d"/>
-<rect x="821.9" y="774" width="116.1" height="22" rx="6" fill="#ffffff"/>
-<text x="880" y="790" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">its own report</text>
+<polyline points="920,930 920,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="920,720 926.5,734.6 913.5,734.6" fill="#646e7d"/>
+<rect x="861.9" y="774" width="116.1" height="22" rx="6" fill="#ffffff"/>
+<text x="920" y="790" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">its own report</text>
 <polyline points="1135,1030 1135,1080" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1135,1090 1128.5,1075.4 1141.5,1075.4" fill="#646e7d"/>
 <polygon points="1135,1020 1141.5,1034.6 1128.5,1034.6" fill="#646e7d"/>
@@ -161,22 +161,24 @@
 <text x="1240" y="1225" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">signed call</text>
 <rect x="20" y="1266" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1296" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1279" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">doors</text>
-<rect x="262.7" y="1279" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="304.7" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">settings</text>
-<rect x="406.5" y="1279" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="448.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">publish</text>
-<rect x="543.5" y="1279" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="585.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">emergency</text>
-<rect x="716.8" y="1279" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="758.8" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">shared</text>
-<rect x="850.1" y="1279" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="892.1" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">serves requests</text>
-<polyline points="1064.6,1290 1100.6,1290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1110.6,1290 1096,1296.5 1096,1283.5" fill="#646e7d"/>
-<text x="1122.6" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">call or write</text>
-<polyline points="1258.6,1290 1294.6,1290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1304.6,1290 1290,1296.5 1290,1283.5" fill="#646e7d"/>
-<text x="1316.6" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">polled</text>
+<rect x="140.5" y="1279" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">people</text>
+<rect x="273.5" y="1279" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="315.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">doors</text>
+<rect x="395.7" y="1279" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="437.7" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">settings</text>
+<rect x="539.5" y="1279" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="581.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">publish</text>
+<rect x="676.5" y="1279" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="718.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">emergency</text>
+<rect x="849.8" y="1279" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="891.8" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">shared</text>
+<rect x="983.1" y="1279" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1025.1" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">serves requests</text>
+<polyline points="1197.6,1290 1233.6,1290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1243.6,1290 1229,1296.5 1229,1283.5" fill="#646e7d"/>
+<text x="1255.6" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">call or write</text>
+<polyline points="1391.6,1290 1427.6,1290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1437.6,1290 1423,1296.5 1423,1283.5" fill="#646e7d"/>
+<text x="1449.6" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">polled</text>
 </svg>

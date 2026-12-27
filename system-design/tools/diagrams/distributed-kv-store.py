@@ -26,47 +26,53 @@ def architecture() -> Canvas:
     c = Canvas(920, "Distributed key-value store: a Dynamo-style cluster in one process",
                "distributed-kv-store/ (Rust, std only). Five simulated nodes; failures are injected, "
                "the HTTP front end is std::net::TcpListener.")
-    client = box(c, 20, 380, 235, 500, "Client", ["curl / tests", "X-Context"], "gray")
-    zone(c, 260, 150, 720, 800, "kvserver  (cmd/kvserver, server.rs)", "purple")
-    http = box(c, 290, 200, 690, 300, "http::Server", ["thread per connection"], "blue")
-    svc = box(c, 290, 350, 690, 530, "KvService", ["GET / PUT / DELETE /kv/<key>",
+    client = box(c, 20, 200, 195, 320, "Client", ["curl / tests", "X-Context"], "gray")
+    zone(c, 250, 150, 690, 800, "kvserver  (cmd/kvserver, server.rs)", "blue")
+    http = box(c, 270, 205, 670, 315, "http::Server", ["thread per connection"], "blue")
+    svc = box(c, 270, 390, 670, 630, "KvService", ["GET / PUT / DELETE /kv/<key>",
                                                     "GET /ring/<key>, GET /nodes",
                                                     "POST /admin/fail | recover | ...",
+                                                    "POST /admin/handoff | anti-entropy",
                                                     "context = vector clock"], "blue")
-    c.text(290, 580, "503 when fewer than W replicas ack", 17, color=PAL["red"][0])
-    c.text(290, 606, "or fewer than R replicas answer.", 17, color=PAL["red"][0])
-    c.text(290, 656, "Siblings come back as a JSON list;", 17, color=QUIET)
-    c.text(290, 682, "the client merges them and writes", 17, color=QUIET)
-    c.text(290, 708, "back with the context it was given.", 17, color=QUIET)
+    c.text(272, 680, "503 when fewer than W replicas ack", 17, color=PAL["red"][0])
+    c.text(272, 706, "or fewer than R replicas answer.", 17, color=PAL["red"][0])
+    for i, s in enumerate(wrap("Siblings come back as a JSON list; the client merges them and writes back with the "
+                               "context it was given.", 17, 205)):
+        c.text(22, 350 + i * 26, s, 17, color=QUIET)
 
-    zone(c, 740, 150, 1780, 800, "Cluster  (cluster.rs, one Mutex)", "teal")
-    coord = box(c, 770, 200, 1110, 360, "Coordinator", ["preference list: first N", "distinct nodes on the ring",
+    zone(c, 770, 150, 1780, 800, "Cluster  (cluster.rs, one Mutex)", "teal")
+    coord = box(c, 795, 187, 1115, 343, "Coordinator", ["preference list: first N", "distinct nodes on the ring",
                                                         "wait for W acks / R replies"], "teal")
-    ring = box(c, 770, 420, 1110, 540, "Ring  (ring.rs)", ["64 virtual nodes each", "FNV-1a + SplitMix64"], "purple")
-    ae = box(c, 770, 600, 1110, 760, "Background repair", ["handoff(): deliver hints", "anti_entropy(): Merkle",
-                                                           "trees over shared keys"], "green")
+    ring = box(c, 795, 420, 1115, 540, "Ring  (ring.rs)", ["64 virtual nodes each", "FNV-1a + SplitMix64"], "purple")
+    ae = box(c, 795, 600, 1115, 785, "Background repair", ["handoff(): deliver hints", "anti_entropy(): Merkle",
+                                                           "trees over shared keys;", "only between nodes that are up"],
+             "green")
+    zone(c, 1185, 165, 1765, 785, "5 storage nodes  (node.rs, engine.rs)", "amber")
     nodes = []
     for i, n in enumerate("abcde"):
-        y0 = 190 + i * 118
+        y0 = 215 + i * 112
         title = f"node {n}" + ("  (down)" if n == "c" else "")
-        nodes.append(box(c, 1230, y0, 1750, y0 + 100, title,
-                         ["versions + vector clocks, hints for others"], COLORS[n] if n != "c" else "red",
+        nodes.append(box(c, 1255, y0, 1745, y0 + 100, title,
+                         ["versions + vector clocks, hints for others"], "amber" if n != "c" else "red",
                          title_size=20, line_size=17))
-    c.arrow([(client.x1, 440), (http.x0 - 10, 440), (http.x0 - 10, http.cy), (http.x0, http.cy)])
+    c.arrow([(client.x1, http.cy), (http.x0, http.cy)])
     c.arrow([(http.cx, http.y1), (svc.cx, svc.y0)])
-    c.arrow([(svc.x1, 440), (745, 440), (745, coord.cy), (coord.x0, coord.cy)])
-    c.arrow([(coord.cx, coord.y1), (ring.cx, ring.y0)], "walk", at=(coord.cx + 40, 390))
+    c.arrow([(svc.x1, 450), (730, 450), (730, coord.cy), (coord.x0, coord.cy)], "get, put",
+            at=(730, 358), label_size=16)
+    c.arrow([(svc.x1, 560), (730, 560), (730, ae.cy), (ae.x0, ae.cy)], "admin", at=(730, 626), label_size=16)
+    c.arrow([(coord.cx, coord.y1), (ring.cx, ring.y0)])
+    c.text(coord.cx + 14, 370, "walk", 17, color=QUIET)
     for b in nodes:
-        c.arrow([(coord.x1, coord.cy), (1170, coord.cy), (1170, b.cy), (b.x0, b.cy)])
-    for b in nodes:
-        c.arrow([(ae.x1, ae.cy), (1150, ae.cy), (1150, b.cy + 30), (b.x0, b.cy + 30)], dash=True)
-    legend(c, [("blue", "HTTP layer"), ("teal", "coordinator"), ("purple", "ring"), ("green", "repair"),
-               ("red", "failed node"), ("arrow", "request / replication"), ("dash", "hints, anti-entropy")])
+        c.arrow([(coord.x1, coord.cy), (1220, coord.cy), (1220, b.cy), (b.x0, b.cy)])
+    c.arrow([(ae.x1, ae.cy), (1185, ae.cy)], dash=True)
+    legend(c, [("gray", "client"), ("blue", "HTTP layer"), ("teal", "coordinator"), ("purple", "ring"),
+               ("green", "repair"), ("amber", "storage node"), ("red", "failed node"), ("arrow", "request / replication"),
+               ("dash", "hints, anti-entropy")])
     return c
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1600, "Distributed key-value store: placement, quorums, versions and repair",
+    c = Canvas(1634, "Distributed key-value store: placement, quorums, versions and repair",
                "Read from tests/regression/golden: ring.json, quorum.json, vector_clocks.json, anti_entropy.json, "
                "hinted_handoff.json and read_repair.json.")
     ring = golden(PATTERN, "ring.json")
@@ -89,8 +95,10 @@ def algorithms() -> Canvas:
         c.line(arc(cx, cy, r, f0, first), PAL[COLORS[owner]][0], 7)
         if first - f0 > 0.06:
             c.arrow(arc(cx, cy, r - 24, f0, first), color=PAL[COLORS[owner]][0], sw=3)
-        c.circle(*ring_point(cx, cy, r, f0), 9, WHITE, INK, 3)
-        ring_label(c, cx, cy, r, f0, k["key"], 17, placed, bold=True)
+        # The key's marker stands outside the ring, so a node at almost the same position cannot hide it.
+        c.line([ring_point(cx, cy, r, f0), ring_point(cx, cy, r + 26, f0)], INK, 2)
+        c.circle(*ring_point(cx, cy, r + 26, f0), 8, WHITE, INK, 3)
+        ring_label(c, cx, cy, r + 38, f0, k["key"], 17, placed, bold=True)
     for f, n in points:
         c.circle(*ring_point(cx, cy, r, f), 11, PAL[COLORS[n]][0])
     c.text_c(cx, cy - 14, "2^64 points; a key", 17, color=QUIET)
@@ -108,6 +116,8 @@ def algorithms() -> Canvas:
     for n in small["nodes"]:
         c.circle(lx + 8, 190, 9, PAL[COLORS[n]][0])
         lx = c.text(lx + 24, 179, f"node {n}", 16, color=QUIET)[2] + 22
+    c.circle(lx + 8, 190, 8, WHITE, INK, 3)
+    c.text(lx + 24, 179, "key", 16, color=QUIET)
 
     # 2. Quorums ---------------------------------------------------------------------------
     fr = quorum["freshness_strict_quorum"]
@@ -275,9 +285,10 @@ def algorithms() -> Canvas:
             prev, x = ch, ch.x1 + 34
         if x - 34 > 1760:
             c.problems.append(f"story {title!r} too wide ({round(x)})")
-    legend(c, [("teal", "quorum read / hash work"), ("amber", "hint, old copy or skew"),
-               ("purple", "concurrent sibling"), ("green", "fresh / repaired / merged"),
-               ("red", "stale / failed / 503")])
+    legend(c, [("blue", "node a"), ("amber", "node b / hint, old copy or skew"),
+               ("purple", "node c / concurrent sibling"), ("teal", "quorum read / hash work"),
+               ("green", "fresh / repaired / merged"), ("red", "stale / failed / 503"), ("gray", "first version"),
+               ("arrow", "next step"), ("arrow-blue", "a key's walk to node a")])
     return c
 
 

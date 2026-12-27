@@ -321,7 +321,7 @@ def _channels(c, ch):
     runs = ch["runs"]
     worst = max(r["walked"] for r in runs) or 1
     for i, r in enumerate(runs):
-        y = 690 + i * 56
+        y = 690 + i * 54
         kind = "red" if r["walked"] else ("amber" if r["turned_away_with_rooms_left"] else "green")
         c.text(40, y + 6, r["name"], 14, bold=True)
         w = max(6, r["walked"] / worst * 200)
@@ -332,7 +332,7 @@ def _channels(c, ch):
         if r["sync_calls"]:
             note += f", {r['sync_calls']} sync calls"
         c.text(430 + w, y + 6, note, 13)
-    c.text(40, 1080, "walked = sold on an OTA after the last room went, because its copy was behind", 13,
+    c.text(40, 1068, "walked = sold on an OTA after the last room went, because its copy was behind", 13,
            color=QUIET)
 
 

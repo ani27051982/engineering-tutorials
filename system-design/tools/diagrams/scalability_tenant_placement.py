@@ -9,7 +9,7 @@ Author: Animesh Kumar Dubey
 
 import math
 
-from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, line_height, text_width, wrap
+from render_diagrams import EDGE, INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, line_height, text_width, wrap
 
 PATTERN = "scalability/tenant-placement"
 GRID = (214, 219, 227)
@@ -42,6 +42,16 @@ def _para(c: Canvas, x, y, s, width, size=16, color=QUIET, step=22):
         c.text(x, y, line, size, color=color)
         y += step
     return y
+
+
+def _key(c: Canvas, items):
+    """The legend, with a plain end on its dashed lines: here a dash marks a value or a moment, it is no arrow."""
+    n = len(c.ops)
+    legend(c, items)
+    heads = [op for op in c.ops[n:] if op[0] == "poly"]
+    for op, kind in zip(heads, [k for k, _ in items if k.startswith(("arrow", "dash"))]):
+        if kind.startswith("dash"):
+            c.ops.remove(op)
 
 
 def _cylinder(c: Canvas, x0, y0, x1, y1, title, lines):
@@ -87,10 +97,10 @@ def _table(c: Canvas, x, y, widths, head, rows, size=16, h=34, gap=6):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1580, "Tenant placement: who lives on which server, and who decides",
+    c = Canvas(1658, "Tenant placement: who lives on which server, and who decides",
                "scalability/tenant-placement/ (Node.js 22, no dependencies). An invoicing service for companies of very different sizes.")
     _panel(c, 20, 124, 1780, 690, "Serving: the way of every request", "blue")
-    cu = box(c, 40, 330, 200, 440, "Customers", ["companies,", "large and small"], "gray", title_size=20, line_size=15)
+    cu = box(c, 40, 330, 200, 440, "Customers", ["companies,", "large and small"], "gray", title_size=20, line_size=16)
     gw = box(c, 260, 270, 540, 500, "API gateway", ["1. signed login: who is it?", "2. limit per customer,", "by plan and place", "3. body, deadline, request id"], "blue",
              line_size=16)
     rt = box(c, 600, 270, 870, 500, "Tenant router", ["map in memory:", "acme -> s5, bolt -> s1", "branch -> part, if split", "signs each call"], "blue", line_size=16)
@@ -106,7 +116,7 @@ def architecture() -> Canvas:
         b = box(c, 1100, y, 1450, y + 126, name, lines, "teal", title_size=18, line_size=16)
         _cylinder(c, 1540, y, 1745, y + 126, db, rows)
         c.arrow([(1450, b.cy), (1540, b.cy)], both=True)
-        k = box(c, 930, y + 34, 1030, y + 92, "Breaker", [], "red" if i == 1 else "green", title_size=16)
+        k = box(c, 930, y + 34, 1030, y + 92, "Breaker", [], "red" if i == 1 else "blue", title_size=16)
         c.arrow([(rt.x1, 385), (900, 385), (900, k.cy), (930, k.cy)])
         c.arrow([(1030, k.cy), (1100, k.cy)])
     c.arrow([(cu.x1, 385), (gw.x0, 385)])
@@ -115,29 +125,42 @@ def architecture() -> Canvas:
     c.text(40, 582, "never from a header, a path or a body. A server that", 16, color=QUIET)
     c.text(40, 604, "does not host the customer does nothing and says so.", 16, color=QUIET)
 
-    _panel(c, 20, 740, 1780, 1140, "Placing: no request waits for anything in here", "purple")
-    me = box(c, 1410, 810, 1715, 920, "Usage meter", ["CPU, memory, disk, connections;", "also what a limit has refused"], "amber", title_size=19, line_size=16)
-    sz = box(c, 1100, 810, 1360, 920, "Sizer", ["high percentile, not average,", "plus headroom"], "amber", title_size=19, line_size=16)
-    pl = box(c, 760, 810, 1050, 920, "Planner", ["who has to move, and where:", "act at 85%, fill to 70%"], "green", title_size=19, line_size=16)
-    _cylinder(c, 330, 800, 690, 930, "Placement map store", ["versioned, compare-and-set;", "journal of the moves"])
-    mv = box(c, 760, 1000, 1050, 1110, "Mover", ["one customer at a time: copy,", "catch up, fence, switch"], "green", title_size=19, line_size=16)
-    ad = box(c, 330, 1000, 690, 1110, "Admin API", ["own login and roles, audit log;", "plan, moves by hand, planner off"], "blue", title_size=19, line_size=16)
-    op = box(c, 40, 1005, 240, 1105, "Operators", ["viewer, operator"], "gray", title_size=20, line_size=16)
-    c.arrow([(1540, 676), (1540, me.y0)])
-    c.text_c(1540, 716, "what each customer used", 15, color=QUIET, bg=WHITE)
+    _panel(c, 90, 800, 1780, 1206, "Placing: no request waits for anything in here", "purple")
+    me = box(c, 1410, 872, 1715, 982, "Usage meter", ["CPU, memory, disk, connections;", "also what a limit has refused"], "amber", title_size=19, line_size=16)
+    sz = box(c, 1100, 872, 1345, 982, "Sizer", ["high percentile, not", "average, plus headroom"], "amber", title_size=19, line_size=16)
+    pl = box(c, 760, 872, 1035, 982, "Planner", ["who has to move, and where:", "act at 85%, fill to 70%"], "green", title_size=19, line_size=16)
+    _cylinder(c, 360, 862, 690, 992, "Placement map store", ["versioned, compare-and-set;", "journal of the moves"])
+    mv = box(c, 760, 1068, 1035, 1178, "Mover", ["one customer at a time: copy,", "catch up, fence, switch"], "green", title_size=19, line_size=16)
+    ad = box(c, 360, 1068, 690, 1178, "Admin API", ["own login and roles, audit log;", "plan, moves by hand, planner off"], "blue", title_size=19, line_size=16)
+    op = box(c, 110, 1073, 295, 1173, "Operators", ["viewer, operator"], "gray", title_size=20, line_size=16)
+    c.arrow([(1562, 676), (1562, me.y0)])
+    c.text_c(1562, 768, "what each customer used", 16, color=QUIET, bg=WHITE)
+    c.arrow([(510, gw.y1), (510, 730), (1440, 730), (1440, me.y0)])
+    c.text_c(1040, 730, "what the limit has refused", 16, color=QUIET, bg=WHITE)
     c.arrow([(me.x0, me.cy), (sz.x1, me.cy)])
     c.arrow([(sz.x0, me.cy), (pl.x1, me.cy)])
     c.arrow([(pl.x0, me.cy), (690, me.cy)])
-    c.arrow([(600, 928), (600, 960), (860, 960), (860, mv.y0)])
-    c.text_c(720, 960, "journal", 15, color=QUIET, bg=PAL["purple"][1])
+    c.arrow([(600, 990), (600, 1030), (890, 1030), (890, mv.y0)], both=True)
+    c.text_c(740, 1030, "journal, switch", 16, color=QUIET, bg=PAL["purple"][1])
     c.arrow([(mv.x1, mv.cy), (1748, mv.cy), (1748, 676)])
-    c.text_c(1400, mv.cy, "copy, follow, fence, open: signed commands", 15, color=QUIET, bg=PAL["purple"][1])
+    c.text_c(1390, mv.cy, "copy, follow, fence, open: signed commands", 16, color=QUIET, bg=PAL["purple"][1])
     c.arrow([(op.x1, ad.cy), (ad.x0, ad.cy)])
-    c.arrow([(450, ad.y0), (450, 930)])
-    c.arrow([(655, 802), (655, rt.y1)], dash=True)
-    c.text_c(655, 716, "new map, once a second", 15, color=QUIET, bg=WHITE)
+    c.arrow([(450, ad.y0), (450, 989)])
+    c.arrow([(680, 871), (680, rt.y1)], dash=True)
+    c.text_c(680, 768, "new map, once a second", 16, color=QUIET, bg=WHITE)
 
-    y = _panel(c, 20, 1170, 1780, 1500, "Six requests, and what became of them (one_request.json)", "amber")
+    for x in (1440, 1562, 1748):  # the bar is as dark as the arrows
+        c.rect(x - 1.5, 800, x + 1.5, 842, 0, WHITE)
+    for y0, y1 in ((811, 825), (834, 842)):
+        c.rect(678.5, y0, 681.5, y1, 0, WHITE)
+
+    for x in (1440, 1562, 1748):  # the bar is as dark as the arrows
+        c.rect(x - 1.5, 800, x + 1.5, 842, 0, WHITE)
+    for y0, y1 in ((811, 825), (834, 842)):
+        c.rect(678.5, y0, 681.5, y1, 0, WHITE)
+
+    y = _panel(c, 20, 1236, 1780, 1566, "Six requests, and what became of them (one_request.json)", "amber")
+    c.arrow([(55, 1236), (55, 690)], color=PAL["amber"][0], dash=True)
     d = {r["what"]: r for r in _g("one_request")["rows"]}
     rows = []
     for what, short in (("a new invoice, from a shared server", "a new invoice"), ("a new invoice, from a server of their own", "a new invoice"),
@@ -151,8 +174,8 @@ def architecture() -> Canvas:
                    "after a move; the router has the old map": "s1 refuses and knows the way"}.get(what, "served" if ok else "refused: it was signed for s1")
         rows.append([r["who"], short, (str(r["status"]), GOOD if ok else BAD), r["sentTo"] or "nobody", meaning])
     _table(c, 40, y, [110, 520, 80, 490, 490], ["customer", "sends", "status", "the router asked", "what happened"], rows)
-    legend(c, [("blue", "doors"), ("teal", "product"), ("purple", "stores"), ("green", "decides, moves"), ("amber", "measures"), ("red", "breaker of a dead server"),
-               ("arrow", "call"), ("dash", "in the background")])
+    legend(c, [("gray", "people"), ("blue", "doors, routing"), ("teal", "product"), ("purple", "stores"), ("green", "decides, moves"), ("amber", "measures"),
+               ("red", "open breaker"), ("arrow", "call"), ("dash", "background"), ("dash-amber", "detail of")])
     return c
 
 
@@ -184,7 +207,8 @@ def _packing_panel(c: Canvas) -> None:
             c.rect(x, yy - rest * scale, x + w - 16, yy, 2, fill, stroke, 1.4)
         c.line([(x + w - 10, base), (x + w - 10, base - load["connections"] * scale)], PAL["purple"][0], 5)
         c.text_c(x + w / 2 - 8, base + 14, f"s{i + 1}", 14, color=QUIET)
-    c.text(84, y - 2, "CPU by customer, the largest at the bottom; grey: many small ones. Purple line: connections in use.", 16, color=QUIET)
+    _para(c, 84, y - 8, "CPU by customer, the largest at the bottom. Here a color only tells one customer from the next; grey: many small ones. "
+                        "Thick purple line: connections in use.", 990, 16, step=20)
     c.text(84, base + 32, f"No plan can need fewer than {d['lowerBound']} servers, because of the CPU alone.", 16, color=QUIET)
     x = 1120
     rows = []
@@ -296,13 +320,14 @@ def _move_panel(c: Canvas) -> None:
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1950, "Tenant placement: packing, busy hours, noisy neighbours and a move",
+    c = Canvas(1984, "Tenant placement: packing, busy hours, noisy neighbours and a move",
                "Every number is read from scalability/tenant-placement/tests/regression/golden/ (virtual clock, fixed seeds).")
     _packing_panel(c)
     _profile_panel(c)
     _noisy_panel(c)
     _move_panel(c)
-    legend(c, [("green", "good"), ("red", "over the limit, or slow"), ("amber", "a second customer"), ("dash", "limit"), ("purple", "connections")])
+    _key(c, [("green", "good"), ("red", "over the limit, or slow"), ("amber", "customer in Asia / changed, called off"), ("blue", "customer in Europe"),
+             ("teal", "within the limit"), ("gray", "many small customers"), ("purple", "connections"), ("dash-red", "planned limit, sum of the peaks")])
     return c
 
 
@@ -392,7 +417,7 @@ def _night_panel(c: Canvas) -> None:
             continue  # three seconds after the first one, too close to draw
         x = x0 + e["minute"] * w / n["minutes"]
         for base, h, *_ in charts:
-            c.line([(x, base), (x, base - h)], (150, 158, 170), 2, dash=True)
+            c.line([(x, base), (x, base - h)], EDGE, 2, dash=True)
     for t in range(0, n["minutes"] + 1, 5):
         c.text_c(x0 + t * w / n["minutes"], low + 14, str(t), 14, color=QUIET)
     c.text(x0 + w, low + 28, "minutes", 14, color=QUIET, anchor="r")
@@ -431,7 +456,8 @@ def scaling() -> Canvas:
     _repack_panel(c)
     _night_panel(c)
     _capacity_panel(c)
-    legend(c, [("green", "good"), ("red", "expensive, or failing"), ("amber", "protected, but stuck"), ("blue", "mixed from the start"), ("dash", "events")])
+    _key(c, [("green", "good"), ("red", "expensive, or failing"), ("amber", "protected, but stuck"), ("blue", "mixed from the start"),
+             ("dash", "an event"), ("gray", "minute of the event"), ("purple", "larger plan")])
     return c
 
 

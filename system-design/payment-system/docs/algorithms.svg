@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1680" viewBox="0 0 1800 1680" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Payment system: keys, ledger, retries, reconciliation and webhooks">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1696" viewBox="0 0 1800 1696" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Payment system: keys, ledger, retries, reconciliation and webhooks">
 <title>Payment system: keys, ledger, retries, reconciliation and webhooks</title>
-<rect x="0" y="0" width="1800" height="1680" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1696" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Payment system: keys, ledger, retries, reconciliation and webhooks</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from payment-system/tests/regression/golden/*.json.</text>
-<rect x="20" y="135" width="870" height="425" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<rect x="20" y="135" width="870" height="437" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="163" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. One key, three POSTs: one provider call</text>
 <text x="50" y="195" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">request</text>
 <text x="560" y="195" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">answer</text>
@@ -41,7 +41,7 @@
 <text x="671" y="508.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: over the amount left</text>
 <text x="860" y="509" font-size="16" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
 <text x="50" y="553" font-size="16" fill="#4b5563" xml:space="preserve">2 provider calls, 2 charges, 1 refund in the ledger.</text>
-<rect x="910" y="135" width="870" height="425" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<rect x="910" y="135" width="870" height="437" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="928" y="163" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. One 20.00 payment, a 5.00 refund, settlement</text>
 <text x="940" y="193" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">tx-1  CAPTURE  ch_1</text>
 <text x="970" y="216" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Dr psp_receivable</text>
@@ -157,7 +157,7 @@
 <rect x="1420" y="929" width="204.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1522.1" y="948.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">UNKNOWN -&gt; SUCCEEDED</text>
 <text x="1770" y="948" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1 charge</text>
-<rect x="20" y="1070" width="870" height="530" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="20" y="1070" width="870" height="544" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="38" y="1098" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Reconciliation: ledger vs settlement report</text>
 <text x="50" y="1131" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">id</text>
 <text x="160" y="1131" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">payment</text>
@@ -213,7 +213,7 @@
 <rect x="50" y="1571" width="80.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="90.2" y="1589.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PENDING</text>
 <text x="200" y="1590" font-size="15" fill="#4b5563" xml:space="preserve">booked after the cutoff: expect it tomorrow</text>
-<rect x="910" y="1070" width="870" height="530" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="910" y="1070" width="870" height="544" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="928" y="1098" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">5. Webhook deliveries (tolerance 300 s)</text>
 <text x="940" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">valid event for UNKNOWN pay_1</text>
 <rect x="1450" y="1111" width="96.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
@@ -248,18 +248,20 @@
 <text x="940" y="1510" font-size="15" fill="#1f2937" xml:space="preserve">success for pay_2, which we recorded as FAILED</text>
 <rect x="1450" y="1491" width="107.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1503.8" y="1509.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 CONFLICT</text>
-<rect x="20" y="1616" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1646" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1629" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="182.5" y="1646" font-size="18" fill="#4b5563" xml:space="preserve">new / ok</text>
-<rect x="288.6" y="1629" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="330.6" y="1646" font-size="18" fill="#4b5563" xml:space="preserve">replay / no-op / 503</text>
-<rect x="538.2" y="1629" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="580.2" y="1646" font-size="18" fill="#4b5563" xml:space="preserve">timeout / unknown</text>
-<polyline points="779.6,1640 819.6,1640" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="831.6" y="1646" font-size="18" fill="#4b5563" xml:space="preserve">back-off</text>
-<rect x="934.6" y="1629" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="976.6" y="1646" font-size="18" fill="#4b5563" xml:space="preserve">refused / failed</text>
-<rect x="1141.7" y="1629" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1183.7" y="1646" font-size="18" fill="#4b5563" xml:space="preserve">unexpected</text>
+<rect x="20" y="1632" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1662" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1645" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1662" font-size="18" fill="#4b5563" xml:space="preserve">new / ok</text>
+<rect x="288.6" y="1645" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="330.6" y="1662" font-size="18" fill="#4b5563" xml:space="preserve">replay / no-op / 503</text>
+<rect x="538.2" y="1645" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="580.2" y="1662" font-size="18" fill="#4b5563" xml:space="preserve">timeout / unknown</text>
+<polyline points="779.6,1656 819.6,1656" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="831.6" y="1662" font-size="18" fill="#4b5563" xml:space="preserve">back-off</text>
+<rect x="934.6" y="1645" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="976.6" y="1662" font-size="18" fill="#4b5563" xml:space="preserve">refused / failed</text>
+<rect x="1141.7" y="1645" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1183.7" y="1662" font-size="18" fill="#4b5563" xml:space="preserve">unexpected</text>
+<rect x="1319.9" y="1645" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1361.9" y="1662" font-size="18" fill="#4b5563" xml:space="preserve">reconciliation</text>
 </svg>

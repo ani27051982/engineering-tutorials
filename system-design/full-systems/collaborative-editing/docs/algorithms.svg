@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1230" viewBox="0 0 1800 1230" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How it works: OT, the client state machine, the RGA CRDT, the op log">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How it works: OT, the client state machine, the RGA CRDT, the op log">
 <title>How it works: OT, the client state machine, the RGA CRDT, the op log</title>
-<rect x="0" y="0" width="1800" height="1230" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1250" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How it works: OT, the client state machine, the RGA CRDT, the op log</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers and texts read from full-systems/collaborative-editing/tests/regression/golden/.</text>
 <rect x="20" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
@@ -181,21 +181,23 @@
 <text x="930" y="1035" font-size="15" fill="#4b5563" xml:space="preserve">is never rewritten.</text>
 <text x="930" y="1064" font-size="15" fill="#4b5563" xml:space="preserve">A comment on 'good' at 12 is moved by every op: after two edits it is at 27, still on 'good', also after the</text>
 <text x="930" y="1085" font-size="15" fill="#4b5563" xml:space="preserve">document moved servers.</text>
-<rect x="20" y="1166" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1196" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1179" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="182.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">converged / ok</text>
-<rect x="346.5" y="1179" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="388.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">diverged / lost / 410</text>
-<rect x="599.5" y="1179" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="641.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">OT / snapshot</text>
-<rect x="796.2" y="1179" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="838.2" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">CRDT element</text>
-<rect x="998.1" y="1179" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1040.1" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">tombstone / compacted</text>
-<rect x="1284.9" y="1179" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1326.9" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">kept log</text>
-<polyline points="1429.4,1190 1465.4,1190" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1475.4,1190 1460.8,1196.5 1460.8,1183.5" fill="#646e7d"/>
-<text x="1487.4" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">transition</text>
+<rect x="20" y="1152" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1182" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1165" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1182" font-size="18" fill="#4b5563" xml:space="preserve">converged / ok</text>
+<rect x="346.5" y="1165" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="388.5" y="1182" font-size="18" fill="#4b5563" xml:space="preserve">diverged / lost / 410</text>
+<rect x="599.5" y="1165" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="641.5" y="1182" font-size="18" fill="#4b5563" xml:space="preserve">OT / op in flight / snapshot</text>
+<rect x="910.2" y="1165" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="952.2" y="1182" font-size="18" fill="#4b5563" xml:space="preserve">edits buffered</text>
+<rect x="1107.7" y="1165" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1149.7" y="1182" font-size="18" fill="#4b5563" xml:space="preserve">CRDT element</text>
+<rect x="1309.6" y="1165" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1351.6" y="1182" font-size="18" fill="#4b5563" xml:space="preserve">tombstone / compacted</text>
+<rect x="1596.4" y="1165" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1638.4" y="1182" font-size="18" fill="#4b5563" xml:space="preserve">kept log</text>
+<polyline points="140.5,1210 176.5,1210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1210 171.9,1216.5 171.9,1203.5" fill="#646e7d"/>
+<text x="198.5" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">transition / next element</text>
 </svg>

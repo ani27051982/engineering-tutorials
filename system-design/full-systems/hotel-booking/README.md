@@ -118,7 +118,7 @@ sequenceDiagram
   C->>A: POST /reservations (Idempotency-Key: trip-42)
   A->>I: begin(guest, key, fingerprint)
   I-->>A: new (or replay / 422 / 409 in progress)
-  A->>S: BEGIN; UPDATE ... SET reserved = reserved + n WHERE ... AND reserved + n <= total + allowance (each night); INSERT reservation 'held'; COMMIT
+  A->>S: BEGIN, UPDATE ... SET reserved = reserved + n WHERE ... AND reserved + n <= total + allowance (each night), INSERT reservation 'held', COMMIT
   S-->>E: changed rows with versions (after commit)
   A->>P: charge(key = reservation:charge) with retries + status query
   P-->>A: charged

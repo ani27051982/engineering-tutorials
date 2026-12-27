@@ -12,7 +12,7 @@ snowflake.rs.
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, wrap, zone
+from render_diagrams import INK, PAL, QUIET, Canvas, box, chip, golden, legend, wrap, zone
 
 PATTERN = "unique-id-generator"
 
@@ -23,19 +23,19 @@ def architecture() -> Canvas:
                "the HTTP layer is std::net::TcpListener.")
     clients = [box(c, 20, 230 + i * 150, 245, 330 + i * 150, "Client GET", [s], "gray")
                for i, s in enumerate(["/snowflake?count=3", "/uuid/v7", "/ticket"])]
-    zone(c, 270, 150, 1330, 800, "idserver  (cmd/idserver, server.rs + http.rs)", "purple")
+    zone(c, 270, 150, 1290, 800, "idserver  (cmd/idserver, server.rs + http.rs)", "purple")
     http = box(c, 310, 330, 560, 470, "http::Server", ["thread per connection", "IDs as JSON strings"], "blue")
     route = box(c, 610, 330, 820, 470, "IdService", ["routes, count", "1..1000"], "blue")
     gens = [("Snowflake", "snowflake.rs: time | dc | worker | seq", "amber"),
-            ("UUID v4", "uuid.rs: 122 random bits", "teal"),
             ("UUID v7", "uuid.rs: 48-bit ms + random", "teal"),
             ("ULID (monotonic)", "ulid.rs: 48-bit ms + 80 bits, base32", "teal"),
+            ("UUID v4", "uuid.rs: 122 random bits", "teal"),
             ("SegmentAllocator", "ticket.rs: cached ranges", "green")]
-    gb = [box(c, 880, 195 + i * 118, 1290, 290 + i * 118, t, [s], k, title_size=21)
-          for i, (t, s, k) in enumerate(gens)]
-    clock = box(c, 1400, 190, 1770, 300, "Clock", ["SystemClock / FakeClock (tests)"], "gray")
-    rng = box(c, 1400, 360, 1770, 470, "Rng", ["SplitMix64 seeded (tests)"], "gray")
-    tick = box(c, 1400, 560, 1770, 760, "Ticket servers", ["A: 1, 3, 5, ...  (offset 1)",
+    snow, v7, ulid, v4, seg = gb = [box(c, 880, 195 + i * 118, 1260, 290 + i * 118, t, [s], k, title_size=21)
+                                    for i, (t, s, k) in enumerate(gens)]
+    clock = box(c, 1440, 188, 1775, 298, "Clock", ["SystemClock / FakeClock (tests)"], "gray")
+    rng = box(c, 1440, 460, 1775, 570, "Rng", ["SplitMix64 seeded (tests)"], "gray")
+    tick = box(c, 1440, 615, 1775, 795, "Ticket servers", ["A: 1, 3, 5, ...  (offset 1)",
                                                            "B: 2, 4, 6, ...  (offset 2)",
                                                            "increment 2, failover"], "green")
     for b in clients:
@@ -43,17 +43,23 @@ def architecture() -> Canvas:
     c.arrow([(http.x1, 400), (route.x0, 400)])
     for b in gb:
         c.arrow([(route.x1, 400), (850, 400), (850, b.cy), (b.x0, b.cy)])
-    c.arrow([(gb[0].x1, gb[0].cy), (1345, gb[0].cy), (1345, 245), (clock.x0, 245)], dash=True)
-    c.arrow([(gb[2].x1, gb[2].cy), (1360, gb[2].cy), (1360, 415), (rng.x0, 415)], dash=True)
-    c.arrow([(gb[4].x1, gb[4].cy), (1360, gb[4].cy), (1360, 660), (tick.x0, 660)], "segment of N", at=(1345, 748))
+    # Who asks the clock and who asks for random bits: v7 and ULID need both.
+    c.arrow([(snow.x1, snow.cy), (clock.x0, snow.cy)], dash=True)
+    c.line([(v7.x1, v7.cy - 20), (1390, v7.cy - 20)], dash=True)
+    c.line([(ulid.x1, ulid.cy - 20), (1390, ulid.cy - 20), (1390, snow.cy)], dash=True)
+    c.arrow([(v7.x1, v7.cy + 20), (1340, v7.cy + 20), (1340, 520), (rng.x0, 520)], dash=True, color=PAL["teal"][0])
+    c.line([(ulid.x1, ulid.cy + 20), (1340, ulid.cy + 20)], PAL["teal"][0], dash=True)
+    c.line([(v4.x1, v4.cy), (1340, v4.cy), (1340, 520)], PAL["teal"][0], dash=True)
+    c.arrow([(seg.x1, seg.cy), (tick.x0, seg.cy)])
+    c.text_c(1365, seg.cy - 20, "segment of N", 17, color=QUIET)
     c.text(310, 560, "Each instance needs its own (datacenter, worker)", 18, bold=True)
     c.text(310, 590, "pair for Snowflake: 32 x 32 = 1,024 instances.", 18, color=QUIET)
     c.text(310, 640, "503 + Retry-After when the clock steps back", 18, color=PAL["red"][0])
     c.text(310, 670, "or no ticket server answers and the cache is empty.", 18, color=PAL["red"][0])
     c.text(310, 720, "UUIDs and ULIDs need no coordination at all.", 18, color=QUIET)
-    legend(c, [("blue", "HTTP layer"), ("amber", "Snowflake"), ("teal", "random-based IDs"),
-               ("green", "ticket servers"), ("gray", "injected"), ("red", "refusal"), ("arrow", "request"),
-               ("dash", "reads clock / random")])
+    legend(c, [("purple", "process"), ("blue", "HTTP"), ("amber", "Snowflake"), ("teal", "random-based IDs"),
+               ("green", "tickets"), ("gray", "outside"), ("arrow", "request"),
+               ("dash", "time"), ("dash-teal", "random bits")])
     return c
 
 
@@ -132,29 +138,29 @@ def algorithms() -> Canvas:
         y += 23
 
     # 3. UUID v7 and ULID --------------------------------------------------------------
-    zone(c, 910, 500, 1780, 820, "3. Time first, then randomness (uuid.json, ulid.json)", "teal")
+    zone(c, 910, 500, 1780, 826, "3. Time first, then randomness (uuid.json, ulid.json)", "teal")
     u7 = golden(PATTERN, "uuid.json")["v7"]
     ul = golden(PATTERN, "ulid.json")["sequence"]
     c.text(940, 548, "UUID v7: 48-bit Unix ms | ver 7 | random | variant | random", 17, bold=True)
     for i, u in enumerate(u7[:3]):
         s = u["uuid"]
-        yy = 580 + i * 34
+        yy = 579 + i * 32
         x = 940
         for seg, kind in [(s[:13], "blue"), (s[13:15], "amber"), (s[15:], "gray")]:
             c.text(x, yy, seg, 17, mono=True, color=PAL[kind][0] if kind != "gray" else QUIET)
             x += len(seg) * 10.4
         c.text(1400, yy, f"ms {u['timestamp_ms'] - 1767225600000:+d} from epoch", 16, color=QUIET)
-    c.text(940, 690, "ULID: 10 chars of time + 16 chars of randomness (Crockford base32)", 17, bold=True)
+    c.text(940, 684, "ULID: 10 chars of time + 16 chars of randomness (Crockford base32)", 17, bold=True)
     for i, u in enumerate(ul[:3] + ul[4:5]):
         s = u["ulid"]
-        yy = 722 + i * 24
+        yy = 714 + i * 24
         c.text(940, yy, s[:10], 16, mono=True, color=PAL["blue"][0])
         c.text(940 + 10 * 9.8, yy, s[10:], 16, mono=True, color=QUIET)
         c.text(1230, yy, u["note"].split(":")[0], 15, color=QUIET)
 
     # 4. Ticket servers ----------------------------------------------------------------
     t = golden(PATTERN, "tickets.json")
-    zone(c, 910, 840, 1780, 1150, "4. Ticket servers: round trips for 10,000 IDs (tickets.json)", "green")
+    zone(c, 910, 846, 1780, 1150, "4. Ticket servers: round trips for 10,000 IDs (tickets.json)", "green")
     rows = t["round_trips_by_segment_size"]
     mx = max(r["round_trips"] for r in rows)
     for i, r in enumerate(rows):
@@ -163,8 +169,7 @@ def algorithms() -> Canvas:
         w = 560 * r["round_trips"] / mx
         stroke, fill = PAL["green"]
         c.rect(1120, yy, 1120 + max(w, 4), yy + 30, 6, fill, stroke, 2)
-        c.text(1130 + max(w, 4), yy + 4, f"{r['round_trips']:,}", 17, color=QUIET,
-               anchor="l" if w < 480 else "r", bg=WHITE if w >= 480 else None)
+        c.text(1130 + max(w, 4), yy + 4, f"{r['round_trips']:,}", 17, color=QUIET)
     c.text(940, 1100, "One extra round trip each: the next segment is prefetched before it is needed.", 16,
            color=QUIET)
 
@@ -184,7 +189,8 @@ def algorithms() -> Canvas:
     c.text(40, 1106, f"ID per call (segment {out['segment_size']}); both servers down from call {down}, B back at "
                      f"call {back}: {cached} served from memory, {failed} refused", 15, color=QUIET)
     legend(c, [("blue", "timestamp"), ("purple", "datacenter"), ("teal", "worker"), ("amber", "sequence / version"),
-               ("green", "issued / ticket round trips"), ("red", "refused / waiting")])
+               ("green", "issued / ticket round trips"), ("red", "refused / waiting"), ("gray", "sign bit"),
+               ("arrow", "then")])
     return c
 
 

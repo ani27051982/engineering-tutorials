@@ -262,7 +262,7 @@ def _schema_panel(c: Canvas) -> None:
     s = _g("schema_evolution")
     zone(c, 1210, 130, 1780, 640, "3. Schema evolution (schema_evolution.json)", "purple")
     y = 172
-    for col, x in (("BACKWARD", 1590), ("FORWARD", 1660), ("FULL_T", 1726)):
+    for col, x in (("BACKWARD", 1550), ("FORWARD", 1624), ("FULL_TRANSITIVE", 1716)):
         c.text(x, y, col, 11, bold=True, anchor="m")
     y += 24
     for r in s["compatibility"]:
@@ -271,9 +271,9 @@ def _schema_panel(c: Canvas) -> None:
         if len(wrap(label, 12, 360)) > 1:
             label = wrap(label, 12, 350)[0] + " ..."
         c.text(1230, y + 2, label, 12)
-        for key, x in (("BACKWARD", 1590), ("FORWARD", 1660), ("FULL_TRANSITIVE", 1726)):
+        for key, x in (("BACKWARD", 1550), ("FORWARD", 1624), ("FULL_TRANSITIVE", 1716)):
             ok = r[key]
-            chip(c, x - 18, y, "ok" if ok else "no", "green" if ok else "red", size=11, h=20, pad=5)
+            chip(c, x - 12, y, "ok" if ok else "no", "green" if ok else "red", size=11, h=20, pad=5)
         y += 28
     y += 8
     c.text(1230, y, "Registering in order:", 14, bold=True)
@@ -329,7 +329,7 @@ def _arrival_panel(c: Canvas) -> None:
     y = 700
     c.text(640, y, "One order's events arriving across topics:", 14, bold=True)
     y += 26
-    for x, h in ((640, "arrives"), (840, "check"), (935, "view"), (1060, "last write wins")):
+    for x, h in ((640, "arrives"), (840, "check"), (935, "view"), (1045, "last write wins")):
         c.text(x, y, h, 12, bold=True, color=QUIET)
     y += 22
     for r in o["crossTopic"]:
@@ -338,7 +338,7 @@ def _arrival_panel(c: Canvas) -> None:
         chip(c, 840, y, r["versionCheck"], kind, size=12, h=24, pad=6)
         bad = r["naiveStatus"] != r["viewStatus"]
         c.text(935, y + 4, f"{r['viewStatus']}", 12, color=QUIET)
-        c.text(1060, y + 4, r["naiveStatus"], 12, color=PAL["red"][0] if bad else QUIET)
+        c.text(1045, y + 4, r["naiveStatus"], 12, color=PAL["red"][0] if bad else QUIET)
         y += 30
     y += 6
     idem = o["idempotency"]["analyticsValue"]
@@ -394,8 +394,9 @@ def algorithms() -> Canvas:
     _partition_panel(c)
     _arrival_panel(c)
     _ryow_panel(c)
-    legend(c, [("green", "good outcome, read model"), ("amber", "order, parked, waited"), ("teal", "reaction"),
-               ("red", "error, anomaly, rejected"), ("purple", "orchestration, schema"), ("blue", "write model")])
+    legend(c, [("green", "good, read model"), ("amber", "order, parked, waited"), ("teal", "reaction"),
+               ("red", "error, anomaly, rejected"), ("purple", "orchestration, schema"), ("blue", "write model"),
+               ("gray", "duplicate, field count")])
     return c
 
 

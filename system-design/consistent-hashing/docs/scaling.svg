@@ -87,20 +87,20 @@
 <text x="470" y="863" font-size="16" fill="#4b5563" xml:space="preserve">p99 249 ms, 1.00 work per request</text>
 <rect x="40" y="876" width="440" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="488" y="896.5" font-size="16" fill="#4b5563" xml:space="preserve">1.84x</text>
-<text x="40" y="950" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">bounded load 1.25</text>
-<text x="470" y="949" font-size="16" fill="#4b5563" xml:space="preserve">p99 14 ms, 1.00 work per request</text>
-<rect x="40" y="962" width="135" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="183" y="982.5" font-size="16" fill="#4b5563" xml:space="preserve">1.23x</text>
-<text x="40" y="1036" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">key salting (8 copies)</text>
-<text x="470" y="1035" font-size="16" fill="#4b5563" xml:space="preserve">p99 14 ms, 1.12 work per request</text>
-<rect x="40" y="1048" width="135" height="30" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="183" y="1068.5" font-size="16" fill="#4b5563" xml:space="preserve">1.23x</text>
-<text x="40" y="1122" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">read replicas (3)</text>
-<text x="470" y="1121" font-size="16" fill="#4b5563" xml:space="preserve">p99 11 ms, 1.10 work per request</text>
-<rect x="40" y="1134" width="160" height="30" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="208" y="1154.5" font-size="16" fill="#4b5563" xml:space="preserve">1.28x</text>
-<text x="40" y="1207" font-size="16" fill="#4b5563" xml:space="preserve">Bounded load needs no change to the data but sends 46,632 requests to a second node (9,190 cache</text>
-<text x="40" y="1231" font-size="16" fill="#4b5563" xml:space="preserve">misses).</text>
+<text x="40" y="947" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">bounded load 1.25</text>
+<text x="470" y="946" font-size="16" fill="#4b5563" xml:space="preserve">p99 14 ms, 1.00 work per request</text>
+<rect x="40" y="959" width="135" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="183" y="979.5" font-size="16" fill="#4b5563" xml:space="preserve">1.23x</text>
+<text x="40" y="1030" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">key salting (8 copies)</text>
+<text x="470" y="1029" font-size="16" fill="#4b5563" xml:space="preserve">p99 14 ms, 1.12 work per request</text>
+<rect x="40" y="1042" width="135" height="30" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="183" y="1062.5" font-size="16" fill="#4b5563" xml:space="preserve">1.23x</text>
+<text x="40" y="1113" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">read replicas (3)</text>
+<text x="470" y="1112" font-size="16" fill="#4b5563" xml:space="preserve">p99 11 ms, 1.10 work per request</text>
+<rect x="40" y="1125" width="160" height="30" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="208" y="1145.5" font-size="16" fill="#4b5563" xml:space="preserve">1.28x</text>
+<text x="40" y="1191" font-size="16" fill="#4b5563" xml:space="preserve">Bounded load needs no change to the data but sends 46,632 requests to a second node (9,190 cache</text>
+<text x="40" y="1215" font-size="16" fill="#4b5563" xml:space="preserve">misses).</text>
 <rect x="910" y="700" width="870" height="536" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="728" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Membership changes and failure domains</text>
 <text x="930" y="752" font-size="17" fill="#4b5563" xml:space="preserve">2,000 keys on 4 nodes, 2 copies each unless noted (membership_live.json); zones: 9 nodes in 3</text>

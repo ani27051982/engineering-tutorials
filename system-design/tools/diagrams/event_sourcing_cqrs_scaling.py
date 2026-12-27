@@ -35,8 +35,8 @@ def lines(c, x, y, texts, size=16, step=26, color=QUIET, width=800):
 
 def routing(c, part):
     zone(c, 20, 130, 890, 660, "1. Routing by account id, one global order", "blue")
-    c.text(50, 172, "account id, FNV-1a hash, one of 256 slots, then the slot table: 4 partitions", 16,
-           color=QUIET)
+    route = box(c, 50, 172, 866, 212, "account id, FNV-1a hash, one of 256 slots, then the slot table: 4 partitions", [], "blue",
+                title_size=16)
     by_partition = {p: [] for p in range(4)}
     for account, r in part["routing4"].items():
         by_partition[r["partition"]].append(f"{account} (slot {r['slot']})")
@@ -44,19 +44,19 @@ def routing(c, part):
     for p in range(4):
         x0 = 50 + p * 207
         rows = by_partition[p] or ["no example account"]
-        boxes.append(box(c, x0, 206, x0 + 195, 336, f"partition {p}", rows, "blue" if by_partition[p] else "gray",
+        boxes.append(box(c, x0, 246, x0 + 195, 372, f"partition {p}", rows, "blue" if by_partition[p] else "gray",
                          title_size=18, line_size=15))
-    seq = chip(c, 210, 384, "global sequencer: positions 1, 2, 3, ... and a publish watermark", "purple", size=16,
-               bold=True)
+    seq = box(c, 50, 406, 866, 446, "global sequencer: positions 1, 2, 3, ... and a publish watermark", [], "purple",
+              title_size=16)
     for b in boxes:
-        target = min(max(b.cx, seq.x0 + 24), seq.x1 - 24)
-        c.arrow([(b.cx, b.y1), (b.cx, b.y1 + 22), (target, seq.y0 - 14), (target, seq.y0)])
+        c.arrow([(b.cx, route.y1), (b.cx, b.y0)])
+        c.arrow([(b.cx, b.y1), (b.cx, seq.y0)])
     steps = []
     for i, s in enumerate(part["watermark"], 1):
         naive = "naive" in s or "ignoring" in s
         steps.append((f"{i}. {s}", PAL["red"][0] if naive else PAL["green"][0] if "publishes:" in s else QUIET,
                       naive))
-    lines(c, 50, 446, steps, width=810)
+    lines(c, 50, 474, steps, width=810)
 
 
 def rebalance(c, part):
@@ -90,14 +90,14 @@ def saga(c, sg):
     d = chip(c, b.x1 + 46, 722, "COMPLETED", "green", size=16, bold=True)
     c.arrow([(a.x1, a.cy), (b.x0, b.cy)])
     c.arrow([(b.x1, b.cy), (d.x0, d.cy)])
-    r = chip(c, b.x0, 786, "rejected, or failed 3 times: refund source", "amber", size=16)
-    e = chip(c, r.x1 + 46, 786, "COMPENSATED", "amber", size=16, bold=True)
+    r = chip(c, b.x0, 800, "rejected, or failed 3 times: refund source", "amber", size=16)
+    e = chip(c, r.x1 + 46, 800, "COMPENSATED", "amber", size=16, bold=True)
     c.arrow([(b.cx, b.y1), (b.cx, r.y0)], dash=True)
     c.arrow([(r.x1, r.cy), (e.x0, e.cy)])
     debits = {e["transferId"]: e for e in sg["transferEvents"] if e["type"] == "TransferDebited"}
     kinds = {"COMPLETED": "green", "COMPENSATED": "amber", "FAILED": "red"}
     for i, (tid, status) in enumerate(sg["statuses"].items()):
-        y = 850 + i * 36
+        y = 860 + i * 36
         word = status.split(" ")[0]
         what = (f"{debits[tid]['amountCents']:,} cents {debits[tid]['stream']} to {debits[tid]['toAccountId']}"
                 if tid in debits else "debit refused, nothing to undo")
@@ -106,7 +106,7 @@ def saga(c, sg):
         chip(c, 470, y, status, kinds[word], size=15, h=30, pad=10)
     bal = sg["balances"]
     conserved = "money conserved" if sg["moneyConserved"] else "MONEY NOT CONSERVED"
-    lines(c, 50, 1040, [(f"Final {', '.join(f'{k} {v:,}' for k, v in sorted(bal.items()))} ({conserved}); "
+    lines(c, 50, 1050, [(f"Final {', '.join(f'{k} {v:,}' for k, v in sorted(bal.items()))} ({conserved}); "
                          f"full redelivery wrote {sg['eventsWrittenByFullRedelivery']} events.",
                          PAL["green"][0] if sg["moneyConserved"] else PAL["red"][0], True)], width=820)
 
@@ -201,7 +201,7 @@ def scaling() -> Canvas:
     cons = golden(PATTERN, "consistency.json")
     sg = golden(PATTERN, "saga.json")
     load = golden(PATTERN, "load_test.json")
-    c = Canvas(1640, "Event sourcing + CQRS at scale: partitions, subscriptions, sagas and load",
+    c = Canvas(1658, "Event sourcing + CQRS at scale: partitions, subscriptions, sagas and load",
                "event-sourcing-cqrs/ (Java 21). Routes, positions, balances and numbers are read from "
                "tests/regression/golden/.")
     routing(c, part)
@@ -210,7 +210,9 @@ def scaling() -> Canvas:
     read_side(c, subs, cons)
     load_test(c, load)
     legend(c, [("green", "kept or correct"), ("amber", "compensated, or appended during a rebuild"),
-               ("red", "lost, wrong or over budget"), ("purple", "global order"), ("gray", "unused")])
+               ("red", "lost, wrong or over budget"), ("purple", "global order"), ("gray", "unused"),
+               ("blue", "routing, partition, saga step"), ("teal", "events replayed by the rebuild"),
+               ("arrow", "next step"), ("dash", "credit failed")])
     return c
 
 

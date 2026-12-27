@@ -160,4 +160,8 @@
 <text x="827.9" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">plan</text>
 <rect x="896.8" y="1349" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="938.8" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">growth</text>
+<polyline points="1031.4,1360 1067.4,1360" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1089.4" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">no crash</text>
+<polyline points="1196.7,1360 1232.7,1360" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1254.7" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">the crash</text>
 </svg>

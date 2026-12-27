@@ -148,7 +148,7 @@ sequenceDiagram
     R->>A: write, epoch 1
     A-->>R: paused, nothing was done
     Note over R: waits 10 ms, tries again
-    V->>B: the rest of the log; are both copies the same?
+    V->>B: the rest of the log, then: are both copies the same?
     V->>M: switch: the map says new server, epoch 2
     V->>B: open at epoch 2
     V->>A: forget the rows, keep the address

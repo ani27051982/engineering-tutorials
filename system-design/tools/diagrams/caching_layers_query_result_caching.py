@@ -60,74 +60,84 @@ def architecture() -> Canvas:
     lt = _g("load_test")
     res, w = _results(), lt["workload"]
     burst = _g("write_burst")["burst"]
-    c = Canvas(1240, "Query-result cache: which cached lists does this write change?",
+    c = Canvas(1310, "Query-result cache: which cached lists does this write change?",
                "caching-layers/query-result-caching/ (Node.js 22, standard library). Every arrow is code in this folder.")
     zone(c, 20, 130, 290, 930, "Clients", "gray")
     zone(c, 320, 130, 1290, 930, "Service", "blue")
     zone(c, 1320, 130, 1780, 930, "Database (simulated latency)", "amber")
 
     readers = box(c, 40, 235, 270, 385, "Readers", ["GET /products", "GET /products/count"], "gray",
-                  title_size=20, line_size=15)
-    writers = box(c, 40, 430, 270, 580, "Writers", ["POST, PATCH, DELETE", "/products"], "gray",
-                  title_size=20, line_size=15)
-    api = box(c, 350, 235, 570, 580, "HTTP API", ["one key per query:", "defaults filled in,", "parameters checked", "",
-                                                  "X-Cache, X-Lsn,", "X-Stale-Ms;", "X-Min-Lsn to read", "your own write"],
-              "blue", title_size=20, line_size=15)
-    ops = box(c, 350, 680, 570, 890, "Operations", ["/metrics, JSON logs", "/_cache/explain:", "what an entry needs",
-                                                    "/_cache/verify:", "the oracle"], "gray", title_size=20, line_size=15)
+                  title_size=20, line_size=16)
+    writers = box(c, 40, 455, 270, 610, "Writers", ["POST, PATCH, DELETE", "/products"], "gray",
+                  title_size=20, line_size=16)
+    ops = box(c, 40, 680, 270, 890, "Operators", ["GET /metrics", "GET /_cache/explain:", "what an entry needs",
+                                                  "GET /_cache/verify:", "the oracle"], "gray", title_size=20,
+              line_size=16)
+    api = box(c, 350, 235, 570, 890, "HTTP API", ["one key per query:", "defaults filled in,", "parameters checked", "",
+                                                  "X-Cache, X-Lsn,", "X-Stale-Ms;", "X-Min-Lsn to read", "your own write",
+                                                  "", "metrics, JSON logs"],
+              "blue", title_size=20, line_size=16)
     look = box(c, 650, 235, 930, 385, "Lookup", ["fresh: answer", f"stale up to {burst['maxStaleMs']} ms: answer,",
-                                                 "rebuild behind", "else: load"], "blue", title_size=20, line_size=15)
+                                                 "rebuild behind", "else: load"], "blue", title_size=20, line_size=16)
     load = box(c, 1000, 235, 1260, 385, "Loader", ["one load per key,", f"at most {burst['maxLoads']} at once"], "blue",
-               title_size=20, line_size=15)
+               title_size=20, line_size=16)
     entries = box(c, 650, 455, 930, 610, "Cached results", ["the answer and its LSN,", "what it depends on,",
                                                               "stale since when;", "LRU and TTL"], "teal",
-                  title_size=20, line_size=15)
+                  title_size=20, line_size=16)
     store = box(c, 1000, 455, 1260, 610, "Store check", ["did a change overtake", "this answer on its way?",
-                                                         "then it is not fresh"], "purple", title_size=20, line_size=15)
+                                                         "then it is not fresh"], "purple", title_size=20, line_size=16)
     index = box(c, 650, 680, 930, 890, "Range index", ["one per category:", "which cached queries",
                                                        "contain this price?", "then compare with", "the page boundary"],
-                "teal", title_size=20, line_size=15)
+                "teal", title_size=20, line_size=16)
     engine = box(c, 1000, 680, 1260, 890, "Invalidation engine", ["old and new image", "of every changed row,",
                                                                   "in LSN order;", "a gap clears the cache"], "purple",
-                 title_size=19, line_size=15)
+                 title_size=19, line_size=16)
     table = box(c, 1350, 235, 1750, 480, "products", ["indexes per category:", "(price, id) and (rating, id)",
                                                       "filter, order, limit, count", "each commit gets the next LSN",
                                                       f"{burst['dbSlots']} read connections"], "amber",
-                title_size=22, line_size=16)
+                title_size=22, line_size=17)
     feed = box(c, 1350, 680, 1750, 890, "Change feed", ["every commit with the row", "before and after,",
                                                         f"in order, {burst['feedDelayMs']} ms later"], "amber",
-               title_size=22, line_size=16)
+               title_size=22, line_size=17)
 
-    c.arrow([(readers.x1, readers.cy), (api.x0, readers.cy)])
-    c.arrow([(writers.x1, writers.cy), (api.x0, writers.cy)])
-    c.arrow([(api.x1, look.cy), (look.x0, look.cy)], "read", at=((api.x1 + look.x0) / 2 - 4, look.cy - 20), label_size=15)
+    for b in (readers, writers, ops):
+        c.arrow([(b.x1, b.cy), (api.x0, b.cy)])
+    c.arrow([(api.x1, look.cy), (look.x0, look.cy)])
+    c.text_c((api.x1 + look.x0) / 2 - 4, look.cy - 18, "read", 17, color=QUIET)
     c.arrow([(api.cx, api.y0), (api.cx, 200), (table.cx, 200), (table.cx, table.y0)],
-            "writes go straight to the table", at=(955, 200), label_size=15)
-    c.arrow([(api.cx, api.y1), (ops.cx, ops.y0)])
-    c.arrow([(look.x1, look.cy), (load.x0, load.cy)], "miss", at=((look.x1 + load.x0) / 2 - 4, load.cy - 20), label_size=15)
+            "writes go straight to the table", at=(955, 200), label_size=17)
+    c.arrow([(look.x1, look.cy), (load.x0, load.cy)])
+    c.text_c((look.x1 + load.x0) / 2 - 4, load.cy - 18, "miss", 17, color=QUIET)
     c.arrow([(look.cx, look.y1), (entries.cx, entries.y0)], both=True)
     c.arrow([(load.x1, load.cy), (table.x0, load.cy)], both=True)
-    c.arrow([(load.cx, load.y1), (store.cx, store.y0)], "answer", label_size=15)
-    c.arrow([(store.x0, store.cy), (entries.x1, entries.cy)], "keep", at=((store.x0 + entries.x1) / 2 + 4, store.cy - 20), label_size=15)
-    c.arrow([(table.cx, table.y1), (feed.cx, feed.y0)], "commits", label_size=15)
+    c.arrow([(load.cx, load.y1), (store.cx, store.y0)])
+    c.text(load.cx + 14, 409, "answer", 17, color=QUIET)
+    c.arrow([(store.x0, store.cy), (entries.x1, entries.cy)])
+    c.text_c((store.x0 + entries.x1) / 2 + 4, store.cy - 18, "keep", 17, color=QUIET)
+    c.arrow([(table.cx, table.y1), (feed.cx, feed.y0)], "commits", label_size=17)
     c.arrow([(feed.x0, feed.cy), (engine.x1, engine.cy)])
-    c.arrow([(engine.x0, engine.cy), (index.x1, index.cy)], "row", at=((engine.x0 + index.x1) / 2 + 4, engine.cy - 20), label_size=15)
-    c.arrow([(index.cx, index.y0), (entries.cx, entries.y1)], "drop, mark stale or repair", label_size=15)
-    c.arrow([(engine.cx, engine.y0), (store.cx, store.y1)], "recent changes", label_size=15)
+    c.arrow([(engine.x0, engine.cy), (index.x1, index.cy)])
+    c.text_c((engine.x0 + index.x1) / 2 + 4, engine.cy - 18, "row", 17, color=QUIET)
+    c.arrow([(index.cx, index.y0), (entries.cx, entries.y1)])
+    c.text(index.cx + 14, 634, "drop, mark stale or repair", 17, color=QUIET)
+    c.arrow([(engine.cx, engine.y0), (store.cx, store.y1)])
+    c.text(engine.cx + 14, 634, "recent changes", 17, color=QUIET)
 
-    zone(c, 20, 950, 1780, 1150,
+    zone(c, 20, 1010, 1780, 1190,
          f"Measured with the same {res['no cache']['reads']:,} reads and {res['no cache']['writes']:,} writes in "
          f"{w['durationMs'] // 1000} s (load_test.json)", "green")
-    rows = [("TTL only, 10 s", "red"), ("row tags", "red"), ("group versions", "amber"), ("range tags, index", "green"),
-            ("in place, headroom 5", "green")]
-    for i, (name, kind) in enumerate(rows):
+    c.arrow([(engine.cx, engine.y1), (engine.cx, 1010)], color=PAL["green"][0], dash=True)
+    c.text(engine.cx + 14, 959, "one run per rule for what a write makes wrong (strategies.js)", 17, color=QUIET)
+    rows = ("TTL only, 10 s", "row tags", "group versions", "range tags, index", "in place, headroom 5")
+    for i, name in enumerate(rows):
         r, x = res[name], 45 + i * 345
-        chip(c, x, 992, name, kind, size=16, h=32, bold=True)
-        c.text(x, 1036, f"hit ratio {r['hitPct']:g}%", 16)
-        c.text(x, 1062, f"wrong answers {r['wrongAnswers']:,}", 16, bold=r["wrongAnswers"] > 0)
-        c.text(x, 1088, f"database queries {r['dbQueries']:,}", 16)
+        chip(c, x, 1050, name, "red" if r["wrongAnswers"] else "green", size=16, h=32, bold=True)
+        c.text(x, 1092, f"hit ratio {r['hitPct']:g}%", 16)
+        c.text(x, 1118, f"wrong answers {r['wrongAnswers']:,}", 16, bold=r["wrongAnswers"] > 0)
+        c.text(x, 1144, f"database queries {r['dbQueries']:,}", 16)
     legend(c, [("blue", "read path"), ("teal", "what the cache keeps"), ("purple", "keeps it right"), ("amber", "database side"),
-               ("gray", "clients, operations"), ("arrow", "data flow")])
+               ("gray", "clients"), ("green", "measured, no wrong answer"), ("red", "measured, wrong answers"),
+               ("arrow", "data flow"), ("dash-green", "measured result")])
     return c
 
 

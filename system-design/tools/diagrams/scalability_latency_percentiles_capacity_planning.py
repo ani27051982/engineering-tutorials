@@ -392,10 +392,10 @@ def _plan(c, cp):
              (f"x {f['regions']} regions", f"{p['instances_total']} total")]
     x = 40
     for i, (top, val) in enumerate(steps):
-        b = box(c, x, 970, x + 172, 1060, val, [top], "green", title_size=17, line_size=13)
+        b = box(c, x, 970, x + 158, 1060, val, [top], "green", title_size=17, line_size=13)
         if i:
-            c.arrow([(x - 18, 1015), (x, 1015)])
-        x = b.x1 + 22
+            c.arrow([(x - 34, 1015), (x, 1015)])
+        x = b.x1 + 34
     pi = p["per_instance"]
     _lines(c, 40, 1080, [
         (f"Per instance: {f['workers_per_instance']} workers x {f['mean_service_ms']:.0f} ms = "
@@ -422,7 +422,7 @@ def _shards_alerts(c, agg, cp):
             c.rect(x + j * 26, base - hgt, x + j * 26 + 22, base, 3, PAL[kind][1], PAL[kind][0], 1.3)
         c.text_c(x + 24, base + 12, str(i), 12, color=QUIET)
     c.line([(1225, base - 70), (1760, base - 70)], LIGHT, 1.5, dash=True)
-    c.text(1762, base - 80, "70%", 11, color=QUIET, anchor="r")
+    c.text(1762, base - 87, "70%", 11, color=QUIET, anchor="r")
     alerting = cp["alerting"]
     pol = {p["policy"]: p for p in alerting["policies"]}
     mw = pol["multi-window, multi-burn-rate"]
@@ -450,7 +450,7 @@ def scaling() -> Canvas:
     _plan(c, cp)
     _shards_alerts(c, _g("aggregation"), cp)
     legend(c, [("green", "meets the SLO or fixed"), ("amber", "measured or simulated"), ("red", "wrong or overloaded"),
-               ("purple", "model"), ("teal", "load test")])
+               ("purple", "model"), ("teal", "load test"), ("arrow", "next step of the plan")])
     return c
 
 

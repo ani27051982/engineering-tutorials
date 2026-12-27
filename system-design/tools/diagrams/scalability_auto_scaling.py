@@ -17,7 +17,7 @@ Every number drawn is read from scalability/auto-scaling/tests/regression/golden
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, wrap, zone
+from render_diagrams import INK, PAL, QUIET, Canvas, box, chip, golden, legend, wrap, zone
 
 PATTERN = "scalability/auto-scaling"
 
@@ -58,92 +58,99 @@ def _step_line(c, pts, color, sw=3.0):
 def architecture() -> Canvas:
     sim = golden(PATTERN, "load_simulation.json")
     s = sim["setup"]
-    c = Canvas(1240, "Auto-scaling: a control loop around a fleet",
+    c = Canvas(1430, "Auto-scaling: a control loop around a fleet",
                "scalability/auto-scaling/ (Python 3.12, standard library). Delays and limits of the load test "
                "(load_simulation.json); make run serves the same loop on port 18134.")
 
-    zone(c, 20, 130, 1780, 520, "Request path: every request waits in one queue for a free slot on a ready instance",
-         "blue")
-    cl = box(c, 40, 200, 250, 360, "Clients", ["steady, daily,", "flash crowd,", "slow ramp"], "gray",
-             title_size=20, line_size=15)
-    lb = box(c, 330, 190, 690, 370, "Load balancer queue", ["FIFO, least outstanding", f"queue limit {s['queue_limit']:,}"
-                                                             " -> shed", f"deadline {s['deadline_s']:g} s -> timed out",
-                                                             "only READY instances"], "blue", title_size=20,
-             line_size=15)
-    c.arrow([(cl.x1, 280), (lb.x0, 280)], "POST /work", at=(290, 250), label_size=14)
-    fx0, fx1 = 780, 1330
-    c.rect(fx0, 170, fx1, 470, 16, PAL["green"][1], PAL["green"][0], 2.5)
-    c.text(fx0 + 18, 182, "Fleet (instances by state)", 19, bold=True, color=PAL["green"][0])
-    states = [("ready", "green", "serving, all slots"), ("ready", "green", "serving, all slots"),
-              ("ready, warming", "teal", "slow start, cold cache"), ("booting", "amber", "billed, not serving"),
-              ("draining", "purple", "finishing work, no new")]
-    for i, (st, kind, note) in enumerate(states):
-        y = 224 + i * 46
-        b = chip(c, fx0 + 24, y, f"i-{i + 1:04d}  {st}", kind, size=15, h=34, pad=10)
-        c.text(b.x1 + 14, y + 8, note, 14, color=QUIET)
-    c.arrow([(lb.x1, 280), (fx0, 280)], "dispatch", at=(735, 250), label_size=14)
-    db = box(c, 1420, 200, 1760, 360, "Database", ["cache misses from", "cold instances", "(a herd: example 7)"],
-             "gray", title_size=20, line_size=15)
-    c.arrow([(fx1, 280), (db.x0, 280)], "IO", at=(1375, 250), label_size=14)
-    _lines(c, 40, 392, [
-        ("Above max, demand queues and then is dropped:", PAL["red"][0], True),
-        "shed when the queue is full (fast 503), timed out after the deadline (slow 503), lost when scale-in "
-        "kills an instance with requests in flight (draining prevents it).",
-    ], size=14, step=20, width=700)
-
-    zone(c, 20, 540, 1780, 900, f"Control loop: scrape every {s['scrape_s']:g} s, decide every {s['interval_s']:g} s "
+    zone(c, 20, 130, 1780, 565, f"Control loop: scrape every {s['scrape_s']:g} s, decide every {s['interval_s']:g} s "
                                 "on a window, write desired with compare-and-set", "purple")
-    mp = box(c, 40, 600, 380, 820, "Metrics pipeline", [f"scrape every {s['scrape_s']:g} s", f"window {s['window_s']:g}"
+    mp = box(c, 40, 180, 370, 420, "Metrics pipeline", [f"scrape every {s['scrape_s']:g} s", f"window {s['window_s']:g}"
                                                          " s, lag", "CPU, in flight, backlog,", "req/s, p95 latency",
-                                                         "can go down (outage)"], "teal", title_size=20,
-             line_size=15)
-    ctl = box(c, 470, 590, 930, 830, "Controller", ["1. read the window; stale > 90 s: freeze",
+                                                         "can go down (outage)"], "purple", title_size=20,
+             line_size=16)
+    ctl = box(c, 460, 180, 920, 420, "Controller", ["1. read the window; stale > 90 s: freeze",
                                                     "2. policy recommends a size", "3. stabilise: up and down windows",
                                                     "4. rate limit: max(4, 100%) a step", f"5. clamp to [min {s['min']},"
                                                     f" max {s['max']}]", "6. write desired if generation unchanged"],
-              "purple", title_size=20, line_size=15)
-    c.text(470, 846, "policies: threshold, step, target tracking, predictive, scheduled", 14, color=QUIET)
-    des = box(c, 1010, 620, 1250, 800, "desired", ["with a generation", "(compare-and-set:", "a stale writer gets",
-                                                   "a conflict)"], "amber", title_size=20, line_size=15)
-    rec = box(c, 1330, 600, 1760, 820, "Reconciler", ["launch until active = desired", "scale-in victims: not ready first,",
+              "purple", title_size=20, line_size=16)
+    c.text_c(ctl.cx, 442, "policies: threshold, step, target tracking,", 16, color=QUIET)
+    c.text_c(ctl.cx, 466, "predictive, scheduled", 16, color=QUIET)
+    des = box(c, 1010, 200, 1250, 400, "desired", ["with a generation", "(compare-and-set:", "a stale writer gets",
+                                                   "a conflict)"], "purple", title_size=20, line_size=16)
+    rec = box(c, 1340, 180, 1760, 420, "Reconciler", ["launch until active = desired", "scale-in victims: not ready first,",
                                                       "then least busy, newest first", "drain, then terminate",
-                                                      "breaker: 3 failed launches -> pause"], "green", title_size=20,
-              line_size=15)
-    c.arrow([(1180, 470), (1180, 588), (210, 588), (210, mp.y0)], "samples", at=(1180, 505),
-            label_size=14)
-    c.arrow([(mp.x1, 710), (ctl.x0, 710)])
-    c.arrow([(ctl.x1, 710), (des.x0, 710)])
-    c.arrow([(des.x1, 710), (rec.x0, 710)])
-    c.arrow([(1450, rec.y0), (1450, 500), (1250, 500), (1250, 470)], "launch / drain", at=(1450, 545),
-            label_size=14)
-    c.arrow([(des.cx, des.y1 + 40), (des.cx, des.y1)], dash=True)
-    c.text(des.cx + 14, des.y1 + 22, "operator, schedule (PUT /config)", 14, color=QUIET, bg=WHITE)
+                                                      "breaker: 3 failed launches -> pause"], "purple", title_size=20,
+              line_size=16)
+    op = box(c, 980, 455, 1280, 545, "Operator, schedule", ["PUT /config: min and max"], "gray", title_size=20,
+             line_size=16)
+    c.arrow([(mp.x1, 300), (ctl.x0, 300)])
+    c.arrow([(ctl.x1, 300), (des.x0, 300)])
+    c.arrow([(des.x1, 300), (rec.x0, 300)])
+    c.arrow([(op.cx, op.y0), (op.cx, des.y1)], dash=True)
 
-    zone(c, 20, 920, 1780, 1160, "One instance's life: billed from launch, useful from ready (load-test settings)",
-         "amber")
+    zone(c, 20, 655, 1780, 1065, "Request path: every request waits in one queue for a free slot on a ready instance",
+         "blue")
+    cl = box(c, 40, 735, 240, 895, "Clients", ["steady, daily,", "flash crowd,", "slow ramp"], "gray",
+             title_size=20, line_size=16)
+    lb = box(c, 360, 725, 690, 905, "Load balancer queue", ["FIFO, least outstanding", f"queue limit {s['queue_limit']:,}"
+                                                             " -> shed", f"deadline {s['deadline_s']:g} s -> timed out",
+                                                             "only READY instances"], "blue", title_size=20,
+             line_size=16)
+    c.arrow([(cl.x1, 815), (lb.x0, 815)])
+    c.text_c(298, 793, "POST /work", 16, color=QUIET)
+    fx0, fx1, fy0, fy1 = 800, 1370, 705, 1045
+    c.rect(fx0, fy0, fx1, fy1, 16, PAL["green"][1], PAL["green"][0], 2.5)
+    c.text(fx0 + 18, fy0 + 14, "Fleet (instances by state)", 19, bold=True, color=PAL["green"][0])
+    states = [("ready", "green", "serving, all slots"), ("ready", "green", "serving, all slots"),
+              ("ready, warming", "teal", "slow start, cold cache"), ("booting", "amber", "billed, not serving"),
+              ("draining", "red", "finishing work, no new")]
+    for i, (st, kind, note) in enumerate(states):
+        y = fy0 + 58 + i * 54
+        b = chip(c, fx0 + 24, y, f"i-{i + 1:04d}  {st}", kind, size=16, h=38, pad=12)
+        c.text(b.x1 + 16, y + 10, note, 16, color=QUIET)
+    c.arrow([(lb.x1, 815), (fx0, 815)])
+    c.text_c(743, 793, "dispatch", 16, color=QUIET)
+    db = box(c, 1480, 735, 1760, 895, "Database", ["cache misses from", "cold instances", "(a herd: example 7)"],
+             "gray", title_size=20, line_size=16)
+    c.arrow([(fx1, 815), (db.x0, 815)])
+    c.text_c(1423, 793, "IO", 16, color=QUIET)
+    _lines(c, 40, 930, [
+        ("Above max, demand queues and then is dropped:", PAL["red"][0], True),
+        "shed when the queue is full (fast 503), timed out after the deadline (slow 503), lost when scale-in "
+        "kills an instance with requests in flight (draining prevents it).",
+    ], size=16, step=24, width=720)
+
+    # The loop closes in the gap between the two layers.
+    c.arrow([(1000, fy0), (1000, 610), (205, 610), (205, mp.y1)], "samples", at=(600, 610), label_size=17)
+    c.arrow([(1550, rec.y1), (1550, 610), (1250, 610), (1250, fy0)], "launch / drain", at=(1400, 610), label_size=17)
+
+    zone(c, 20, 1125, 1780, 1345, "One instance's life: billed from launch, useful from ready (load-test settings)",
+         "green")
+    c.arrow([(1200, fy1), (1200, 1125)], dash=True, color=PAL["green"][0])
+    c.text(1214, 1085, "each instance goes through this", 16, color=QUIET)
     t_ready = s["time_to_ready_s"]
     t_warm = t_ready + s["warmup_s"]
-    x0, scale = 60, 6.0
+    x0, scale, y0, y1 = 60, 6.4, 1180, 1220
     segs = [(0, 60, "booting", "amber"), (60, t_ready, "app", "amber"),
             (t_ready, t_warm, "ready, warming up", "teal"), (t_warm, t_warm + 50, "ready", "green")]
     for a, b, label, kind in segs:
-        c.rect(x0 + a * scale, 990, x0 + b * scale, 1030, 6, PAL[kind][1], PAL[kind][0], 2)
-        c.text_c(x0 + (a + b) / 2 * scale, 1010, label, 15)
+        c.rect(x0 + a * scale, y0, x0 + b * scale, y1, 6, PAL[kind][1], PAL[kind][0], 2)
+        c.text_c(x0 + (a + b) / 2 * scale, (y0 + y1) / 2, label, 16)
     for t in (0, 60, t_ready, t_warm):
-        c.text_c(x0 + t * scale, 1048, f"{t:g} s", 13, color=QUIET)
-    dx = x0 + (t_warm + 70) * scale
-    c.rect(dx, 990, dx + 300, 1030, 6, PAL["purple"][1], PAL["purple"][0], 2)
-    c.text_c(dx + 150, 1010, "draining, up to 30 s", 15)
-    c.arrow([(x0 + (t_warm + 50) * scale + 6, 1010), (dx - 4, 1010)], dash=True)
-    _lines(c, 60, 1072, [
+        c.text_c(x0 + t * scale, y1 + 16, f"{t:g} s", 16, color=QUIET)
+    end, dx = x0 + (t_warm + 50) * scale, 1420
+    c.rect(dx, y0, dx + 320, y1, 6, PAL["red"][1], PAL["red"][0], 2)
+    c.text_c(dx + 160, (y0 + y1) / 2, "draining, up to 30 s", 16)
+    c.arrow([(end, (y0 + y1) / 2), (dx, (y0 + y1) / 2)], "scale-in", label_size=16)
+    _lines(c, 60, 1262, [
         (f"A decision made now is capacity {t_ready:g} s from now: scale on the signal that leads demand, and keep "
          "enough headroom to cover the delay.", INK, True),
         "Readiness: the probe passes only after boot and app start; not-ready instances get no traffic and count as "
         "using nothing in the formula, so the controller does not scale up twice for one spike.",
-    ], size=15, step=22, width=1680)
-    legend(c, [("green", "ready"), ("teal", "warming up"), ("amber", "booting or desired"),
-               ("purple", "draining or controller"), ("gray", "outside the fleet"), ("arrow", "flow"),
-               ("dash", "other writers")])
+    ], size=16, step=25, width=1690)
+    legend(c, [("purple", "control loop"), ("blue", "request path"), ("green", "fleet, ready"), ("teal", "warming up"),
+               ("amber", "booting"), ("red", "draining"), ("gray", "outside"), ("arrow", "flow"),
+               ("dash", "other writers"), ("dash-green", "detail of")])
     return c
 
 

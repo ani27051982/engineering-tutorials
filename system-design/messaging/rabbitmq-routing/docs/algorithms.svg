@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1450" viewBox="0 0 1800 1450" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="RabbitMQ-style routing: matching, message life, replication, ordering">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1484" viewBox="0 0 1800 1484" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="RabbitMQ-style routing: matching, message life, replication, ordering">
 <title>RabbitMQ-style routing: matching, message life, replication, ordering</title>
-<rect x="0" y="0" width="1800" height="1450" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1484" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">RabbitMQ-style routing: matching, message life, replication, ordering</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every row is a worked example from messaging/rabbitmq-routing/tests/regression/golden/ (make golden).</text>
 <rect x="20" y="130" width="860" height="660" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
@@ -126,15 +126,15 @@
 <polygon points="1106.1,222 1112.6,236.6 1099.6,236.6" fill="#646e7d"/>
 <text x="1100" y="277" font-size="13" fill="#4b5563" xml:space="preserve">nack or reject with requeue, or channel closed:</text>
 <text x="1100" y="295" font-size="13" fill="#4b5563" xml:space="preserve">back at its original place, redelivered = true</text>
-<rect x="1260" y="320" width="260" height="60" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="1390" y="344" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dead-letter exchange</text>
-<text x="1390" y="366" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ x-death entry</text>
+<rect x="1272" y="320" width="248" height="60" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1396" y="344" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dead-letter exchange</text>
+<text x="1396" y="366" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ x-death entry</text>
 <polyline points="1334.8,222 1334.8,244 1560,244 1560,350 1530,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1520,350 1534.6,343.5 1534.6,356.5" fill="#646e7d"/>
 <text x="1570" y="313" font-size="13" fill="#dc2626" xml:space="preserve">reject(requeue=false),</text>
 <text x="1570" y="331" font-size="13" fill="#dc2626" xml:space="preserve">delivery limit passed</text>
-<polyline points="1086.1,222 1086.1,350 1250,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1260,350 1245.4,356.5 1245.4,343.5" fill="#646e7d"/>
+<polyline points="1086.1,222 1086.1,350 1262,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1272,350 1257.4,356.5 1257.4,343.5" fill="#646e7d"/>
 <text x="1100" y="317" font-size="13" fill="#dc2626" xml:space="preserve">TTL expired at the head,</text>
 <text x="1100" y="335" font-size="13" fill="#dc2626" xml:space="preserve">x-max-length drop-head</text>
 <text x="920" y="419" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Retry loop: work -(reject)-&gt; work.retry (TTL 1 s) -(expired)-&gt; work, park after 3 retries</text>
@@ -355,18 +355,23 @@
 <text x="920" y="1303" font-size="14" fill="#4b5563" xml:space="preserve">Order holds per queue with one consumer and prefetch 1. A consistent-hash exchange gives</text>
 <text x="920" y="1323" font-size="14" fill="#4b5563" xml:space="preserve">each key one queue; when the ring changes, pause the moved keys until the old queue</text>
 <text x="920" y="1343" font-size="14" fill="#4b5563" xml:space="preserve">drains, or accept a short reorder. Single active consumer: c1 then c2, never both.</text>
-<rect x="20" y="1386" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<rect x="20" y="1386" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1416" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1399" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">trie node</text>
-<rect x="293.7" y="1399" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="335.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">binding end, in order, kept</text>
-<rect x="604.7" y="1399" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="646.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">unacked</text>
-<rect x="752.7" y="1399" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="794.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">late or unavailable</text>
-<rect x="992.8" y="1399" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1034.8" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">lost, dead-lettered or slow path</text>
-<rect x="1347.6" y="1399" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1389.6" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+<text x="182.5" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">trie node, thin line to the next word</text>
+<rect x="532.8" y="1399" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="574.8" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">binding end, in order, kept</text>
+<rect x="843.9" y="1399" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="885.9" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">unacked</text>
+<rect x="991.9" y="1399" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1033.9" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">late or unavailable</text>
+<rect x="1232" y="1399" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1274" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">lost, dead-lettered or slow path</text>
+<rect x="1586.7" y="1399" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1628.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+<rect x="140.5" y="1433" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1450" font-size="18" fill="#4b5563" xml:space="preserve">outside the queue</text>
+<polyline points="376.2,1444 412.2,1444" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="422.2,1444 407.6,1450.5 407.6,1437.5" fill="#646e7d"/>
+<text x="434.2" y="1450" font-size="18" fill="#4b5563" xml:space="preserve">a message moves</text>
 </svg>

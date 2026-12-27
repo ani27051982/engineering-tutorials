@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" viewBox="0 0 1800 1160" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cache consistency checker: a monitor beside a live cache">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cache consistency checker: a monitor beside a live cache">
 <title>Cache consistency checker: a monitor beside a live cache</title>
-<rect x="0" y="0" width="1800" height="1160" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1200" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache consistency checker: a monitor beside a live cache</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/cache-consistency-checker/ (Python 3.12, standard library). It follows the writes, asks every replica like a client, and reports by age.</text>
 <rect x="20" y="130" width="1760" height="340" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
@@ -119,8 +119,8 @@
 <polygon points="530,830 544.6,823.5 544.6,836.5" fill="#d97706"/>
 <rect x="1185.2" y="819" width="229.5" height="22" rx="6" fill="#ffffff"/>
 <text x="1300" y="835" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">still wrong at a reporting age</text>
-<polyline points="1660,690 1660,905 800,905 800,940" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="800,950 793.5,935.4 806.5,935.4" fill="#059669"/>
+<polyline points="1660,690 1660,905 800,905 800,940" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="800,950 793.5,935.4 806.5,935.4" fill="#0d9488"/>
 <rect x="1198.2" y="894" width="203.6" height="22" rx="6" fill="#ffffff"/>
 <text x="1300" y="910" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">fine: the sample is closed</text>
 <polyline points="430,780 430,350" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -135,8 +135,7 @@
 <polygon points="145,590 138.5,575.4 151.5,575.4" fill="#7c3aed"/>
 <rect x="534.4" y="479" width="111.2" height="22" rx="6" fill="#ffffff"/>
 <text x="590" y="495" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">trace records</text>
-<polyline points="1060,340 1060,478" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1060,488 1053.5,473.4 1066.5,473.4" fill="#7c3aed"/>
+<polyline points="1060,340 1060,490" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polyline points="145,690 145,1000 320,1000" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="330,1000 315.4,1006.5 315.4,993.5" fill="#7c3aed"/>
 <polyline points="530,1000 630,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -149,26 +148,35 @@
 <polygon points="980,1000 965.4,1006.5 965.4,993.5" fill="#646e7d"/>
 <polyline points="1290,1000 1400,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1410,1000 1395.4,1006.5 1395.4,993.5" fill="#646e7d"/>
-<rect x="20" y="1096" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1126" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1109" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="182.5" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">application</text>
-<rect x="311.8" y="1109" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="353.8" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">stream, HTTP</text>
-<rect x="504.4" y="1109" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="546.4" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
-<rect x="629.7" y="1109" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="671.7" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">checker</text>
-<rect x="772.2" y="1109" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="814.2" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">database read</text>
-<rect x="973.9" y="1109" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1015.9" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">tracing</text>
-<rect x="1109.1" y="1109" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1151.1" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">alert</text>
-<polyline points="1222.7,1120 1258.7,1120" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1268.7,1120 1254.1,1126.5 1254.1,1113.5" fill="#646e7d"/>
-<text x="1280.7" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">call or data</text>
-<polyline points="1412,1120 1448,1120" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1458,1120 1443.4,1126.5 1443.4,1113.5" fill="#646e7d"/>
-<text x="1470" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">background</text>
+<rect x="20" y="1102" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1132" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1115" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">application</text>
+<rect x="311.8" y="1115" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="353.8" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">stream, HTTP</text>
+<rect x="504.4" y="1115" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="546.4" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
+<rect x="629.7" y="1115" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="671.7" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">checker</text>
+<rect x="772.2" y="1115" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="814.2" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">database read</text>
+<rect x="973.9" y="1115" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1015.9" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">tracing</text>
+<rect x="1109.1" y="1115" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1151.1" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">alert</text>
+<polyline points="1222.7,1126 1258.7,1126" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1268.7,1126 1254.1,1132.5 1254.1,1119.5" fill="#646e7d"/>
+<text x="1280.7" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">call or data</text>
+<polyline points="1412,1126 1448,1126" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1458,1126 1443.4,1132.5 1443.4,1119.5" fill="#646e7d"/>
+<text x="1470" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">own delay</text>
+<polyline points="140.5,1160 176.5,1160" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1160 171.9,1166.5 171.9,1153.5" fill="#d97706"/>
+<text x="198.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">ask the database</text>
+<polyline points="383.7,1160 419.7,1160" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="429.7,1160 415.1,1166.5 415.1,1153.5" fill="#0d9488"/>
+<text x="441.7" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">sample closed</text>
+<polyline points="600.7,1160 636.7,1160" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="646.7,1160 632.1,1166.5 632.1,1153.5" fill="#7c3aed"/>
+<text x="658.7" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">trace records</text>
 </svg>

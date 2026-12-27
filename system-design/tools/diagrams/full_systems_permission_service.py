@@ -51,21 +51,21 @@ def architecture() -> Canvas:
     _para(c, 40, 730, "An app keeps the freshness token of each piece of content next to it, and sends it with every "
                       "check for that content.", 200, 15, step=21)
 
-    zone(c, 300, 140, 620, 1060, "API gateway (gateway.go)", "blue")
-    gate = box(c, 320, 200, 600, 470, "Every request", ["size limit", "login token (HMAC, expiry)", "rate limit per app",
+    zone(c, 300, 140, 616, 1060, "API gateway (gateway.go)", "blue")
+    gate = box(c, 336, 200, 598, 470, "Every request", ["size limit", "login token (HMAC, expiry)", "rate limit per app",
                                                         "types and rights of the app", "request id, time budget",
                                                         "signs the call it sends on"], "blue", line_size=17)
-    ring = box(c, 320, 540, 600, 670, "Hash ring", ["same object, same server;", "if it is down, the next one"], "blue",
+    ring = box(c, 336, 540, 598, 670, "Hash ring", ["same object, same server;", "if it is down, the next one"], "blue",
                line_size=17)
-    log = box(c, 320, 860, 600, 1010, "Decision log, /metrics", ["who asked what, answer,", "version and why;",
-                                                                 "never a token or a key"], "green", title_size=20,
+    log = box(c, 336, 860, 598, 1010, "Decision log, /metrics", ["who asked what, answer,", "version and why;",
+                                                                 "never a token or a key"], "green", title_size=19,
               line_size=17)
 
-    zone(c, 660, 140, 1780, 700, "One of three regions: check servers (check_server.go), index and copies of the store",
+    zone(c, 690, 140, 1780, 700, "One of three regions: check servers (check_server.go), index and copies of the store",
          "purple")
-    pick = box(c, 690, 200, 990, 330, "Pick the version", ["rounded, so checks share it,", "but never below the token"],
+    pick = box(c, 712, 200, 1000, 330, "Pick the version", ["rounded, so checks share it,", "but never below the token"],
                "purple", line_size=17)
-    cache = box(c, 690, 400, 990, 530, "Answer cache", ["question + version -> answer", "nothing to delete"], "teal",
+    cache = box(c, 712, 400, 1000, 530, "Answer cache", ["question + version -> answer", "nothing to delete"], "teal",
                 line_size=17)
     ev = box(c, 1060, 200, 1360, 330, "Evaluator", ["follows the rules,", "all at one version"], "purple", line_size=17)
     lock = box(c, 1060, 400, 1360, 530, "Lock table", ["one read, many waiters;", "hot groups read whole"], "purple",
@@ -76,8 +76,8 @@ def architecture() -> Canvas:
     rep = box(c, 1450, 560, 1750, 680, "2 replicas", ["any version, with a lag;", "second request if slow"], "amber",
               line_size=17)
 
-    zone(c, 660, 760, 1780, 1060, "Main region (us-east): takes all writes", "amber")
-    wr = box(c, 690, 830, 990, 980, "Write server", ["preconditions, watch;", "returns the token of", "the new version"],
+    zone(c, 690, 760, 1780, 1060, "Main region (us-east): takes all writes", "amber")
+    wr = box(c, 712, 830, 1000, 980, "Write server", ["preconditions, watch;", "returns the token of", "the new version"],
              "blue", line_size=17)
     ms = box(c, 1060, 830, 1360, 980, "Main store", ["tuples in all versions", "since the horizon;", "one commit, one version"],
              "amber", line_size=17)
@@ -92,15 +92,16 @@ def architecture() -> Canvas:
             c.arrow([(b.x1, y), (x, y), (x, to), (gate.x0, to)])
     c.arrow([(gate.cx, gate.y1), (gate.cx, ring.y0)])
     c.text_c(gate.cx, 505, "check, read, expand", 15, color=QUIET, bg=WHITE)
-    c.arrow([(ring.x1, 580), (640, 580), (640, 265), (pick.x0, 265)])
-    c.text_c(640, 470, "signed", 15, color=QUIET, bg=WHITE)
-    c.text_c(640, 490, "HTTP", 15, color=QUIET, bg=WHITE)
-    c.arrow([(gate.x0 + 22, gate.y1), (gate.x0 + 22, 520), (308, 520), (308, 780), (640, 780), (640, 880), (wr.x0, 880)])
-    c.text_c(430, 780, "write, watch (signed HTTP)", 15, color=QUIET, bg=WHITE)
+    c.arrow([(ring.x1, 580), (653, 580), (653, 265), (pick.x0, 265)])
+    c.text_c(653, 470, "signed", 15, color=QUIET, bg=WHITE)
+    c.text_c(653, 490, "HTTP", 15, color=QUIET, bg=WHITE)
+    c.arrow([(gate.x0 + 22, gate.y1), (gate.x0 + 22, 505), (318, 505), (318, 1036), (653, 1036), (653, 905),
+             (wr.x0, 905)])
+    c.text_c(482, 1036, "write, watch (signed HTTP)", 15, color=QUIET, bg=WHITE)
     c.arrow([(pick.cx, pick.y1), (pick.cx, cache.y0)], both=True)
     c.text_c(pick.cx, 366, "answer there?", 15, color=QUIET, bg=WHITE)
-    c.arrow([(cache.x1, 440), (1025, 440), (1025, 290), (ev.x0, 290)], both=True)
-    c.text_c(1025, 366, "no", 15, color=QUIET, bg=WHITE)
+    c.arrow([(cache.x1, 440), (1030, 440), (1030, 290), (ev.x0, 290)], both=True)
+    c.text_c(1030, 366, "no", 15, color=QUIET, bg=WHITE)
     c.arrow([(ev.x1, 265), (idx.x0, 265)], both=True)
     c.text_c(1405, 240, "groups", 15, color=QUIET, bg=WHITE)
     c.arrow([(ev.cx, ev.y1), (ev.cx, lock.y0)], both=True)
@@ -114,12 +115,12 @@ def architecture() -> Canvas:
     c.arrow([(cl.x1, 905), (1768, 905), (1768, 265), (idx.x1, 265)])
     c.arrow([(brk.cx, brk.y1), (brk.cx, ms.y0)], dash=True, both=True)
     c.text_c(brk.cx, 730, "main region only, if no replica can answer", 15, color=QUIET, bg=WHITE)
-    c.arrow([(cache.x0 + 60, cache.y1), (cache.x0 + 60, 725), (580, 725), (580, log.y0)], dash=True)
-    c.text_c(750, 620, "every decision", 15, color=QUIET, bg=WHITE)
-    c.text(690, 1010, "A content check always runs here. So does a check whose version has not reached its region yet: the "
+    c.arrow([(cache.x0 + 60, cache.y1), (cache.x0 + 60, 730), (570, 730), (570, log.y0)], dash=True)
+    c.text_c(cache.x0 + 60, 620, "every decision", 15, color=QUIET, bg=WHITE)
+    c.text(712, 1010, "A content check always runs here. So does a check whose version has not reached its region yet: the "
                       "gateway hands it over.", 16, color=QUIET)
-    legend(c, [("blue", "edge and writes"), ("purple", "check server"), ("teal", "remembered answers"), ("amber", "stored tuples"),
-               ("red", "protection"), ("green", "audit"), ("arrow", "call or data"), ("dash", "sometimes / log")])
+    legend(c, [("gray", "apps"), ("blue", "edge and writes"), ("purple", "check server"), ("teal", "remembered answers"),
+               ("amber", "stored tuples"), ("red", "protection"), ("green", "audit"), ("arrow", "call or data"), ("dash", "sometimes / log")])
     return c
 
 
@@ -165,9 +166,9 @@ def _version_panel(c: Canvas) -> None:
     for i, x in enumerate(xs):
         c.circle(x, y, 7, PAL["amber"][0])
         c.text(x, y + 14, f"v{i + 11}", 15, color=QUIET, anchor="m")
-    c.arrow([(xs[4], y - 56), (xs[4], y - 10)])
+    c.arrow([(xs[4], y - 56), (xs[4], y - 7)])
     c.text(xs[4], y - 80, "rounded: v15", 16, bold=True, anchor="m", color=PAL["purple"][0])
-    c.arrow([(xs[7], y - 56), (xs[7], y - 10)])
+    c.arrow([(xs[7], y - 56), (xs[7], y - 7)])
     c.text(xs[7], y - 80, "in the region: v18", 16, bold=True, anchor="m", color=PAL["teal"][0])
     rows = [("no token", "v15", "the rounded version, shared by all checks of these 5 s", "green"),
             ("token v13", "v15", "the rounded version is new enough", "green"),
@@ -225,7 +226,7 @@ def algorithms() -> Canvas:
     _groups_panel(c)
     _hot_panel(c)
     legend(c, [("green", "right / cheap"), ("red", "wrong / refused / expensive"), ("amber", "store reads, far away"),
-               ("teal", "index"), ("purple", "check server")])
+               ("teal", "index"), ("purple", "check server"), ("arrow", "points at a version")])
     return c
 
 

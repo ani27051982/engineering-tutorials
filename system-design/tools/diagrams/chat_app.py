@@ -17,11 +17,11 @@ STATE_KIND = {"sent": "gray", "delivered": "blue", "read": "green"}
 
 
 def architecture() -> Canvas:
-    c = Canvas(900, "Chat app: send, fan out, push, sync",
+    c = Canvas(934, "Chat app: send, fan out, push, sync",
                "chat-app/ (Node.js, zero dependencies). REST for sending and syncing, one Server-Sent Events "
                "stream per device for live events.")
-    ph = box(c, 30, 230, 250, 350, "Phone (ana)", ["online: SSE stream", "+ heartbeats"], "gray")
-    lp = box(c, 30, 500, 250, 620, "Laptop (bob)", ["was offline:", "GET /sync, then ack"], "gray")
+    ph = box(c, 30, 230, 240, 350, "Phone (ana)", ["online: SSE stream", "+ heartbeats"], "gray")
+    lp = box(c, 30, 500, 240, 620, "Laptop (bob)", ["was offline:", "GET /sync, then ack"], "gray")
     zone(c, 320, 150, 1300, 790, "Chat service instance (service.js + chat.js)", "blue")
     hd = box(c, 350, 200, 760, 320, "node:http handler", ["POST .../messages  POST .../read", "GET /sync  POST /sync/ack"], "blue")
     hub = box(c, 800, 200, 1270, 320, "ConnectionHub + SSE", ["hub.js: user -> device sinks", "sse.js: GET /events, Last-Event-ID"],
@@ -34,7 +34,7 @@ def architecture() -> Canvas:
              ("PresenceTracker", ["heartbeats,", "30 s timeout"])]
     parts = [box(c, x0 + i * (w + gap), 540, x0 + i * (w + gap) + w, 660, t, ls, "blue", title_size=18, line_size=16)
              for i, (t, ls) in enumerate(names)]
-    c.text(500, 700, "Every part reads time from an injected clock (clock.js), so tests never sleep.", 17, color=QUIET)
+    c.text(500, 700, "Time comes from an injected clock (clock.js), so tests never sleep.", 17, color=QUIET)
     c.text(500, 730, "The message bodies stored here are in memory; production writes them to a database.", 17,
            color=QUIET)
     ps = box(c, 1370, 200, 1770, 320, "Pub/sub between servers", ["reaches the server that", "holds the device's stream"],
@@ -42,13 +42,15 @@ def architecture() -> Canvas:
     pn = box(c, 1370, 375, 1770, 475, "Push notifications", ["APNs / FCM wake devices", "that have no stream"], "gray")
     db = box(c, 1370, 600, 1770, 720, "Message database", ["partitioned by conversation,", "ordered by seq"], "green")
 
-    c.arrow([(ph.x1, 260), (hd.x0, 260)], "HTTP", at=(300, 245))
-    c.arrow([(hub.cx, hub.y0), (hub.cx, 128), (268, 128), (268, 320), (ph.x1, 320)], "text/event-stream",
+    c.arrow([(ph.x1, 260), (hd.x0, 260)])
+    c.text_c(280, 243, "HTTP", 17, color=QUIET)
+    c.arrow([(hub.cx, hub.y0), (hub.cx, 128), (ph.cx, 128), (ph.cx, ph.y0)], "text/event-stream",
             at=(560, 128), color=PAL["teal"][0], label_color=PAL["teal"][0])
     c.arrow([(lp.x1, 560), (300, 560), (300, 290), (hd.x0, 290)])
-    c.text_c(300, 600, "sync", 17, color=QUIET, bg=WHITE)
+    c.text_c(268, 543, "sync", 17, color=QUIET)
     c.arrow([(555, hd.y1), (555, cs.y0)])
-    c.arrow([(1035, cs.y0), (1035, hub.y1)], "push", at=(1035, 350))
+    c.arrow([(1035, cs.y0), (1035, hub.y1)])
+    c.text(1049, 340, "push", 17, color=QUIET)
     for p in parts:
         c.arrow([(p.cx, cs.y1), (p.cx, p.y0)])
     c.arrow([(parts[0].cx, parts[0].y1), (parts[0].cx, 770), (1330, 770), (1330, 660), (db.x0, 660)],
@@ -57,7 +59,7 @@ def architecture() -> Canvas:
     c.arrow([(cs.x1, 425), (pn.x0, 425)], dash=True)
     legend(c, [("blue", "service component"), ("amber", "orchestration"), ("teal", "real-time push"),
                ("green", "source of truth"), ("gray", "client / production only"), ("arrow", "call / request"),
-               ("dash", "production-only path")])
+               ("arrow-teal", "event stream"), ("dash", "production-only path")])
     return c
 
 
@@ -82,7 +84,7 @@ def _presence_bars(rows, timeout):
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1310, "Chat app: order, receipts, presence and offline sync",
+    c = Canvas(1344, "Chat app: order, receipts, presence and offline sync",
                "Every number below is read from chat-app/tests/regression/golden/ (manual clock, scripted "
                "users, no randomness).")
 
@@ -131,9 +133,9 @@ def algorithms() -> Canvas:
         overall = snap["messages"][0]["status"]
         c.text(gx + 3 * (3 * cell + 34) + 4, y + 6, overall, 17, bold=True, color=PAL[STATE_KIND[overall]][0])
         y += 58
-    c.text(920, y + 4, f"Columns: {', '.join(recipients)}. A message shows 'read' only when every recipient has", 16,
+    c.text(920, y - 4, f"Columns: {', '.join(recipients)}. A message shows 'read' only when every recipient has", 16,
            color=QUIET)
-    c.text(920, y + 26, "read it; each member keeps two watermarks (highest delivered, highest read seq).", 16,
+    c.text(920, y + 18, "read it; each member keeps two watermarks (highest delivered, highest read seq).", 16,
            color=QUIET)
 
     # 3. Presence ---------------------------------------------------------------------
@@ -180,12 +182,12 @@ def algorithms() -> Canvas:
         for e in step.get("entries", []):
             entries[e[0]] = e
     ex0, ew = 230, 160
-    c.text(40, 962, "bob's inbox", 18, bold=True)
+    c.text(40, 976, "bob's inbox", 18, bold=True)
     for n in range(1, ib["latest"] + 1):
         _, conv, seq, sender = entries[n]
         x = ex0 + (n - 1) * (ew + 12)
-        box(c, x, 945, x + ew, 1020, f"#{n}", [f"{conv} {seq} {sender}"], "amber", title_size=18, line_size=14)
-    rows = {"phone": 1060, "laptop": 1140}
+        box(c, x, 960, x + ew, 1035, f"#{n}", [f"{conv} {seq} {sender}"], "amber", title_size=18, line_size=14)
+    rows = {"phone": 1076, "laptop": 1156}
     for dev, ry in rows.items():
         c.text(40, ry + 4, f"{dev} cursor", 18, bold=True)
     X2 = lambda n: ex0 + n * (ew + 12) - 6  # noqa: E731 - just after entry n
@@ -207,8 +209,10 @@ def algorithms() -> Canvas:
              16, color=QUIET, bg=WHITE)
     c.text(X2(ib["latest"]) + 24, rows["laptop"] + 4, "next sync resends them (at least", 16, color=QUIET)
     c.text(X2(ib["latest"]) + 24, rows["laptop"] + 26, "once; the device drops known ids)", 16, color=QUIET)
-    legend(c, [("green", "stored / read / online"), ("blue", "delivered"), ("gray", "sent"), ("amber", "retry / inbox entry"),
-               ("teal", "device alive"), ("x-red", "went offline"), ("arrow", "cursor advance")])
+    legend(c, [("green", "stored / read / online"), ("blue", "delivered / ana"), ("purple", "bob"),
+               ("teal", "device alive / cara"), ("gray", "sent"), ("amber", "retry / inbox entry"),
+               ("dot-green", "heartbeat"), ("x-red", "went offline"), ("arrow", "server assigns seq"),
+               ("arrow-green", "cursor advance"), ("dash-red", "sync without an ack")])
     return c
 
 

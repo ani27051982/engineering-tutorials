@@ -380,7 +380,7 @@ def scaling() -> Canvas:
     _hot(c, sc)
     _docs(c, sc)
     legend(c, [("green", "within limits"), ("amber", "busy or growing"), ("red", "errors, throttled, too big"),
-               ("blue", "sharded SQL")])
+               ("blue", "sharded SQL"), ("teal", "capacity"), ("gray", "room up to the 16 KB limit")])
     return c
 
 

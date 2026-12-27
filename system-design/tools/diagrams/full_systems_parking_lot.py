@@ -300,7 +300,7 @@ def algorithms() -> Canvas:
          "turns a lost race into a retry on the next candidate; a lock turns it into a queue. The ticket uses "
          "the same idea: the state is the lock.", INK, False)], size=16, step=24, width=1690)
     legend(c, [("red", "bug, money"), ("green", "fixed, paid"), ("blue", "lock"), ("teal", "spots"),
-               ("amber", "tickets, pricing"), ("purple", "lost"), ("arrow", "transition"),
+               ("amber", "tickets, pricing"), ("purple", "lost"), ("gray", "exited"), ("arrow", "transition"),
                ("dash", "no payment")])
     return c
 

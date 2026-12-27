@@ -53,53 +53,69 @@ def architecture() -> Canvas:
     sl = _row(sim["results"], "config", "stateless, session store")
     steps = _g("steps")["rows"]
     first, last = steps[0], steps[8]
-    c = Canvas(1110, "Stateless services: the state lives outside the process",
+    c = Canvas(1420, "Stateless services: the state lives outside the process",
                "scalability/stateless-services/ (Node.js 22, standard library). Any instance serves any request, "
                "so the balancer needs no stickiness.")
+    violet, blue = PAL["purple"][0], PAL["blue"][0]
 
-    zone(c, 20, 130, 270, 700, "Clients", "gray")
-    br = box(c, 40, 180, 250, 300, "Browser", ["cookie session=...", "cv=<cart version>"], "gray", 19, 15)
-    ph = box(c, 40, 340, 250, 460, "Phone app", ["Bearer <token>", "X-Cart-Version"], "gray", 19, 15)
-    bot = box(c, 40, 500, 250, 620, "A bot", ["20 req/s from one IP"], "gray", 19, 15)
+    zone(c, 20, 130, 250, 965, "Clients", "gray")
+    br = box(c, 35, 180, 235, 300, "Browser", ["cookie session=...", "cv=<cart version>"], "gray", 19, 16)
+    ph = box(c, 35, 460, 235, 580, "Phone app", ["Bearer <token>", "X-Cart-Version"], "gray", 19, 16)
+    bot = box(c, 35, 740, 235, 860, "A bot", ["20 req/s", "from one IP"], "gray", 19, 16)
 
-    zone(c, 300, 130, 560, 700, "Balancer", "blue")
-    lb = box(c, 320, 180, 540, 620, "Round robin", ["no stickiness", "GET /ready every 2 s", "out after 2 failures",
-                                                   "new instance in at", "its first ok check"], "blue", 19, 15)
+    zone(c, 310, 130, 550, 965, "Balancer", "blue")
+    lb = box(c, 325, 180, 535, 945, "Round robin", ["no stickiness", "GET /ready every 2 s", "out after 2 failures",
+                                                   "new instance in at", "its first ok check"], "blue", 19, 16)
 
-    zone(c, 590, 130, 1110, 700, "Shop instances (2 to 8, identical)", "teal")
-    inst = []
-    for i, (name, y0) in enumerate((("i-1", 180), ("i-2", 300), ("i-N", 420))):
-        inst.append(box(c, 610, y0, 1090, y0 + 100, name,
-                        ["code + env only; price cache invalidated by pub/sub",
-                         "config cached 5 s; nothing that must survive a restart"], "teal", 18, 14))
-    box(c, 610, 545, 1090, 685, "On SIGTERM (graceful drain)",
-        ["1. GET /ready answers 503, keep serving", "2. after pre-stop (5 s) close the listener",
-         "3. finish in-flight requests, then exit 0"], "green", 18, 15)
+    zone(c, 630, 130, 1070, 965, "Shop instances (2 to 8, identical)", "teal")
+    inst = [box(c, 650, y0, 1050, y0 + 120, name,
+                ["code + env only; config cached 5 s;", "price cache invalidated by pub/sub;",
+                 "nothing that must survive a restart"], "teal", 18, 16)
+            for name, y0 in (("i-1", 180), ("i-2", 320), ("i-N", 460))]
+    keys = box(c, 650, 635, 1000, 775, "Signed tokens (the other option)",
+               ["HS256 with a kid; any instance", "verifies with the keyring, no store hop;",
+                "logout needs a deny list: store", "lookup, or pushed by pub/sub"], "amber", 17, 16)
+    drain = box(c, 650, 815, 1050, 945, "On SIGTERM (graceful drain)",
+                ["1. GET /ready answers 503, keep serving", "2. after pre-stop (5 s) close the listener",
+                 "3. finish in-flight requests, then exit 0"], "teal", 18, 16)
 
-    zone(c, 1140, 130, 1780, 700, "Shared state (outside every instance)", "purple")
-    store = box(c, 1160, 180, 1760, 330, "Session store (Redis-like, simulated)",
-                ["sess:{id}  cart:{user} (versioned)  rl:{ip} sliding window",
-                 "4 shards on a hash ring (128 vnodes); primary + async replica",
-                 f"{sl['hopsPerRequest']} hops per request in the load test"], "purple", 19, 15)
-    objs = box(c, 1160, 345, 1450, 445, "Object storage", ["uploads; every", "instance reads them"], "purple", 18, 15)
-    pubs = box(c, 1470, 345, 1760, 445, "Pub/sub", ["cart events, price", "invalidation, deny list"], "purple", 18, 15)
-    lease = box(c, 1160, 460, 1450, 560, "Lease + fencing", ["one cron leader;", "stale tokens refused"], "purple", 18, 15)
-    cfg = box(c, 1470, 460, 1760, 560, "config:shop", ["rate limit, version;", "read by every instance"], "purple", 18, 15)
-    keys = box(c, 1160, 575, 1760, 685, "Signed tokens (the other option)",
-               ["HS256 with a kid; any instance verifies with the keyring, no store hop;",
-                "logout needs a deny list (store lookup or pushed by pub/sub)"], "amber", 18, 15)
+    zone(c, 1260, 130, 1780, 965, "Shared state (outside every instance)", "purple")
+    store = box(c, 1280, 180, 1760, 360, "Session store (Redis-like, simulated)",
+                ["sess:{id}   cart:{user} (versioned)", "rl:{ip} sliding window; 4 shards on a hash ring",
+                 "(128 vnodes), primary + async replica;",
+                 f"{sl['hopsPerRequest']} hops per request in the load test"], "purple", 19, 16)
+    cfg = box(c, 1280, 385, 1760, 500, "config:shop", ["rate limit, version;", "read by every instance"], "purple", 19, 16)
+    lease = box(c, 1280, 525, 1760, 640, "Lease + fencing", ["one cron leader; the reminder sink", "refuses a stale fencing token"],
+                "purple", 19, 16)
+    objs = box(c, 1280, 665, 1760, 780, "Object storage", ["uploads;", "every instance reads them"], "purple", 19, 16)
+    pubs = box(c, 1280, 805, 1760, 945, "Pub/sub", ["cart events, price invalidation,", "deny list"], "purple", 19, 16)
 
     for b in (br, ph, bot):
-        c.arrow([(b.x1, b.cy), (lb.x0, b.cy if lb.y0 < b.cy < lb.y1 else lb.cy)])
+        c.arrow([(b.x1, b.cy), (lb.x0, b.cy)])
     for b in inst:
-        c.arrow([(lb.x1, b.cy if lb.y0 < b.cy < lb.y1 else lb.cy), (b.x0, b.cy)])
-    c.line([(1110, 255), (1125, 255), (1125, 510), (1110, 510)])
-    for b in (store, objs, lease):
-        c.arrow([(1125, b.cy), (b.x0, b.cy)])
-    for b in (pubs, cfg):
-        c.arrow([(1125, 452), (1460, 452), (1460, b.cy), (b.x0, b.cy)])
+        c.arrow([(lb.x1, b.cy), (b.x0, b.cy)])
+    c.arrow([(lb.x1, drain.cy), (drain.x0, drain.cy)], color=blue, dash=True)
+    c.text(620, drain.cy - 48, "GET", 16, color=blue, anchor="r")
+    c.text(620, drain.cy - 27, "/ready", 16, color=blue, anchor="r")
 
-    zone(c, 20, 730, 1780, 1035, "Where each piece of state went (4 instances, round robin; steps.json, step 0 against step 8)", "gray")
+    c.arrow([(820, inst[2].y1), (820, keys.y0)], color=PAL["amber"][0])
+    c.text(808, 598, "sign, verify", 16, color=PAL["amber"][0], anchor="r")
+    c.arrow([(1025, drain.y0), (1025, inst[2].y1)], dash=True)
+
+    bus = 1100
+    calls = [(store, 270, "every request"), (cfg, cfg.cy, "every 5 s"), (lease, lease.cy, "every cron tick"),
+             (objs, objs.cy, "put, get"), (pubs, 850, "publish")]
+    for b in inst:
+        c.line([(b.x1, b.cy), (bus, b.cy)], violet)
+    c.line([(bus, inst[0].cy), (bus, 850)], violet)
+    for b, y, label in calls:
+        c.arrow([(bus, y), (b.x0, y)], color=violet)
+        c.text_c(1180, y - 16, label, 16, color=violet)
+    c.arrow([(pubs.x0, 905), (1070, 905)], color=violet, dash=True)
+    c.text_c(1170, 925, "deliver to all", 16, color=violet)
+
+    zone(c, 20, 1015, 1780, 1290, "Where each piece of state went (4 instances, round robin; steps.json, step 0 against step 8)", "gray")
+    c.arrow([(1520, 1015), (1520, 965)], dash=True)
     moves = [
         ("sessions", "session store or signed token", f"logged out {first['loggedOutOf8']}/8 -> {last['loggedOutOf8']}/8"),
         ("cart", "store, versioned, read-your-writes", f"checkout items {first['checkoutItemsOf8']}/8 -> {last['checkoutItemsOf8']}/8"),
@@ -111,13 +127,15 @@ def architecture() -> Canvas:
         ("config", "config:shop key in the store", f"on old config {first['instancesOnOldConfigOf4']}/4 -> {last['instancesOnOldConfigOf4']}/4"),
     ]
     for i, (what, where, result) in enumerate(moves):
-        x = 40 + (i % 2) * 870
-        y = 775 + (i // 2) * 62
-        chip(c, x, y, what, "red", size=15, h=30, pad=8, bold=True)
-        c.text(x + 195, y + 5, where, 15)
-        chip(c, x + 520, y, result, "green", size=14, h=30, pad=8)
-    legend(c, [("gray", "client"), ("blue", "balancer"), ("teal", "stateless instance"), ("purple", "shared state"),
-               ("amber", "token option"), ("red", "was in the process"), ("green", "measured fix"), ("arrow", "request")])
+        x = 40 + (i % 2) * 880
+        y = 1066 + (i // 2) * 54
+        chip(c, x, y, what, "red", size=16, h=34, pad=10, bold=True)
+        c.text(x + 210, y + 7, where, 16)
+        chip(c, x + 530, y, result, "green", size=16, h=34, pad=10)
+    legend(c, [("gray", "client, table"), ("blue", "balancer"), ("teal", "stateless instance"), ("purple", "shared state"),
+               ("amber", "token option"), ("red", "was in the process"), ("green", "measured fix"), ("arrow", "request"),
+               ("dash-blue", "health check"), ("arrow-purple", "use of shared state"), ("dash-purple", "pub/sub delivery"),
+               ("arrow-amber", "token, no store hop"), ("dash", "detail of")])
     return c
 
 

@@ -49,82 +49,102 @@ def _status_kind(status: int, replayed: bool = False) -> str:
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1130, "Idempotency keys: one transfer, one key row, four phases",
+    c = Canvas(1240, "Idempotency keys: one transfer, one key row, four phases",
                "patterns/idempotency-keys/ (Python 3.12, standard library). POST /transfers with an "
                "Idempotency-Key; the key row lives on the same shard as the account it protects.")
-    cl = box(c, 30, 170, 300, 330, "Client", ["Idempotency-Key: k1", "X-Client-Id: acme", "timeout 800 ms, retry",
+    cl = box(c, 30, 130, 290, 290, "Client", ["Idempotency-Key: k1", "X-Client-Id: acme", "timeout 800 ms, retry",
                                               "with jittered backoff"], "gray", title_size=20, line_size=16)
-    api = box(c, 420, 170, 720, 330, "HTTP API", ["http_api.py: validate,", "fingerprint the body,",
-                                                  "X-Request-ID, JSON logs"], "blue", title_size=20, line_size=16)
-    rt = box(c, 790, 170, 1110, 330, "Slot router", ["client id, CRC-32,", "64 slots, slot table,",
-                                                     "one shard per client"], "blue", title_size=20, line_size=16)
-    met = box(c, 1180, 170, 1460, 330, "GET /metrics", ["replays, conflicts,", "keys stored, bytes,",
-                                                        "recovered, fenced"], "purple", title_size=20, line_size=16)
-    wk = box(c, 1510, 170, 1770, 330, "Recovery worker", ["every 1 s: take over", "keys whose lease",
-                                                          "expired; purge TTL"], "amber", title_size=20, line_size=16)
-    c.arrow([(cl.x1, 230), (api.x0, 230)], "POST", at=(360, 210))
-    c.arrow([(api.x0, 290), (cl.x1, 290)], "answer", at=(360, 312))
-    c.arrow([(api.x1, 250), (rt.x0, 250)])
-    c.arrow([(api.cx, api.y1), (api.cx, 370), (met.cx, 370), (met.cx, met.y1)], dash=True)
+    api = box(c, 30, 372, 290, 510, "HTTP API", ["http_api.py: headers,", "X-Request-ID, JSON logs,", "port 18106"],
+              "blue", title_size=20, line_size=16)
+    c.arrow([(110, cl.y1), (110, api.y0)])
+    c.text(98, 320, "POST", 17, color=QUIET, anchor="r")
+    c.arrow([(210, api.y0), (210, cl.y1)])
+    c.text(222, 320, "answer", 17, color=QUIET)
+    _lines(c, 390, 138, [
+        ("A crash between two steps leaves the key in progress at its last recovery point.", PAL["red"][0], True),
+        "A transient rail failure releases the lease and answers 503 (not stored). The retry or the worker "
+        "resumes at transfer_created, and the rail's own key makes the second call a no-op.",
+    ], size=16, step=24, width=440)
 
-    zone(c, 30, 400, 1120, 800, "One shard (one lock, atomic transactions)", "green")
-    keys = box(c, 60, 450, 560, 640, "keys  (client, key)", ["fingerprint (SHA-256 of the body)",
-                                                             "status: in_progress, completed, failed",
-                                                             "recovery point, transfer id",
-                                                             "response: status + exact bytes",
-                                                             "lease token, locked_until, expires_at"],
-               "green", title_size=19, line_size=15)
-    acc = box(c, 600, 450, 1090, 535, "accounts  (client, account)", ["balance in cents, version"], "green",
-              title_size=19, line_size=15)
-    tr = box(c, 600, 555, 1090, 640, "transfers  (transfer id)", ["pending, sent, succeeded, failed"], "green",
-             title_size=19, line_size=15)
-    c.arrow([(rt.cx, rt.y1), (rt.cx, 400)], "route by client", at=(rt.cx, 365))
-    _lines(c, 60, 660, [
-        ("Claim, debit and recovery point commit together, so a crash can only fall between whole commits.",
-         INK, True),
-        "Keys, accounts and transfers of a client move together when a shard is added.",
-    ], size=16, step=24, width=1040)
-    c.text(60, 740, "Other shards: same tables for other clients. A partial index lists the keys still in "
-                    "progress.", 16, color=QUIET)
-
-    rail = box(c, 1180, 450, 1770, 600, "External payment rail", ["moves money: cannot be rolled back",
-                                                                  "dedupes by transfer id (the downstream key)",
-                                                                  "may be slow, refuse (503) or decline"],
+    rail = box(c, 880, 130, 1240, 254, "External payment rail", ["moves money: cannot be rolled back",
+                                                                "dedupes by transfer id (its own key)",
+                                                                "may be slow, refuse (503) or decline"],
                "gray", title_size=20, line_size=16)
-    c.arrow([(tr.x1, 597), (rail.x0, 597)], "send", at=(1135, 597), label_size=15)
-    c.arrow([(wk.cx, wk.y1), (wk.cx, 436), (580, 436), (580, 470), (keys.x1, 470)], dash=True)
-    c.text(1180, 404, "worker resumes at the recovery point", 15, color=PAL["amber"][0])
+    met = box(c, 1280, 130, 1500, 254, "GET /metrics", ["replays, conflicts,", "keys stored, bytes,",
+                                                        "recovered, fenced"], "purple", title_size=20, line_size=16)
+    wk = box(c, 1540, 130, 1770, 254, "Recovery worker", ["every 1 s: take over", "keys whose lease",
+                                                          "expired; purge TTL"], "amber", title_size=20, line_size=16)
 
-    zone(c, 1180, 620, 1770, 800, "Claim outcomes (one compare-and-set)", "purple")
-    outs = [("absent: insert in_progress, lease 30 s", "green"), ("finished: replay stored bytes", "teal"),
-            ("other fingerprint: 422", "red"), ("in progress, leased: 409 or wait", "amber"),
-            ("in progress, lease expired: take over", "amber")]
-    for i, (s, kind) in enumerate(outs):
-        col, row = i % 2, i // 2
-        chip(c, 1200 + col * 290, 660 + row * 44, s, kind, size=13, h=32, pad=8)
-
-    zone(c, 30, 820, 1770, 1050, "Phases and recovery points (a crash between two leaves the key in progress "
-                                 "at the last one)", "blue")
-    steps = [("tx 1: claim", "key row, point started"), ("tx 2: local work", "debit, insert transfer,"
-                                                         " transfer_created"),
-             ("rail call", "send(transfer id), no tx open"), ("tx 3: record", "rail answer, rail_sent"),
-             ("tx 4: finish", "succeeded or refund, store bytes")]
-    w, gap, x = 316, 34, 50
-    prev = None
+    # The service: four transactions around one external call ---------------------------
+    zone(c, 370, 336, 1770, 536, "TransferService (service.py): four phases, one rail call", "blue")
+    steps = [("tx 1: claim", ["fingerprint the body,", "key row, point started"]),
+             ("tx 2: local work", ["debit, insert transfer,", "point transfer_created"]),
+             ("rail call", ["send(transfer id),", "no transaction open"]),
+             ("tx 3: record", ["rail answer on transfer,", "point rail_sent"]),
+             ("tx 4: finish", ["succeeded or refund,", "store status + bytes"])]
+    w, gap, st = 222, 60, []
     for i, (title, sub) in enumerate(steps):
-        kind = "gray" if title == "rail call" else "blue"
-        b = box(c, x, 870, x + w, 960, title, [sub], kind, title_size=18, line_size=14)
-        if prev is not None:
-            c.arrow([(prev.x1, 915), (b.x0, 915)])
-            c.text_c((prev.x1 + b.x0) / 2, 974, "crash", 13, color=PAL["red"][0])
-        prev = b
-        x += w + gap
-    c.text(50, 1012, "A transient rail failure releases the lease and answers 503 (not stored); the retry or the "
-                     "worker resumes at transfer_created and the rail's own key makes the second call a no-op.",
-           15, color=QUIET)
-    legend(c, [("blue", "service step"), ("green", "stored rows"), ("teal", "replay"),
+        x = 390 + i * (w + gap)
+        st.append(box(c, x, 394, x + w, 488, title, sub, "gray" if title == "rail call" else "blue", title_size=19,
+                      line_size=16))
+        if i:
+            c.arrow([(st[i - 1].x1, 441), (x, 441)])
+            c.text_c(x - gap / 2, 462, "crash", 16, color=PAL["red"][0])
+    c.arrow([(api.x1, 441), (st[0].x0, 441)])
+    c.arrow([(1035, 394), (1035, rail.y1)])
+    c.text(1023, 290, "send", 17, color=QUIET, anchor="r")
+    c.arrow([(1095, rail.y1), (1095, 394)])
+    c.text(1107, 290, "accepted or declined", 17, color=QUIET)
+    c.arrow([(met.cx, 336), (met.cx, met.y1)], dash=True)
+    c.text(met.cx + 12, 290, "counts", 17, color=QUIET)
+    c.arrow([(wk.cx, wk.y1), (wk.cx, 336)], dash=True)
+    c.text(wk.cx + 12, 274, "recover():", 17, color=QUIET)
+    c.text(wk.cx + 12, 298, "resume", 17, color=QUIET)
+
+    # What the claim can find --------------------------------------------------------
+    zone(c, 30, 620, 640, 1124, "Claim outcomes (one compare-and-set)", "blue")
+    outs = [("key absent or past its TTL", "green", "insert it in_progress, lease 30 s, token 1, then go on to tx 2"),
+            ("finished, same fingerprint", "teal", "replay the stored status and exact bytes, run nothing"),
+            ("other fingerprint", "red", "422, run nothing"),
+            ("in progress, leased", "amber", "409 with Retry-After: 1, or wait for the first answer"),
+            ("in progress, lease expired", "amber", "take over: token + 1, resume at its recovery point")]
+    for i, (state, kind, answer) in enumerate(outs):
+        chip(c, 50, 666 + i * 90, state, kind, size=17, h=34, pad=10)
+        c.text(60, 706 + i * 90, answer, 16, color=QUIET)
+    c.arrow([(520, 620), (520, st[0].y1)], color=PAL["blue"][0], dash=True)
+
+    # The data ------------------------------------------------------------------------
+    rt = box(c, 700, 620, 1770, 692, "Slot router (cluster.py)",
+             ["CRC-32 of the client id, 64 slots, slot table: every row of one client is on one shard"], "blue",
+             title_size=20, line_size=16)
+    c.line([(580, st[0].y1), (580, 576), (st[4].cx, 576), (st[4].cx, st[4].y1)])
+    for b in (st[1], st[3]):
+        c.line([(b.cx, b.y1), (b.cx, 576)])
+    c.arrow([(rt.cx, 576), (rt.cx, rt.y0)])
+    c.text(rt.cx + 14, 586, "every transaction", 17, color=QUIET)
+    zone(c, 700, 750, 1770, 1124, "One shard (one lock, atomic transactions)", "green")
+    c.arrow([(rt.cx, rt.y1), (rt.cx, 750)])
+    c.text(rt.cx + 14, 710, "route by client", 17, color=QUIET)
+    box(c, 720, 796, 1220, 986, "keys  (client, key)", ["fingerprint (SHA-256 of the request)",
+                                                      "status: in_progress, completed, failed",
+                                                      "recovery point, transfer id",
+                                                      "response: status + exact bytes",
+                                                      "lease token, locked_until, expires_at"],
+        "green", title_size=19, line_size=16)
+    box(c, 1250, 796, 1750, 881, "accounts  (client, account)", ["balance in cents, version"], "green",
+        title_size=19, line_size=16)
+    box(c, 1250, 901, 1750, 986, "transfers  (transfer id)", ["pending, sent, succeeded, failed"], "green",
+        title_size=19, line_size=16)
+    _lines(c, 720, 1002, [
+        ("Debit, transfer row and recovery point commit together, so a crash can only fall between whole commits.",
+         INK, True),
+        "Keys, accounts and transfers of a client move together when a shard is added. Other shards: same tables "
+        "for other clients. A partial index lists the keys still in progress.",
+    ], size=16, step=24, width=1030)
+    legend(c, [("blue", "service code"), ("green", "stored rows, new key"), ("teal", "replay"),
                ("amber", "in progress, recovery"), ("red", "refused"), ("purple", "metrics"),
-               ("gray", "outside the db"), ("arrow", "call"), ("dash", "background")])
+               ("gray", "outside the db"), ("arrow", "call"), ("dash", "background"),
+               ("dash-blue", "detail of tx 1")])
     return c
 
 

@@ -3,9 +3,9 @@
 <rect x="0" y="0" width="1800" height="960" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Event sourcing + CQRS: write side and read side</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">event-sourcing-cqrs/ (Java 21). Commands become events in an append-only store; a projection turns those events into the read model.</text>
-<rect x="30" y="420" width="180" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="120" y="474" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
-<text x="120" y="502" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<rect x="20" y="420" width="150" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="95" y="474" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="95" y="502" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
 <rect x="270" y="150" width="1060" height="420" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="288" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Write side: commands</text>
 <rect x="310" y="200" width="280" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
@@ -61,14 +61,14 @@
 <text x="1590" y="740.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">appended, never updated</text>
 <text x="1590" y="767.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">balance = fold(events)</text>
 <text x="1590" y="794.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 7000 cents</text>
-<polyline points="210,450 245,450 245,260 300,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="170,450 212,450 212,260 300,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="310,260 295.4,266.5 295.4,253.5" fill="#646e7d"/>
-<rect x="194.1" y="347" width="101.8" height="26" rx="6" fill="#ffffff"/>
-<text x="245" y="366" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">command</text>
-<polyline points="210,510 245,510 245,765 300,765" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="161.1" y="347" width="101.8" height="26" rx="6" fill="#ffffff"/>
+<text x="212" y="366" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">command</text>
+<polyline points="170,510 212,510 212,765 300,765" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="310,765 295.4,771.5 295.4,758.5" fill="#646e7d"/>
-<rect x="213" y="627" width="64" height="26" rx="6" fill="#ffffff"/>
-<text x="245" y="646" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">query</text>
+<rect x="180" y="627" width="64" height="26" rx="6" fill="#ffffff"/>
+<text x="212" y="646" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">query</text>
 <polyline points="590,260 630,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="640,260 625.4,266.5 625.4,253.5" fill="#646e7d"/>
 <polyline points="970,260 1000,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -104,11 +104,11 @@
 <rect x="786.5" y="909" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="828.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">event log</text>
 <rect x="943" y="909" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="985" y="926" font-size="18" fill="#4b5563" xml:space="preserve">cache (snapshots)</text>
-<polyline points="1179.5,920 1215.5,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1225.5,920 1210.9,926.5 1210.9,913.5" fill="#646e7d"/>
-<text x="1237.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
-<polyline points="1298.4,920 1334.4,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1344.4,920 1329.8,926.5 1329.8,913.5" fill="#646e7d"/>
-<text x="1356.4" y="926" font-size="18" fill="#4b5563" xml:space="preserve">stored as</text>
+<text x="985" y="926" font-size="18" fill="#4b5563" xml:space="preserve">client, snapshot cache</text>
+<polyline points="1217,920 1253,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1263,920 1248.3,926.5 1248.3,913.5" fill="#646e7d"/>
+<text x="1275" y="926" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1335.9,920 1371.9,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1381.9,920 1367.3,926.5 1367.3,913.5" fill="#646e7d"/>
+<text x="1393.9" y="926" font-size="18" fill="#4b5563" xml:space="preserve">stored as</text>
 </svg>

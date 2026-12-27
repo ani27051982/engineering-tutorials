@@ -221,7 +221,7 @@ def _invalidation_panel(c: Canvas) -> None:
         y += 24
         g = chip(c, 60, y, good, "green", size=13, h=24, pad=8)
         chip(c, g.x1 + 12, y, bad, "red" if not bad.startswith("keeps") else "green", size=13, h=24, pad=8)
-        y += 36
+        y += 32
 
 
 def _admission_panel(c: Canvas) -> None:
@@ -346,8 +346,9 @@ def algorithms() -> Canvas:
     _admission_panel(c)
     _sizing_panel(c)
     _expiry_panel(c)
-    legend(c, [("teal", "L1 / W-TinyLFU"), ("green", "L2 / correct"), ("amber", "SLRU / bound"),
-               ("gray", "LRU"), ("red", "stale or overloaded"), ("purple", "invalidation")])
+    legend(c, [("teal", "L1 / W-TinyLFU / jitter 20%"), ("blue", "L2"), ("green", "correct"),
+               ("amber", "SLRU / bound / jitter 10%"), ("gray", "LRU"), ("red", "stale or overloaded"),
+               ("purple", "invalidation")])
     return c
 
 

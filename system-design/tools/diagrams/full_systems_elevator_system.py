@@ -64,93 +64,117 @@ def architecture() -> Canvas:
     crash = next(r for r in fo["cases"] if r["case"] == "primary crashes at 200 s")
     fl = _g("fleet_and_capacity")
     tele = fl["telemetry_one_building_one_day"]["careful"]
-    c = Canvas(1160, "Elevator group controller: one building, then a fleet of buildings in the cloud",
+    c = Canvas(1295, "Elevator group controller: one building, then a fleet of buildings in the cloud",
                "full-systems/elevator-system/ (Rust, std only). 40 floors, 8 cars of 21 people / 1,600 kg at 5 m/s; "
                "two controllers share a lease; cars check fencing tokens.")
+    green, teal = PAL["green"][0], PAL["teal"][0]
 
-    zone(c, 20, 140, 360, 740, "Inputs in the building", "gray")
-    k = box(c, 40, 190, 340, 300, "Lobby kiosks", ["destination dispatch:", "\"I go to 25\" -> \"take car C\""],
-            "teal", title_size=19, line_size=15)
-    h = box(c, 40, 320, 340, 420, "Hall buttons", ["up / down per floor", "(collective control)"], "gray",
-            title_size=19, line_size=15)
-    p = box(c, 40, 440, 340, 540, "Car panels", ["car calls: floor buttons", "inside a car"], "gray",
-            title_size=19, line_size=15)
-    op = box(c, 40, 560, 340, 720, "Operators", ["fire alarm, power state,", "breakdown, sensor fault,",
+    zone(c, 20, 140, 350, 810, "Inputs in the building", "gray")
+    k = box(c, 40, 190, 330, 320, "Lobby kiosks", ["destination dispatch:", "\"I go to 25\" ->", "\"take car C\""],
+            "gray", title_size=19, line_size=16)
+    h = box(c, 40, 345, 330, 450, "Hall buttons", ["up / down per floor", "(collective control)"], "gray",
+            title_size=19, line_size=16)
+    p = box(c, 40, 475, 330, 580, "Car panels", ["car calls: floor buttons", "inside a car"], "gray",
+            title_size=19, line_size=16)
+    op = box(c, 40, 610, 330, 790, "Operators", ["fire alarm, power state,", "breakdown, sensor fault,",
                                                   "crash a controller", "(/v1/admin/...)"], "red",
-             title_size=19, line_size=15)
+             title_size=19, line_size=16)
 
-    api = box(c, 400, 190, 700, 720, "HTTP API (server.rs)",
-              ["POST /v1/destination-requests", "Idempotency-Key, 202 / 200", "", "POST /v1/hall-calls",
-               "POST /v1/cars/{car}/car-calls", "", "GET /v1/destination-", "requests/{id}", "GET /v1/status",
-               "GET /metrics, /health", "", "X-Request-Id on every", "response, JSON log lines"], "blue",
-              title_size=19, line_size=15)
+    api = box(c, 410, 185, 690, 790, "HTTP API (server.rs)",
+              ["POST /v1/destination-", "requests, Idempotency-Key:", "202, a retry gets 200", "",
+               "POST /v1/hall-calls", "POST /v1/cars/{car}/car-calls", "", "GET /v1/destination-",
+               "requests/{id}", "GET /v1/cars/{car}", "GET /v1/status", "", "POST /v1/admin/...", "",
+               "GET /metrics, /health", "X-Request-Id on every", "response, JSON log lines"], "blue",
+              title_size=19, line_size=16)
 
-    zone(c, 740, 140, 1320, 740, "Group controller (election.rs, sim.rs, dispatch.rs)", "purple")
-    a = box(c, 765, 185, 1030, 300, "ctl-a (leader)", ["holds the lease, token 1", "dispatches every 100 ms"],
-            "purple", title_size=18, line_size=15)
-    b = box(c, 1050, 185, 1300, 300, "ctl-b (standby)", ["tries the lease every 1 s", "takes over: token 2"],
-            "gray", title_size=18, line_size=15)
-    box(c, 765, 320, 1300, 420, "Lease store", [f"TTL {crash['ttl_s']:g} s, renew 1 s; a crash at 200 s is",
-                                                f"taken over {crash['leaderless_s']:g} s later (leaderless gap)"],
-        "amber", title_size=18, line_size=15)
-    box(c, 765, 440, 1300, 580, "Dispatcher (Strategy pattern)",
-        ["nearest car | collective (LOOK) | ETD cost |", "destination dispatch, zoning, parking, ageing",
-         "assignment table: call -> car (+ token)"], "purple", title_size=18, line_size=15)
-    box(c, 765, 600, 1300, 720, "Building model and modes",
-        ["cars, waiting people, hall calls; normal |", "fire recall | power loss (one car at a time)"], "gray",
-        title_size=18, line_size=15)
+    zone(c, 800, 140, 1300, 810, "Group controller (election.rs, sim.rs, dispatch.rs)", "purple", size=17)
+    a = box(c, 820, 185, 1040, 295, "ctl-a (leader)", ["holds the lease, token 1", "dispatches: 100 ms"],
+            "purple", title_size=18, line_size=16)
+    b = box(c, 1060, 185, 1280, 295, "ctl-b (standby)", ["tries the lease: 1 s", "takes over: token 2"],
+            "purple", title_size=18, line_size=16)
+    ls = box(c, 900, 345, 1280, 445, "Lease store", [f"TTL {crash['ttl_s']:g} s, renew 1 s; a crash at 200 s is",
+                                                     f"taken over {crash['leaderless_s']:g} s later (leaderless gap)"],
+             "amber", title_size=18, line_size=16)
+    d = box(c, 820, 485, 1280, 620, "Dispatcher (Strategy pattern)",
+            ["nearest car | collective (LOOK) | ETD cost |", "destination dispatch, zoning, parking, ageing",
+             "every command carries the leader's token"], "purple", title_size=18, line_size=16)
+    m = box(c, 820, 680, 1280, 790, "Building model and modes",
+            ["cars, waiting people, hall calls, call -> car;", "normal | fire recall | power loss (car by car)"],
+            "amber", title_size=18, line_size=16)
 
-    zone(c, 1360, 140, 1780, 740, "8 car controllers (car.rs)", "green")
+    zone(c, 1410, 140, 1780, 810, "8 car controllers (car.rs)", "green")
     for i, name in enumerate("ABCDEFGH"):
         col, row = i % 2, i // 2
-        x0, y0 = 1380 + col * 200, 185 + row * 82
+        x0, y0 = 1428 + col * 172, 185 + row * 84
         st = ["idle", "moving_up", "doors_open", "moving_down", "doors_closing", "out_of_service", "idle",
               "doors_opening"][i]
-        box(c, x0, y0, x0 + 180, y0 + 70, f"car {name}", [st], "red" if st == "out_of_service" else "green",
-            title_size=16, line_size=13)
-    _para(c, 1380, 515, "Each car refuses unsafe commands itself: never move with doors open, never open between "
+        box(c, x0, y0, x0 + 162, y0 + 72, f"car {name}", [st], "red" if st == "out_of_service" else "green",
+            title_size=17, line_size=16)
+    _para(c, 1428, 530, "Each car refuses unsafe commands itself: never move with doors open, never open between "
                         "floors, never board past 21 people or 1,600 kg, and ignore any command whose fencing "
-                        "token is older than the newest it has seen.", 380, 15, step=21)
+                        "token is older than the newest it has seen.", 340, 16, step=23)
+    c.text(1428, 700, "Commands carry the token:", 16, bold=True, color=green)
+    c.text(1428, 727, "\"car C: stop at 25, token 1\"", 16, color=QUIET, mono=True)
 
-    c.arrow([(k.x1, k.cy), (api.x0, k.cy)])
-    c.arrow([(h.x1, h.cy), (api.x0, h.cy)])
-    c.arrow([(p.x1, p.cy), (api.x0, p.cy)])
+    for q in (k, h, p):
+        c.arrow([(q.x1, q.cy), (api.x0, q.cy)])
     c.arrow([(op.x1, op.cy), (api.x0, op.cy)], dash=True)
-    c.arrow([(api.x1, 240), (a.x0, 240)], "calls", at=(732, 225), label_size=14)
-    c.arrow([(a.cx, a.y1), (a.cx, 320)], dash=True)
-    c.arrow([(b.cx, b.y1), (b.cx, 320)], dash=True)
-    c.arrow([(1300, 510), (1340, 510), (1340, 466), (1380, 466)])
-    c.text(1380, 640, "Commands carry the token:", 15, bold=True, color=PAL["green"][0])
-    c.text(1380, 662, "\"car C: stop at 25, token 1\"", 15, color=QUIET, mono=True)
-    c.arrow([(1380, 710), (1340, 710), (1340, 660), (1300, 660)], dash=True)
+    c.arrow([(api.x1, 240), (a.x0, 240)], dash=True)
+    c.text_c(745, 224, "crash,", 16, color=QUIET)
+    c.text_c(745, 256, "restart", 16, color=QUIET)
+    c.arrow([(api.x1, 713), (m.x0, 713)])
+    c.text_c(745, 699, "calls, reads", 16, color=QUIET)
+    c.arrow([(api.x1, 757), (m.x0, 757)], dash=True)
+    c.text_c(745, 773, "fire, power", 16, color=QUIET)
 
-    zone(c, 20, 780, 1780, 1080, "Cloud: many buildings, one service, one partition per building (fleet.rs)", "teal")
-    eg = box(c, 1420, 830, 1760, 990, "Edge gateway per building",
-             ["sequence numbers and", "cumulative counters,", "store and forward offline"], "teal",
-             title_size=18, line_size=15)
-    ing = box(c, 1000, 830, 1360, 990, "Ingest (partitioned)",
+    c.arrow([(970, a.y1), (970, ls.y0)])
+    c.text(980, 310, "renew", 16, color=QUIET)
+    c.arrow([(b.cx, b.y1), (b.cx, ls.y0)])
+    c.text(b.cx + 10, 310, "try to take", 16, color=QUIET)
+    c.arrow([(860, a.y1), (860, d.y0)])
+    c.arrow([(960, m.y0), (960, d.y1)])
+    c.text(970, 640, "calls, car views", 16, color=QUIET)
+    c.arrow([(1140, d.y1), (1140, m.y0)])
+    c.text(1150, 640, "call -> car", 16, color=QUIET)
+    c.arrow([(d.x1, d.cy), (1410, d.cy)])
+    c.text_c(1354, d.cy - 15, "command", 16, color=QUIET)
+    c.text_c(1354, d.cy + 15, "+ token", 16, color=QUIET)
+    c.arrow([(1410, m.cy), (m.x1, m.cy)], dash=True, color=green)
+    c.text_c(1354, m.cy - 15, "status", 16, color=green)
+
+    zone(c, 20, 860, 1300, 1165, "Cloud: many buildings, one service, one partition per building (fleet.rs)", "teal")
+    eg = box(c, 1410, 870, 1780, 1165, "Edge gateway per building",
+             ["sequence numbers and", "cumulative counters,", "store and forward while",
+              "the link is down:", "", "a buffer of 10,000 events,", "the oldest is dropped first"], "teal",
+             title_size=18, line_size=16)
+    ing = box(c, 940, 910, 1280, 1060, "Ingest (partitioned)",
               [f"{fl['fleet']['partitions']} partitions, key = building", "partition table, not hash mod N",
-               "dedupe by (car, seq)"], "blue", title_size=18, line_size=15)
-    store = box(c, 600, 830, 940, 990, "Car state + counters", ["latest status per car", "door cycles, faults",
-                                                                "energy per day"], "gray", title_size=18,
-                line_size=15)
-    al = box(c, 40, 830, 540, 990, "Predictive maintenance",
+               "dedupe by (car, seq)"], "blue", title_size=18, line_size=16)
+    store = box(c, 500, 910, 850, 1060, "Car state + counters", ["last sequence number and", "latest status per car,",
+                                                                 "door cycles"], "amber", title_size=18,
+                line_size=16)
+    al = box(c, 40, 910, 410, 1060, "Predictive maintenance",
              ["alert when door cycles reach",
               f"{fl['maintenance_alerts_7_days']['service_every_door_cycles']:,} within "
               f"{fl['maintenance_alerts_7_days']['alert_window_days']:g} days",
-              "one alert per car per interval"], "amber", title_size=18, line_size=15)
-    c.arrow([(eg.x0, eg.cy), (ing.x1, ing.cy)], "events", at=(1390, 885), label_size=14)
-    c.arrow([(ing.x0, ing.cy), (store.x1, store.cy)])
+              "one alert per car per interval"], "teal", title_size=18, line_size=16)
+    c.arrow([(eg.cx, 810), (eg.cx, eg.y0)], dash=True, color=teal)
+    c.text(eg.cx + 12, 838, "telemetry", 16, color=teal)
+    c.arrow([(eg.x0, ing.cy), (ing.x1, ing.cy)], dash=True, color=teal)
+    c.text_c(1354, ing.cy - 15, "events", 16, color=teal)
+    c.arrow([(ing.x0, ing.cy), (store.x1, ing.cy)])
+    c.text_c((ing.x0 + store.x1) / 2, ing.cy - 15, "apply", 16, color=QUIET)
     c.arrow([(store.x0, store.cy), (al.x1, al.cy)])
-    _para(c, 40, 1005,
+    c.text_c((store.x0 + al.x1) / 2, ing.cy - 15, "cycles", 16, color=QUIET)
+    _para(c, 40, 1078,
           f"One simulated day of one building over a bad link (5% duplicated, 10% late, offline 06:00 to 08:00): "
           f"{tele['events_produced']:,} events, {tele['deliveries']:,} deliveries, and the cloud's door-cycle count "
           f"is exact ({tele['cloud_door_cycles']:,}). The per-building controller keeps running when the cloud is "
-          "unreachable: the cloud only watches, it never dispatches.", 1700, 16, step=23)
-    c.arrow([(eg.cx, 740), (eg.cx, eg.y0)], dash=True, color=PAL["teal"][0])
-    c.text(eg.cx + 12, 760 - line_height(14) / 2, "telemetry", 14, color=PAL["teal"][0], bg=(255, 255, 255))
-    legend(c, [("blue", "API and ingest"), ("purple", "controller"), ("green", "cars"), ("amber", "lease / alerts"),
-               ("red", "failures"), ("teal", "cloud"), ("arrow", "call"), ("dash", "control / telemetry")])
+          "unreachable: the cloud only watches, it never dispatches.", 1240, 17, step=25)
+    legend(c, [("gray", "inputs"), ("blue", "API and ingest"), ("purple", "controller"), ("green", "cars"),
+               ("amber", "stored state"), ("teal", "edge and cloud"), ("red", "operators, faults"),
+               ("arrow", "call / data"), ("dash", "operator action"), ("dash-green", "car status"),
+               ("dash-teal", "telemetry")])
     return c
 
 
@@ -491,7 +515,8 @@ def scaling() -> Canvas:
     _failover_panel(c)
     _fleet_panel(c)
     legend(c, [("red", "nearest car / bug"), ("amber", "collective"), ("blue", "ETD"),
-               ("green", "destination dispatch / fixed"), ("purple", "ETD + zoning / leader"), ("teal", "fleet")])
+               ("green", "destination dispatch / fixed"), ("purple", "ETD + zoning / leader"), ("teal", "fleet"),
+               ("gray", "paused or standby")])
     return c
 
 

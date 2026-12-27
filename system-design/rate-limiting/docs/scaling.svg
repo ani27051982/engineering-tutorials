@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1310" viewBox="0 0 1800 1310" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Rate limiting at scale: a fleet sharing one limit">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1344" viewBox="0 0 1800 1344" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Rate limiting at scale: a fleet sharing one limit">
 <title>Rate limiting at scale: a fleet sharing one limit</title>
-<rect x="0" y="0" width="1800" height="1310" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1344" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Rate limiting at scale: a fleet sharing one limit</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from rate-limiting/tests/regression/golden/: the virtual-clock load test, the sync accuracy grid, the store outage and partitioning.</text>
 <rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
@@ -9,37 +9,34 @@
 <text x="185" y="227.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Global level</text>
 <text x="185" y="252.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">fair share or split</text>
 <text x="185" y="276.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">local, no store call</text>
-<rect x="40" y="340" width="290" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="185" y="375.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Guard</text>
-<text x="185" y="400.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout + breaker</text>
-<text x="185" y="424.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fail open / closed /</text>
-<text x="185" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">local</text>
-<rect x="470" y="190" width="400" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="670" y="242.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">One Lua-style script</text>
-<text x="670" y="267.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GCRA on tenant, user and</text>
-<text x="670" y="291.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">endpoint: all or nothing</text>
-<rect x="470" y="370" width="400" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="670" y="414.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard owning slot of {acme}</text>
-<text x="670" y="439.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">16,384 slots, CRC16(hash tag)</text>
-<polyline points="185,300 185,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="185,340 178.5,325.4 191.5,325.4" fill="#646e7d"/>
-<rect x="143.4" y="307" width="83.2" height="26" rx="6" fill="#ffffff"/>
-<text x="185" y="326" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">peek ok</text>
-<polyline points="330,420 460,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="470,420 455.4,426.5 455.4,413.5" fill="#646e7d"/>
-<rect x="378.5" y="427" width="42.9" height="26" rx="6" fill="#ffffff"/>
-<text x="400" y="446" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">call</text>
-<polyline points="670,330 670,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="670,370 663.5,355.4 676.5,355.4" fill="#646e7d"/>
-<rect x="630.1" y="337" width="79.7" height="26" rx="6" fill="#ffffff"/>
-<text x="670" y="356" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">runs on</text>
-<polyline points="470,245 340,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="330,245 344.6,238.5 344.6,251.5" fill="#646e7d"/>
-<rect x="319.5" y="212" width="161.1" height="26" rx="6" fill="#ffffff"/>
-<text x="400" y="231" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">allowed: commit</text>
-<text x="40" y="509" font-size="16" fill="#4b5563" xml:space="preserve">Adding a fifth shard to four moved 3,276 slots (20%) and 229 of 1,000 tenants with their state: 0</text>
-<text x="40" y="533" font-size="16" fill="#4b5563" xml:space="preserve">decisions changed. With 8 shards the hot tenant's shard took 4.0x the mean load; limiting hot keys</text>
-<text x="40" y="557" font-size="16" fill="#4b5563" xml:space="preserve">locally cut that to 2.2x.</text>
+<rect x="40" y="372" width="290" height="122" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="185" y="403.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Guard</text>
+<text x="185" y="428.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout + breaker</text>
+<text x="185" y="452.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fail open / closed /</text>
+<text x="185" y="476.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">local</text>
+<rect x="470" y="190" width="400" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="670" y="227.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">One Lua-style script</text>
+<text x="670" y="252.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GCRA on tenant, user and</text>
+<text x="670" y="276.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">endpoint: all or nothing</text>
+<rect x="470" y="372" width="400" height="122" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="670" y="427.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard owning slot of {acme}</text>
+<text x="670" y="452.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">16,384 slots, CRC16(hash tag)</text>
+<polyline points="90,300 90,362" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="90,372 83.5,357.4 96.5,357.4" fill="#646e7d"/>
+<text x="154" y="341.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1. peek ok</text>
+<polyline points="240,372 240,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="240,300 246.5,314.6 233.5,314.6" fill="#646e7d"/>
+<text x="335" y="341.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3. allowed: commit</text>
+<polyline points="330,433 460,433" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="470,433 455.4,439.5 455.4,426.5" fill="#646e7d"/>
+<rect x="368.6" y="420.5" width="62.8" height="25" rx="6" fill="#ffffff"/>
+<text x="400" y="438.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2. call</text>
+<polyline points="670,300 670,362" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="670,372 663.5,357.4 676.5,357.4" fill="#646e7d"/>
+<text x="715" y="341.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">runs on</text>
+<text x="40" y="535" font-size="16" fill="#4b5563" xml:space="preserve">Adding a fifth shard to four moved 3,276 slots (20%) and 229 of 1,000 tenants with their state: 0</text>
+<text x="40" y="559" font-size="16" fill="#4b5563" xml:space="preserve">decisions changed. With 8 shards the hot tenant's shard took 4.0x the mean load; limiting hot keys</text>
+<text x="40" y="583" font-size="16" fill="#4b5563" xml:space="preserve">locally cut that to 2.2x.</text>
 <rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Six approaches, 8 nodes, 20 bursty tenants, 30 s (load_test.json)</text>
 <text x="930" y="191" font-size="16" fill="#4b5563" xml:space="preserve">Store calls per second (left) and p99 added latency (right); accuracy against an exact limiter.</text>
@@ -135,18 +132,24 @@
 <rect x="1400" y="1112" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1411" y="1129" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,005 us</text>
 <text x="930" y="1158" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 80 times, 42,438 calls skipped</text>
-<rect x="20" y="1246" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<rect x="20" y="1246" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1276" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1259" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="182.5" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">central counter / optimistic sync</text>
-<rect x="503.2" y="1259" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="545.2" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">central GCRA</text>
-<rect x="694.4" y="1259" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="736.4" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">local sync</text>
-<rect x="855.4" y="1259" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="897.4" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">hybrid / fail local</text>
-<rect x="1077.2" y="1259" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1119.2" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">fails the limit</text>
-<rect x="1266.6" y="1259" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1308.6" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">local only</text>
+<text x="182.5" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">central counter / optimistic sync / breaker, fail open</text>
+<rect x="679" y="1259" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="721" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">central GCRA</text>
+<rect x="870.2" y="1259" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="912.2" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">local sync</text>
+<rect x="1031.2" y="1259" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1073.2" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">hybrid / fail local</text>
+<rect x="1253" y="1259" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1295" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">outage guard / fails the limit</text>
+<rect x="140.5" y="1293" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1310" font-size="18" fill="#4b5563" xml:space="preserve">local only / fail closed</text>
+<polyline points="406.6,1304 442.6,1304" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="452.6,1304 438,1310.5 438,1297.5" fill="#646e7d"/>
+<text x="464.6" y="1310" font-size="18" fill="#4b5563" xml:space="preserve">step</text>
+<polyline points="533.5,1304 569.5,1304" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="579.5,1304 564.9,1310.5 564.9,1297.5" fill="#646e7d"/>
+<text x="591.5" y="1310" font-size="18" fill="#4b5563" xml:space="preserve">script runs on a shard</text>
 </svg>

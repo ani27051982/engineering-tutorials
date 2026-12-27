@@ -18,30 +18,35 @@ def architecture() -> Canvas:
     c = Canvas(900, "Video streaming: upload, transcode, deliver",
                "video-streaming/ (Node.js, zero dependencies). Top row: one upload becomes a ladder of HLS renditions. "
                "Bottom row: viewers pull segments through a CDN.")
-    cr = box(c, 30, 210, 230, 330, "Creator", ["uploads one file"], "gray")
-    pl = box(c, 30, 590, 230, 710, "Player", ["abr.js: picks a", "rung per segment"], "gray")
-    zone(c, 290, 150, 1780, 780, "Video service (service.js); the CDN tiers are simulated in-process (cdn.js)", "blue")
-    api = box(c, 320, 210, 620, 330, "node:http handler", ["POST /videos -> 202", "GET playlists, segments"], "blue")
-    q = box(c, 690, 210, 1010, 330, "TranscodePipeline", ["pipeline.js: job per rung,", "lowest rung first, retries"],
+    cr = box(c, 30, 210, 215, 330, "Creator", ["uploads one file"], "gray")
+    pl = box(c, 30, 590, 215, 710, "Player", ["abr.js: picks a", "rung per segment"], "gray", line_size=17)
+    zone(c, 300, 150, 1780, 780, "Video service (service.js); the CDN tiers are simulated in-process (cdn.js)", "blue")
+    api = box(c, 330, 210, 610, 330, "node:http handler", ["POST /videos -> 202", "GET playlists, segments"], "blue")
+    q = box(c, 710, 210, 1010, 330, "TranscodePipeline", ["pipeline.js: job per rung,", "lowest rung first, retries"],
             "amber")
-    enc = box(c, 1080, 210, 1400, 330, "Encode + segment", ["segmenter.js: 4 s segments", "on 2 s keyframes"], "amber")
-    hls = box(c, 690, 400, 1010, 510, "HLS playlists", ["hls.js: master + media", "#EXTM3U text"], "amber")
-    org = box(c, 1470, 400, 1750, 560, "Origin storage", ["renditions, segments,", "playlists (Origin)"], "green")
-    sh = box(c, 1080, 590, 1400, 710, "Origin shield", ["one LRU in front of", "the origin"], "purple")
-    ed = box(c, 320, 590, 620, 710, "Edge PoPs", ["pop-1, pop-2: LRU by", "bytes, near viewers"], "purple")
-    rg = box(c, 690, 590, 1010, 710, "Range requests", ["range.js: 206 Partial", "Content, 416"], "teal")
+    enc = box(c, 1110, 210, 1410, 330, "Encode + segment", ["segmenter.js: 4 s segments", "on 2 s keyframes"], "amber")
+    hls = box(c, 710, 410, 1010, 520, "HLS playlists", ["hls.js: master + media", "#EXTM3U text"], "amber")
+    org = box(c, 1500, 400, 1750, 530, "Origin storage", ["the segments of", "every rendition"], "green")
+    sh = box(c, 1110, 590, 1410, 710, "Origin shield", ["one LRU in front of", "the origin"], "purple")
+    ed = box(c, 710, 590, 1010, 710, "Edge PoPs", ["pop-1, pop-2: LRU by", "bytes, near viewers"], "purple")
+    rg = box(c, 330, 590, 610, 710, "Range requests", ["range.js: 206 Partial", "Content, 416"], "teal")
 
-    c.arrow([(cr.x1, 270), (api.x0, 270)], "POST", at=(260, 250))
-    c.arrow([(api.x1, 270), (q.x0, 270)], "enqueue", at=(655, 250))
-    c.arrow([(q.x1, 270), (enc.x0, 270)], "runNext", at=(1045, 250))
-    c.arrow([(enc.x1, 270), (1610, 270), (1610, org.y0)], "segments + bytes", at=(1500, 270))
-    c.arrow([(850, q.y1), (850, hls.y0)], "renditions done", at=(850, 365))
-    c.arrow([(org.cx, org.y1), (org.cx, 650), (sh.x1, 650)], "miss", at=(1610, 610))
-    c.arrow([(sh.x0, 650), (rg.x1, 650)], "miss fill", at=(1045, 630))
-    c.arrow([(rg.x0, 650), (ed.x1, 650)])
-    c.arrow([(ed.x0, 650), (pl.x1, 650)], "segment", at=(260, 630))
-    c.arrow([(pl.cx, pl.y0), (pl.cx, 455), (hls.x0, 455)], "GET master / index.m3u8", at=(460, 455))
-    c.text(320, 735, "Players ask an edge first; an edge miss goes to the shield, a shield miss to the origin. "
+    c.arrow([(cr.x1, 270), (api.x0, 270)])
+    c.arrow([(api.x1, 270), (q.x0, 270)])
+    c.arrow([(q.x1, 270), (enc.x0, 270)])
+    c.arrow([(enc.x1, 270), (org.cx, 270), (org.cx, org.y0)])
+    c.arrow([(q.cx, q.y1), (q.cx, hls.y0)])
+    c.arrow([(org.cx, org.y1), (org.cx, 650), (sh.x1, 650)])
+    c.arrow([(sh.x0, 650), (ed.x1, 650)])
+    c.arrow([(ed.x0, 650), (rg.x1, 650)])
+    c.arrow([(rg.x0, 650), (pl.x1, 650)])
+    c.arrow([(pl.cx, pl.y0), (pl.cx, 465), (hls.x0, 465)], "GET master / index.m3u8", at=(480, 465))
+    for x, y, s in ((257, 250, "POST"), (660, 250, "enqueue"), (1060, 250, "runNext"), (1515, 250, "segments + bytes"),
+                    (1060, 630, "miss fill"), (660, 630, "segment"), (257, 630, "bytes")):
+        c.text_c(x, y, s, 17, color=QUIET)
+    c.text(q.cx + 14, 360, "renditions done", 17, color=QUIET)
+    c.text(org.cx + 14, 580, "miss fill", 17, color=QUIET)
+    c.text(330, 735, "Players ask an edge first; an edge miss goes to the shield, a shield miss to the origin. "
                      "Every hop keeps a copy (LRU).", 17, color=QUIET)
     legend(c, [("blue", "API"), ("amber", "transcoding / packaging"), ("green", "source of truth"),
                ("purple", "CDN cache tier"), ("teal", "HTTP byte ranges"), ("gray", "outside the service"),

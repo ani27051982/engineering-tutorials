@@ -45,63 +45,82 @@ def _status_kind(status):
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
     s = {(r["client"], r["screen"]): r for r in _g("shaping")["rows"]}
-    c = Canvas(1060, "Backend for Frontend: one API per client experience",
+
+    def home(client):
+        r = s[(client, "home")]
+        return f"home: {_kb(r['bytes'])}, {r['roundTrips']} call"
+
+    c = Canvas(1230, "Backend for Frontend: one API per client experience",
                "patterns/backend-for-frontend/ (Node.js 22, standard library). Each BFF is owned by its client "
                "team, stateless, and shapes the same four services for its own screens.")
-    zone(c, 20, 130, 330, 960, "Clients", "gray")
-    app = box(c, 40, 180, 310, 300, "Phone app (v2)", ["120 ms RTT, 4 Mbit/s", "few round trips, small JSON"],
-              "gray", title_size=20, line_size=15)
-    old = box(c, 40, 360, 310, 460, "Old app builds (v1)", ["still installed,", "need the old shape"],
-              "gray", title_size=20, line_size=15)
-    web = box(c, 40, 560, 310, 680, "Browser (web app)", ["40 ms RTT, 50 Mbit/s", "rich pages, SEO"],
-              "gray", title_size=20, line_size=15)
-    box(c, 40, 790, 310, 930, "What each gets", [f"phone home {_kb(s[('mobile BFF v2', 'home')]['bytes'])}",
-                                                 f"web home {_kb(s[('web BFF', 'home')]['bytes'])}",
-                                                 f"gateway home {_kb(s[('generic gateway', 'home')]['bytes'])}",
-                                                 "one round trip each"], "gray", title_size=18, line_size=15)
+    zone(c, 20, 130, 290, 1130, "Clients", "gray")
+    app = box(c, 36, 175, 274, 305, "Phone app (v2)", ["120 ms RTT, 4 Mbit/s", "few trips, small JSON",
+                                                       home("mobile BFF v2")], "gray", title_size=20, line_size=16)
+    old = box(c, 36, 365, 274, 495, "Old builds (v1)", ["still installed,", "need the old shape",
+                                                        home("mobile BFF v1")], "gray", title_size=20, line_size=16)
+    web = box(c, 36, 765, 274, 895, "Browser", ["40 ms RTT, 50 Mbit/s", "rich pages, SEO", home("web BFF")],
+              "gray", title_size=20, line_size=16)
+    _para(c, 40, 950, f"For comparison: one generic gateway sends {_kb(s[('generic gateway', 'home')]['bytes'])} for "
+                      "the same home screen, to every client.", 232, 16, step=24)
 
-    zone(c, 370, 130, 1300, 520, "Mobile BFF (mobile team owns it, deploys it, pages for it)", "blue")
-    mb = box(c, 395, 175, 830, 330, "Routes", ["GET /mobile/v2/home?cursor= (10 cards, 6 fields)",
-                                              "GET /mobile/v2/products/:id (one 750 px image)",
-                                              "GET /mobile/v1/... kept for old builds",
-                                              "budget 800 ms, ETag and 304"], "blue", title_size=19, line_size=15)
-    zone(c, 370, 560, 1300, 960, "Web BFF (web team owns it)", "teal")
-    wb = box(c, 395, 605, 830, 760, "Routes", ["GET /web/products?page= (24 cards, totals)",
-                                              "GET /web/products/:id (gallery, 5 reviews)",
-                                              "POST /web/products/:id/reviews",
-                                              "budget 1000 ms, X-Consistency-Token"], "teal", title_size=19,
-             line_size=15)
-    pipe = ["per-request cache", "shared TTL cache", "singleflight", "DataLoader batch",
-            "deadline + budget", "bulkhead + breaker", "retry budget", "contract check"]
-    for zy, kind in ((175, "blue"), (605, "teal")):
-        c.text(860, zy, "ServiceClient per downstream:", 15, bold=True, color=QUIET)
-        for i, p in enumerate(pipe):
-            chip(c, 860 + (i % 2) * 215, zy + 30 + (i // 2) * 36, p, kind, size=14, h=29, pad=8)
-    for y0, kind in ((360, "blue"), (790, "teal")):
-        box(c, 395, y0, 1275, y0 + 130, "Sections of a screen",
-            ["critical: product, price (failure = 504 / 502 at the deadline)",
-             "optional: rating, similar, for you (dropped and listed in \"partial\")",
-             "same code for both; what is critical is each team's choice"], kind, title_size=18, line_size=15)
+    screens = [
+        (130, "blue", "Mobile BFF (mobile team owns it, deploys it, pages for it)",
+         ["GET /mobile/v2/home?cursor= (10 cards, 6 fields)", "GET /mobile/v2/products/:id (one 750 px image)",
+          "GET /mobile/v1/... kept for old builds", "budget 800 ms, ETag and 304"]),
+        (715, "teal", "Web BFF (web team owns it)",
+         ["GET /web/products?page= (24 cards, totals)", "GET /web/products/:id (gallery, 5 reviews)",
+          "POST /web/products/:id/reviews", "budget 1000 ms, X-Consistency-Token"]),
+    ]
+    pipe = [("per-request cache", "same key only once"), ("shared TTL cache", "keeps 1 to 10 s"),
+            ("singleflight", "joins a call in flight"), ("DataLoader batch", "one call per tick"),
+            ("deadline + budget", "the smaller one wins"), ("bulkhead + breaker", "refuses early"),
+            ("retry budget", "one retry at most"), ("contract check", "the fields it reads")]
+    routes, clients = [], []
+    for y0, kind, label, lines in screens:
+        zone(c, 380, y0, 1320, y0 + 415, label, kind)
+        r = box(c, 400, y0 + 45, 850, y0 + 190, "Routes", lines, kind, title_size=19, line_size=16)
+        sec = box(c, 400, y0 + 230, 850, y0 + 397, "Sections of a screen",
+                  ["critical: product, price", "(failure = 504 / 502 at the deadline)",
+                   "optional: rating, similar, for you", "(dropped and listed in \"partial\")",
+                   "same code in both, each team chooses"], kind, title_size=19, line_size=16)
+        stroke, _ = PAL[kind]
+        c.rect(925, y0 + 45, 1300, y0 + 397, 14, WHITE, stroke, 2.5)
+        c.text(1112, y0 + 52, "ServiceClient", 19, bold=True, anchor="m")
+        c.text(1112, y0 + 77, "one per service, a read passes these steps:", 16, color=QUIET, anchor="m")
+        for i, (p, what) in enumerate(pipe):
+            chip(c, 937, y0 + 108 + i * 35, p, kind, size=16, h=30, pad=8)
+            c.text(1288, y0 + 113 + i * 35, what, 16, color=QUIET, anchor="r")
+        c.arrow([(r.cx, r.y1), (r.cx, sec.y0)])
+        c.arrow([(sec.x1, sec.cy), (925, sec.cy)])
+        routes.append(r)
+        clients.append(y0 + 220)
 
-    lib = box(c, 1340, 150, 1780, 270, "Shared library", ["shared/display.js 1.5.0: money,", "discount rule, cursors"],
-              "purple", title_size=19, line_size=15)
-    zone(c, 1340, 300, 1780, 960, "Downstream services (fakes)", "gray")
+    lib = box(c, 560, 590, 1140, 670, "Shared library", ["shared/display.js 1.5.0: money, discount rule, cursors"],
+              "purple", title_size=19, line_size=16)
+    c.arrow([(850, 545), (850, lib.y0)], dash=True)
+    c.arrow([(850, 715), (850, lib.y1)], dash=True)
+
+    zone(c, 1400, 130, 1780, 1130, "Downstream services (fakes)", "gray")
     svc = []
-    for i, (name, note, kind) in enumerate([("catalog", "list, batch get by ids", "blue"),
-                                            ("pricing", "batch get, set (versions)", "blue"),
-                                            ("reviews", "summaries, list, add", "blue"),
-                                            ("recommendations", "for user, similar (slow tail)", "amber")]):
-        y0 = 350 + i * 150
-        svc.append(box(c, 1380, y0, 1740, y0 + 110, name, [note], kind, title_size=19, line_size=15))
+    for i, (name, note, kind) in enumerate([("catalog", ["list, batch get by ids"], "green"),
+                                            ("pricing", ["batch get, set (versions)"], "green"),
+                                            ("reviews", ["summaries, list, add"], "green"),
+                                            ("recommendations", ["for user, similar", "slow tail, always optional"],
+                                             "amber")]):
+        y0 = 195 + i * 240
+        svc.append(box(c, 1430, y0, 1750, y0 + 120, name, note, kind, title_size=20, line_size=16))
 
-    c.arrow([(app.x1, app.cy), (mb.x0, app.cy)], "1 call", at=(352, 222))
-    c.arrow([(old.x1, old.cy), (352, old.cy), (352, 300), (mb.x0, 300)])
-    c.arrow([(web.x1, web.cy), (wb.x0, web.cy)], "1 call", at=(352, 650))
+    c.arrow([(app.x1, app.cy), (400, app.cy)])
+    c.arrow([(old.x1, old.cy), (335, old.cy), (335, 300), (400, 300)])
+    c.arrow([(web.x1, web.cy), (400, web.cy)])
+    for y in clients:
+        c.line([(1300, y), (1360, y)])
+    c.line([(1360, svc[0].cy), (1360, svc[-1].cy)])
     for b in svc:
-        c.arrow([(1300, b.cy), (b.x0, b.cy)])
-    c.arrow([(1300, 260), (1320, 260), (1320, 210), (lib.x0, 210)], dash=True)
-    legend(c, [("blue", "mobile BFF"), ("teal", "web BFF"), ("purple", "shared library"),
-               ("amber", "optional, slow service"), ("arrow", "request"), ("dash", "imports")])
+        c.arrow([(1360, b.cy), (b.x0, b.cy)])
+    legend(c, [("blue", "mobile BFF"), ("teal", "web BFF"), ("purple", "shared library"), ("green", "service"),
+               ("amber", "optional, slow service"), ("gray", "clients, layer of services"), ("arrow", "request"),
+               ("dash", "imports")])
     return c
 
 

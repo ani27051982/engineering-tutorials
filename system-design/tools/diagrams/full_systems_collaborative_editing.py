@@ -288,14 +288,15 @@ def _log_panel(c: Canvas) -> None:
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1230, "How it works: OT, the client state machine, the RGA CRDT, the op log",
+    c = Canvas(1250, "How it works: OT, the client state machine, the RGA CRDT, the op log",
                "Numbers and texts read from full-systems/collaborative-editing/tests/regression/golden/.")
     _ot_panel(c)
     _client_panel(c)
     _crdt_panel(c)
     _log_panel(c)
-    legend(c, [("green", "converged / ok"), ("red", "diverged / lost / 410"), ("blue", "OT / snapshot"),
-               ("teal", "CRDT element"), ("gray", "tombstone / compacted"), ("purple", "kept log"), ("arrow", "transition")])
+    legend(c, [("green", "converged / ok"), ("red", "diverged / lost / 410"), ("blue", "OT / op in flight / snapshot"),
+               ("amber", "edits buffered"), ("teal", "CRDT element"), ("gray", "tombstone / compacted"),
+               ("purple", "kept log"), ("arrow", "transition / next element")])
     return c
 
 

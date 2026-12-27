@@ -160,9 +160,9 @@
 <circle cx="1482.4" cy="894" r="4" fill="#d97706"/>
 <text x="1660" y="897" font-size="12" fill="#4b5563" xml:space="preserve">177 / 586</text>
 <text x="930" y="930" font-size="13" fill="#1f2937" xml:space="preserve">links reorder</text>
-<rect x="1230" y="918" width="41.3" height="16" rx="3" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.4"/>
-<polyline points="1271.3,926 1550,926" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1550" cy="926" r="4" fill="#7c3aed"/>
+<rect x="1230" y="918" width="41.3" height="16" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<polyline points="1271.3,926 1550,926" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1550" cy="926" r="4" fill="#2563eb"/>
 <text x="1660" y="929" font-size="12" fill="#4b5563" xml:space="preserve">75 / 1,132</text>
 <text x="930" y="991" font-size="14" fill="#4b5563" xml:space="preserve">A 10 s partition: the backlog grows to 999 entries each way and drains in 140 ms after healing. With the log capped</text>
 <text x="930" y="1010" font-size="14" fill="#4b5563" xml:space="preserve">at 500 entries the gap cannot be replayed: 2 anti-entropy runs send 6,538 keys instead of 11,976.</text>
@@ -180,13 +180,15 @@
 <rect x="20" y="1196" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1226" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1209" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="182.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">LWW / data lost</text>
-<rect x="352.7" y="1209" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="394.7" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">CRDT / correct</text>
-<rect x="555.1" y="1209" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="597.1" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">home region</text>
-<rect x="740.8" y="1209" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="782.8" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">trade-off</text>
-<rect x="891.1" y="1209" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="933.1" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+<text x="182.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">LWW / data lost / slow or costly</text>
+<rect x="493.1" y="1209" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="535.1" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">CRDT / correct</text>
+<rect x="695.6" y="1209" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="737.6" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">home region</text>
+<rect x="881.3" y="1209" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="923.3" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">trade-off</text>
+<rect x="1031.5" y="1209" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1073.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+<rect x="1198.5" y="1209" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1240.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">keys that differ</text>
 </svg>

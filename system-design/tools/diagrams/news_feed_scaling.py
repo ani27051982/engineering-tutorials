@@ -97,7 +97,7 @@ def _threshold_panel(c: Canvas) -> None:
     best_i = min(range(len(costs)), key=lambda i: (costs[i]["cores"], -costs[i]["threshold"]))
     best = costs[best_i]
     c.circle(X(best_i), Y(best["cores"]), 10, None, PAL["green"][0], 3.5)
-    c.text_c(X(best_i), Y(best["cores"]) + 30, f"minimum: {best['threshold']:,} ({best['cores']:.2f} cores)", 15,
+    c.text_c(X(best_i), Y(best["cores"]) - 60, f"minimum: {best['threshold']:,} ({best['cores']:.2f} cores)", 15,
              bold=True, color=PAL["green"][0], bg=(255, 255, 255))
     x = x0 + 300
     for name, _, kind, _ in series:
@@ -221,8 +221,18 @@ def _consistency_panel(c: Canvas) -> None:
                                        "post store.", 15, color=QUIET)
 
 
+def _key(c: Canvas, items):
+    """The legend, with a plain end on its dashed lines: here a dash marks a value or a moment, it is no arrow."""
+    n = len(c.ops)
+    legend(c, items)
+    heads = [op for op in c.ops[n:] if op[0] == "poly"]
+    for op, kind in zip(heads, [k for k, _ in items if k.startswith(("arrow", "dash"))]):
+        if kind.startswith("dash"):
+            c.ops.remove(op)
+
+
 def scaling() -> Canvas:
-    c = Canvas(1720, "News feed at scale: fan-out cost, operations, degradation, consistency",
+    c = Canvas(1754, "News feed at scale: fan-out cost, operations, degradation, consistency",
                "Numbers read from news-feed/tests/regression/golden/: a seeded power-law social graph replayed on "
                "a virtual clock, and a scripted consistency scenario.")
     _strategies_panel(c)
@@ -230,9 +240,9 @@ def scaling() -> Canvas:
     _operations_panel(c)
     _degradation_panel(c)
     _consistency_panel(c)
-    legend(c, [("blue", "push / write cost"), ("purple", "pull / read cost"), ("teal", "hybrid"),
-               ("amber", "total cost / degraded / eventual"), ("green", "minimum / healthy"),
-               ("red", "over deadline / unbounded")])
+    _key(c, [("blue", "push / write cost"), ("purple", "pull / read cost"), ("teal", "hybrid"),
+             ("amber", "total cost / degraded / eventual"), ("green", "minimum / healthy"),
+             ("red", "over deadline / unbounded"), ("gray", "empty feed"), ("dash-red", "deadline")])
     return c
 
 

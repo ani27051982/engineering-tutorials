@@ -399,7 +399,7 @@ def _curves(c, lt):
         x = 40 + (i % 3) * 280
         c.line([(x, y + 9), (x + 30, y + 9)], PAL[col][0], 4)
         c.text(x + 38, y, r["config"], 13, color=QUIET)
-    c.text(x0 + 10, y0 - 26, "square-root time axis", 12, color=QUIET)
+    c.text(x0 + 10, y0 - 26, "square-root time axis; one line color per configuration, named below the chart", 12, color=QUIET)
 
 
 def _hot(c, part):
@@ -455,7 +455,7 @@ def scaling() -> Canvas:
     _hot(c, part)
     _failures(c, fc)
     legend(c, [("green", "fix or healthy"), ("red", "slow, unfair or lost"), ("amber", "hot show"),
-               ("blue", "flash sale"), ("gray", "panel 2: one line colour per configuration")])
+               ("blue", "flash sale"), ("purple", "per-account limits")])
     return c
 
 

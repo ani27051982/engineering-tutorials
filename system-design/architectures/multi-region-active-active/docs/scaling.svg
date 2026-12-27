@@ -7,54 +7,54 @@
 <text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Availability through a us-east outage (loadtest.json)</text>
 <text x="40" y="180" font-size="15" fill="#4b5563" xml:space="preserve">600 requests/s for 60 s from india, europe and the us (25%, 35%, 40%), 3,000 users, us-east down from 20 s</text>
 <text x="40" y="201" font-size="15" fill="#4b5563" xml:space="preserve">to 40 s. Share of requests answered (axis starts at 85%).</text>
-<polyline points="330,264 330,714" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="330" y="730" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">85%</text>
-<polyline points="480,264 480,714" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="480" y="730" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">90%</text>
-<polyline points="630,264 630,714" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="630" y="730" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">95%</text>
-<polyline points="780,264 780,714" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="780" y="730" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100%</text>
-<text x="40" y="283" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">LWW, N+1 capacity</text>
-<text x="60" y="306" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
-<rect x="330" y="292" width="450" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="788" y="304.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
-<text x="60" y="328" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
-<rect x="330" y="314" width="450" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="788" y="326.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
-<text x="60" y="350" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
-<rect x="330" y="336" width="450" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="788" y="348.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
-<text x="40" y="399" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">CRDT, N+1 capacity</text>
-<text x="60" y="422" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
-<rect x="330" y="408" width="450" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="788" y="420.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
-<text x="60" y="444" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
-<rect x="330" y="430" width="450" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="788" y="442.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
-<text x="60" y="466" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
-<rect x="330" y="452" width="450" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="788" y="464.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
-<text x="40" y="515" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Home region, N+1 capacity</text>
-<text x="60" y="538" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
-<rect x="330" y="524" width="359.4" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="697.4" y="536.5" font-size="12" fill="#4b5563" xml:space="preserve">96.98%</text>
-<text x="60" y="560" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
-<rect x="330" y="546" width="296.7" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="634.7" y="558.5" font-size="12" fill="#4b5563" xml:space="preserve">94.89%</text>
-<text x="60" y="582" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
-<rect x="330" y="568" width="450" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="788" y="580.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
-<text x="40" y="631" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">CRDT, N capacity (no headroom)</text>
-<text x="60" y="654" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
-<rect x="330" y="640" width="234.3" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="572.3" y="652.5" font-size="12" fill="#4b5563" xml:space="preserve">92.81%</text>
-<text x="60" y="676" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
-<rect x="330" y="662" width="150.6" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="488.6" y="674.5" font-size="12" fill="#4b5563" xml:space="preserve">90.02%</text>
-<text x="60" y="698" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
-<rect x="330" y="684" width="386.4" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="724.4" y="696.5" font-size="12" fill="#4b5563" xml:space="preserve">97.88%</text>
+<polyline points="330,246 330,696" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="330" y="712" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">85%</text>
+<polyline points="480,246 480,696" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="480" y="712" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">90%</text>
+<polyline points="630,246 630,696" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="630" y="712" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">95%</text>
+<polyline points="780,246 780,696" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="780" y="712" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100%</text>
+<text x="40" y="265" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">LWW, N+1 capacity</text>
+<text x="60" y="288" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
+<rect x="330" y="274" width="450" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="788" y="286.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="60" y="310" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
+<rect x="330" y="296" width="450" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="788" y="308.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="60" y="332" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
+<rect x="330" y="318" width="450" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="788" y="330.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="40" y="381" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">CRDT, N+1 capacity</text>
+<text x="60" y="404" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
+<rect x="330" y="390" width="450" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="788" y="402.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="60" y="426" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
+<rect x="330" y="412" width="450" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="788" y="424.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="60" y="448" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
+<rect x="330" y="434" width="450" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="788" y="446.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="40" y="497" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Home region, N+1 capacity</text>
+<text x="60" y="520" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
+<rect x="330" y="506" width="359.4" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="697.4" y="518.5" font-size="12" fill="#4b5563" xml:space="preserve">96.98%</text>
+<text x="60" y="542" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
+<rect x="330" y="528" width="296.7" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="634.7" y="540.5" font-size="12" fill="#4b5563" xml:space="preserve">94.89%</text>
+<text x="60" y="564" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
+<rect x="330" y="550" width="450" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="788" y="562.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="40" y="613" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">CRDT, N capacity (no headroom)</text>
+<text x="60" y="636" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
+<rect x="330" y="622" width="234.3" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="572.3" y="634.5" font-size="12" fill="#4b5563" xml:space="preserve">92.81%</text>
+<text x="60" y="658" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
+<rect x="330" y="644" width="150.6" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="488.6" y="656.5" font-size="12" fill="#4b5563" xml:space="preserve">90.02%</text>
+<text x="60" y="680" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
+<rect x="330" y="666" width="386.4" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="724.4" y="678.5" font-size="12" fill="#4b5563" xml:space="preserve">97.88%</text>
 <rect x="910" y="130" width="870" height="600" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Latency: local vs cross-region (loadtest.json)</text>
 <text x="930" y="180" font-size="15" fill="#4b5563" xml:space="preserve">Simulated client latency, log scale; bar p50, tick p95, dot p99. Local = served by the client's nearest region;</text>
@@ -76,10 +76,10 @@
 <polyline points="1640,254 1640,492" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1640" y="508" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,000</text>
 <text x="930" y="271" font-size="13" fill="#1f2937" xml:space="preserve">local (LWW, N+1)</text>
-<rect x="1220" y="260" width="74.4" height="16" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<polyline points="1294.4,268 1328.7,268" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="1318.1,262 1318.1,274" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1328.7" cy="268" r="4" fill="#059669"/>
+<rect x="1220" y="260" width="74.4" height="16" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<polyline points="1294.4,268 1328.7,268" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1318.1,262 1318.1,274" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1328.7" cy="268" r="4" fill="#dc2626"/>
 <text x="1650" y="272" font-size="12" fill="#4b5563" xml:space="preserve">13 / 17 / 20</text>
 <text x="930" y="311" font-size="13" fill="#1f2937" xml:space="preserve">remote (LWW, N+1)</text>
 <rect x="1220" y="300" width="231.4" height="16" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
@@ -197,15 +197,17 @@
 <rect x="20" y="1166" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1196" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1179" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="182.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">LWW</text>
-<rect x="256.4" y="1179" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="298.4" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">CRDT, N+1</text>
-<rect x="429.8" y="1179" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="471.8" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">home region</text>
-<rect x="615.5" y="1179" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="657.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">CRDT, N (no headroom)</text>
-<rect x="901.7" y="1179" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="943.7" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">eu-west</text>
-<rect x="1044.9" y="1179" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="1086.9" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">us-east</text>
+<text x="182.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">LWW / outage event</text>
+<rect x="394" y="1179" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="436" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">CRDT, N+1 / N+1 nodes</text>
+<rect x="684.8" y="1179" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="726.8" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">home region</text>
+<rect x="870.5" y="1179" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="912.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">CRDT, N (no headroom)</text>
+<rect x="1156.8" y="1179" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1198.8" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">N nodes</text>
+<rect x="1302.2" y="1179" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1344.2" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">eu-west</text>
+<rect x="1445.5" y="1179" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1487.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">us-east</text>
 </svg>

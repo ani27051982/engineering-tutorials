@@ -242,8 +242,7 @@ fleet in [node.rs](node.rs), [lease.rs](lease.rs), [fleet.rs](fleet.rs),
 flowchart LR
     C0[Clients DC 0] --> R
     C1[Clients DC 1] --> R
-    R[Router<br/>least loaded, eject, retry] --> N00 & N01
-    R -.->|failover| N10
+    R[Router<br/>least loaded, eject, retry] -->|own DC first| N00 & N01 & N10 & N11
     subgraph D0["Datacenter 0 (dc field 0)"]
         N00[IdNode worker 0] -.->|lease, renew TTL/3| S0[(Lease store)]
         N01[IdNode worker 1] -.-> S0

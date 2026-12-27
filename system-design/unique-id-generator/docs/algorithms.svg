@@ -66,40 +66,39 @@
 <text x="40" y="925" font-size="16" fill="#4b5563" xml:space="preserve">A clock that steps back is refused, not ignored: issuing an ID for an earlier millisecond could repeat</text>
 <text x="40" y="948" font-size="16" fill="#4b5563" xml:space="preserve">one already handed out. State is unchanged, so the generator works again as soon as the clock</text>
 <text x="40" y="971" font-size="16" fill="#4b5563" xml:space="preserve">passes the last ID's millisecond.</text>
-<rect x="910" y="500" width="870" height="320" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="910" y="500" width="870" height="326" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="528" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Time first, then randomness (uuid.json, ulid.json)</text>
 <text x="940" y="564" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">UUID v7: 48-bit Unix ms | ver 7 | random | variant | random</text>
-<text x="940" y="596" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a800</text>
-<text x="1075.2" y="596" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
-<text x="1096" y="596" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b9c-9598-91948d2378bc</text>
-<text x="1400" y="595" font-size="16" fill="#4b5563" xml:space="preserve">ms +0 from epoch</text>
-<text x="940" y="630" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a800</text>
-<text x="1075.2" y="630" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
-<text x="1096" y="630" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ad7-9e75-cde2b88e6280</text>
-<text x="1400" y="629" font-size="16" fill="#4b5563" xml:space="preserve">ms +0 from epoch</text>
-<text x="940" y="664" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a801</text>
-<text x="1075.2" y="664" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
-<text x="1096" y="664" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">aa6-9c1e-0798ff49b9f5</text>
-<text x="1400" y="663" font-size="16" fill="#4b5563" xml:space="preserve">ms +1 from epoch</text>
-<text x="940" y="706" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ULID: 10 chars of time + 16 chars of randomness (Crockford base32)</text>
-<text x="940" y="737" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
-<text x="1038" y="737" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGW</text>
-<text x="1230" y="736" font-size="15" fill="#4b5563" xml:space="preserve">first in the millisecond</text>
-<text x="940" y="761" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
-<text x="1038" y="761" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGX</text>
-<text x="1230" y="760" font-size="15" fill="#4b5563" xml:space="preserve">same millisecond</text>
-<text x="940" y="785" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
-<text x="1038" y="785" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGY</text>
-<text x="1230" y="784" font-size="15" fill="#4b5563" xml:space="preserve">same millisecond</text>
-<text x="940" y="809" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA01</text>
-<text x="1038" y="809" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5819AEQBE1KKWAEB</text>
-<text x="1230" y="808" font-size="15" fill="#4b5563" xml:space="preserve">next millisecond</text>
-<rect x="910" y="840" width="870" height="310" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-<text x="928" y="868" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Ticket servers: round trips for 10,000 IDs (tickets.json)</text>
+<text x="940" y="595" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a800</text>
+<text x="1075.2" y="595" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
+<text x="1096" y="595" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b9c-9598-91948d2378bc</text>
+<text x="1400" y="594" font-size="16" fill="#4b5563" xml:space="preserve">ms +0 from epoch</text>
+<text x="940" y="627" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a800</text>
+<text x="1075.2" y="627" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
+<text x="1096" y="627" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ad7-9e75-cde2b88e6280</text>
+<text x="1400" y="626" font-size="16" fill="#4b5563" xml:space="preserve">ms +0 from epoch</text>
+<text x="940" y="659" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a801</text>
+<text x="1075.2" y="659" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
+<text x="1096" y="659" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">aa6-9c1e-0798ff49b9f5</text>
+<text x="1400" y="658" font-size="16" fill="#4b5563" xml:space="preserve">ms +1 from epoch</text>
+<text x="940" y="700" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ULID: 10 chars of time + 16 chars of randomness (Crockford base32)</text>
+<text x="940" y="729" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
+<text x="1038" y="729" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGW</text>
+<text x="1230" y="728" font-size="15" fill="#4b5563" xml:space="preserve">first in the millisecond</text>
+<text x="940" y="753" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
+<text x="1038" y="753" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGX</text>
+<text x="1230" y="752" font-size="15" fill="#4b5563" xml:space="preserve">same millisecond</text>
+<text x="940" y="777" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
+<text x="1038" y="777" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGY</text>
+<text x="1230" y="776" font-size="15" fill="#4b5563" xml:space="preserve">same millisecond</text>
+<text x="940" y="801" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA01</text>
+<text x="1038" y="801" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5819AEQBE1KKWAEB</text>
+<text x="1230" y="800" font-size="15" fill="#4b5563" xml:space="preserve">next millisecond</text>
+<rect x="910" y="846" width="870" height="304" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="874" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Ticket servers: round trips for 10,000 IDs (tickets.json)</text>
 <text x="940" y="912" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">segment 1</text>
 <rect x="1120" y="892" width="560" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<rect x="1624.5" y="894" width="71.5" height="25" rx="6" fill="#ffffff"/>
-<text x="1690" y="912" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">10,001</text>
+<text x="1690" y="912" font-size="17" fill="#4b5563" xml:space="preserve">10,001</text>
 <text x="940" y="962" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">segment 10</text>
 <rect x="1120" y="942" width="56.1" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1186.1" y="962" font-size="17" fill="#4b5563" xml:space="preserve">1,001</text>
@@ -175,4 +174,9 @@
 <text x="897.6" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">issued / ticket round trips</text>
 <rect x="1156.6" y="1189" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1198.6" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">refused / waiting</text>
+<rect x="1379.5" y="1189" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1421.5" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">sign bit</text>
+<polyline points="1517.9,1200 1553.9,1200" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1563.9,1200 1549.3,1206.5 1549.3,1193.5" fill="#646e7d"/>
+<text x="1575.9" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">then</text>
 </svg>

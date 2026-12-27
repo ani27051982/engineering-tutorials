@@ -229,7 +229,7 @@ def _polling(c, pr):
 
 
 def _log_tailing(c, lt):
-    zone(c, 20, 750, 890, 1190, "3. Log tailing in commit order (log_tailing.json)", "teal")
+    zone(c, 20, 750, 890, 1208, "3. Log tailing in commit order (log_tailing.json)", "teal")
     log = lt["logOfTwoWrites"]
     half = (len(log) + 1) // 2
     for i, s in enumerate(log):
@@ -258,17 +258,21 @@ def _log_tailing(c, lt):
 
 
 def _consumer(c, fl, pr):
-    zone(c, 910, 750, 1780, 1190, "4. Inbox consumer: dedupe and per-aggregate order (failures.json)", "purple")
+    zone(c, 910, 750, 1780, 1208, "4. Inbox consumer: dedupe and per-aggregate order (failures.json)", "purple")
     steps = [("event id in the inbox?", "skip: duplicate", "gray"),
              ("seq <= last applied?", "skip: duplicate (inbox row cleaned up)", "gray"),
              ("seq > last applied + 1?", "park until the predecessor arrives", "amber"),
              ("otherwise", "apply effect + inbox row + position, then drain parked", "green")]
     y = 795
-    for q, a, kind in steps:
-        chip(c, 930, y, q, "purple", size=15, h=32, pad=10, bold=True)
-        c.arrow([(1185, y + 16), (1215, y + 16)])
+    for i, (q, a, kind) in enumerate(steps):
+        b = chip(c, 930, y, q, "purple", size=15, h=32, pad=10, bold=True)
+        c.arrow([(b.x1, b.cy), (1220, b.cy)])
         chip(c, 1220, y, a, kind, size=15, h=32, pad=10)
-        y += 44
+        if i + 1 < len(steps):
+            c.text((b.x1 + 1220) / 2 - 4, y - 5, "yes", 14, color=QUIET, anchor="m")
+            c.arrow([(950, b.y1), (950, y + 56)])
+            c.text(962, b.y1 + 3, "no", 14, color=QUIET)
+        y += 56
     c.text(930, y + 4, "A handler that keeps failing moves the message to consumer_dlq after 3 tries.", 15,
            color=QUIET)
     cs = fl["consumerSide"]
@@ -286,7 +290,7 @@ def _consumer(c, fl, pr):
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1270, "Transactional outbox: crash points, relays, the log, the inbox",
+    c = Canvas(1288, "Transactional outbox: crash points, relays, the log, the inbox",
                "Every line is a worked example from patterns/transactional-outbox/tests/regression/golden/ "
                "(make golden).")
     _dual_write(c, golden(PATTERN, "dual_write.json"))
@@ -295,7 +299,8 @@ def algorithms() -> Canvas:
     _log_tailing(c, golden(PATTERN, "log_tailing.json"))
     _consumer(c, golden(PATTERN, "failures.json"), pr)
     legend(c, [("green", "correct outcome"), ("red", "anomaly"), ("amber", "duplicate, parked, waiting"),
-               ("blue", "relay step"), ("teal", "log"), ("purple", "consumer"), ("gray", "skipped")])
+               ("blue", "relay step"), ("teal", "log"), ("purple", "consumer"), ("gray", "skipped, sent once"),
+               ("arrow", "then")])
     return c
 
 

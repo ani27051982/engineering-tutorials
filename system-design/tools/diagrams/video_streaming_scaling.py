@@ -10,7 +10,7 @@ capacity_at_scale.json), so the image always matches what the code produced.
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, zone
+from render_diagrams import PAL, QUIET, WHITE, ZONE_FILL, Canvas, box, chip, golden, legend, zone
 
 PATTERN = "video-streaming"
 
@@ -49,35 +49,42 @@ def scaling() -> Canvas:
     tr, dr, vr = (load[k]["results"] for k in ("transcode", "delivery", "views"))
     storm = {s["collapse"]: s for s in tiers["storm"]}
 
-    c = Canvas(1700, "Video streaming at scale: a YouTube style system",
+    c = Canvas(1750, "Video streaming at scale: a YouTube style system",
                "Scaled parts of video-streaming/ (Node.js). Numbers come from tests/regression/golden/*.json.")
 
     # 1. Upload, transcode, publish ------------------------------------------------
-    zone(c, 20, 130, 1780, 575, "1. Upload, transcode and publish", "amber")
+    zone(c, 20, 130, 1780, 612, "1. Upload, transcode and publish", "amber")
     cr = box(c, 40, 200, 210, 300, "Creator", ["one big file"], "gray")
     up = box(c, 250, 180, 560, 330, "Resumable upload", ["PATCH at Upload-Offset", "409 gives the real offset",
                                                          "a retried chunk is a no-op"], "blue", title_size=20, line_size=16)
     fp = box(c, 250, 400, 560, 500, "Fingerprint check", ["SHA-256 of the file;", "taken-down content: blocked"],
              "red", title_size=20, line_size=16)
 
-    c.rect(600, 170, 1430, 555, 16, WHITE, PAL["amber"][0], 1.6)
+    c.rect(600, 170, 1430, 592, 16, WHITE, PAL["amber"][0], 1.6)
     c.text(617, 180, "Transcode DAG on a leased worker pool (dag.js)", 18, bold=True, color=PAL["amber"][0])
-    sp = box(c, 620, 255, 740, 335, "split", [f"{dag['plan']['chunks']} x 30 s"], "amber", title_size=19, line_size=16)
-    rows_y = [222, 272, 322]
+    c.rect(612, 208, 1420, 440, 12, ZONE_FILL, PAL["amber"][0], 1.4)
+    sp = box(c, 624, 246, 732, 332, "split", [f"{dag['plan']['chunks']} x 30 s"], "amber", title_size=19, line_size=16)
+    md = box(c, 1276, 246, 1408, 332, "metadata", ["then ready"], "green", title_size=19, line_size=16)
+    th = box(c, 820, 380, 1050, 428, "thumbnail", [], "amber", title_size=18)
+    rows_y = [237, 289, 341]
+    c.line([(754, rows_y[0]), (754, rows_y[-1])])
+    c.line([(1240, rows_y[0]), (1240, rows_y[-1])])
+    c.line([(sp.x1, 289), (754, 289)])
     for r, y in zip(RUNGS, rows_y):
-        c.text(762, y + 6, r, 16, bold=True, color=QUIET)
+        c.rect(786, y - 22, 1062, y + 22, 10, WHITE, PAL["amber"][0], 1.6)
+        c.text(796, y - 9, r, 16, bold=True, color=QUIET)
         for i in range(4):
-            chip(c, 820 + i * 62, y, f"c{i}", "amber", size=15, h=30, pad=14)
-        chip(c, 1078, y, f"stitch {r}", "purple", size=15, h=30, pad=10)
-    md = box(c, 1260, 255, 1410, 335, "metadata", ["then ready"], "green", title_size=19, line_size=16)
-    th = box(c, 820, 370, 1050, 420, "thumbnail", [], "gray", title_size=18)
-    c.arrow([(sp.x1, 295), (758, 295)])
-    c.arrow([(sp.cx, sp.y1), (sp.cx, 395), (th.x0, 395)])
-    c.arrow([(1222, 287), (md.x0, 287)])
-    c.arrow([(th.x1, 395), (1335, 395), (1335, md.y1)])
+            chip(c, 848 + i * 52, y - 15, f"c{i}", "amber", size=15, h=30, pad=13)
+        stitch = chip(c, 1112, y - 15, f"stitch {r}", "purple", size=15, h=30, pad=10)
+        c.arrow([(754, y), (786, y)])
+        c.arrow([(1062, y), (stitch.x0, y)])
+        c.line([(stitch.x1, y), (1240, y)])
+    c.arrow([(1240, 289), (md.x0, 289)])
+    c.arrow([(sp.cx, sp.y1), (sp.cx, th.cy), (th.x0, th.cy)])
+    c.arrow([(th.x1, th.cy), (md.cx, th.cy), (md.cx, md.y1)])
 
     prio = tr[2]
-    wk = box(c, 620, 440, 1410, 540, f"{tw['workers']} workers, lease {tw['leaseMs'] // 1000} s, heartbeat "
+    wk = box(c, 620, 482, 1410, 580, f"{tw['workers']} workers, lease {tw['leaseMs'] // 1000} s, heartbeat "
                                      f"{tw['heartbeatMs'] // 1000} s, {tw['maxAttempts']} attempts",
              [f"crash: lease expires, task re-queued ({prio['leaseExpiries']} times); late replies fenced "
               f"({prio['staleRejected']})",
@@ -86,58 +93,64 @@ def scaling() -> Canvas:
 
     ps = box(c, 1470, 180, 1760, 330, "Publish states", ["uploaded, processing,", "ready, failed, blocked;",
                                                           "idempotent step ids"], "purple", title_size=20, line_size=16)
-    st = box(c, 1470, 370, 1760, 540, "Object storage", ["segments of every rung;", f"{cap['ladderGbPerHour']:g} GB per hour",
+    st = box(c, 1470, 380, 1760, 580, "Object storage", ["segments of every rung;", f"{cap['ladderGbPerHour']:g} GB per hour",
                                                          f"{cap['storagePBPerDay']:g} PB a day at scale"],
              "green", title_size=20, line_size=16)
 
     c.arrow([(cr.x1, 250), (up.x0, 250)])
-    c.arrow([(up.cx, up.y1), (up.cx, fp.y0)], "last chunk", at=(up.cx, 365))
-    c.arrow([(fp.x1, 450), (580, 450), (580, 295), (sp.x0, 295)])
-    c.arrow([(md.x1, 295), (ps.x0, 295)])
-    c.arrow([(wk.x1, 490), (st.x0, 490)])
+    c.arrow([(up.cx, up.y1), (up.cx, fp.y0)])
+    c.text(up.cx + 14, 356, "last chunk", 17, color=QUIET)
+    c.arrow([(fp.x1, 450), (580, 450), (580, 289), (sp.x0, 289)])
+    c.arrow([(md.x1, 289), (ps.x0, 289)])
+    c.arrow([(wk.cx, wk.y0), (wk.cx, 440)])
+    c.text(wk.cx + 14, 451, "claim a task with a lease", 16, color=QUIET)
+    c.arrow([(wk.x1, wk.cy), (st.x0, wk.cy)])
 
     # 2. Watching ---------------------------------------------------------------------
     regions, pops = dw["regions"], dw["regions"] * dw["popsPerRegion"]
-    zone(c, 20, 600, 1780, 1035, "2. Watching: multi-tier CDN, view counting, the feed", "purple")
-    vw_box = box(c, 40, 680, 210, 780, "Viewers", ["Zipf + a viral", "burst"], "gray", title_size=20, line_size=16)
-    ed = box(c, 250, 650, 530, 790, f"{pops} edge PoPs", [f"{dw['edgeMiB']} MiB each,", "store after the",
+    zone(c, 20, 637, 1780, 1072, "2. Watching: multi-tier CDN, view counting, the feed", "purple")
+    vw_box = box(c, 40, 717, 210, 817, "Viewers", ["Zipf + a viral", "burst"], "gray", title_size=20, line_size=16)
+    ed = box(c, 250, 687, 515, 827, f"{pops} edge PoPs", [f"{dw['edgeMiB']} MiB each,", "store after the",
                                                            "2nd request"], "purple", title_size=20, line_size=16)
-    rg = box(c, 580, 650, 860, 790, f"{regions} regional caches", [f"{dw['regionalMiB'] // 1024} GiB each,",
+    rg = box(c, 585, 687, 855, 827, f"{regions} regional caches", [f"{dw['regionalMiB'] // 1024} GiB each,",
                                                                     "the long tail"], "purple", title_size=20, line_size=16)
-    sh = box(c, 910, 650, 1230, 790, "Origin shield", ["request collapsing:", "one fetch per object",
+    sh = box(c, 925, 687, 1230, 827, "Origin shield", ["request collapsing:", "one fetch per object",
                                                       "however many wait"], "purple", title_size=20, line_size=16)
-    og = box(c, 1470, 650, 1760, 790, "Origin", [f"{dw['originConcurrency']} concurrent fetches,", "then 503 and",
+    og = box(c, 1470, 687, 1760, 827, "Origin", [f"{dw['originConcurrency']} concurrent fetches,", "then 503 and",
                                                  "the player retries"], "green", title_size=20, line_size=16)
-    c.arrow([(vw_box.x1, 720), (ed.x0, 720)])
-    c.arrow([(ed.x1, 720), (rg.x0, 720)], "miss", at=(555, 700))
-    c.arrow([(rg.x1, 720), (sh.x0, 720)], "miss", at=(885, 700))
-    c.arrow([(sh.x1, 720), (og.x0, 720)], f"storm: {storm['none']['originFetches']} -> "
-                                          f"{storm['shield']['originFetches']} fetch", at=(1350, 700))
+    c.arrow([(vw_box.x1, 757), (ed.x0, 757)])
+    c.arrow([(ed.x1, 757), (rg.x0, 757)])
+    c.text_c(550, 739, "miss", 17, color=QUIET)
+    c.arrow([(rg.x1, 757), (sh.x0, 757)])
+    c.text_c(890, 739, "miss", 17, color=QUIET)
+    c.arrow([(sh.x1, 757), (og.x0, 757)], f"storm: {storm['none']['originFetches']} -> "
+                                          f"{storm['shield']['originFetches']} fetch", at=(1350, 737))
     c.arrow([(1615, st.y1), (1615, og.y0)])
 
     one, hot = vr
-    de = box(c, 250, 830, 530, 1015, "Dedupe", ["event id: redelivery", "user + video: 1 h", "too short: not a view"],
+    de = box(c, 250, 867, 530, 1052, "Dedupe", ["event id: redelivery", "user + video: 1 h", "too short: not a view"],
              "teal", title_size=20, line_size=16)
-    sc = box(c, 580, 830, 1040, 1015, f"Sharded counters, {vw['nodes']} nodes", ["hash ring, 64 vnodes each",
+    sc = box(c, 580, 867, 1040, 1052, f"Sharded counters, {vw['nodes']} nodes", ["hash ring, 64 vnodes each",
                                                                                 f"hot video: {hot['viralFanout']} sub-counters",
                                                                                 f"busiest node {one['busiestNodeWritesPerSec']:,}"
                                                                                 f" -> {hot['busiestNodeWritesPerSec']:,} writes/s"],
              "teal", title_size=20, line_size=16)
-    ag = box(c, 1090, 830, 1400, 1015, "Aggregator", [f"every {vw['aggregateEveryMs'] // 1000} s",
+    ag = box(c, 1090, 867, 1400, 1052, "Aggregator", [f"every {vw['aggregateEveryMs'] // 1000} s",
                                                       f"page count lag p99 {hot['lagS']['p99']:g} s",
                                                       "exact read: all sub-counters"], "teal", title_size=20, line_size=16)
-    fd = box(c, 1470, 830, 1760, 1015, "Home feed, up next", ["subscriptions + popular,", "80 ms budget,",
+    fd = box(c, 1470, 867, 1760, 1052, "Home feed, up next", ["subscriptions + popular,", "80 ms budget,",
                                                               "fallback: never empty"], "blue", title_size=20, line_size=16)
-    c.arrow([(125, vw_box.y1), (125, 922), (de.x0, 922)], "view report", at=(125, 870))
-    c.arrow([(de.x1, 922), (sc.x0, 922)])
-    c.arrow([(sc.x1, 922), (ag.x0, 922)])
-    c.arrow([(ag.x1, 922), (fd.x0, 922)], "views", at=(1435, 900))
+    c.arrow([(125, vw_box.y1), (125, 959), (de.x0, 959)], "view report", at=(125, 907))
+    c.arrow([(de.x1, 959), (sc.x0, 959)])
+    c.arrow([(sc.x1, 959), (ag.x0, 959)])
+    c.arrow([(ag.x1, 959), (fd.x0, 959)])
+    c.text_c(1435, 941, "views", 17, color=QUIET)
 
     # 3. Load test ----------------------------------------------------------------------
-    zone(c, 20, 1060, 1780, 1475, f"3. make load-test on a virtual clock: {tw['uploadsPerSec']} upload/s for "
+    zone(c, 20, 1097, 1780, 1526, f"3. make load-test on a virtual clock: {tw['uploadsPerSec']} upload/s for "
                                   f"{tw['durationSec']} s, {dw['sessionsPerSec']} sessions/s + a viral burst, "
                                   f"{vw['eventsPerSec']:,} view reports/s", "green")
-    top, bottom = 1180, 1340
+    top, bottom = 1217, 1377
     _bars(c, 60, 600, top, bottom, "Transcode: ready p99 (s)", [(r["config"], r["readyS"]["p99"]) for r in tr],
           ["red", "amber", "green"])
     _bars(c, 660, 1260, top, bottom, "CDN: origin fetches of the viral video",
@@ -146,14 +159,14 @@ def scaling() -> Canvas:
           [(r["config"], r["busiestNodeWritesPerSec"]) for r in vr], ["red", "green"])
 
     # 4. Capacity --------------------------------------------------------------------------
-    zone(c, 20, 1500, 1780, 1615, "4. Capacity at YouTube scale (capacity_at_scale.json)", "blue")
+    zone(c, 20, 1551, 1780, 1666, "4. Capacity at YouTube scale (capacity_at_scale.json)", "blue")
     x = 40
     for s in [f"{cap['uploadHoursPerMinute']} h uploaded per minute", f"{cap['storagePBPerDay']:g} PB stored a day",
               f"{cap['egressTbpsPeak']:g} Tbps peak egress", f"{cap['originEgressTbpsPeak']:g} Tbps from origin",
               f"{cap['transcodeWorkers']:,} transcode workers", f"{cap['viewEventsPerSecondPeak']:,} view reports/s"]:
-        x = chip(c, x, 1550, s, "blue", size=16, h=32).x1 + 14
+        x = chip(c, x, 1601, s, "blue", size=16, h=32).x1 + 14
 
-    legend(c, [("amber", "transcode"), ("purple", "CDN tiers / publish"), ("teal", "view counting"),
+    legend(c, [("gray", "people"), ("amber", "transcode"), ("purple", "CDN tiers / publish"), ("teal", "view counting"),
                ("green", "storage / origin"), ("blue", "upload / feed"), ("red", "blocked / worst config"),
                ("arrow", "flow")])
     return c

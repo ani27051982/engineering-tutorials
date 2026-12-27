@@ -405,8 +405,8 @@ def scaling() -> Canvas:
         c.text(1260, y, f"{r['writeAmplification']:g}", 15, bold=True, color=PAL[kind][0])
         c.text(1410, y, f"{r['spaceAmplification']:g}", 15, color=INK)
         c.text(1560, y, f"{r['writeStalls']}", 15, color=INK)
-        y += 30
-    _lines(c, 40, y + 8, [
+        y += 28
+    _lines(c, 40, y + 4, [
         "The B+ tree rewrites a 4 KiB page for every 100-byte insert (write amplification above 40) but reads "
         "3 pages per lookup and has the lowest point-read p99; tiered compaction writes the least and has the worst "
         "read tail, levelled sits between.",

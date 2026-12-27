@@ -189,7 +189,7 @@ def _compression(c, d):
         + ". dod 0 costs 1 bit; an unchanged value 1 bit.",
     ], size=14, step=20, width=830)
     chip(c, 40, 600, "dod: 0 | 10+14b | 110+17b | 1110+20b | 1111+64b", "blue", size=13, h=28, pad=8, mono=True)
-    chip(c, 470, 600, "xor: 0 | 10 window | 11 new", "teal", size=13, h=28, pad=8, mono=True)
+    chip(c, 470, 600, "xor: 0 | 10 window | 11 new", "blue", size=13, h=28, pad=8, mono=True)
 
 
 def _cardinality(c, d):

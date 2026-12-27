@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1950" viewBox="0 0 1800 1950" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Tenant placement: packing, busy hours, noisy neighbours and a move">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1984" viewBox="0 0 1800 1984" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Tenant placement: packing, busy hours, noisy neighbours and a move">
 <title>Tenant placement: packing, busy hours, noisy neighbours and a move</title>
-<rect x="0" y="0" width="1800" height="1950" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1984" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Tenant placement: packing, busy hours, noisy neighbours and a move</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from scalability/tenant-placement/tests/regression/golden/ (virtual clock, fixed seeds).</text>
 <rect x="20" y="124" width="1760" height="486" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
@@ -214,7 +214,8 @@
 <rect x="1017.3" y="434.4" width="50.7" height="90.2" rx="2" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
 <polyline points="1074,540 1074,380" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1042.7" y="558.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">s15</text>
-<text x="84" y="193" font-size="16" fill="#4b5563" xml:space="preserve">CPU by customer, the largest at the bottom; grey: many small ones. Purple line: connections in use.</text>
+<text x="84" y="187" font-size="16" fill="#4b5563" xml:space="preserve">CPU by customer, the largest at the bottom. Here a color only tells one customer from the next; grey: many small ones.</text>
+<text x="84" y="207" font-size="16" fill="#4b5563" xml:space="preserve">Thick purple line: connections in use.</text>
 <text x="84" y="587" font-size="16" fill="#4b5563" xml:space="preserve">No plan can need fewer than 15 servers, because of the CPU alone.</text>
 <text x="1255" y="194.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">rule, sorted by size</text>
 <text x="1476" y="194.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">servers</text>
@@ -576,17 +577,22 @@
 <text x="1104" y="1840.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">22 ms</text>
 <rect x="1240" y="1820" width="330" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
 <text x="1405" y="1840.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
-<rect x="20" y="1886" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<rect x="20" y="1886" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1916" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1899" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="182.5" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">good</text>
 <rect x="257.3" y="1899" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="299.3" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">over the limit, or slow</text>
 <rect x="525.8" y="1899" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="567.8" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">a second customer</text>
-<polyline points="769.2,1910 805.2,1910" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="815.2,1910 800.6,1916.5 800.6,1903.5" fill="#646e7d"/>
-<text x="827.2" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">limit</text>
-<rect x="896.8" y="1899" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="938.8" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">connections</text>
+<text x="567.8" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">customer in Asia / changed, called off</text>
+<rect x="937.2" y="1899" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="979.2" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">customer in Europe</text>
+<rect x="1185.2" y="1899" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1227.2" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">within the limit</text>
+<rect x="1392.3" y="1899" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1434.3" y="1916" font-size="18" fill="#4b5563" xml:space="preserve">many small customers</text>
+<rect x="140.5" y="1933" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="182.5" y="1950" font-size="18" fill="#4b5563" xml:space="preserve">connections</text>
+<polyline points="321,1944 357,1944" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="379" y="1950" font-size="18" fill="#4b5563" xml:space="preserve">planned limit, sum of the peaks</text>
 </svg>

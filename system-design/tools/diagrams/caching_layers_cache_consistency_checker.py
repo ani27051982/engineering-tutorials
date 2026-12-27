@@ -35,7 +35,7 @@ def _nines(row):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1160, "Cache consistency checker: a monitor beside a live cache",
+    c = Canvas(1200, "Cache consistency checker: a monitor beside a live cache",
                "caching-layers/cache-consistency-checker/ (Python 3.12, standard library). It follows the writes, "
                "asks every replica like a client, and reports by age.")
     purple, amber = PAL["purple"][0], PAL["amber"][0]
@@ -90,12 +90,12 @@ def architecture() -> Canvas:
     c.arrow([(1710, jd.y1), (1710, 830), (se.x1, 830)], "still wrong at a reporting age", at=(1300, 830), label_size=15,
             color=amber)
     c.arrow([(1660, jd.y1), (1660, 905), (800, 905), (800, rp.y0)], "fine: the sample is closed", at=(1300, 905),
-            label_size=15, color=PAL["green"][0])
+            label_size=15, color=PAL["teal"][0])
     c.arrow([(se.cx, se.y0), (db.cx, db.y1)], "past the cache", at=(se.cx, 650), label_size=15, color=amber)
     c.arrow([(se.cx, se.y1), (di.cx, di.y0)], "wrong", at=(se.cx, 914), label_size=15)
     c.arrow([(1340, 450), (1340, 490), (tr.cx, 490), (tr.cx, tr.y0)], "trace records",
             at=(590, 490), label_size=15, color=purple, dash=True)
-    c.arrow([(rl.cx, rl.y1), (rl.cx, 488)], color=purple, dash=True)
+    c.line([(rl.cx, rl.y1), (rl.cx, 490)], purple, dash=True)
     c.arrow([(tr.cx, tr.y1), (tr.cx, 1000), (di.x0, 1000)], color=purple, dash=True)
     c.arrow([(di.x1, 1000), (rp.x0, 1000)])
     c.arrow([(rd.cx, rd.y1), (rd.cx, rp.y0)], "delay", at=(rd.cx, 770), label_size=15, dash=True)
@@ -103,7 +103,8 @@ def architecture() -> Canvas:
     c.arrow([(ep.x1, 1000), (al.x0, 1000)])
     legend(c, [("gray", "application"), ("blue", "stream, HTTP"), ("green", "cache"), ("teal", "checker"),
                ("amber", "database read"), ("purple", "tracing"), ("red", "alert"), ("arrow", "call or data"),
-               ("dash", "background")])
+               ("dash", "own delay"), ("arrow-amber", "ask the database"), ("arrow-teal", "sample closed"),
+               ("dash-purple", "trace records")])
     return c
 
 
@@ -237,7 +238,7 @@ def algorithms() -> Canvas:
     _bugs(c, golden(PATTERN, "planted_bugs.json"))
     _cause(c, golden(PATTERN, "finding_cause.json"))
     legend(c, [("green", "right"), ("red", "wrong or suspect"), ("amber", "database read, reporting age"),
-               ("purple", "tracing"), ("teal", "checker")])
+               ("purple", "tracing"), ("teal", "checker"), ("gray", "log everything")])
     return c
 
 

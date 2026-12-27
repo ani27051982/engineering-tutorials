@@ -181,4 +181,6 @@
 <text x="990.9" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">ETD + zoning / leader</text>
 <rect x="1217.8" y="1129" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1259.8" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">fleet</text>
+<rect x="1330.4" y="1129" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1372.4" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">paused or standby</text>
 </svg>

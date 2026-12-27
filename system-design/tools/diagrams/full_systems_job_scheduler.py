@@ -10,7 +10,7 @@ partition movement).
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, line_height, wrap, zone
+from render_diagrams import PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone
 
 PATTERN = "full-systems/job-scheduler"
 
@@ -53,68 +53,75 @@ def _axis(c: Canvas, x0, x1, base, top, vmax, ticks, unit=""):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1120, "Distributed job scheduler: services and the database they share",
+    c = Canvas(1190, "Distributed job scheduler: services and the database they share",
                "full-systems/job-scheduler/ (Go, standard library). Cron, one-off and DAG jobs for many tenants; "
                "every due run starts once and takes effect once.")
-    zone(c, 20, 140, 330, 940, "Clients", "gray")
-    cl = box(c, 40, 190, 310, 420, "Tenants", ["POST /v1/jobs", "Idempotency-Key", "", "cron + time zone,", "run_at,",
-                                                "or a DAG"], "gray", line_size=17)
-    op = box(c, 40, 470, 310, 640, "Operators", ["pause, resume,", "cancel a run,", "read the DLQ"], "gray",
+    green = PAL["green"][0]
+
+    zone(c, 20, 140, 290, 950, "Clients", "gray")
+    cl = box(c, 36, 190, 274, 440, "Tenants", ["POST /v1/jobs", "Idempotency-Key", "", "cron + time zone,",
+                                                "run_at,", "or a DAG"], "gray", line_size=17)
+    op = box(c, 36, 490, 274, 670, "Operators", ["pause, resume,", "cancel a run,", "read the DLQ"], "gray",
              line_size=17)
-    _para(c, 40, 680, "Lateness (actual start minus planned time) is the SLI tenants feel. It is a histogram in "
-                      "GET /metrics.", 270, 15, step=21)
+    _para(c, 38, 700, "Lateness (actual start minus planned time) is the SLI tenants feel. It is a histogram in "
+                      "GET /metrics.", 236, 16, step=23)
 
-    zone(c, 350, 140, 760, 940, "Job API (service.go)", "blue")
-    api = box(c, 380, 190, 730, 420, "API nodes", ["validate cron and zone", "idempotent create",
-                                                    "write the job and its", "first next_fire_at"], "blue",
-              line_size=17)
-    ob = box(c, 380, 470, 730, 640, "Observability", ["JSON logs: request_id,", "job_id, run_id", "GET /metrics"],
-             "green", line_size=17)
-    _para(c, 380, 680, "API nodes are stateless: any of them serves any tenant. The database is the only shared "
-                       "state.", 340, 15, step=21)
+    zone(c, 340, 140, 650, 950, "Job API (service.go)", "blue")
+    api = box(c, 358, 190, 632, 752, "API nodes",
+              ["validate cron and zone", "idempotent create", "write the job and its", "first next_fire_at", "",
+               "pause, resume, delete", "(each bumps the version)", "", "run history,", "cancel a run", "",
+               "GET /v1/dlq"], "blue", line_size=17)
+    _para(c, 360, 775, "API nodes are stateless: any of them serves any tenant. The database is the only shared "
+                       "state.", 272, 16, step=23)
 
-    zone(c, 780, 140, 1340, 940, "Database (store.go): one transaction per step", "amber")
-    y = 190
-    for name, cols in [("jobs", "job_id, tenant, partition, spec, version"),
-                       ("due_index", "(partition, due_minute, job_id)"),
-                       ("leases", "partition, owner, token, expires"),
-                       ("runs", "UNIQUE (job_id, scheduled_at)"),
-                       ("executions", "idempotency key -> applied"),
-                       ("queue + dead letters", "per tenant, per priority")]:
-        chip(c, 800, y, name, "amber", size=17, h=34)
-        c.text(800, y + 42, cols, 15, color=QUIET)
-        y += 96
-    _para(c, 800, 780, "A fire commits only with the partition's current lease token, and the unique run key turns "
-                       "a second fire of the same time into a no-op.", 520, 15, step=21)
+    zone(c, 780, 140, 1250, 950, "Database (store.go): one transaction per step", "amber", size=17)
+    tables = {}
+    for key, y0, y1, title, cols in [
+            ("jobs", 190, 262, "jobs", ["job_id, tenant, partition, spec, version"]),
+            ("due", 290, 362, "due_index", ["(partition, due_minute, job_id)"]),
+            ("leases", 390, 462, "leases", ["partition, owner, token, expires"]),
+            ("runs", 490, 652, "runs", ["UNIQUE (job_id, scheduled_at)", "state, attempt, due_at",
+                                        "fence_token, lease_token, visible_at"]),
+            ("queue", 680, 752, "queue + dead letters", ["per tenant, per priority"]),
+            ("exec", 780, 852, "executions", ["idempotency key -> applied"])]:
+        tables[key] = box(c, 798, y0, 1232, y1, title, cols, "amber", title_size=19, line_size=16)
+    _para(c, 800, 868, "A fire commits only with the partition's current lease token, and the unique run key turns "
+                       "a second fire of the same time into a no-op.", 434, 16, step=23)
 
-    zone(c, 1360, 140, 1780, 520, "Scheduler nodes (scheduler.go)", "purple")
-    sc = box(c, 1380, 190, 1760, 400, "sched-1 ... sched-N", ["each owns partitions by lease", "(rendezvous hashing)",
-                                                              "every tick: renew, read due,", "plan, commit with token"],
+    zone(c, 1400, 140, 1780, 552, "Scheduler nodes (scheduler.go)", "purple")
+    sc = box(c, 1418, 190, 1762, 535, "sched-1 ... sched-N",
+             ["each owns partitions by lease", "(rendezvous hashing)", "",
+              "every tick: renew, read due,", "plan, commit with token", "",
+              "misfire policy, spread windows", "and smearing are decided here,", "with the database's clock"],
              "purple", line_size=17)
-    _para(c, 1380, 420, "Misfire policy, spread windows and smearing are decided here, with the database's clock.",
-          370, 15, step=21)
-    zone(c, 1360, 540, 1780, 940, "Workers (runtime.go)", "teal")
-    wk = box(c, 1380, 590, 1760, 800, "Worker pool", ["lease a run (visibility timeout)", "heartbeat, timeout, cancel",
-                                                      "apply the effect once", "ack, or retry with backoff"],
-             "teal", line_size=17)
-    _para(c, 1380, 820, "After max attempts a run goes to the dead-letter queue.", 370, 15, step=21)
+    zone(c, 1400, 574, 1780, 950, "Workers (runtime.go)", "teal")
+    wk = box(c, 1418, 614, 1762, 852, "Worker pool",
+             ["lease a run (visibility timeout)", "heartbeat, timeout, cancel", "apply the effect once",
+              "ack, or fail: the run is", "retried with backoff"], "teal", line_size=17)
+    _para(c, 1420, 868, "After max attempts a run goes to the dead-letter queue.", 340, 16, step=23)
 
-    c.arrow([(cl.x1, 300), (api.x0, 300)])
-    c.arrow([(op.x1, 520), (340, 520), (340, 445), (450, 445), (450, api.y1)], dash=True)
-    c.arrow([(api.x1, 300), (790, 300)])
-    c.text_c(760, 270, "create", 15, color=QUIET, bg=WHITE)
-    c.arrow([(sc.x0, 250), (1330, 250)], both=True)
-    c.text_c(1350, 226, "renew, read due", 15, color=QUIET, bg=WHITE)
-    c.arrow([(sc.x0, 350), (1330, 350)])
-    c.text_c(1350, 380, "commit fire", 15, color=QUIET, bg=WHITE)
-    c.arrow([(1330, 660), (wk.x0, 660)], both=True)
-    c.text_c(1350, 636, "lease, ack", 15, color=QUIET, bg=WHITE)
-    c.arrow([(wk.x0, 760), (1330, 760)])
-    c.text_c(1350, 784, "effect", 15, color=QUIET, bg=WHITE)
-    c.arrow([(wk.cx, wk.y1 + 70), (wk.cx, 980), (ob.cx, 980), (ob.cx, ob.y1)], dash=True)
-    c.text_c(1060, 980, "run events, lateness, attempts", 15, color=QUIET, bg=WHITE)
-    legend(c, [("blue", "API"), ("amber", "database"), ("purple", "scheduling"), ("teal", "execution"),
-               ("green", "observability"), ("arrow", "call"), ("dash", "control / telemetry")])
+    c.arrow([(cl.x1, cl.cy), (api.x0, cl.cy)])
+    c.arrow([(op.x1, op.cy), (api.x0, op.cy)], dash=True)
+    for key, y, label in [("jobs", 226, "create, pause"), ("due", 326, "first fire"), ("runs", 571, "read, cancel"),
+                          ("queue", 716, "read DLQ")]:
+        c.arrow([(api.x1, y), (tables[key].x0, y)])
+        c.text_c(715, y - 15, label, 16, color=QUIET)
+    for who, key, y, label in [(sc, "jobs", 226, "next fire time"), (sc, "due", 326, "read due"),
+                               (sc, "leases", 426, "acquire, renew"), (sc, "runs", 516, "commit fire"),
+                               (wk, "runs", 632, "heartbeat, ack"), (wk, "queue", 716, "lease a run"),
+                               (wk, "exec", 816, "apply effect")]:
+        c.arrow([(who.x0, y), (tables[key].x1, y)])
+        c.text_c(1325, y - 15, label, 16, color=QUIET)
+
+    ob = box(c, 20, 1010, 1780, 1096, "Observability",
+             ["JSON logs from every service with request_id, job_id, run_id; GET /metrics on the API nodes: "
+              "lateness, attempts, retries, effects, queue depth"], "green", title_size=20, line_size=17)
+    for x, label in [(495, "request logs, /metrics"), (1015, "counters, lateness"), (1590, "run logs")]:
+        c.arrow([(x, 950), (x, ob.y0)], dash=True, color=green)
+        c.text(x + 12, 966, label, 16, color=green)
+    legend(c, [("gray", "clients"), ("blue", "API"), ("amber", "database"), ("purple", "scheduling"),
+               ("teal", "execution"), ("green", "observability"), ("arrow", "call"),
+               ("dash", "operator action"), ("dash-green", "logs, metrics")])
     return c
 
 

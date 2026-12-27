@@ -38,90 +38,106 @@ def money(minor):
 
 
 def architecture() -> Canvas:
-    c = Canvas(1010, "Payment system: idempotency, ledger, retries, webhooks and reconciliation",
+    c = Canvas(1160, "Payment system: idempotency, ledger, retries, webhooks and reconciliation",
                "payment-system/ (Java 21). A retried request replays its first answer; every money movement is a "
                "balanced ledger transaction.")
 
-    merchant = box(c, 30, 175, 240, 305, "Merchant", ["POST /payments", "Idempotency-Key"], "gray",
-                   line_size=16)
-    http = box(c, 280, 175, 500, 305, "HTTP server", ["PaymentService", "(composition root)"], "blue", line_size=16)
-    c.arrow([(merchant.x1, 240), (http.x0, 240)])
+    merchant = box(c, 20, 210, 215, 690, "Merchant", ["POST /payments", "Idempotency-Key", "", "timed out?",
+                                                      "send it again with", "the same key:", "same answer,",
+                                                      "one charge"], "gray", line_size=16)
+    http = box(c, 275, 210, 480, 690, "HTTP server", ["(PaymentHttpServer)", "", "POST /payments", "",
+                                                      "POST /webhooks/psp:", "raw body and", "Psp-Signature"], "blue",
+               line_size=16)
+    c.arrow([(merchant.x1, 270), (http.x0, 270)])
 
-    zone(c, 540, 135, 1390, 660, "PaymentService", "blue")
-    idem = box(c, 570, 180, 940, 300, "IdempotencyStore", ["claim key, then run; replay result;",
+    zone(c, 540, 165, 1450, 720, "PaymentService (composition root)", "blue")
+    idem = box(c, 570, 210, 940, 330, "IdempotencyStore", ["claim key, then run; replay result;",
                                                             "422 other body, 409 in progress"], "purple",
                line_size=16)
-    retry = box(c, 990, 180, 1360, 300, "Charge with retries", ["provider key = payment id",
-                                                                 "back-off 200 ms x 2^(n-1), 3 tries",
-                                                                 "timed out every time: UNKNOWN"], "amber",
+    retry = box(c, 1050, 210, 1420, 330, "Charge with retries", ["provider key = payment id",
+                                                                  "back-off 200 ms x 2^(n-1), 3 tries",
+                                                                  "timed out every time: UNKNOWN"], "amber",
                 line_size=16)
-    pay = box(c, 570, 350, 940, 470, "Payment", ["state machine + history", "of every move with its reason"],
-              "blue", line_size=16)
-    ledger = box(c, 990, 350, 1360, 470, "Ledger (double-entry)", ["debits = credits, in minor units",
-                                                                    "CAPTURE, REFUND, SETTLEMENT"], "green",
+    hook = box(c, 570, 390, 940, 510, "WebhookVerifier", ["HMAC-SHA256(t.body), |now - t| <= 300 s",
+                                                           "then dedupe the event id"], "purple", line_size=16)
+    ledger = box(c, 1050, 390, 1420, 510, "Ledger (double-entry)", ["debits = credits, in minor units",
+                                                                     "CAPTURE once, on the move to",
+                                                                     "SUCCEEDED; REFUND, SETTLEMENT"], "green",
                  line_size=16)
-    hook = box(c, 570, 510, 940, 620, "WebhookVerifier", ["HMAC-SHA256(t.body), |now - t| <= 300 s",
-                                                           "then dedupe the event id"], "red", line_size=16)
-    rec = box(c, 990, 510, 1360, 620, "Reconciler", ["join on provider id: matched, pending,",
-                                                      "missing, mismatched, unexpected"], "teal", line_size=16)
-    c.arrow([(http.x1, 240), (idem.x0, 240)])
-    c.arrow([(idem.x1, 240), (retry.x0, 240)])
-    c.text_c(965, 205, "first", 14, color=QUIET)
-    c.text_c(965, 276, "time", 14, color=QUIET)
-    c.arrow([(1030, retry.y1), (1030, 325), (755, 325), (755, pay.y0)], "moves the state", at=(890, 325),
-            label_size=15)
-    c.arrow([(1250, retry.y1), (1250, ledger.y0)])
-    c.text(1262, 314, "capture", 15, color=QUIET)
-    c.arrow([(1175, ledger.y1), (1175, rec.y0)])
-    c.text(1187, 480, "journal", 15, color=QUIET)
-    c.arrow([(755, hook.y0), (755, pay.y1)])
-    c.text(767, 480, "apply outcome", 15, color=QUIET)
-
-    psp = box(c, 1450, 180, 1770, 620, "Payment provider", ["(fake PSP, scripted)", "", "dedupes charges",
+    pay = box(c, 570, 570, 940, 690, "Payment", ["state machine + history", "of every move with its reason"],
+              "blue", line_size=16)
+    rec = box(c, 1050, 570, 1420, 690, "Reconciler", ["join on provider id: matched, pending,",
+                                                       "missing, mismatched, unexpected"], "teal", line_size=16)
+    psp = box(c, 1540, 210, 1780, 690, "Payment provider", ["(fake PSP, scripted)", "", "dedupes charges",
                                                              "on the key", "", "ok, decline, 503,",
                                                              "request lost,", "answer lost"], "gray",
-              line_size=16)
-    c.arrow([(retry.x1, 240), (psp.x0, 240)])
-    c.text_c(1405, 215, "charge", 14, color=QUIET)
-    c.arrow([(psp.x0, 580), (rec.x1, 580)])
-    c.text_c(1405, 555, "report", 14, color=QUIET)
-    c.arrow([(1610, psp.y1), (1610, 645), (755, 645), (755, hook.y1)], "signed webhook (POST /webhooks/psp)",
-            at=(1180, 645), dash=True, label_size=15)
+              title_size=21, line_size=16)
+    c.arrow([(http.x1, 270), (idem.x0, 270)])
+    c.arrow([(idem.x1, 255), (retry.x0, 255)])
+    c.text_c(995, 236, "first time", 16, color=QUIET)
+    c.arrow([(retry.x0, 305), (995, 305), (995, 630), (pay.x1, 630)], "new state", at=(995, 450),
+            label_size=16)
+    c.arrow([(1235, retry.y1), (1235, ledger.y0)])
+    c.text(1248, 350, "capture", 16, color=QUIET)
+    c.arrow([(1135, ledger.y1), (1135, rec.y0)])
+    c.text(1122, 530, "journal", 16, color=QUIET, anchor="r")
+    c.arrow([(1235, rec.y0), (1235, ledger.y1)])
+    c.text(1248, 530, "settle what matched", 16, color=QUIET)
+    c.arrow([(http.x1, 450), (hook.x0, 450)])
+    c.arrow([(755, hook.y1), (755, pay.y0)])
+    c.text(768, 530, "apply outcome", 16, color=QUIET)
+    c.arrow([(retry.x1, 270), (psp.x0, 270)])
+    c.text_c(1495, 250, "charge", 16, color=QUIET)
+    c.arrow([(psp.x0, 630), (rec.x1, 630)])
+    c.text_c(1495, 610, "report", 16, color=QUIET)
+    c.arrow([(1660, psp.y0), (1660, 138), (377, 138), (377, http.y0)], "signed webhook (POST /webhooks/psp)",
+            at=(995, 138), dash=True, label_size=17)
 
-    zone(c, 30, 690, 1780, 930, "Payment state machine (one table; FAILED and REFUNDED are final)", "blue")
-    y = 740
-    created = chip(c, 60, y, "CREATED", "gray", size=18, h=44, pad=16, bold=True)
-    proc = chip(c, created.x1 + 70, y, "PROCESSING", "blue", size=18, h=44, pad=16, bold=True)
-    ok = chip(c, proc.x1 + 330, y, "SUCCEEDED", "green", size=18, h=44, pad=16, bold=True)
-    part = chip(c, ok.x1 + 90, y, "PARTIALLY_REFUNDED", "purple", size=18, h=44, pad=16, bold=True)
-    full = chip(c, part.x1 + 90, y, "REFUNDED", "purple", size=18, h=44, pad=16, bold=True)
-    unknown = chip(c, proc.x1 + 60, 850, "UNKNOWN", "amber", size=18, h=44, pad=16, bold=True)
-    failed = chip(c, proc.x0 - 40, 850, "FAILED", "red", size=18, h=44, pad=16, bold=True)
-    c.arrow([(created.x1, 762), (proc.x0, 762)])
-    c.arrow([(proc.x1, 762), (ok.x0, 762)], "charge succeeded", at=((proc.x1 + ok.x0) / 2, 740), label_size=15)
-    c.arrow([(ok.x1, 762), (part.x0, 762)])
-    c.arrow([(part.x1, 762), (full.x0, 762)])
-    c.arrow([(ok.x1 - 30, ok.y1), (ok.x1 - 30, 820), (full.cx, 820), (full.cx, full.y1)], "full refund",
-            at=((ok.x1 + full.cx) / 2, 820), label_size=15)
-    c.arrow([(proc.cx + 30, proc.y1), (unknown.cx, unknown.y0)], "all timed out", at=(proc.cx + 130, 812),
-            label_size=15)
-    c.arrow([(unknown.x1, 860), (ok.cx, 860), (ok.cx, ok.y1)], "lookup or webhook found it",
-            at=((unknown.x1 + ok.cx) / 2 + 20, 860), label_size=15)
-    c.arrow([(unknown.x0, 885), (failed.x1, 885)])
-    c.text_c((unknown.x0 + failed.x1) / 2, 908, "none found", 14, color=QUIET)
-    c.arrow([(proc.cx - 40, proc.y1), (proc.cx - 40, failed.y0)])
-    c.text(proc.cx - 52, 805, "decline, 503 x 3", 15, color=QUIET, anchor="r")
-    c.text(1210, 850, "A webhook that contradicts FAILED is reported as", 16, color=QUIET)
-    c.text(1210, 876, "CONFLICT and never applied.", 16, color=QUIET)
+    zone(c, 20, 780, 1780, 1040, "Payment state machine (one table; FAILED and REFUNDED are final)", "blue")
+    c.arrow([(860, pay.y1), (860, 780)], dash=True, color=PAL["purple"][0])
+    c.text(874, 739, "its states and moves", 16, color=QUIET)
+    move = PAL["blue"][0]
+    top, low, h = 850, 966, 46
 
-    legend(c, [("gray", "outside"), ("blue", "API / payment"), ("purple", "keys / refunds"),
-               ("amber", "retries"), ("green", "ledger"), ("red", "webhooks / failed"), ("teal", "reconcile"),
-               ("arrow", "call"), ("dash", "PSP calls us")])
+    def state(x, y, name, kind):
+        return chip(c, x, y, name, kind, size=18, h=h, pad=16, bold=True)
+
+    created = state(50, top, "CREATED", "blue")
+    proc = state(created.x1 + 80, top, "PROCESSING", "blue")
+    ok = state(proc.x1 + 430, top, "SUCCEEDED", "green")
+    part = state(ok.x1 + 100, top, "PARTIALLY_REFUNDED", "green")
+    full = state(part.x1 + 160, top, "REFUNDED", "green")
+    failed = state(proc.x0 - 20, low, "FAILED", "red")
+    unknown = state(proc.x1 + 120, low, "UNKNOWN", "amber")
+    row, base, lane = top + h / 2, low + h / 2, 932
+    for a, b in ((created, proc), (ok, part), (part, full)):
+        c.arrow([(a.x1, row), (b.x0, row)], color=move)
+    c.arrow([(proc.x1, row), (ok.x0, row)], color=move)
+    c.text_c((proc.x1 + ok.x0) / 2, row - 20, "charge succeeded", 16, color=QUIET)
+    c.arrow([(failed.cx, proc.y1), (failed.cx, failed.y0)], color=move)
+    c.text(failed.cx - 12, 922, "decline, 503 x 3", 16, color=QUIET, anchor="r")
+    c.arrow([(proc.x1 - 30, proc.y1), (proc.x1 - 30, lane), (unknown.cx, lane), (unknown.cx, unknown.y0)], color=move)
+    c.text_c((proc.x1 + unknown.cx) / 2 + 4, lane - 18, "all timed out", 16, color=QUIET)
+    c.arrow([(unknown.x0, base), (failed.x1, base)], color=move)
+    c.text_c((unknown.x0 + failed.x1) / 2, base + 20, "none found", 16, color=QUIET)
+    c.arrow([(unknown.x1, base), (ok.x0 + 30, base), (ok.x0 + 30, ok.y1)], color=move)
+    c.text(unknown.x1 + 14, base + 11, "lookup or webhook found it", 16, color=QUIET)
+    c.arrow([(ok.x1 - 40, ok.y1), (ok.x1 - 40, lane), (full.cx, lane), (full.cx, full.y1)], "full refund",
+            at=((ok.x1 - 40 + full.cx) / 2, lane), label_size=16, color=move)
+    c.arrow([(part.cx - 50, part.y0), (part.cx - 50, 822), (part.cx + 50, 822), (part.cx + 50, part.y0)], color=move)
+    c.text(part.cx + 64, 814, "another partial refund", 16, color=QUIET)
+    c.text(1090, 966, "A webhook that contradicts FAILED is reported as", 17, color=QUIET)
+    c.text(1090, 992, "CONFLICT and never applied.", 17, color=QUIET)
+
+    legend(c, [("gray", "outside"), ("blue", "API / payment"), ("purple", "checks: key, signature"),
+               ("amber", "retries, then unknown"), ("green", "money in the ledger"), ("teal", "reconcile"),
+               ("red", "failed"), ("arrow", "call or data"), ("dash", "provider calls us"),
+               ("arrow-blue", "state change"), ("dash-purple", "detail of")])
     return c
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1680, "Payment system: keys, ledger, retries, reconciliation and webhooks",
+    c = Canvas(1696, "Payment system: keys, ledger, retries, reconciliation and webhooks",
                "Every number is read from payment-system/tests/regression/golden/*.json.")
     idem = golden(PATTERN, "idempotency.json")
     led = golden(PATTERN, "ledger.json")
@@ -130,7 +146,7 @@ def algorithms() -> Canvas:
     wh = golden(PATTERN, "webhooks.json")
 
     # 1. Idempotency.
-    zone(c, 20, 135, 890, 560, "1. One key, three POSTs: one provider call", "purple")
+    zone(c, 20, 135, 890, 572, "1. One key, three POSTs: one provider call", "purple")
     c.text(50, 180, "request", 16, bold=True, color=QUIET)
     c.text(560, 180, "answer", 16, bold=True, color=QUIET)
     c.text(860, 180, "PSP calls", 16, bold=True, color=QUIET, anchor="r")
@@ -150,7 +166,7 @@ def algorithms() -> Canvas:
            f"{idem['refundsInLedger']} refund in the ledger.", 16, color=QUIET)
 
     # 2. Ledger of one payment.
-    zone(c, 910, 135, 1780, 560, "2. One 20.00 payment, a 5.00 refund, settlement", "green")
+    zone(c, 910, 135, 1780, 572, "2. One 20.00 payment, a 5.00 refund, settlement", "green")
     yy = 178
     for tx in led["journal"]:
         c.text(940, yy, f"{tx['id']}  {tx['kind']}  {tx['externalId']}", 16, bold=True)
@@ -222,7 +238,7 @@ def algorithms() -> Canvas:
                color=QUIET, anchor="r")
 
     # 4. Reconciliation.
-    zone(c, 20, 1070, 890, 1600, "4. Reconciliation: ledger vs settlement report", "teal")
+    zone(c, 20, 1070, 890, 1614, "4. Reconciliation: ledger vs settlement report", "teal")
     ours = {r[0]: r for r in rec["ourLedger [id, ref, kind, amount, postedAt]"]}
     theirs = {r[0]: r for r in rec["providerReport [id, ref, type, gross, fee]"]}
     result = rec["result"]
@@ -258,7 +274,7 @@ def algorithms() -> Canvas:
         c.text(200, ny + i * 38, text, 15, color=QUIET)
 
     # 5. Webhooks.
-    zone(c, 910, 1070, 1780, 1600, f"5. Webhook deliveries (tolerance {wh['toleranceSeconds']} s)", "red")
+    zone(c, 910, 1070, 1780, 1614, f"5. Webhook deliveries (tolerance {wh['toleranceSeconds']} s)", "red")
     for i, d in enumerate(wh["deliveries"]):
         yy = 1116 + i * 38
         c.text(940, yy, d["delivery"], 15)
@@ -268,7 +284,8 @@ def algorithms() -> Canvas:
         chip(c, 1450, yy - 5, f"{d['http']} {o}", kind, size=13, h=28, pad=7)
 
     legend(c, [("green", "new / ok"), ("gray", "replay / no-op / 503"), ("amber", "timeout / unknown"),
-               ("line-blue", "back-off"), ("red", "refused / failed"), ("purple", "unexpected")])
+               ("line-blue", "back-off"), ("red", "refused / failed"), ("purple", "unexpected"),
+               ("teal", "reconciliation")])
     return c
 
 

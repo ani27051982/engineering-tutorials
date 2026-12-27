@@ -145,14 +145,14 @@
 <polyline points="125.2,1148.5 155.8,1136.2 186.2,1138 216.8,1144.5 247.2,1139.3 277.8,1132.8 308.2,1143.9 338.8,1146.3 369.2,1141.2 399.8,1147.5 430.2,1143.6 460.8,1138.7 491.2,1138.8 521.8,1140.3 552.2,1144.2 582.8,1138.4 613.2,1140.1 643.8,1142.4 674.2,1132.8 704.8,1143 735.2,1141 765.8,1136 796.2,1136.8 826.8,1142.4 857.2,1142.1 887.8,1140.5 918.2,1140.9 948.8,1139.2 979.2,1137.2 1009.8,1146.6 1040.2,1146 1070.8,1141.3 1101.2,1128.9 1131.8,1142.3 1162.2,1129 1192.8,1143.3 1223.2,1137.6 1253.8,1147 1284.2,1140.4 1314.8,1142.3" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="125.2,1142 155.8,1139.9 186.2,1138.4 216.8,1140 247.2,1139.1 277.8,1139.9 308.2,1141.5 338.8,1141.3 369.2,1140.9 399.8,1141.3 430.2,1142.4 460.8,1139.7 491.2,1141.8 521.8,1140 552.2,1142.5 582.8,1139.5 613.2,1140.9 643.8,1142.1 674.2,1139.1 704.8,1141.9 735.2,1142.5 765.8,1140.6 796.2,1141 826.8,1141.5 857.2,1140 887.8,1143 918.2,1141 948.8,1141.9 979.2,1142.2 1009.8,1141.1 1040.2,1142.5 1070.8,1140.1 1101.2,1140 1131.8,1140.5 1162.2,1141.5 1192.8,1142.2 1223.2,1141.8 1253.8,1141.7 1284.2,1141.8 1314.8,1142.6" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="110" y="1003" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 of its small neighbours, ms</text>
-<polyline points="262.5,936 262.5,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="262.5,1166 262.5,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="323.5,936 323.5,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="323.5,1166 323.5,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="445.5,936 445.5,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="445.5,1166 445.5,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="727,936 727,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="727,1166 727,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="262.5,936 262.5,786" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="262.5,1166 262.5,1016" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="323.5,936 323.5,786" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="323.5,1166 323.5,1016" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="445.5,936 445.5,786" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="445.5,1166 445.5,1016" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="727,936 727,786" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="727,1166 727,1016" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <text x="110" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0</text>
 <text x="262.5" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">5</text>
 <text x="415" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
@@ -261,6 +261,9 @@
 <rect x="765.8" y="1624" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="807.8" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">mixed from the start</text>
 <polyline points="1023.5,1635 1059.5,1635" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1069.5,1635 1054.9,1641.5 1054.9,1628.5" fill="#646e7d"/>
-<text x="1081.5" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">events</text>
+<text x="1081.5" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">an event</text>
+<rect x="1190.9" y="1624" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1232.9" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">minute of the event</text>
+<rect x="1441.8" y="1624" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1483.8" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">larger plan</text>
 </svg>

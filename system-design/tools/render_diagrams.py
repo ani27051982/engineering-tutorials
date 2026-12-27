@@ -569,39 +569,53 @@ def base62_digits(n: int) -> list[int]:
 # load-balancing
 # ---------------------------------------------------------------------------
 def lb_architecture() -> Canvas:
-    c = Canvas(920, "Load balancing: reverse proxy + pluggable strategy",
+    c = Canvas(1024, "Load balancing: reverse proxy + pluggable strategy",
                "load-balancing/ (Go). Each request: KeyFunc -> Strategy.Pick(key, alive) -> ReverseProxy -> backend. "
                "Failures feed PassiveHealth.")
-    clients = ["203.0.113.7", "198.51.100.4", "192.0.2.33"]
-    for i, ip in enumerate(clients):
-        box(c, 30, 230 + i * 120, 210, 310 + i * 120, "Client", [ip], "gray")
-    zone(c, 260, 160, 1330, 770, "Proxy  (proxy.go)", "purple")
-    kf = box(c, 300, 210, 640, 320, "KeyFunc", ["ClientIP(r): remote address,", "ignores X-Forwarded-For"], "blue")
-    pick = box(c, 700, 370, 1000, 480, "Strategy.Pick", ["(key, alive) -> backend"], "amber")
-    rp = box(c, 1070, 370, 1300, 480, "ReverseProxy", ["one per backend"], "blue")
-    hl = box(c, 300, 560, 640, 720, "PassiveHealth",
-             ["health.go", "MaxFails in a row -> eject", "after cooldown: probation"], "red")
-    box(c, 700, 560, 1000, 750, "Strategies",
-        ["roundrobin.go", "weighted.go (smooth WRR)", "leastconn.go", "consistenthash.go", "p2c.go"], "gray")
-    box(c, 1070, 560, 1300, 720, "Responses", ["502 backend failed", "503 all ejected", "4xx not a failure"], "amber")
+    red = PAL["red"][0]
+    zone(c, 30, 400, 240, 830, "Clients", "gray")
+    for i, ip in enumerate(["203.0.113.7", "198.51.100.4", "192.0.2.33"]):
+        box(c, 50, 450 + i * 130, 220, 540 + i * 130, "Client", [ip], "gray")
+    zone(c, 320, 150, 1350, 890, "Proxy  (proxy.go)", "purple")
+    zone(c, 350, 200, 1320, 335, "Strategies (one is plugged in)", "gray", 18)
+    files = [("Round robin", "roundrobin.go"), ("Smooth WRR", "weighted.go"), ("Least conn.", "leastconn.go"),
+             ("Consistent hash", "consistenthash.go"), ("Two choices", "p2c.go")]
+    for i, (t, f) in enumerate(files):
+        box(c, 366 + i * 189, 242, 548 + i * 189, 320, t, [f], "gray", title_size=17, line_size=16)
+    kf = box(c, 350, 440, 660, 560, "KeyFunc", ["ClientIP(r): remote address,", "ignores X-Forwarded-For"], "blue")
+    pick = box(c, 735, 440, 1000, 560, "Strategy.Pick", ["(key, alive) -> backend"], "amber")
+    rp = box(c, 1080, 440, 1320, 560, "ReverseProxy", ["one per backend"], "blue")
+    rs = box(c, 350, 680, 660, 810, "Responses",
+             ["502 backend failed", "503 all ejected", "4xx not a failure"], "amber")
+    hl = box(c, 735, 680, 1000, 810, "PassiveHealth",
+             ["health.go", "MaxFails in a row: eject", "after cooldown: probation"], "red")
     backends = [("Backend a  (weight 3)", "10.0.0.1:8080, healthy", "green"),
                 ("Backend b  (weight 1)", "10.0.0.2:8080, healthy", "green"),
                 ("Backend c  (weight 1)", "ejected until cooldown ends", "red")]
-    bx = [box(c, 1420, 200 + i * 180, 1770, 310 + i * 180, t, [s], k) for i, (t, s, k) in enumerate(backends)]
+    bx = [box(c, 1470, 290 + i * 155, 1770, 400 + i * 155, t, [s], k) for i, (t, s, k) in enumerate(backends)]
 
-    for i in range(3):
-        c.arrow([(210, 270 + i * 120), (300, 240 + i * 30)])
-    c.arrow([(kf.x1, 265), (850, 265), (850, pick.y0)], "key", at=(850, 318))
-    c.arrow([(hl.x1, 600), (665, 600), (665, 425), (pick.x0, 425)], "alive(b)?", at=(665, 512))
-    c.arrow([(850, 560), (850, pick.y1)], "implements Strategy", at=(850, 520), dash=True)
-    c.arrow([(pick.x1, 425), (rp.x0, 425)])
-    c.arrow([(rp.x1, 400), (1365, 400), (1365, bx[0].cy), (bx[0].x0, bx[0].cy)], "forward", at=(1365, 330))
-    c.arrow([(rp.x1, 425), (1380, 425), (1380, bx[1].cy), (bx[1].x0, bx[1].cy)])
-    c.arrow([(rp.x1, 450), (1365, 450), (1365, bx[2].cy), (bx[2].x0, bx[2].cy)], color=PAL["red"][0])
-    c.arrow([(bx[2].cx, bx[2].y1), (bx[2].cx, 815), (470, 815), (470, hl.y1)],
-            "5xx or connection error  ->  health.Failure(c)", at=(1030, 815), dash=True, color=PAL["red"][0])
+    c.arrow([(240, 500), (kf.x0, 500)])
+    c.arrow([(kf.x1, 500), (pick.x0, 500)])
+    c.text_c(697, 480, "key", 17, color=QUIET)
+    c.arrow([(pick.cx, 335), (pick.cx, pick.y0)], "implements Strategy", dash=True)
+    c.arrow([(930, pick.y1), (930, hl.y0)], "alive(b)?", both=True)
+    c.arrow([(pick.x1, 500), (rp.x0, 500)])
+    c.arrow([(rp.x1, 475), (1410, 475), (1410, bx[0].cy), (bx[0].x0, bx[0].cy)], "forward", at=(1410, 410))
+    c.arrow([(rp.x1, 500), (bx[1].x0, 500)])
+    c.arrow([(rp.x1, 525), (1410, 525), (1410, bx[2].cy), (bx[2].x0, bx[2].cy)], color=red)
+    c.arrow([(1120, rp.y1), (1120, 745), (hl.x1, 745)], color=red, dash=True)
+    c.text(1134, 598, "5xx or", 17, color=QUIET)
+    c.text(1134, 620, "connection error:", 17, color=QUIET)
+    c.text(1134, 642, "health.Failure(b)", 17, color=QUIET)
+    c.arrow([(790, pick.y1), (790, 620), (505, 620), (505, rs.y0)], "no backend alive", at=(645, 620))
+    c.arrow([(1302, rp.y1), (1302, 850), (505, 850), (505, rs.y1)], "the backend's answer, or 502", at=(900, 850))
+    c.arrow([(rs.x0, 745), (240, 745)])
+    c.text_c(280, 480, "request", 17, color=QUIET)
+    c.text_c(280, 725, "answer", 17, color=QUIET)
     legend(c, [("blue", "proxy component"), ("amber", "decision / responses"), ("green", "healthy backend"),
-               ("red", "failure path / ejected"), ("arrow", "request flow"), ("dash", "feedback or 'implements'")])
+               ("red", "failure tracking / ejected"), ("purple", "the proxy process"), ("gray", "client, strategy"),
+               ("arrow", "request flow"), ("dash", "implements"), ("arrow-red", "tries that failed, before the ejection"),
+               ("dash-red", "failure report")])
     return c
 
 
@@ -743,36 +757,42 @@ def lb_algorithms() -> Canvas:
 # rate-limiting
 # ---------------------------------------------------------------------------
 def rl_architecture() -> Canvas:
-    c = Canvas(880, "Rate limiting: middleware + one Limiter interface",
+    c = Canvas(914, "Rate limiting: middleware + one Limiter interface",
                "rate-limiting/ (Go). The middleware keys each request, asks the limiter, and answers 429 with "
                "Retry-After when it says no.")
-    cl = box(c, 30, 370, 200, 490, "Client", ["X-API-Key: k1"], "gray")
-    zone(c, 300, 150, 1510, 790, "Service (one process)", "blue")
-    kf = box(c, 350, 200, 700, 300, "KeyFunc", ['ByIP / ByHeader("X-API-Key")'], "blue")
-    mw = box(c, 350, 360, 700, 500, "Middleware", ["middleware.go", "sets X-RateLimit-* headers"], "blue")
-    hd = box(c, 350, 600, 700, 720, "Your handler", ["runs only when allowed"], "green")
-    lim = box(c, 790, 360, 1070, 500, "Limiter.Allow(key)", ["limiter.go", "-> Decision"], "amber", title_size=21)
-    clk = box(c, 790, 600, 1070, 720, "Clock", ["SystemClock / FakeClock"], "gray")
+    cl = box(c, 20, 370, 180, 490, "Client", ["X-API-Key: k1"], "gray")
+    zone(c, 345, 150, 1510, 790, "Service (one process)", "blue")
+    kf = box(c, 385, 200, 715, 295, "KeyFunc", ['ByIP / ByHeader("X-API-Key")'], "blue")
+    mw = box(c, 385, 365, 715, 495, "Middleware", ["middleware.go", "sets X-RateLimit-* headers"], "blue")
+    hd = box(c, 385, 610, 715, 730, "Your handler", ["runs only when allowed"], "green")
+    lim = box(c, 800, 365, 1060, 495, "Limiter.Allow(key)", ["limiter.go", "-> Decision"], "amber", title_size=21)
+    clk = box(c, 800, 610, 1060, 730, "Clock", ["SystemClock / FakeClock"], "gray")
     algos = [("Fixed window", "fixedwindow.go"), ("Sliding window log", "slidinglog.go"),
              ("Sliding window counter", "slidingcounter.go"), ("Token bucket", "tokenbucket.go"),
              ("Leaky bucket", "leakybucket.go")]
-    ab = [box(c, 1140, 190 + i * 114, 1470, 282 + i * 114, t, [f], "gray", title_size=21)
+    ab = [box(c, 1135, 200 + i * 112, 1440, 290 + i * 112, t, [f], "gray", title_size=21)
           for i, (t, f) in enumerate(algos)]
-    prod = box(c, 1570, 320, 1780, 540, "Fleet", ["shared state in", "Redis: INCR,", "sorted sets,", "Lua scripts"], "teal")
+    prod = box(c, 1590, 354, 1780, 584, "Fleet", ["shared state in", "Redis: INCR,", "sorted sets,", "Lua scripts"], "teal")
 
-    c.arrow([(cl.x1, 400), (mw.x0, 400)], "GET /search", at=(255, 400))
-    c.arrow([(mw.x0, 460), (cl.x1, 460)], "429 + Retry-After", at=(255, 520), color=PAL["red"][0],
-            label_color=PAL["red"][0])
-    c.arrow([(525, mw.y0), (525, kf.y1)], "key", at=(525, 330))
-    c.arrow([(525, mw.y1), (525, hd.y0)], "allowed", at=(525, 550), color=PAL["green"][0])
+    c.arrow([(cl.x1, 405), (mw.x0, 405)])
+    c.text_c(262, 387, "GET /search", 17, color=QUIET)
+    c.arrow([(mw.x0, 455), (cl.x1, 455)], color=PAL["red"][0])
+    c.text_c(262, 475, "429, Retry-After", 17, color=PAL["red"][0])
+    c.arrow([(550, mw.y0), (550, kf.y1)])
+    c.text(564, 320, "key", 17, color=QUIET)
+    c.arrow([(550, mw.y1), (550, hd.y0)], "allowed", color=PAL["green"][0])
     c.arrow([(mw.x1, 430), (lim.x0, 430)], both=True)
-    c.arrow([(930, lim.y1), (930, clk.y0)], "Now()", at=(930, 550))
+    c.arrow([(930, lim.y1), (930, clk.y0)], "Now()")
+    c.line([(1100, ab[0].cy), (1100, ab[4].cy)], dash=True)
+    c.line([(1475, ab[0].cy), (1475, ab[4].cy)], PAL["teal"][0], dash=True)
     for b in ab:
-        c.arrow([(lim.x1, 430), (1105, 430), (1105, b.cy), (b.x0, b.cy)], dash=True)
-    c.arrow([(1470, 430), (prod.x0, 430)], dash=True)
-    legend(c, [("blue", "request path"), ("amber", "limiter interface"), ("gray", "algorithms (pick one)"),
-               ("teal", "production variant"), ("red", "rejection"), ("arrow", "call"),
-               ("dash", "implements / where state lives")])
+        c.line([(b.x0, b.cy), (1100, b.cy)], dash=True)
+        c.line([(b.x1, b.cy), (1475, b.cy)], PAL["teal"][0], dash=True)
+    c.arrow([(1100, 430), (lim.x1, 430)], dash=True)
+    c.arrow([(1475, prod.cy), (prod.x0, prod.cy)], color=PAL["teal"][0], dash=True)
+    legend(c, [("blue", "request path"), ("amber", "limiter interface"), ("gray", "client, clock, algorithms (pick one)"),
+               ("green", "your code"), ("teal", "production variant"), ("arrow", "call"), ("arrow-green", "allowed"),
+               ("arrow-red", "rejected"), ("dash", "implements"), ("dash-teal", "where the state lives in a fleet")])
     return c
 
 
@@ -851,38 +871,51 @@ def rl_algorithms() -> Canvas:
 # url-shortener
 # ---------------------------------------------------------------------------
 def url_architecture() -> Canvas:
-    c = Canvas(900, "URL shortener: create and redirect paths",
+    c = Canvas(925, "URL shortener: create and redirect paths",
                "url-shortener/ (Node.js, zero dependencies). Instances share one database; each has its own "
                "Snowflake worker id and LRU cache.")
-    us = box(c, 30, 370, 210, 490, "User", ["browser"], "gray")
-    lb = box(c, 290, 370, 470, 490, "LB", ["stateless", "instances"], "gray")
-    c.rect(538, 178, 1298, 788, 18, WHITE, PAL["gray"][0], 1.6)
-    zone(c, 520, 160, 1280, 770, "Service instance (service.js), WORKER_ID=1", "blue")
-    c.text(538, 800, "x N instances, each with a unique WORKER_ID (0-1023)", 17, color=QUIET)
-    hd = box(c, 570, 210, 900, 340, "node:http handler", ["POST /shorten", "GET /:code  GET /stats/:code"], "blue")
-    sn = box(c, 940, 210, 1250, 340, "SnowflakeGenerator", ["snowflake.js + base62.js"], "amber")
-    cs = box(c, 570, 430, 900, 550, "CachedStore", ["store.js, cache-aside"], "blue")
-    lr = box(c, 940, 430, 1250, 550, "LRU cache", ["lru.js, per instance"], "blue")
-    an = box(c, 570, 630, 900, 740, "ClickAnalytics", ["analytics.js"], "blue")
-    db = box(c, 1380, 390, 1760, 570, "Database", ["SlowStore stands in for", "DynamoDB / Cassandra / SQL",
-                                                   "conditional insert"], "green")
-    ast = box(c, 1380, 620, 1760, 740, "Analytics store", ["production only:", "click events via a queue"], "gray")
+    us = box(c, 30, 465, 170, 585, "User", ["browser"], "gray")
+    lb = box(c, 240, 465, 380, 585, "LB", ["stateless", "instances"], "gray")
+    ot = box(c, 460, 140, 1380, 215, "Instances 2 to N",
+             ["same code, each with its own LRU cache and its own unique workerId (0-1023)"], "blue")
+    zone(c, 460, 245, 1380, 815, "Instance 1 (service.js), workerId = 1", "blue")
+    hd = box(c, 490, 445, 740, 605, "node:http handler", ["POST /shorten", "GET /:code", "GET /stats/:code"], "blue")
+    ap = box(c, 795, 445, 965, 605, "UrlShortener", ["validate,", "create,", "resolve"], "blue", title_size=19)
+    sn = box(c, 1080, 290, 1350, 380, "SnowflakeGenerator", ["snowflake.js + base62.js"], "amber", title_size=21)
+    cs = box(c, 1080, 425, 1350, 515, "CachedStore", ["store.js, cache-aside"], "blue")
+    lr = box(c, 1080, 585, 1350, 665, "LRU cache", ["lru.js, per instance"], "blue")
+    an = box(c, 1080, 700, 1350, 790, "ClickAnalytics", ["analytics.js"], "blue")
+    db = box(c, 1500, 380, 1780, 560, "Database", ["SlowStore stands in for", "DynamoDB / Cassandra /", "SQL, conditional insert"],
+             "green")
+    ast = box(c, 1500, 685, 1780, 805, "Analytics store", ["production only:", "click events via a queue"], "gray")
 
-    c.arrow([(us.x1, 410), (lb.x0, 410)])
-    c.arrow([(lb.x0, 455), (us.x1, 455)])
-    c.text_c(250, 385, "HTTP", 17, color=QUIET)
-    c.text_c(250, 482, "302", 17, color=QUIET)
-    c.arrow([(lb.x1, 410), (500, 410), (500, 275), (hd.x0, 275)])
-    c.arrow([(hd.x1, 275), (sn.x0, 275)])
-    c.text_c(1095, 360, "new link: next() -> code", 17, color=QUIET)
-    c.arrow([(735, hd.y1), (735, cs.y0)], "get(code) / insert", at=(735, 385))
-    c.arrow([(cs.x1, 490), (lr.x0, 490)], both=True)
-    c.arrow([(735, cs.y1), (735, 590), (1330, 590), (1330, 480), (db.x0, 480)],
-            "db.get on a miss, conditional insert on create", at=(1030, 590))
-    c.arrow([(hd.x0, 310), (545, 310), (545, 685), (an.x0, 685)], "record", at=(545, 600))
-    c.arrow([(an.x1, 685), (ast.x0, 685)], "async in production", at=(1140, 685), dash=True)
-    legend(c, [("blue", "service component"), ("amber", "ID generation"), ("green", "source of truth"),
-               ("gray", "outside this lesson"), ("arrow", "call / request"), ("dash", "production-only path")])
+    c.arrow([(us.x1, 500), (lb.x0, 500)])
+    c.arrow([(lb.x0, 550), (us.x1, 550)])
+    c.arrow([(lb.x1, 500), (hd.x0, 500)])
+    c.arrow([(hd.x0, 550), (lb.x1, 550)])
+    for x in (205, 420):
+        c.text_c(x, 482, "HTTP", 17, color=QUIET)
+        c.text_c(x, 570, "302", 17, color=QUIET)
+    c.arrow([(310, lb.y0), (310, ot.cy), (ot.x0, ot.cy)])
+    c.arrow([(ot.x1, ot.cy), (1640, ot.cy), (1640, db.y0)], "get, insert", at=(1640, 290))
+    c.arrow([(hd.x1, 525), (ap.x0, 525)])
+    c.arrow([(850, ap.y0), (850, sn.cy), (sn.x0, sn.cy)])
+    c.text_c(960, 315, "new link: next()", 17, color=QUIET)
+    c.arrow([(ap.x1, 470), (cs.x0, 470)])
+    c.text_c(1020, 451, "get(code)", 17, color=QUIET)
+    c.text_c(1020, 491, "insert", 17, color=QUIET)
+    c.arrow([(850, ap.y1), (850, an.cy), (an.x0, an.cy)])
+    c.text_c(960, 725, "record(click)", 17, color=QUIET)
+    c.text_c(960, 766, "stats: summary(code)", 17, color=QUIET)
+    c.arrow([(lr.cx, cs.y1), (lr.cx, lr.y0)], both=True)
+    c.text(1230, 539, "get / set", 17, color=QUIET)
+    c.arrow([(cs.x1, 470), (db.x0, 470)])
+    c.text_c(1440, 451, "miss: get", 17, color=QUIET)
+    c.text_c(1440, 491, "new: insert", 17, color=QUIET)
+    c.arrow([(an.x1, an.cy), (ast.x0, an.cy)], dash=True)
+    c.text_c(1440, 725, "async", 17, color=QUIET)
+    legend(c, [("blue", "service instance"), ("amber", "ID generation"), ("green", "source of truth"),
+               ("gray", "outside this lesson"), ("arrow", "call / answer"), ("dash", "production-only path")])
     return c
 
 
@@ -944,8 +977,8 @@ def url_algorithms() -> Canvas:
                      "clicks countable; 301 lets browsers cache the redirect.", 17, 480):
         c.text(1270, ny, line, 17, color=QUIET)
         ny += 25
-    legend(c, [("blue", "timestamp / response"), ("amber", "worker id / base62 digit"), ("purple", "sequence"),
-               ("green", "cache hit / store"), ("red", "not found"), ("arrow", "next step")])
+    legend(c, [("gray", "sign bit, always 0"), ("blue", "timestamp / response"), ("amber", "worker id / base62 digit / miss"),
+               ("purple", "sequence"), ("green", "cache hit / store"), ("red", "not found"), ("arrow", "next step")])
     return c
 
 
@@ -1073,41 +1106,46 @@ def caching_algorithms() -> Canvas:
 # sharding
 # ---------------------------------------------------------------------------
 def sharding_architecture() -> Canvas:
-    c = Canvas(920, "Sharding: route every key to the shard that owns it",
+    c = Canvas(968, "Sharding: route every key to the shard that owns it",
                "sharding/ (Python). One router interface, four strategies; the rebalancer moves keys online while "
                "reads and writes continue.")
+    purple = PAL["purple"][0]
     cl = box(c, 30, 220, 210, 320, "Client", ["PUT / GET"], "gray")
     qr = box(c, 290, 200, 600, 340, "Query router", ["http_api.py", "PUT/GET /kv/<key>"], "blue")
     st = box(c, 690, 200, 1050, 340, "ShardedKeyValueStore", ["store.py"], "blue")
-    rt = box(c, 690, 420, 1050, 530, "ShardRouter", ["shard_for(key) -> shard name"], "amber")
-    zone(c, 290, 610, 1450, 830, "Strategies (router.py protocol)", "amber")
+    rt = box(c, 690, 430, 1050, 540, "ShardRouter", ["shard_for(key) -> shard name"], "amber")
+    rb = box(c, 290, 430, 600, 540, "Rebalancer", ["rebalancing.py: batched", "moves, dual reads, then switch"], "purple",
+             line_size=17)
+    zone(c, 290, 630, 1710, 850, "Strategies (router.py protocol)", "amber")
     strategies = [("Range", "range_sharding.py", "ordered range scans"),
                   ("Hash mod N", "modulo.py", "~N/(N+1) keys move"),
                   ("Consistent hash", "consistent_hash.py", "~1/(N+1) keys move"),
                   ("Directory", "directory.py", "lookup table")]
     for i, (t, f, note) in enumerate(strategies):
-        x = 310 + i * 282
-        box(c, x, 655, x + 262, 805, t, [f, note], "gray")
+        x = 310 + i * 351
+        box(c, x, 675, x + 327, 825, t, [f, note], "gray")
     shards = [("shard A", "db-a", "green"), ("shard B", "db-b", "green"), ("shard C", "db-c", "green"),
               ("shard D (new)", "receiving keys", "amber")]
-    sb = [box(c, 1180, 170 + i * 100, 1440, 250 + i * 100, t, [s], k) for i, (t, s, k) in enumerate(shards)]
-    rb = box(c, 1540, 300, 1780, 500, "Rebalancer", ["rebalancing.py", "batched moves,", "dual reads,", "then switch"],
-             "purple")
+    sb = [box(c, 1220, 185 + i * 100, 1510, 265 + i * 100, t, [s], k) for i, (t, s, k) in enumerate(shards)]
 
     c.arrow([(cl.x1, 270), (qr.x0, 270)])
-    c.arrow([(qr.x1, 270), (st.x0, 270)], "put / get", at=(645, 240))
-    c.arrow([(870, st.y1), (870, rt.y0)], "shard_for(key)", at=(870, 380))
-    c.arrow([(870, 610), (870, rt.y1)], "implements", at=(870, 570), dash=True)
-    for i, b in enumerate(sb):
-        c.arrow([(st.x1, 225 + i * 30), (1110, 225 + i * 30), (1110, b.cy), (b.x0, b.cy)],
+    c.arrow([(qr.x1, 270), (st.x0, 270)])
+    c.text_c(645, 250, "put / get", 17, color=QUIET)
+    c.arrow([(870, st.y1), (870, rt.y0)], "shard_for(key)")
+    c.arrow([(870, 630), (870, rt.y1)], "implements", dash=True)
+    for i, (b, y, x) in enumerate(zip(sb, (225, 255, 285, 315), (0, 1170, 1135, 1100))):
+        c.arrow([(st.x1, y), (b.x0, y)] if i == 0 else [(st.x1, y), (x, y), (x, b.cy), (b.x0, b.cy)],
                 dash=(i == 3), color=PAL["amber"][0] if i == 3 else EDGE)
-    c.arrow([(sb[2].x1, sb[2].cy), (rb.x0, 400)], color=PAL["purple"][0], dash=True)
-    c.arrow([(rb.x0, 460), (sb[3].x1, sb[3].cy)], color=PAL["purple"][0], dash=True)
-    c.text_c(1660, 540, "move_key: old -> new,", 17, color=QUIET)
-    c.text_c(1660, 566, "a fresh write always wins", 17, color=QUIET)
+    c.arrow([(rb.x1, 485), (645, 485), (645, 315), (st.x0, 315)], "move_key", at=(645, 400), color=purple)
+    c.arrow([(sb[0].x1, sb[0].cy), (1570, sb[0].cy), (1570, sb[3].cy), (sb[3].x1, sb[3].cy)], color=purple, dash=True)
+    for b in sb[1:3]:
+        c.line([(b.x1, b.cy), (1570, b.cy)], purple, dash=True)
+    for i, t in enumerate(["move_key:", "old shard ->", "new shard,", "a fresh write", "always wins"]):
+        c.text(1590, 310 + i * 26, t, 17, color=QUIET)
     legend(c, [("blue", "request path"), ("amber", "routing / shard being added"), ("green", "shard"),
-               ("purple", "online migration"), ("gray", "strategy"), ("arrow", "routed call"),
-               ("dash", "implements / migration")])
+               ("purple", "online migration"), ("gray", "client, strategy"), ("arrow", "call"), ("dash", "implements"),
+               ("dash-amber", "calls to the new shard"), ("arrow-purple", "drives the migration"),
+               ("dash-purple", "keys that move")])
     return c
 
 
@@ -1199,7 +1237,7 @@ def es_architecture() -> Canvas:
     c = Canvas(960, "Event sourcing + CQRS: write side and read side",
                "event-sourcing-cqrs/ (Java 21). Commands become events in an append-only store; a projection "
                "turns those events into the read model.")
-    cl = box(c, 30, 420, 210, 540, "Client", ["HTTP"], "gray")
+    cl = box(c, 20, 420, 170, 540, "Client", ["HTTP"], "gray")
     zone(c, 270, 150, 1330, 570, "Write side: commands", "blue")
     aw = box(c, 310, 200, 590, 320, "BankHttpServer", ["POST /accounts/..."], "blue")
     ch = box(c, 640, 200, 960, 320, "CommandHandler", ["decide; retry on conflict"], "blue")
@@ -1223,8 +1261,8 @@ def es_architecture() -> Canvas:
     c.text_c(1590, 762, "balance = fold(events)", 17, color=QUIET)
     c.text_c(1590, 789, "= 7000 cents", 17, color=QUIET)
 
-    c.arrow([(cl.x1, 450), (245, 450), (245, 260), (aw.x0, 260)], "command", at=(245, 360))
-    c.arrow([(cl.x1, 510), (245, 510), (245, 765), (ar.x0, 765)], "query", at=(245, 640))
+    c.arrow([(cl.x1, 450), (212, 450), (212, 260), (aw.x0, 260)], "command", at=(212, 360))
+    c.arrow([(cl.x1, 510), (212, 510), (212, 765), (ar.x0, 765)], "query", at=(212, 640))
     c.arrow([(aw.x1, 260), (ch.x0, 260)])
     c.arrow([(ch.x1, 260), (ag.x0, 260)], both=True)
     c.arrow([(800, ch.y1), (800, rp.y0)], "load / save", at=(800, 370))
@@ -1235,7 +1273,7 @@ def es_architecture() -> Canvas:
     c.arrow([(ar.x1, 765), (rm.x0, 765)])
     c.arrow([(es.x1, 475), (1400, 475)], dash=True)
     legend(c, [("blue", "write side"), ("teal", "read side"), ("amber", "aggregate (consistency unit)"),
-               ("green", "event log"), ("gray", "cache (snapshots)"), ("arrow", "call"), ("dash", "stored as")])
+               ("green", "event log"), ("gray", "client, snapshot cache"), ("arrow", "call"), ("dash", "stored as")])
     return c
 
 

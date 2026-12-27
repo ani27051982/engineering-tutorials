@@ -237,13 +237,15 @@ flowchart LR
     LB --> RL
     subgraph APP[App server x N - buildScaledApp]
         direction TB
-        RL[Per-IP rate limit<br/>abuse.js] --> BL[Blocked domains<br/>abuse.js]
-        BL --> PC[(TTL cache 5 min<br/>readcache.js)]
+        RL[Per-IP rate limit<br/>abuse.js] -->|redirect| PC[(TTL cache 5 min<br/>readcache.js)]
+        RL -->|create| BL[Blocked domains<br/>abuse.js]
         PC -->|miss| NC[(Negative cache 10 s)]
-        RID[Range ids + Feistel<br/>keygen.js]
-        CP[Click producer<br/>clicks.js]
+        PC -->|found| BL
+        BL -->|create| RID[Range ids + Feistel<br/>keygen.js]
+        BL -->|click| CP[Click producer<br/>clicks.js]
     end
     NC -->|miss| RING{{Hash ring<br/>64 vnodes per shard}}
+    RID -->|insert| RING
     RING --> S0[(s0: primary + 2 followers)]
     RING --> S1[(s1 ...)]
     RING --> S7[(s7 ...)]

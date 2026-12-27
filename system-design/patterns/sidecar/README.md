@@ -158,9 +158,9 @@ sequenceDiagram
     Note over S: route /inventory/ -> cluster inventory, round robin picks inventory-1
     S->>I1: GET /inventory/items/3, x-mesh-identity (orders, k1), traceparent T/span 1
     I1-->>S: 503
-    Note over S: 5xx on a GET: retriable; budget allows; 3rd error in a row ejects inventory-1
+    Note over S: 5xx on a GET: retriable, budget allows, 3rd error in a row ejects inventory-1
     S->>I2: GET /inventory/items/3, traceparent T/span 2
-    I2->>I2: verify signature, times, key; authorize orders on /inventory/
+    I2->>I2: verify signature, times, key, then authorize orders on /inventory/
     I2->>App2: GET /inventory/items/3, x-mesh-peer: spiffe://mesh.local/ns/shop/sa/orders
     App2-->>I2: 200
     I2-->>S: 200

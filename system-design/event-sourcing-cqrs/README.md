@@ -313,7 +313,7 @@ sequenceDiagram
     else rejected (no such account)
         PM->>A: RefundTransfer t1: COMPENSATED
     else timeout
-        PM->>PM: retry after 100 ms, then 200 ms; after 3 failures refund: COMPENSATED
+        PM->>PM: retry after 100 ms, then 200 ms, and after 3 failures refund: COMPENSATED
     end
 ```
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cross-region cache: one main region, regional caches, one ordered stream">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1080" viewBox="0 0 1800 1080" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cross-region cache: one main region, regional caches, one ordered stream">
 <title>Cross-region cache: one main region, regional caches, one ordered stream</title>
-<rect x="0" y="0" width="1800" height="1040" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1080" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cross-region cache: one main region, regional caches, one ordered stream</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/cross-region-cache/ (Go, standard library). Every write commits in us-east; one log carries rows and cache deletes to the regions.</text>
 <rect x="30" y="200" width="210" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
@@ -27,12 +27,13 @@
 <rect x="780" y="300" width="340" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="950" y="340" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Remote markers (marker.go)</text>
 <text x="950" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">key: position to wait for</text>
-<rect x="780" y="415" width="340" height="80" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="950" y="450" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database replica</text>
-<text x="950" y="474" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the log applied up to a position</text>
-<rect x="780" y="530" width="340" height="80" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="950" y="565" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stream (stream.go)</text>
-<text x="950" y="589" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. row   2. delete   3. marker</text>
+<rect x="780" y="405" width="340" height="80" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="950" y="440" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database replica</text>
+<text x="950" y="464" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the log applied up to a position</text>
+<rect x="780" y="520" width="340" height="95" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="950" y="551" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stream (stream.go)</text>
+<text x="950" y="575" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after the replication lag:</text>
+<text x="950" y="598" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. row   2. delete   3. marker</text>
 <rect x="280" y="690" width="910" height="200" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="298" y="718" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">ap-south (190 ms from us-east)</text>
 <rect x="300" y="740" width="340" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
@@ -77,10 +78,10 @@
 <polygon points="780,345 765.4,351.5 765.4,338.5" fill="#646e7d"/>
 <rect x="724.2" y="334" width="21.5" height="22" rx="6" fill="#ffffff"/>
 <text x="735" y="350" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
-<polyline points="640,315 665,315 665,455 770,455" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="780,455 765.4,461.5 765.4,448.5" fill="#646e7d"/>
-<rect x="724.2" y="444" width="21.5" height="22" rx="6" fill="#ffffff"/>
-<text x="735" y="460" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="640,315 665,315 665,445 770,445" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="780,445 765.4,451.5 765.4,438.5" fill="#646e7d"/>
+<rect x="724.2" y="434" width="21.5" height="22" rx="6" fill="#ffffff"/>
+<text x="735" y="450" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
 <polyline points="470,330 470,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="470,420 463.5,405.4 476.5,405.4" fill="#646e7d"/>
 <rect x="427.3" y="364" width="85.4" height="22" rx="6" fill="#ffffff"/>
@@ -101,14 +102,12 @@
 <polygon points="1555,310 1561.5,324.6 1548.5,324.6" fill="#646e7d"/>
 <polyline points="1555,480 1555,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1555,540 1548.5,525.4 1561.5,525.4" fill="#646e7d"/>
-<polyline points="1350,580 1130,580" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1120,580 1134.6,573.5 1134.6,586.5" fill="#dc2626"/>
-<rect x="1195.6" y="569" width="118.7" height="22" rx="6" fill="#ffffff"/>
-<text x="1255" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">replication lag</text>
+<polyline points="1350,585 1130,585" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,585 1134.6,578.5 1134.6,591.5" fill="#dc2626"/>
 <polyline points="1350,625 1305,625 1305,800 1130,800" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1120,800 1134.6,793.5 1134.6,806.5" fill="#dc2626"/>
-<polyline points="950,530 950,505" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="950,495 956.5,509.6 943.5,509.6" fill="#dc2626"/>
+<polyline points="950,520 950,495" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="950,485 956.5,499.6 943.5,499.6" fill="#dc2626"/>
 <polyline points="1120,550 1155,550 1155,230 1130,230" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1120,230 1134.6,223.5 1134.6,236.5" fill="#dc2626"/>
 <polyline points="1155,345 1130,345" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -121,24 +120,29 @@
 <polygon points="1555,750 1548.5,735.4 1561.5,735.4" fill="#646e7d"/>
 <rect x="1515.4" y="689" width="79.2" height="22" rx="6" fill="#ffffff"/>
 <text x="1555" y="705" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">positions</text>
-<rect x="20" y="976" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1006" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="989" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
-<rect x="327.5" y="989" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="369.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
-<rect x="452.8" y="989" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="494.8" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">markers</text>
-<rect x="598.5" y="989" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="640.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
-<rect x="753.9" y="989" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="795.9" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">ordered stream</text>
-<rect x="964.8" y="989" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1006.8" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">long distance</text>
-<polyline points="1157.7,1000 1193.7,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1203.7,1000 1189.1,1006.5 1189.1,993.5" fill="#646e7d"/>
-<text x="1215.7" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
-<polyline points="1276.6,1000 1312.6,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1322.6,1000 1308,1006.5 1308,993.5" fill="#646e7d"/>
-<text x="1334.6" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">background or user</text>
+<rect x="20" y="982" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1012" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="995" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="995" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="369.5" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
+<rect x="452.8" y="995" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="494.8" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">markers</text>
+<rect x="598.5" y="995" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="640.5" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="753.9" y="995" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="795.9" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">ordered stream</text>
+<rect x="964.8" y="995" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1006.8" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">long distance</text>
+<rect x="1157.7" y="995" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1199.7" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">user, metrics</text>
+<polyline points="1347.7,1006 1383.7,1006" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1393.7,1006 1379.1,1012.5 1379.1,999.5" fill="#646e7d"/>
+<text x="1405.7" y="1012" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="140.5,1040 176.5,1040" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1040 171.9,1046.5 171.9,1033.5" fill="#dc2626"/>
+<text x="198.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">ordered stream, after the lag</text>
+<polyline points="489.9,1040 525.9,1040" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="535.9,1040 521.3,1046.5 521.3,1033.5" fill="#646e7d"/>
+<text x="547.9" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">background or travel</text>
 </svg>

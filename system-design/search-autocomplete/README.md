@@ -83,12 +83,12 @@ sequenceDiagram
     participant A as shard-2 ['tr', 'weather t')
     participant B as shard-3 ['weather t', end)
     C->>S: GET /suggest?q=We
-    S->>S: normalise -> "we"; snapshot = current (read once)
+    S->>S: normalise -> "we", snapshot = current (read once)
     S->>R: suggest("we", k=5)
     R->>R: ranges overlapping "we..." -> shard-2, shard-3
     par scatter
         R->>A: suggest("we")
-        A-->>R: weather 794,014; weather radar 687,000 (cached list of node "we")
+        A-->>R: weather 794,014, weather radar 687,000 (cached list of node "we")
     and
         R->>B: suggest("we")
         B-->>R: weather tomorrow 96,233
@@ -108,7 +108,7 @@ sequenceDiagram
     participant N as new PrefixRangeRouter
     participant R as Readers
     Op->>S: rebuild()
-    S->>A: expire(now); scores(now)  (decay, min_count)
+    S->>A: expire(now), then scores(now)  (decay, min_count)
     A-->>S: {query: integer score}
     S->>S: balanced_boundaries(scores, 4)
     S->>N: load(scores): build every trie and its caches

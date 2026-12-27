@@ -1,22 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1600" viewBox="0 0 1800 1600" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed key-value store: placement, quorums, versions and repair">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1634" viewBox="0 0 1800 1634" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed key-value store: placement, quorums, versions and repair">
 <title>Distributed key-value store: placement, quorums, versions and repair</title>
-<rect x="0" y="0" width="1800" height="1600" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1634" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed key-value store: placement, quorums, versions and repair</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Read from tests/regression/golden: ring.json, quorum.json, vector_clocks.json, anti_entropy.json, hinted_handoff.json and read_repair.json.</text>
 <rect x="20" y="140" width="580" height="640" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. Ring: 3 nodes x 4 virtual nodes, N = 2</text>
 <circle cx="310" cy="420" r="165" fill="none" stroke="#cbd0d8" stroke-width="4"/>
 <polyline points="466.1,366.6 467.5,371 468.9,375.4 470,379.9 471.1,384.4" fill="none" stroke="#d97706" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="466.1" cy="366.6" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
-<text x="500.2" y="360.4" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:1</text>
+<polyline points="466.1,366.6 490.7,358.2" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="490.7" cy="358.2" r="8" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="536.1" y="348.1" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:1</text>
 <polyline points="145,416.8 145.2,411.4 145.6,406" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="145" cy="416.8" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
-<text x="109" y="421.6" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:4</text>
+<polyline points="145,416.8 119,416.3" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="119" cy="416.3" r="8" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="71" y="420.8" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:4</text>
 <polyline points="468.1,467.4 466.8,471.3 465.5,475.3 464,479.2 462.5,483.1 460.8,486.9 459.1,490.7 457.2,494.5 455.3,498.2 453.3,501.8 451.2,505.4 449,509 446.7,512.4 444.3,515.9 441.8,519.2 439.3,522.5 436.6,525.8 433.9,528.9 431.1,532 428.3,535.1 425.3,538 422.3,540.9 419.2,543.7 416,546.4 412.8,549.1 409.5,551.6 406.1,554.1 402.7,556.5 399.2,558.8 395.7,561 392.1,563.1 388.5,565.2 384.8,567.1 381,568.9 377.2,570.7 373.4,572.3 369.5,573.9 365.6,575.3 361.7,576.7 357.7,578 353.7,579.1" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="445.1,460.5 444,463.9 442.8,467.2 441.6,470.6 440.3,473.9 438.9,477.2 437.4,480.4 435.8,483.6 434.2,486.8 432.4,489.9 430.6,493 428.8,496 426.8,499 424.8,501.9 422.7,504.8 420.5,507.6 418.2,510.4 415.9,513.1 413.5,515.7 411.1,518.3 408.5,520.9 406,523.3 403.3,525.7 400.6,528 397.8,530.3 395,532.5 392.2,534.6 389.2,536.6 386.3,538.6 383.2,540.5 380.2,542.3 377,544 373.9,545.7 370.7,547.3 367.4,548.8 364.2,550.2 360.9,551.5 357.5,552.8 354.1,553.9 350.7,555 356.9,553.2" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="347.3,556 359.5,545.7 363.2,558.2" fill="#2563eb"/>
-<circle cx="468.1" cy="467.4" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
-<text x="502.5" y="483.2" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:6</text>
+<polyline points="468.1,467.4 493,474.8" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="493" cy="474.8" r="8" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="538.9" y="494.1" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:6</text>
 <circle cx="471.1" cy="384.4" r="11" fill="#d97706"/>
 <circle cx="469.5" cy="462.2" r="11" fill="#d97706"/>
 <circle cx="353.7" cy="579.1" r="11" fill="#2563eb"/>
@@ -55,6 +58,8 @@
 <text x="168.8" y="194" font-size="16" fill="#4b5563" xml:space="preserve">node b</text>
 <circle cx="254" cy="190" r="9" fill="#7c3aed"/>
 <text x="270" y="194" font-size="16" fill="#4b5563" xml:space="preserve">node c</text>
+<circle cx="353.9" cy="190" r="8" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="369.9" y="194" font-size="16" fill="#4b5563" xml:space="preserve">key</text>
 <rect x="620" y="140" width="560" height="640" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="638" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Quorums with N = 3 (quorum.json)</text>
 <text x="640" y="196" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Freshness: write v2 to W replicas, read R</text>
@@ -238,16 +243,26 @@
 <text x="1192.5" y="1468" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after handoff: v2</text>
 <polyline points="1083.6,1463 1107.6,1463" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1117.6,1463 1103,1469.5 1103,1456.5" fill="#646e7d"/>
-<rect x="20" y="1536" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<rect x="20" y="1536" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1566" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1549" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="182.5" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">quorum read / hash work</text>
-<rect x="438.9" y="1549" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="480.9" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">hint, old copy or skew</text>
-<rect x="708.2" y="1549" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="750.2" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">concurrent sibling</text>
-<rect x="941.8" y="1549" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="983.8" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">fresh / repaired / merged</text>
-<rect x="1238.7" y="1549" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1280.7" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">stale / failed / 503</text>
+<rect x="140.5" y="1549" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">node a</text>
+<rect x="274.1" y="1549" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="316.1" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">node b / hint, old copy or skew</text>
+<rect x="623" y="1549" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="665" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">node c / concurrent sibling</text>
+<rect x="934.6" y="1549" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="976.6" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">quorum read / hash work</text>
+<rect x="1233.1" y="1549" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1275.1" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">fresh / repaired / merged</text>
+<rect x="1530" y="1549" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1572" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">stale / failed / 503</text>
+<rect x="140.5" y="1583" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1600" font-size="18" fill="#4b5563" xml:space="preserve">first version</text>
+<polyline points="319.3,1594 355.3,1594" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="365.3,1594 350.7,1600.5 350.7,1587.5" fill="#646e7d"/>
+<text x="377.3" y="1600" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
+<polyline points="491.9,1594 527.9,1594" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="537.9,1594 523.2,1600.5 523.2,1587.5" fill="#2563eb"/>
+<text x="549.9" y="1600" font-size="18" fill="#4b5563" xml:space="preserve">a key's walk to node a</text>
 </svg>

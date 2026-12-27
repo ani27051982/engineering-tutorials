@@ -42,19 +42,22 @@ def _path_panel(c: Canvas) -> None:
     zone(c, 20, 140, 890, 640, "1. One request through a gateway node", "blue")
     gw = box(c, 40, 190, 330, 300, "Global level", ["fair share or split", "local, no store call"], "gray",
              title_size=19, line_size=16)
-    gd = box(c, 40, 340, 330, 470, "Guard", ["timeout + breaker", "fail open / closed /", "local"], "red",
+    gd = box(c, 40, 372, 330, 494, "Guard", ["timeout + breaker", "fail open / closed /", "local"], "red",
              title_size=19, line_size=16)
-    sc = box(c, 470, 190, 870, 330, "One Lua-style script", ["GCRA on tenant, user and", "endpoint: all or nothing"],
-             "amber", title_size=19, line_size=16)
-    sh = box(c, 470, 370, 870, 470, "Shard owning slot of {acme}", ["16,384 slots, CRC16(hash tag)"], "blue",
+    sc = box(c, 470, 190, 870, 300, "One Lua-style script", ["GCRA on tenant, user and", "endpoint: all or nothing"],
+             "blue", title_size=19, line_size=16)
+    sh = box(c, 470, 372, 870, 494, "Shard owning slot of {acme}", ["16,384 slots, CRC16(hash tag)"], "blue",
              title_size=19, line_size=16)
-    c.arrow([(gw.cx, gw.y1), (gw.cx, gd.y0)], "peek ok")
-    c.arrow([(gd.x1, 420), (sh.x0, 420)], "call", at=(400, 440))
-    c.arrow([(sc.cx, sc.y1), (sc.cx, sh.y0)], "runs on", dash=True)
-    c.arrow([(sc.x0, 245), (gw.x1, 245)], "allowed: commit", at=(400, 225))
+    c.arrow([(90, gw.y1), (90, gd.y0)])
+    c.text_c(154, 336, "1. peek ok", 17, color=QUIET)
+    c.arrow([(240, gd.y0), (240, gw.y1)])
+    c.text_c(335, 336, "3. allowed: commit", 17, color=QUIET)
+    c.arrow([(gd.x1, gd.cy), (sh.x0, sh.cy)], "2. call", label_size=17)
+    c.arrow([(sc.cx, sc.y1), (sc.cx, sh.y0)], dash=True)
+    c.text_c(sc.cx + 45, 336, "runs on", 17, color=QUIET)
     shards = {r["config"]: r for r in part["shards"]}
     plain, hot = shards["8-shards"], shards["8-shards-hot-keys-local"]
-    _paragraph(c, 40, 494,
+    _paragraph(c, 40, 520,
                f"Adding a fifth shard to four moved {rb['moved_slots']:,} slots ({rb['moved_slots_pct']:.0f}%) and "
                f"{rb['tenants_moved']} of {rb['tenants']:,} tenants with their state: "
                f"{rb['decisions_changed_after_move']} decisions changed. With 8 shards the hot tenant's shard took "
@@ -123,15 +126,16 @@ def _outage_panel(c: Canvas) -> None:
 
 
 def scaling() -> Canvas:
-    c = Canvas(1310, "Rate limiting at scale: a fleet sharing one limit",
+    c = Canvas(1344, "Rate limiting at scale: a fleet sharing one limit",
                "Numbers read from rate-limiting/tests/regression/golden/: the virtual-clock load test, the "
                "sync accuracy grid, the store outage and partitioning.")
     _path_panel(c)
     _approach_panel(c)
     _grid_panel(c)
     _outage_panel(c)
-    legend(c, [("amber", "central counter / optimistic sync"), ("blue", "central GCRA"), ("teal", "local sync"),
-               ("green", "hybrid / fail local"), ("red", "fails the limit"), ("gray", "local only")])
+    legend(c, [("amber", "central counter / optimistic sync / breaker, fail open"), ("blue", "central GCRA"),
+               ("teal", "local sync"), ("green", "hybrid / fail local"), ("red", "outage guard / fails the limit"),
+               ("gray", "local only / fail closed"), ("arrow", "step"), ("dash", "script runs on a shard")])
     return c
 
 

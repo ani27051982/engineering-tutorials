@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1075" viewBox="0 0 1800 1075" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sharding at scale: online split, load test, shard-key skew">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1109" viewBox="0 0 1800 1109" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sharding at scale: online split, load test, shard-key skew">
 <title>Sharding at scale: online split, load test, shard-key skew</title>
-<rect x="0" y="0" width="1800" height="1075" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1109" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sharding at scale: online split, load test, shard-key skew</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from sharding/tests/regression/golden: reshard_end_to_end.json, load_test.json and shard_key_skew.json (virtual clock, same on every machine).</text>
 <rect x="20" y="140" width="860" height="550" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
@@ -46,25 +46,25 @@
 <polyline points="325,425 305,425" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="295,425 309.6,418.5 309.6,431.5" fill="#dc2626"/>
 <text x="45" y="567" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">map v1</text>
-<rect x="120" y="545" width="182.5" height="36" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="211.2" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s0</text>
-<rect x="302.5" y="545" width="182.5" height="36" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="393.8" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s1</text>
-<rect x="485" y="545" width="182.5" height="36" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="576.2" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s2</text>
-<rect x="667.5" y="545" width="182.5" height="36" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="758.8" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s3</text>
+<rect x="128" y="545" width="180.5" height="36" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="218.2" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s0</text>
+<rect x="308.5" y="545" width="180.5" height="36" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="398.8" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s1</text>
+<rect x="489" y="545" width="180.5" height="36" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="579.2" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s2</text>
+<rect x="669.5" y="545" width="180.5" height="36" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="759.8" y="568.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s3</text>
 <text x="45" y="619" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">map v2</text>
-<rect x="120" y="597" width="182.5" height="36" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="211.2" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s0</text>
-<rect x="302.5" y="597" width="182.5" height="36" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="393.8" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s1</text>
-<rect x="485" y="597" width="93.9" height="36" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="532" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s2</text>
-<rect x="578.9" y="597" width="88.6" height="36" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="623.2" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s4</text>
-<rect x="667.5" y="597" width="182.5" height="36" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="758.8" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s3</text>
+<rect x="128" y="597" width="180.5" height="36" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="218.2" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s0</text>
+<rect x="308.5" y="597" width="180.5" height="36" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="398.8" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s1</text>
+<rect x="489" y="597" width="92.9" height="36" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="535.4" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s2</text>
+<rect x="581.9" y="597" width="87.6" height="36" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="625.7" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s4</text>
+<rect x="669.5" y="597" width="180.5" height="36" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="759.8" y="620.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s3</text>
 <text x="45" y="665" font-size="16" fill="#4b5563" xml:space="preserve">A router still on map v1 read all 3960 live keys: 1 WrongShard redirect, then it cached v2.</text>
 <rect x="900" y="140" width="880" height="550" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="918" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Load test: p99 latency (log scale) and errors</text>
@@ -122,22 +122,24 @@
 <text x="1140" y="835" font-size="16" fill="#4b5563" xml:space="preserve">+ user spreads load but every tenant query fans out to all shards. Salting</text>
 <text x="1140" y="860" font-size="16" fill="#4b5563" xml:space="preserve">only the celebrity keeps both. A created_at range key sends every new write</text>
 <text x="1140" y="885" font-size="16" fill="#4b5563" xml:space="preserve">to the last shard.</text>
-<rect x="20" y="1011" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<rect x="20" y="1011" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1041" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1024" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">uniform keys / cutover</text>
-<rect x="414.9" y="1024" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="456.9" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">celebrity on one shard</text>
-<rect x="688.9" y="1024" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="730.9" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">even enough</text>
-<rect x="878.6" y="1024" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="920.6" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">copy + verify / online split</text>
-<rect x="1186.9" y="1024" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1228.9" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">freeze / some skew</text>
-<polyline points="1432.1,1035 1468.1,1035" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1478.1,1035 1463.5,1041.5 1463.5,1028.5" fill="#646e7d"/>
-<text x="1490.1" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">next phase</text>
-<polyline points="1620,1035 1656,1035" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1666,1035 1651.4,1041.5 1651.4,1028.5" fill="#646e7d"/>
-<text x="1678" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">rollback</text>
+<text x="182.5" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">uniform keys / cutover, new shard</text>
+<rect x="519.6" y="1024" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="561.6" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">celebrity on one shard / rollback</text>
+<rect x="881.9" y="1024" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="923.9" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">even enough / done</text>
+<rect x="1134" y="1024" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1176" y="1041" font-size="18" fill="#4b5563" xml:space="preserve">copy + verify / online split, split shard</text>
+<rect x="140.5" y="1058" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1075" font-size="18" fill="#4b5563" xml:space="preserve">freeze / some skew</text>
+<rect x="385.7" y="1058" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="427.7" y="1075" font-size="18" fill="#4b5563" xml:space="preserve">shard not in the split</text>
+<polyline points="644.2,1069 680.2,1069" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690.2,1069 675.6,1075.5 675.6,1062.5" fill="#646e7d"/>
+<text x="702.2" y="1075" font-size="18" fill="#4b5563" xml:space="preserve">next phase</text>
+<polyline points="832.1,1069 868.1,1069" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="878.1,1069 863.5,1075.5 863.5,1062.5" fill="#dc2626"/>
+<text x="890.1" y="1075" font-size="18" fill="#4b5563" xml:space="preserve">rollback</text>
 </svg>

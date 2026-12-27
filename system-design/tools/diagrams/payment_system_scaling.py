@@ -58,12 +58,11 @@ def ledger(c, sh):
                 for r in by_shard[s]]
         rows.append(f"{hot['postingsPerShard'][s]} postings")
         tops.append(box(c, x0, 226, x0 + 195, 356, f"shard {s}", rows, "blue", title_size=18, line_size=15))
-    main = chip(c, 300, 402, f"merchant_payable:m_hot:USD  {money(hot['mainAfterRollUp'])} after roll-up",
-                "green", size=16, bold=True)
+    main = box(c, 50, 402, 866, 438, f"merchant_payable:m_hot:USD  {money(hot['mainAfterRollUp'])} after roll-up", [],
+               "green", title_size=16)
     for b in tops:
-        target = min(max(b.cx, main.x0 + 24), main.x1 - 24)
-        c.arrow([(b.cx, b.y1), (b.cx, b.y1 + 18), (target, main.y0 - 12), (target, main.y0)], dash=True)
-    c.text(50, 410, "periodic roll-up", 15, bold=True, color=PAL["green"][0])
+        c.arrow([(b.cx, b.y1), (b.cx, main.y0)], dash=True)
+    c.text(162, 369, "periodic roll-up", 15, bold=True, color=PAL["green"][0])
     y = lines(c, 50, 456, [
         (f"{hot['captures']:,} captures for m_hot go to {hot['subAccounts']} sub-accounts picked by payment id; "
          f"the main row reads {money(hot['mainBeforeRollUp'])} until the roll-up moves "
@@ -95,18 +94,21 @@ def ledger(c, sh):
 # ---------------------------------------------------------------------------
 def saga(c, sg):
     zone(c, 910, 130, 1780, 670, "2. Checkout saga: outbox, at-least-once relay, inbox", "purple")
-    order = chip(c, 940, 200, "orders", "blue", size=17, bold=True)
-    pay = chip(c, 1180, 200, "payments: risk, router, ledger", "blue", size=17, bold=True)
-    note = chip(c, 1580, 200, "notifications", "blue", size=17, bold=True)
-    c.arrow([(order.x1, order.cy - 6), (pay.x0, pay.cy - 6)])
-    c.text(1018, 176, "ChargeRequested", 14, color=QUIET)
-    c.arrow([(pay.x0, pay.cy + 8), (order.x1, order.cy + 8)])
-    c.arrow([(order.cx, order.y1), (order.cx, 272), (note.cx, 272), (note.cx, note.y1)])
-    c.text(1180, 244, "PaymentCaptured, Failed, Held, Refunded back to orders", 14, color=QUIET)
-    c.text(1260, 278, "SendNotification", 14, color=QUIET)
-    comp = chip(c, 940, 306, "failed: release stock", "amber", size=15)
-    late = chip(c, comp.x1 + 20, 306, "captured after expiry: RefundRequested, refund", "amber", size=15)
-    c.text(late.x1 + 12, 314, "compensations", 14, bold=True, color=PAL["amber"][0])
+    c.rect(940, 176, 1140, 336, 14, PAL["blue"][1], PAL["blue"][0], 2.5)
+    c.text_c(1040, 200, "orders", 17, bold=True)
+    chip(c, 953, 294, "failed: release stock", "amber", size=15)
+    pay = box(c, 1446, 176, 1760, 218, "payments: risk, router, ledger", [], "blue", title_size=17)
+    late = chip(c, 1200, 242, "captured after expiry: RefundRequested, refund", "amber", size=15)
+    note = chip(c, 1450, 294, "notifications", "blue", size=17, bold=True)
+    c.arrow([(1140, 190), (pay.x0, 190)])
+    c.text_c(1290, 176, "ChargeRequested", 14, color=QUIET)
+    c.arrow([(pay.x0, 206), (1140, 206)])
+    c.text_c(1294, 221, "PaymentCaptured, Failed, Held, Refunded", 14, color=QUIET)
+    amber = PAL["amber"][0]
+    c.arrow([(1140, late.cy), (late.x0, late.cy)], color=amber, dash=True)
+    c.arrow([(late.x1, late.cy), (1620, late.cy), (1620, pay.y1)], color=amber, dash=True)
+    c.text(1634, 250, "compensation", 14, bold=True, color=amber)
+    c.arrow([(1140, note.cy), (note.x0, note.cy)], "SendNotification", label_size=14)
     y = 354
     kinds = {"CONFIRMED": "green", "CANCELLED": "amber", "CANCELLED_REFUNDED": "amber", "IN_REVIEW": "purple",
              "PAYMENT_PENDING": "gray"}
@@ -271,7 +273,7 @@ def scaling() -> Canvas:
     pr = golden(PATTERN, "psp_routing.json")
     rc = golden(PATTERN, "reconciliation_at_scale.json")
     load = golden(PATTERN, "load_test.json")
-    c = Canvas(1640, "Payments at scale: sharded ledger, saga, routing, reconciliation and load",
+    c = Canvas(1674, "Payments at scale: sharded ledger, saga, routing, reconciliation and load",
                "payment-system/ (Java 21). Balances, trails, counts and numbers are read from "
                "tests/regression/golden/.")
     ledger(c, sh)
@@ -281,7 +283,8 @@ def scaling() -> Canvas:
     load_test(c, load)
     legend(c, [("green", "booked, kept or correct"), ("amber", "compensated or unknown"),
                ("red", "double charge, break or over budget"), ("blue", "service or shard"),
-               ("purple", "held for review"), ("gray", "pending")])
+               ("purple", "held for review"), ("gray", "pending or failed"),
+               ("arrow", "event through an outbox"), ("dash", "periodic roll-up"), ("dash-amber", "compensation")])
     return c
 
 

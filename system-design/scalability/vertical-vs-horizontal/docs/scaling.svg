@@ -207,9 +207,11 @@
 <text x="420.9" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">many boxes (scale out), no errors</text>
 <rect x="753.6" y="1579" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="795.6" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">global lock, shared primary, errors</text>
-<rect x="1135.9" y="1579" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1177.9" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">price above the flat rate</text>
-<polyline points="1428.3,1582 1444.3,1598" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="1428.3,1598 1444.3,1582" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1454.3" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">no box is big enough</text>
+<rect x="1135.9" y="1579" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1177.9" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">flat rate</text>
+<rect x="1279.6" y="1579" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1321.6" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">price above it</text>
+<polyline points="1477.1,1582 1493.1,1598" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1477.1,1598 1493.1,1582" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1503.1" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">no box is big enough</text>
 </svg>

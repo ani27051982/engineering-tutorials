@@ -11,7 +11,7 @@ fitted USL formula, computed here from the fitted sigma and kappa.
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import (EDGE, INK, PAL, QUIET, WHITE, Canvas, box, chip, cross, golden, legend, line_height,
+from render_diagrams import (EDGE, INK, PAL, QUIET, Canvas, box, chip, cross, golden, legend, line_height,
                              text_width, wrap, zone)
 
 PATTERN = "scalability/vertical-vs-horizontal"
@@ -70,84 +70,80 @@ def _bar(c: Canvas, x, y, w, h, kind, label=None, size=15, color=QUIET):
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
     knees = {r["name"][:2]: r for r in _g("load_simulation")["ramps"]}
-    c = Canvas(1060, "Vertical vs horizontal scaling: one product catalogue, two ways to grow",
+    c = Canvas(1256, "Vertical vs horizontal scaling: one product catalogue, two ways to grow",
                "scalability/vertical-vs-horizontal/ (Python, standard library). Left: one bigger box. Right: more "
                "small boxes behind a load balancer. Knees from the load test.")
+    cl = box(c, 740, 128, 1060, 222, "Clients", ["GET /products/{id}: 90%", "POST /orders: 10%"], "gray",
+             title_size=20, line_size=16)
 
     # -- scale up ------------------------------------------------------------
-    zone(c, 30, 140, 870, 970, "Scale up (vertical): make the one box bigger", "blue")
-    cl = box(c, 270, 190, 630, 280, "Clients", ["GET /products/{id}: 90%", "POST /orders: 10%"], "gray",
-             title_size=20, line_size=16)
-    zone(c, 60, 320, 840, 660, "One app box: 16 to 64 cores, one process, shared memory", "blue", size=17)
-    hd = box(c, 90, 370, 450, 470, "HTTP handler", ["request id, JSON log line,", "GET /metrics"], "blue",
+    zone(c, 30, 260, 870, 930, "Scale up (vertical): make the one box bigger", "blue")
+    zone(c, 60, 310, 840, 700, "One app box: 16 to 64 cores, one process, shared memory", "blue", size=17)
+    hd = box(c, 90, 360, 810, 450, "HTTP handler", ["request id, JSON log line, GET /metrics"], "blue",
              title_size=19, line_size=16)
-    ca = box(c, 480, 370, 810, 470, "Node cache", ["LRU + TTL, one copy", "of every hot product"], "teal",
+    cat = box(c, 90, 520, 470, 680, "Catalog: striped locks",
+              ["64 stripes; an order takes the ones it", "needs in sorted order. One global lock", "instead stops scaling at about 8 cores",
+               "and then gets slower (the USL kappa)"], "blue", title_size=19, line_size=16)
+    ca = box(c, 620, 520, 810, 680, "Node cache", ["LRU + TTL,", "one copy of every", "hot product"], "teal",
              title_size=19, line_size=16)
-    cat = box(c, 90, 500, 810, 630, "Catalog: orders take striped locks",
-              ["64 stripes, taken in sorted order. One global lock instead stops", "scaling at about 8 cores and then gets slower (the USL kappa)"],
-              "blue", title_size=19, line_size=16)
-    db = box(c, 90, 720, 450, 830, "Database primary", ["every write, every cache miss;", "reads are always current"],
+    db = box(c, 90, 790, 470, 900, "Database primary", ["every write, every cache miss;", "reads are always current"],
              "amber", title_size=19, line_size=16)
-    sb = box(c, 490, 720, 810, 830, "Standby box", ["takes over in seconds,", "with a cold cache"], "gray",
+    sb = box(c, 530, 790, 810, 900, "Standby box", ["takes over in seconds,", "with a cold cache"], "gray",
              title_size=19, line_size=16)
-    c.arrow([(cl.cx, cl.y1), (cl.cx, 320)])
-    c.text(cl.cx + 14, 288, "one address", 15, color=QUIET)
-    c.arrow([(hd.cx, hd.y1), (hd.cx, cat.y0)])
-    c.arrow([(hd.x1, hd.cy), (ca.x0, ca.cy)])
-    c.arrow([(270, cat.y1), (270, db.y0)], "reads + writes", at=(270, 690))
-    c.arrow([(cat.x1 - 100, cat.y1), (sb.cx, sb.y0)], dash=True)
-    c.text(650, 676, "failover", 15, color=QUIET, bg=WHITE)
-    v1, v2, v3 = knees["V1"], knees["V2"], knees["V3"]
-    y = 870
-    for r, kind in ((v1, "red"), (v2, "blue"), (v3, "blue")):
-        chip(c, 60, y, f"{r['name'][:2]}: {r['cores']} cores, {r['setup']['stripes']} lock{'s' if r['setup']['stripes'] > 1 else ''}",
-             kind, size=15, h=28)
-        c.text(330, y + 5, f"knee {_n(r['knee_per_s'])}/s, {_usd(r['usd_per_month'])}/month with standby", 15)
-        y += 32
+    c.arrow([(cl.x0, cl.cy), (700, cl.cy), (700, hd.y0)])
+    c.text(688, 200, "one address", 17, color=QUIET, anchor="r")
+    c.arrow([(cat.cx, hd.y1), (cat.cx, cat.y0)])
+    c.text(cat.cx + 14, 475, "reads and orders", 17, color=QUIET)
+    c.arrow([(cat.x1, cat.cy), (ca.x0, ca.cy)])
+    c.text_c(545, cat.cy - 38, "look up, fill,", 16, color=QUIET)
+    c.text_c(545, cat.cy - 17, "invalidate", 16, color=QUIET)
+    c.arrow([(cat.cx, cat.y1), (cat.cx, db.y0)])
+    c.text(cat.cx + 14, 735, "cache misses, orders", 17, color=QUIET)
+    c.arrow([(sb.cx, 700), (sb.cx, sb.y0)], dash=True)
+    c.text(sb.cx + 14, 735, "failover", 17, color=QUIET)
 
     # -- scale out -----------------------------------------------------------
-    zone(c, 930, 140, 1770, 970, "Scale out (horizontal): add more small boxes", "green")
-    cl2 = box(c, 1170, 190, 1530, 280, "Clients", ["the same two endpoints"], "gray", title_size=20, line_size=16)
-    lb = box(c, 1060, 320, 1640, 420, "Load balancer", ["routes by product id (consistent hash), so each",
-                                                        "product is cached on one node; pulls a dead node"],
+    zone(c, 930, 260, 1770, 930, "Scale out (horizontal): add more small boxes", "green")
+    lb = box(c, 960, 310, 1748, 410, "Load balancer", ["routes by product id (consistent hash), so each",
+                                                       "product is cached on one node; pulls a dead node"],
              "purple", title_size=19, line_size=16)
-    nodes = []
-    for i, label in enumerate(["node 1", "node 2", "node 3", "node N"]):
-        x0 = 960 + i * 202
-        nodes.append(box(c, x0, 470, x0 + 182, 570, label, ["4 cores,", "own cache"], "green", title_size=18,
-                         line_size=15))
-    zone(c, 960, 620, 1750, 852, "", "amber")
-    c.text(985, 818, "Database: shards by product id, each a primary + replicas", 16, bold=True,
+    nodes = [box(c, 960 + i * 202, 470, 1142 + i * 202, 570, label, ["4 cores,", "own cache"], "green", title_size=18,
+                 line_size=16) for i, label in enumerate(["node 1", "node 2", "node 3", "node N"])]
+    zone(c, 950, 645, 1758, 912, "", "amber")
+    c.text(975, 880, "Database: shards by product id, each a primary + replicas", 17, bold=True,
            color=PAL["amber"][0])
-    shards = []
-    for i in range(2):
-        x0 = 985 + i * 390
-        p = box(c, x0, 665, x0 + 170, 745, f"shard {i + 1} primary", ["orders"], "amber", title_size=16,
-                line_size=15)
-        r = box(c, x0 + 190, 665, x0 + 360, 745, "replica", ["cache misses"], "amber", title_size=16, line_size=15)
-        c.arrow([(p.x1, p.cy), (r.x0, r.cy)], dash=True)
-        shards.append((p, r))
-    _para(c, 985, 762, "Replicas lag 50 to 200 ms: a read right after a write can be stale unless it carries "
-                       "the write's LSN. An order for products on two shards costs a coordinated write.", 740, 15,
-          step=20)
-    c.arrow([(cl2.cx, cl2.y1), (cl2.cx, lb.y0)])
-    for nb in nodes:
+    shards = [box(c, nb.cx - 70, 675, nb.cx + 70, 775, f"Shard {i // 2 + 1}", ["replica", "cache misses"] if i % 2 else ["primary", "orders"],
+                  "amber", title_size=17, line_size=16) for i, nb in enumerate(nodes)]
+    _para(c, 975, 788, "One call per node is drawn; every node uses every shard. Replicas lag 50 to 200 ms: a read "
+                       "right after a write can be stale unless it carries the write's LSN. An order for products "
+                       "on two shards costs a coordinated write.", 765, 16, step=22)
+    c.arrow([(cl.x1, cl.cy), (1560, cl.cy), (1560, lb.y0)])
+    c.text(1548, 200, "the same two endpoints", 17, color=QUIET, anchor="r")
+    for i, (nb, sh) in enumerate(zip(nodes, shards)):
         c.arrow([(nb.cx, lb.y1), (nb.cx, nb.y0)])
-    targets = [shards[0][0], shards[0][1], shards[1][0], shards[1][1]]
-    for nb, t in zip(nodes, targets):
-        x = (nb.cx + t.cx) / 2
-        c.arrow([(x, nb.y1), (x, t.y0)])
-    y = 870
-    for key, kind in (("H1", "red"), ("H2", "green"), ("H3", "green")):
+        c.arrow([(nb.cx, nb.y1), (nb.cx, sh.y0)])
+        c.text(nb.cx + 12, 600, "miss" if i % 2 else "order", 17, color=QUIET)
+    for p, r in (shards[:2], shards[2:]):
+        c.arrow([(p.x1, p.cy), (r.x0, r.cy)], dash=True)
+
+    # -- what the load test measured -----------------------------------------
+    zone(c, 30, 980, 1770, 1140, "Six setups in the load test: the knee and the price (load_simulation.json)", "gray")
+    c.arrow([(845, 980), (845, 930)], color=PAL["purple"][0], dash=True)
+    c.arrow([(955, 980), (955, 930)], color=PAL["purple"][0], dash=True)
+    for i, (key, kind) in enumerate((("V1", "red"), ("V2", "blue"), ("V3", "blue"), ("H1", "red"), ("H2", "green"), ("H3", "green"))):
         r = knees[key]
         s = r["setup"]
-        what = {"H1": "round robin, 1 primary", "H2": "hash, 2 replicas", "H3": "hash, 4 shards"}[key]
-        chip(c, 960, y, f"{key}: {s['app_nodes']} x {s['app_cores']} cores, {what}", kind, size=15, h=28)
-        c.text(1330, y + 5, f"knee {_n(r['knee_per_s'])}/s, {_usd(r['usd_per_month'])}/month", 15)
-        y += 32
-    legend(c, [("blue", "one box (scale up)"), ("green", "many boxes (scale out)"), ("purple", "routing"),
-               ("teal", "node cache"), ("amber", "database"), ("gray", "clients, standby"), ("arrow", "request"),
-               ("dash", "replication, failover")])
+        x, y = (55, 1024 + i * 36) if i < 3 else (930, 1024 + (i - 3) * 36)
+        if i < 3:
+            what, note = f"{r['cores']} cores, {s['stripes']} lock{'s' if s['stripes'] > 1 else ''}", " with standby"
+        else:
+            what = f"{s['app_nodes']} x {s['app_cores']} cores, " + {"H1": "round robin, 1 primary", "H2": "hash, 2 replicas", "H3": "hash, 4 shards"}[key]
+            note = ""
+        chip(c, x, y, f"{key}: {what}", kind, size=16, h=30)
+        c.text(x + (290 if i < 3 else 400), y + 5, f"knee {_n(r['knee_per_s'])}/s, {_usd(r['usd_per_month'])}/month{note}", 16)
+    legend(c, [("gray", "clients, standby, results"), ("blue", "one box (scale up)"), ("green", "many boxes (scale out)"), ("purple", "routing"),
+               ("teal", "node cache"), ("amber", "database"), ("red", "naive first setup"), ("arrow", "request"),
+               ("dash", "replication, failover"), ("dash-purple", "measured result of")])
     return c
 
 
@@ -421,7 +417,7 @@ def scaling() -> Canvas:
     _cliff_panel(c, cost)
     _availability_panel(c, cost)
     legend(c, [("blue", "one box (scale up)"), ("green", "many boxes (scale out), no errors"),
-               ("red", "global lock, shared primary, errors"), ("purple", "price above the flat rate"),
+               ("red", "global lock, shared primary, errors"), ("gray", "flat rate"), ("purple", "price above it"),
                ("x-red", "no box is big enough")])
     return c
 

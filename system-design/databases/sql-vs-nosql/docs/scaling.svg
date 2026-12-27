@@ -213,4 +213,8 @@
 <text x="580.5" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">errors, throttled, too big</text>
 <rect x="827.1" y="1199" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="869.1" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">sharded SQL</text>
+<rect x="1013.3" y="1199" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1055.3" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">capacity</text>
+<rect x="1161.3" y="1199" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1203.3" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">room up to the 16 KB limit</text>
 </svg>

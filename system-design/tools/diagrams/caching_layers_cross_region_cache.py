@@ -48,7 +48,7 @@ def _secs(ms):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1040, "Cross-region cache: one main region, regional caches, one ordered stream",
+    c = Canvas(1080, "Cross-region cache: one main region, regional caches, one ordered stream",
                "caching-layers/cross-region-cache/ (Go, standard library). Every write commits in us-east; "
                "one log carries rows and cache deletes to the regions.")
     u1 = box(c, 30, 200, 240, 320, "User in Europe", ["GET, PUT", "X-Freshness-Token"], "gray", title_size=19, line_size=15)
@@ -60,8 +60,8 @@ def architecture() -> Canvas:
     link = box(c, 300, 420, 640, 520, "Link to us-east (link.go)", ["timeout and circuit breaker"], "purple", title_size=20, line_size=16)
     ca = box(c, 780, 185, 1120, 275, "Regional cache (cache.go)", ["value, version, as-of position"], "teal", title_size=19, line_size=15)
     mk = box(c, 780, 300, 1120, 390, "Remote markers (marker.go)", ["key: position to wait for"], "amber", title_size=19, line_size=15)
-    rp = box(c, 780, 415, 1120, 495, "Database replica", ["the log applied up to a position"], "green", title_size=19, line_size=15)
-    st = box(c, 780, 530, 1120, 610, "Stream (stream.go)", ["1. row   2. delete   3. marker"], "red", title_size=19, line_size=15)
+    rp = box(c, 780, 405, 1120, 485, "Database replica", ["the log applied up to a position"], "green", title_size=19, line_size=15)
+    st = box(c, 780, 520, 1120, 615, "Stream (stream.go)", ["after the replication lag:", "1. row   2. delete   3. marker"], "red", title_size=19, line_size=15)
 
     zone(c, 280, 690, 1190, 890, "ap-south (190 ms from us-east)", "blue")
     app2 = box(c, 300, 740, 640, 860, "Region app", ["the same code"], "blue", title_size=20, line_size=16)
@@ -83,14 +83,14 @@ def architecture() -> Canvas:
     c.arrow([(u1.cx, u1.y1), (u2.cx, u2.y0)], "travels", dash=True, label_size=15)
     c.arrow([(app.x1, 230), (ca.x0, 230)], "1", both=True, label_size=15)
     c.arrow([(app.x1, 290), (690, 290), (690, 345), (mk.x0, 345)], "2", at=(735, 345), label_size=15)
-    c.arrow([(app.x1, 315), (665, 315), (665, 455), (rp.x0, 455)], "3", at=(735, 455), label_size=15)
+    c.arrow([(app.x1, 315), (665, 315), (665, 445), (rp.x0, 445)], "3", at=(735, 445), label_size=15)
     c.arrow([(app.cx, app.y1), (app.cx, link.y0)], "otherwise", label_size=15)
     c.arrow([(link.cx, link.y1), (link.cx, 660), (1240, 660), (1240, 225), (ma.x0, 225)], "far reads and all writes", at=(850, 660), label_size=15)
     c.arrow([(app2.x1, 800), (all2.x0, 800)], both=True)
     c.arrow([(app2.cx, app2.y1), (app2.cx, 940), (1270, 940), (1270, 275), (ma.x0, 275)], "far reads and all writes", at=(850, 940), label_size=15)
     c.arrow([(ma.cx, ma.y1), (ma.cx, db.y0)], both=True)
     c.arrow([(db.cx, db.y1), (db.cx, lg.y0)])
-    c.arrow([(lg.x0, 580), (st.x1, 580)], "replication lag", at=(1255, 580), color=PAL["red"][0], label_size=15)
+    c.arrow([(lg.x0, 585), (st.x1, 585)], color=PAL["red"][0])
     c.arrow([(lg.x0, 625), (1305, 625), (1305, 800), (all2.x1, 800)], color=PAL["red"][0])
     c.arrow([(950, st.y0), (950, rp.y1)], color=PAL["red"][0])
     c.arrow([(st.x1, 550), (1155, 550), (1155, 230), (ca.x1, 230)], color=PAL["red"][0])
@@ -98,7 +98,8 @@ def architecture() -> Canvas:
     c.arrow([(all2.cx, 630), (all2.cx, all2.y0)], "warm-up copies", at=(all2.cx + 80, 712), dash=True, label_size=15)
     c.arrow([(lg.cx, lg.y1), (lg.cx, mt.y0)], "positions", dash=True, label_size=15)
     legend(c, [("blue", "request path"), ("teal", "cache"), ("amber", "markers"), ("green", "database"), ("red", "ordered stream"),
-               ("purple", "long distance"), ("arrow", "call"), ("dash", "background or user")])
+               ("purple", "long distance"), ("gray", "user, metrics"), ("arrow", "call"), ("arrow-red", "ordered stream, after the lag"),
+               ("dash", "background or travel")])
     return c
 
 

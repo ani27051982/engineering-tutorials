@@ -300,7 +300,7 @@ def _replication_panel(c: Canvas) -> None:
         c.text(xp(v), y + 4 * 32 + 4, f"{v:,}", 12, color=QUIET, anchor="m")
     rows = [("steady", g["steady"], "green"), ("5% loss, RTO 1 s", g["lossy_links_5pct"], "red"),
             ("5% loss, RTO 250 ms", g["lossy_links_5pct_rto_250ms"], "amber"),
-            ("links reorder", g["non_fifo_links"], "purple")]
+            ("links reorder", g["non_fifo_links"], "blue")]
     for label, run, kind in rows:
         stroke, fill = PAL[kind]
         c.text(930, y + 1, label, 13)
@@ -341,8 +341,8 @@ def algorithms() -> Canvas:
     _session_panel(c)
     _uniqueness_panel(c)
     _replication_panel(c)
-    legend(c, [("red", "LWW / data lost"), ("green", "CRDT / correct"), ("purple", "home region"),
-               ("amber", "trade-off"), ("blue", "replication")])
+    legend(c, [("red", "LWW / data lost / slow or costly"), ("green", "CRDT / correct"), ("purple", "home region"),
+               ("amber", "trade-off"), ("blue", "replication"), ("gray", "keys that differ")])
     return c
 
 
@@ -373,7 +373,7 @@ def _availability_panel(c: Canvas) -> None:
     def xp(v):
         return x0 + (v - 85) * 30
 
-    y = 270
+    y = 252
     for v in [85, 90, 95, 100]:
         c.line([(xp(v), y - 6), (xp(v), y + 4 * 116 - 20)], GRID, 1.2)
         c.text(xp(v), y + 4 * 116 - 16, f"{v}%", 12, color=QUIET, anchor="m")
@@ -400,7 +400,7 @@ def _latency_panel(c: Canvas) -> None:
     x0, x1 = 1220, 1640
     xp = _log(5, 1000, x0, x1)
     y = 260
-    rows = [("local (LWW, N+1)", lww["local"], "green"), ("remote (LWW, N+1)", lww["remote"], "red")]
+    rows = [("local (LWW, N+1)", lww["local"], "red"), ("remote (LWW, N+1)", lww["remote"], "red")]
     rows += [(f"all: {cfg['name']}", cfg["latency"], _config_kind(cfg["name"])) for cfg in lt["configs"]]
     for v in [5, 10, 20, 50, 100, 200, 500, 1000]:
         c.line([(xp(v), y - 6), (xp(v), y + len(rows) * 40 - 8)], GRID, 1.2)
@@ -525,8 +525,8 @@ def scaling() -> Canvas:
     _latency_panel(c)
     _failover_panel(c)
     _capacity_panel(c)
-    legend(c, [("red", "LWW"), ("green", "CRDT, N+1"), ("purple", "home region"), ("amber", "CRDT, N (no headroom)"),
-               ("teal", "eu-west"), ("blue", "us-east")])
+    legend(c, [("red", "LWW / outage event"), ("green", "CRDT, N+1 / N+1 nodes"), ("purple", "home region"),
+               ("amber", "CRDT, N (no headroom)"), ("gray", "N nodes"), ("teal", "eu-west"), ("blue", "us-east")])
     return c
 
 

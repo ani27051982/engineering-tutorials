@@ -309,8 +309,8 @@ flowchart LR
     G0 & G1 & G2 -->|send| DS[DeliveryService]
     DS -->|append| P[(Partitions by conversation<br/>leader + sync + async)]
     DS -->|"<= 100 members"| IN[(User inboxes<br/>pointer per member)]
-    DS -->|lookup| REG
     DS --> RT[Router<br/>one RPC per gateway]
+    RT -->|lookup| REG
     RT -->|push| G0 & G1 & G2
 ```
 
@@ -318,8 +318,8 @@ flowchart LR
 
 * **Connections: a gateway tier.** One gateway holds about 100,000 open
   connections. The rest of the system never holds a socket: to push a
-  message, `DeliveryService` asks the `SessionRegistry` where each recipient
-  device is connected and the `Router` sends **one RPC per gateway** that has
+  message, `DeliveryService` calls the `Router`, which asks the `SessionRegistry`
+  where each recipient device is connected and sends **one RPC per gateway** that has
   a recipient, with the list of devices; the gateway fans out locally. A
   1,000-member group with 300 members online over 300 gateways costs about
   190 RPCs per message instead of 300 (`golden/fanout.json`).

@@ -1,151 +1,172 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1060" viewBox="0 0 1800 1060" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Vertical vs horizontal scaling: one product catalogue, two ways to grow">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1256" viewBox="0 0 1800 1256" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Vertical vs horizontal scaling: one product catalogue, two ways to grow">
 <title>Vertical vs horizontal scaling: one product catalogue, two ways to grow</title>
-<rect x="0" y="0" width="1800" height="1060" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1256" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Vertical vs horizontal scaling: one product catalogue, two ways to grow</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/vertical-vs-horizontal/ (Python, standard library). Left: one bigger box. Right: more small boxes behind a load balancer. Knees from the load test.</text>
-<rect x="30" y="140" width="840" height="830" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="48" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Scale up (vertical): make the one box bigger</text>
-<rect x="270" y="190" width="360" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="450" y="218" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
-<text x="450" y="243" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /products/{id}: 90%</text>
-<text x="450" y="267" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /orders: 10%</text>
-<rect x="60" y="320" width="780" height="340" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="78" y="346" font-size="17" fill="#2563eb" font-weight="bold" xml:space="preserve">One app box: 16 to 64 cores, one process, shared memory</text>
-<rect x="90" y="370" width="360" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="270" y="402.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP handler</text>
-<text x="270" y="427.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, JSON log line,</text>
-<text x="270" y="451.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics</text>
-<rect x="480" y="370" width="330" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="645" y="402.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node cache</text>
-<text x="645" y="427.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU + TTL, one copy</text>
-<text x="645" y="451.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">of every hot product</text>
-<rect x="90" y="500" width="720" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="450" y="547.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Catalog: orders take striped locks</text>
-<text x="450" y="572.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">64 stripes, taken in sorted order. One global lock instead stops</text>
-<text x="450" y="596.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">scaling at about 8 cores and then gets slower (the USL kappa)</text>
-<rect x="90" y="720" width="360" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="270" y="757.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database primary</text>
-<text x="270" y="782.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every write, every cache miss;</text>
-<text x="270" y="806.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads are always current</text>
-<rect x="490" y="720" width="320" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="650" y="757.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Standby box</text>
-<text x="650" y="782.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">takes over in seconds,</text>
-<text x="650" y="806.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">with a cold cache</text>
-<polyline points="450,280 450,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="450,320 443.5,305.4 456.5,305.4" fill="#646e7d"/>
-<text x="464" y="302" font-size="15" fill="#4b5563" xml:space="preserve">one address</text>
-<polyline points="270,470 270,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="270,500 263.5,485.4 276.5,485.4" fill="#646e7d"/>
-<polyline points="450,420 470,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="480,420 465.4,426.5 465.4,413.5" fill="#646e7d"/>
-<polyline points="270,630 270,710" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="270,720 263.5,705.4 276.5,705.4" fill="#646e7d"/>
-<rect x="198.5" y="677" width="143.1" height="26" rx="6" fill="#ffffff"/>
-<text x="270" y="696" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">reads + writes</text>
-<polyline points="710,630 655.5,711.7" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="650,720 652.7,704.2 663.5,711.5" fill="#646e7d"/>
-<rect x="644" y="674" width="68.3" height="22" rx="6" fill="#ffffff"/>
-<text x="650" y="690" font-size="15" fill="#4b5563" xml:space="preserve">failover</text>
-<rect x="60" y="870" width="171.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="146" y="889" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">V1: 16 cores, 1 lock</text>
-<text x="330" y="889" font-size="15" fill="#1f2937" xml:space="preserve">knee 6,000/s, $1,682/month with standby</text>
-<rect x="60" y="902" width="189.3" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="154.6" y="921" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">V2: 16 cores, 64 locks</text>
-<text x="330" y="921" font-size="15" fill="#1f2937" xml:space="preserve">knee 12,000/s, $1,682/month with standby</text>
-<rect x="60" y="934" width="189.3" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="154.6" y="953" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">V3: 64 cores, 64 locks</text>
-<text x="330" y="953" font-size="15" fill="#1f2937" xml:space="preserve">knee 48,000/s, $6,728/month with standby</text>
-<rect x="930" y="140" width="840" height="830" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-<text x="948" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Scale out (horizontal): add more small boxes</text>
-<rect x="1170" y="190" width="360" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1350" y="230" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
-<text x="1350" y="255" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">the same two endpoints</text>
-<rect x="1060" y="320" width="580" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1350" y="352.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Load balancer</text>
-<text x="1350" y="377.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">routes by product id (consistent hash), so each</text>
-<text x="1350" y="401.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">product is cached on one node; pulls a dead node</text>
+<rect x="740" y="128" width="320" height="94" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="900" y="158" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
+<text x="900" y="183" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /products/{id}: 90%</text>
+<text x="900" y="207" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /orders: 10%</text>
+<rect x="30" y="260" width="840" height="670" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="288" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Scale up (vertical): make the one box bigger</text>
+<rect x="60" y="310" width="780" height="390" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="78" y="336" font-size="17" fill="#2563eb" font-weight="bold" xml:space="preserve">One app box: 16 to 64 cores, one process, shared memory</text>
+<rect x="90" y="360" width="720" height="90" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="450" y="399.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP handler</text>
+<text x="450" y="424.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, JSON log line, GET /metrics</text>
+<rect x="90" y="520" width="380" height="160" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="280" y="558.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Catalog: striped locks</text>
+<text x="280" y="583.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">64 stripes; an order takes the ones it</text>
+<text x="280" y="607.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">needs in sorted order. One global lock</text>
+<text x="280" y="631.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">instead stops scaling at about 8 cores</text>
+<text x="280" y="655.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and then gets slower (the USL kappa)</text>
+<rect x="620" y="520" width="190" height="160" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="715" y="570.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node cache</text>
+<text x="715" y="595.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU + TTL,</text>
+<text x="715" y="619.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one copy of every</text>
+<text x="715" y="643.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot product</text>
+<rect x="90" y="790" width="380" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="280" y="827.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database primary</text>
+<text x="280" y="852.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every write, every cache miss;</text>
+<text x="280" y="876.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads are always current</text>
+<rect x="530" y="790" width="280" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="670" y="827.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Standby box</text>
+<text x="670" y="852.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">takes over in seconds,</text>
+<text x="670" y="876.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">with a cold cache</text>
+<polyline points="740,175 700,175 700,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="700,360 693.5,345.4 706.5,345.4" fill="#646e7d"/>
+<text x="688" y="216" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">one address</text>
+<polyline points="280,450 280,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,520 273.5,505.4 286.5,505.4" fill="#646e7d"/>
+<text x="294" y="491" font-size="17" fill="#4b5563" xml:space="preserve">reads and orders</text>
+<polyline points="470,600 610,600" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="620,600 605.4,606.5 605.4,593.5" fill="#646e7d"/>
+<text x="545" y="567.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">look up, fill,</text>
+<text x="545" y="588.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">invalidate</text>
+<polyline points="280,680 280,780" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,790 273.5,775.4 286.5,775.4" fill="#646e7d"/>
+<text x="294" y="751" font-size="17" fill="#4b5563" xml:space="preserve">cache misses, orders</text>
+<polyline points="670,700 670,780" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="670,790 663.5,775.4 676.5,775.4" fill="#646e7d"/>
+<text x="684" y="751" font-size="17" fill="#4b5563" xml:space="preserve">failover</text>
+<rect x="930" y="260" width="840" height="670" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="948" y="288" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Scale out (horizontal): add more small boxes</text>
+<rect x="960" y="310" width="788" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1354" y="342.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Load balancer</text>
+<text x="1354" y="367.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">routes by product id (consistent hash), so each</text>
+<text x="1354" y="391.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">product is cached on one node; pulls a dead node</text>
 <rect x="960" y="470" width="182" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1051" y="503" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 1</text>
-<text x="1051" y="527" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
-<text x="1051" y="550" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
+<text x="1051" y="502" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 1</text>
+<text x="1051" y="527" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
+<text x="1051" y="551" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
 <rect x="1162" y="470" width="182" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1253" y="503" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 2</text>
-<text x="1253" y="527" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
-<text x="1253" y="550" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
+<text x="1253" y="502" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 2</text>
+<text x="1253" y="527" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
+<text x="1253" y="551" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
 <rect x="1364" y="470" width="182" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1455" y="503" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 3</text>
-<text x="1455" y="527" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
-<text x="1455" y="550" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
+<text x="1455" y="502" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 3</text>
+<text x="1455" y="527" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
+<text x="1455" y="551" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
 <rect x="1566" y="470" width="182" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1657" y="503" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node N</text>
-<text x="1657" y="527" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
-<text x="1657" y="550" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
-<rect x="960" y="620" width="790" height="232" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
-<text x="978" y="648" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve"></text>
-<text x="985" y="833" font-size="16" fill="#d97706" font-weight="bold" xml:space="preserve">Database: shards by product id, each a primary + replicas</text>
-<rect x="985" y="665" width="170" height="80" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1070" y="699" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 1 primary</text>
-<text x="1070" y="722" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
-<rect x="1175" y="665" width="170" height="80" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1260" y="699" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">replica</text>
-<text x="1260" y="722" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache misses</text>
-<polyline points="1155,705 1165,705" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1175,705 1160.4,711.5 1160.4,698.5" fill="#646e7d"/>
-<rect x="1375" y="665" width="170" height="80" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1460" y="699" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 2 primary</text>
-<text x="1460" y="722" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
-<rect x="1565" y="665" width="170" height="80" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1650" y="699" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">replica</text>
-<text x="1650" y="722" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache misses</text>
-<polyline points="1545,705 1555,705" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1565,705 1550.4,711.5 1550.4,698.5" fill="#646e7d"/>
-<text x="985" y="776" font-size="15" fill="#4b5563" xml:space="preserve">Replicas lag 50 to 200 ms: a read right after a write can be stale unless it carries the write's LSN.</text>
-<text x="985" y="796" font-size="15" fill="#4b5563" xml:space="preserve">An order for products on two shards costs a coordinated write.</text>
-<polyline points="1350,280 1350,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1350,320 1343.5,305.4 1356.5,305.4" fill="#646e7d"/>
-<polyline points="1051,420 1051,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1657" y="502" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node N</text>
+<text x="1657" y="527" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 cores,</text>
+<text x="1657" y="551" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own cache</text>
+<rect x="950" y="645" width="808" height="267" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="968" y="673" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve"></text>
+<text x="975" y="896" font-size="17" fill="#d97706" font-weight="bold" xml:space="preserve">Database: shards by product id, each a primary + replicas</text>
+<rect x="981" y="675" width="140" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1051" y="706.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 1</text>
+<text x="1051" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">primary</text>
+<text x="1051" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="1183" y="675" width="140" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1253" y="706.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 1</text>
+<text x="1253" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replica</text>
+<text x="1253" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache misses</text>
+<rect x="1385" y="675" width="140" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1455" y="706.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 2</text>
+<text x="1455" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">primary</text>
+<text x="1455" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="1587" y="675" width="140" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1657" y="706.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 2</text>
+<text x="1657" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replica</text>
+<text x="1657" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache misses</text>
+<text x="975" y="803" font-size="16" fill="#4b5563" xml:space="preserve">One call per node is drawn; every node uses every shard. Replicas lag 50 to 200 ms: a read</text>
+<text x="975" y="825" font-size="16" fill="#4b5563" xml:space="preserve">right after a write can be stale unless it carries the write's LSN. An order for products on two</text>
+<text x="975" y="847" font-size="16" fill="#4b5563" xml:space="preserve">shards costs a coordinated write.</text>
+<polyline points="1060,175 1560,175 1560,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1560,310 1553.5,295.4 1566.5,295.4" fill="#646e7d"/>
+<text x="1548" y="216" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">the same two endpoints</text>
+<polyline points="1051,410 1051,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1051,470 1044.5,455.4 1057.5,455.4" fill="#646e7d"/>
-<polyline points="1253,420 1253,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1051,570 1051,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1051,675 1044.5,660.4 1057.5,660.4" fill="#646e7d"/>
+<text x="1063" y="616" font-size="17" fill="#4b5563" xml:space="preserve">order</text>
+<polyline points="1253,410 1253,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1253,470 1246.5,455.4 1259.5,455.4" fill="#646e7d"/>
-<polyline points="1455,420 1455,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1253,570 1253,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1253,675 1246.5,660.4 1259.5,660.4" fill="#646e7d"/>
+<text x="1265" y="616" font-size="17" fill="#4b5563" xml:space="preserve">miss</text>
+<polyline points="1455,410 1455,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1455,470 1448.5,455.4 1461.5,455.4" fill="#646e7d"/>
-<polyline points="1657,420 1657,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1455,570 1455,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1455,675 1448.5,660.4 1461.5,660.4" fill="#646e7d"/>
+<text x="1467" y="616" font-size="17" fill="#4b5563" xml:space="preserve">order</text>
+<polyline points="1657,410 1657,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1657,470 1650.5,455.4 1663.5,455.4" fill="#646e7d"/>
-<polyline points="1060.5,570 1060.5,655" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1060.5,665 1054,650.4 1067,650.4" fill="#646e7d"/>
-<polyline points="1256.5,570 1256.5,655" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1256.5,665 1250,650.4 1263,650.4" fill="#646e7d"/>
-<polyline points="1457.5,570 1457.5,655" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1457.5,665 1451,650.4 1464,650.4" fill="#646e7d"/>
-<polyline points="1653.5,570 1653.5,655" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1653.5,665 1647,650.4 1660,650.4" fill="#646e7d"/>
-<rect x="960" y="870" width="315.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1117.9" y="889" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">H1: 8 x 4 cores, round robin, 1 primary</text>
-<text x="1330" y="889" font-size="15" fill="#1f2937" xml:space="preserve">knee 12,000/s, $1,707/month</text>
-<rect x="960" y="902" width="264.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1092.4" y="921" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">H2: 8 x 4 cores, hash, 2 replicas</text>
-<text x="1330" y="921" font-size="15" fill="#1f2937" xml:space="preserve">knee 24,000/s, $2,268/month</text>
-<rect x="960" y="934" width="265.9" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1092.9" y="953" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">H3: 16 x 4 cores, hash, 4 shards</text>
-<text x="1330" y="953" font-size="15" fill="#1f2937" xml:space="preserve">knee 40,000/s, $5,631/month</text>
-<rect x="20" y="996" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1026" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1009" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">one box (scale up)</text>
-<rect x="378.9" y="1009" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="420.9" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">many boxes (scale out)</text>
-<rect x="661" y="1009" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="703" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">routing</text>
-<rect x="797.4" y="1009" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="839.4" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">node cache</text>
-<rect x="973.3" y="1009" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1015.3" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
-<rect x="1128.8" y="1009" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1170.8" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">clients, standby</text>
-<polyline points="1343.4,1020 1379.4,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1389.4,1020 1374.8,1026.5 1374.8,1013.5" fill="#646e7d"/>
-<text x="1401.4" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
-<polyline points="1499.8,1020 1535.8,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1545.8,1020 1531.2,1026.5 1531.2,1013.5" fill="#646e7d"/>
-<text x="1557.8" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">replication, failover</text>
+<polyline points="1657,570 1657,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1657,675 1650.5,660.4 1663.5,660.4" fill="#646e7d"/>
+<text x="1669" y="616" font-size="17" fill="#4b5563" xml:space="preserve">miss</text>
+<polyline points="1121,725 1173,725" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1183,725 1168.4,731.5 1168.4,718.5" fill="#646e7d"/>
+<polyline points="1525,725 1577,725" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1587,725 1572.4,731.5 1572.4,718.5" fill="#646e7d"/>
+<rect x="30" y="980" width="1740" height="160" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="48" y="1008" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Six setups in the load test: the knee and the price (load_simulation.json)</text>
+<polyline points="845,980 845,940" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="845,930 851.5,944.6 838.5,944.6" fill="#7c3aed"/>
+<polyline points="955,980 955,940" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="955,930 961.5,944.6 948.5,944.6" fill="#7c3aed"/>
+<rect x="55" y="1024" width="181.9" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="145.9" y="1044.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">V1: 16 cores, 1 lock</text>
+<text x="345" y="1044" font-size="16" fill="#1f2937" xml:space="preserve">knee 6,000/s, $1,682/month with standby</text>
+<rect x="55" y="1060" width="200.4" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="155.2" y="1080.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">V2: 16 cores, 64 locks</text>
+<text x="345" y="1080" font-size="16" fill="#1f2937" xml:space="preserve">knee 12,000/s, $1,682/month with standby</text>
+<rect x="55" y="1096" width="200.4" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="155.2" y="1116.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">V3: 64 cores, 64 locks</text>
+<text x="345" y="1116" font-size="16" fill="#1f2937" xml:space="preserve">knee 48,000/s, $6,728/month with standby</text>
+<rect x="930" y="1024" width="335.5" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1097.7" y="1044.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">H1: 8 x 4 cores, round robin, 1 primary</text>
+<text x="1330" y="1044" font-size="16" fill="#1f2937" xml:space="preserve">knee 12,000/s, $1,707/month</text>
+<rect x="930" y="1060" width="281" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1070.5" y="1080.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">H2: 8 x 4 cores, hash, 2 replicas</text>
+<text x="1330" y="1080" font-size="16" fill="#1f2937" xml:space="preserve">knee 24,000/s, $2,268/month</text>
+<rect x="930" y="1096" width="282.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1071.1" y="1116.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">H3: 16 x 4 cores, hash, 4 shards</text>
+<text x="1330" y="1116" font-size="16" fill="#1f2937" xml:space="preserve">knee 40,000/s, $5,631/month</text>
+<rect x="20" y="1158" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1188" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1171" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">clients, standby, results</text>
+<rect x="426.8" y="1171" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="468.8" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">one box (scale up)</text>
+<rect x="665.3" y="1171" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="707.3" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">many boxes (scale out)</text>
+<rect x="947.4" y="1171" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="989.4" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">routing</text>
+<rect x="1083.7" y="1171" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1125.7" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">node cache</text>
+<rect x="1259.7" y="1171" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1301.7" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="1415.1" y="1171" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1457.1" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">naive first setup</text>
+<polyline points="1633.3,1182 1669.3,1182" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1679.3,1182 1664.7,1188.5 1664.7,1175.5" fill="#646e7d"/>
+<text x="1691.3" y="1188" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="140.5,1216 176.5,1216" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="186.5,1216 171.9,1222.5 171.9,1209.5" fill="#646e7d"/>
+<text x="198.5" y="1222" font-size="18" fill="#4b5563" xml:space="preserve">replication, failover</text>
+<polyline points="402.4,1216 438.4,1216" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="448.4,1216 433.7,1222.5 433.7,1209.5" fill="#7c3aed"/>
+<text x="460.4" y="1222" font-size="18" fill="#4b5563" xml:space="preserve">measured result of</text>
 </svg>

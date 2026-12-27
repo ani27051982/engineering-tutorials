@@ -157,12 +157,12 @@ def _lifecycle_panel(c: Canvas) -> None:
             steps.append((f"v{v} forced", ["no checks: every", "score equal"], "amber"))
         else:
             steps.append((f"v{v} serving", [f"{life['v6']['queries']} queries,", "blocked query left out"], "green"))
-    w, gap = 228, 18
+    w, gap = 211, 40
     x = 40
     for i, (title, lines, kind) in enumerate(steps):
         b = box(c, x, 1262, x + w, 1392, title, lines, kind, title_size=18, line_size=15)
         if i + 1 < len(steps):
-            c.arrow([(b.x1 + 2, 1327), (b.x1 + gap - 2, 1327)], sw=2.5)
+            c.arrow([(b.x1, b.cy), (b.x1 + gap, b.cy)])
         x += w + gap
     burst = life["burst"]
     rp = life["rolling_vs_pinned"]
@@ -195,7 +195,7 @@ def scaling() -> Canvas:
     _lifecycle_panel(c)
     legend(c, [("blue", "p99"), ("amber", "p99.9 / imbalance / slower"), ("teal", "client policy"),
                ("green", "serving / fresh"), ("red", "refused / over 100 ms / mixed versions"),
-               ("gray", "baseline")])
+               ("gray", "baseline"), ("arrow", "next deploy")])
     return c
 
 

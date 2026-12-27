@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1720" viewBox="0 0 1800 1720" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="News feed at scale: fan-out cost, operations, degradation, consistency">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1754" viewBox="0 0 1800 1754" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="News feed at scale: fan-out cost, operations, degradation, consistency">
 <title>News feed at scale: fan-out cost, operations, degradation, consistency</title>
-<rect x="0" y="0" width="1800" height="1720" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1754" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">News feed at scale: fan-out cost, operations, degradation, consistency</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from news-feed/tests/regression/golden/: a seeded power-law social graph replayed on a virtual clock, and a scripted consistency scenario.</text>
 <rect x="20" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
@@ -107,8 +107,8 @@
 <circle cx="1648.8" cy="397.5" r="4.5" fill="#d97706"/>
 <circle cx="1740" cy="350.5" r="4.5" fill="#d97706"/>
 <circle cx="1557.5" cy="427.7" r="10" fill="none" stroke="#059669" stroke-width="3.5"/>
-<rect x="1437.6" y="446.7" width="239.9" height="22" rx="6" fill="#ffffff"/>
-<text x="1557.5" y="462.7" font-size="15" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">minimum: 800 (0.99 cores)</text>
+<rect x="1437.6" y="356.7" width="239.9" height="22" rx="6" fill="#ffffff"/>
+<text x="1557.5" y="372.7" font-size="15" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">minimum: 800 (0.99 cores)</text>
 <rect x="1310" y="246" width="93.6" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="1356.8" y="265" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write cost</text>
 <rect x="1413.6" y="246" width="89.7" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
@@ -263,7 +263,7 @@
 <rect x="1460" y="1516" width="260" height="44" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="1590" y="1543" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty</text>
 <text x="40" y="1596" font-size="15" fill="#4b5563" xml:space="preserve">Author: read-your-writes. Followers and a new follower: eventual (queue). Unfollow and delete: immediate, because reads re-check the graph and the post store.</text>
-<rect x="20" y="1656" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<rect x="20" y="1656" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1686" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1669" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="182.5" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">push / write cost</text>
@@ -277,4 +277,8 @@
 <text x="1095.4" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">minimum / healthy</text>
 <rect x="1295.9" y="1669" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1337.9" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">over deadline / unbounded</text>
+<rect x="1610.7" y="1669" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1652.7" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">empty feed</text>
+<polyline points="140.5,1714 176.5,1714" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="198.5" y="1720" font-size="18" fill="#4b5563" xml:space="preserve">deadline</text>
 </svg>

@@ -322,13 +322,15 @@
 <rect x="20" y="1351" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1381" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1364" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="182.5" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">good, newest</text>
-<rect x="333.5" y="1364" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="375.5" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">own disk / header</text>
-<rect x="565.5" y="1364" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="607.5" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">release image</text>
-<rect x="764.9" y="1364" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="806.9" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">fails / not ready</text>
-<rect x="977.6" y="1364" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1019.6" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">customers</text>
+<text x="182.5" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">good, newest, checks</text>
+<rect x="407" y="1364" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="449" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">own disk / header</text>
+<rect x="639" y="1364" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="681" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">release image</text>
+<rect x="838.4" y="1364" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="880.4" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">fails / not ready</text>
+<rect x="1051.1" y="1364" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1093.1" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">customers</text>
+<rect x="1217.2" y="1364" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1259.2" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">backends, routes, switches</text>
 </svg>

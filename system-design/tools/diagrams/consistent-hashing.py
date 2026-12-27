@@ -52,51 +52,65 @@ def walk(points, key, replicas):
 
 
 def architecture() -> Canvas:
-    c = Canvas(900, "Consistent hashing: a ring of virtual nodes behind a router",
+    c = Canvas(1012, "Consistent hashing: a ring of virtual nodes behind a router",
                "consistent-hashing/ (Go). Router (router.go) answers 'which node owns this key?' from a Ring "
-               "(ring.go); the alternatives share one Locator interface.")
-    svc = box(c, 30, 200, 250, 300, "Service", ["embeds the Ring"], "gray")
-    sh = box(c, 30, 360, 250, 460, "Other language", ["asks over HTTP"], "gray")
-    op = box(c, 30, 520, 250, 620, "Operator", ["POST, DELETE /nodes"], "gray")
+               "(ring.go); three other schemes share its Locator interface.")
+    teal = PAL["teal"][0]
+    sh = box(c, 30, 200, 260, 280, "Other language", ["asks over HTTP"], "gray", title_size=21, line_size=17)
+    op = box(c, 30, 300, 260, 380, "Operator", ["POST, DELETE /nodes"], "gray", title_size=21, line_size=17)
+    svc = box(c, 30, 445, 260, 525, "Service", ["embeds the Ring"], "gray", title_size=21, line_size=17)
 
-    zone(c, 300, 150, 1120, 780, "Router process  (cmd/router, router.go)", "purple")
-    rt = box(c, 340, 200, 760, 360, "Router (HTTP)",
+    zone(c, 340, 160, 1040, 600, "Router process  (cmd/router, router.go)", "blue")
+    rt = box(c, 370, 206, 740, 356, "Router (HTTP)",
              ["GET /route/{key}?replicas=N", "GET /nodes   POST /nodes", "DELETE /nodes/{name}"], "blue")
-    ring = box(c, 340, 430, 760, 600, "Ring  (ring.go)",
+    ring = box(c, 370, 420, 740, 576, "Ring  (ring.go)",
                ["160 virtual nodes per node", "Get: first point clockwise", "Replicas: next N distinct nodes"],
-               "amber")
-    box(c, 340, 650, 760, 750, "Hash32  (hash.go)", ["FNV-1a + murmur3 finaliser"], "gray")
-    alts = [("BoundedLoad", "bounded.go: capacity factor"), ("Rendezvous (HRW)", "rendezvous.go"),
-            ("Jump hash", "jump.go: numbered buckets"), ("Hash mod N", "movement.go: the baseline")]
-    ab = [box(c, 810, 200 + i * 135, 1090, 305 + i * 135, t, [s], "gray", title_size=20, line_size=17)
-          for i, (t, s) in enumerate(alts)]
+               "amber", line_size=17)
+    hs = box(c, 800, 206, 1015, 356, "Hash32", ["hash.go: FNV-1a", "+ murmur3 finaliser"], "gray", line_size=17)
 
     nodes = [("Node a", "owns ~25% of the ring", "green"), ("Node b", "owns ~25%", "green"),
-             ("Node c", "owns ~25%", "green"), ("Node d", "owns ~25%", "green")]
-    nb = [box(c, 1250, 170 + i * 120, 1500, 260 + i * 120, t, [s], k, title_size=20, line_size=17)
+             ("Node c", "owns ~25%", "green"), ("Node d", "owns ~25%", "green"),
+             ("Node e (joining)", "takes ~1/5 of keys", "teal")]
+    nb = [box(c, 1200, 160 + i * 90, 1450, 160 + i * 90 + 76, t, [s], k, title_size=20, line_size=17)
           for i, (t, s, k) in enumerate(nodes)]
-    ne = box(c, 1250, 650, 1500, 750, "Node e (joining)", ["takes ~1/5 of keys"], "teal", title_size=20,
-             line_size=17)
-    mem = box(c, 1560, 330, 1780, 560, "Membership", ["ZooKeeper, etcd,", "Consul or", "gossip in", "production"],
-              "teal")
+    mem = box(c, 1520, 240, 1780, 400, "Membership", ["ZooKeeper, etcd,", "Consul or gossip", "in production"],
+              "teal", line_size=17)
 
-    c.arrow([(svc.x1, 250), (rt.x0, 250)], "lookup", at=(295, 232))
-    c.arrow([(sh.x1, 410), (300, 410), (300, 300), (rt.x0, 300)])
-    c.arrow([(op.x1, 570), (318, 570), (318, 340), (rt.x0, 340)])
-    c.arrow([(550, rt.y1), (550, ring.y0)], "Replicas(key, N)", at=(550, 395))
-    c.arrow([(550, 650), (550, ring.y1)], dash=True)
-    c.arrow([(ring.x1, 515), (785, 515), (785, ab[0].cy), (ab[0].x0, ab[0].cy)], dash=True)
+    c.arrow([(sh.x1, sh.cy), (rt.x0, sh.cy)])
+    c.arrow([(op.x1, op.cy), (rt.x0, op.cy)])
+    c.arrow([(svc.x1, svc.cy), (ring.x0, svc.cy)])
+    c.arrow([(rt.cx, rt.y1), (rt.cx, ring.y0)])
+    c.text(rt.cx + 14, 376, "look up, add, remove", 17, color=QUIET)
+    c.arrow([(ring.x1, 460), (hs.cx, 460), (hs.cx, hs.y1)])
+    c.text(hs.cx + 14, 396, "hashes", 17, color=QUIET)
+    c.arrow([(ring.x1, 530), (1120, 530), (1120, nb[0].cy), (nb[0].x0, nb[0].cy)])
+    for b in nb[1:4]:
+        c.arrow([(1120, b.cy), (b.x0, b.cy)])
+    c.text_c(890, 512, "key -> node", 17, color=QUIET)
+    c.arrow([(1120, 530), (1120, nb[4].cy), (nb[4].x0, nb[4].cy)], dash=True, color=teal)
+    c.arrow([(mem.cx, mem.y0), (mem.cx, 126), (690, 126), (690, 160)], "members", at=(1170, 126), dash=True,
+            color=teal, label_color=teal)
+
+    # The other schemes ------------------------------------------------------------
+    bl = box(c, 370, 740, 660, 840, "BoundedLoad", ["bounded.go:", "caps the load per node"], "gray",
+             title_size=20, line_size=17)
+    c.arrow([(bl.cx, bl.y0), (bl.cx, ring.y1)])
+    c.text(bl.cx + 14, 660, "walks the ring", 17, color=QUIET)
+    zone(c, 720, 694, 1780, 894, "Other schemes with the same Locator interface", "gray")
+    loc = box(c, 1530, 740, 1760, 840, "Locator", ["spread.go:", "Get(key) -> node"], "purple", title_size=20,
+              line_size=17)
+    alts = [("Rendezvous (HRW)", ["rendezvous.go:", "highest score wins"]),
+            ("Jump hash", ["jump.go:", "numbered buckets"]), ("Hash mod N", ["movement.go:", "the baseline"])]
+    ab = [box(c, 738 + i * 262, 740, 980 + i * 262, 840, t, ls, "gray", title_size=20, line_size=17)
+          for i, (t, ls) in enumerate(alts)]
+    c.arrow([(ab[0].cx, 840), (ab[0].cx, 868), (loc.cx, 868), (loc.cx, 840)], dash=True)
     for b in ab[1:]:
-        c.arrow([(785, ab[0].cy), (785, b.cy), (b.x0, b.cy)], dash=True)
-    c.arrow([(1120, 280), (1180, 280), (1180, nb[0].cy), (nb[0].x0, nb[0].cy)], "key -> node", at=(1185, 190))
-    for b in nb[1:]:
-        c.arrow([(1180, nb[0].cy), (1180, b.cy), (b.x0, b.cy)])
-    c.arrow([(1180, nb[3].cy), (1180, ne.cy), (ne.x0, ne.cy)], dash=True, color=PAL["teal"][0])
-    c.arrow([(mem.x0, 445), (1530, 445), (1530, 820), (550, 820), (550, 790)], "members", at=(1040, 820),
-            dash=True)
-    legend(c, [("blue", "HTTP API"), ("amber", "the ring"), ("gray", "alternatives / helpers"),
-               ("green", "cache or storage node"), ("teal", "change / production"), ("arrow", "request"),
-               ("dash", "implements Locator / data")])
+        c.line([(b.cx, 840), (b.cx, 868)], dash=True)
+    c.arrow([(690, ring.y1), (690, 646), (loc.cx, 646), (loc.cx, 740)], dash=True)
+    legend(c, [("blue", "router process, HTTP API"), ("amber", "the ring"), ("gray", "client, helper, other scheme"),
+               ("purple", "interface"), ("green", "cache or storage node"), ("teal", "change / production"),
+               ("arrow", "request, call"), ("dash", "implements Locator"),
+               ("dash-teal", "joining node, production membership")])
     return c
 
 
@@ -117,7 +131,7 @@ def algorithms() -> Canvas:
     c.circle(cx, cy, r, None, (203, 208, 216), 4)
     f_key = h / SPACE
     last = visited[-1][0] / SPACE + (1 if visited[-1][0] < h else 0)
-    c.arrow(arc(cx, cy, r - 30, f_key, last), color=INK, sw=3)
+    c.arrow(arc(cx, cy, r - 30, f_key, last))
     placed = []
     on_walk = {(n, i) for _, n, i in visited}
     # Points on the walk are drawn last and larger, so a neighbour that
@@ -230,8 +244,9 @@ def algorithms() -> Canvas:
     c.text(958, 852, "plain ring", 16, color=QUIET)
     c.rect(1070, 852, 1100, 874, 5, PAL["blue"][1], PAL["blue"][0], 2)
     c.text(1108, 852, f"bounded: {hot['displaced']} requests walked on to the next node", 16, color=QUIET)
-    legend(c, [("blue", "node a"), ("amber", "node b"), ("purple", "node c"), ("teal", "node d"),
-               ("green", "good / perfect"), ("red", "bad or a cap"), ("arrow", "clockwise walk")])
+    legend(c, [("blue", "node a"), ("amber", "node b / uneven"), ("purple", "node c"), ("teal", "node d"),
+               ("gray", "plain ring / skipped"), ("green", "good / perfect"), ("red", "bad or a cap"),
+               ("arrow", "clockwise walk")])
     return c
 
 

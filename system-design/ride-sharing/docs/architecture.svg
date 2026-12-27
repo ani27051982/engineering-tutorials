@@ -1,138 +1,151 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Ride sharing: geohash index, dispatch, trips and surge">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1140" viewBox="0 0 1800 1140" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Ride sharing: geohash index, dispatch, trips and surge">
 <title>Ride sharing: geohash index, dispatch, trips and surge</title>
-<rect x="0" y="0" width="1800" height="1040" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1140" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Ride sharing: geohash index, dispatch, trips and surge</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">ride-sharing/ (Java 21). Drivers ping locations into geohash cells; a request is priced, matched to the nearest available driver and reserved.</text>
-<rect x="30" y="160" width="200" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="130" y="198.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rider app</text>
-<text x="130" y="224.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">quote, request,</text>
-<text x="130" y="248.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">cancel</text>
-<rect x="30" y="330" width="200" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="130" y="368.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Driver app</text>
-<text x="130" y="394.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">location every 4 s,</text>
-<text x="130" y="418.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">arrive / start / end</text>
-<rect x="290" y="230" width="230" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="405" y="283.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP server</text>
-<text x="405" y="309.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">RideService</text>
-<text x="405" y="333.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(composition root)</text>
-<polyline points="230,215 282.6,263.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="290,270 274.8,264.9 283.6,255.3" fill="#646e7d"/>
-<polyline points="230,385 282.6,336.8" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="290,330 283.6,344.7 274.8,335.1" fill="#646e7d"/>
-<rect x="580" y="140" width="600" height="500" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-<text x="598" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">DriverIndex: drivers by geohash cell (precision 6)</text>
-<rect x="610" y="190" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="698" y="217.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dbc</text>
-<rect x="624" y="242" width="37.1" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="642.5" y="262" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d4</text>
-<rect x="796" y="190" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="884" y="217.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc1</text>
-<rect x="810" y="242" width="37.1" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="828.5" y="262" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d2</text>
-<rect x="982" y="190" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1070" y="217.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc3</text>
-<rect x="610" y="322" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="698" y="349.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dbb</text>
-<rect x="796" y="322" width="176" height="122" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="884" y="349.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc0</text>
-<rect x="810" y="374" width="37.1" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="828.5" y="394" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d1</text>
-<rect x="853.1" y="374" width="37.1" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="871.6" y="394" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d3</text>
-<text x="884" y="429" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">pickup cell</text>
-<rect x="982" y="322" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1070" y="349.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc2</text>
-<rect x="610" y="454" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="698" y="481.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d8z</text>
-<rect x="796" y="454" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="884" y="481.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d9p</text>
-<rect x="982" y="454" width="176" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1070" y="481.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d9r</text>
-<text x="610" y="611" font-size="16" fill="#4b5563" xml:space="preserve">Search: own cell, then ring 1 (8 cells), ring 2 ...</text>
-<polyline points="520,300 570,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="580,300 565.4,306.5 565.4,293.5" fill="#646e7d"/>
-<text x="550" y="335" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">pings,</text>
-<text x="550" y="357" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">search</text>
-<rect x="1230" y="140" width="550" height="500" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
-<text x="1248" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Dispatch and pricing</text>
-<rect x="1260" y="190" width="490" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1505" y="228.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dispatcher</text>
-<text x="1505" y="254.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">nearest available, not declined;</text>
-<text x="1505" y="278.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ETA = road x 1.4 at 30 km/h</text>
-<rect x="1260" y="340" width="490" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1505" y="378.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DriverRegistry</text>
-<text x="1505" y="404.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tryReserve: AVAILABLE -&gt; RESERVED</text>
-<text x="1505" y="428.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one atomic compare-and-set</text>
-<rect x="1260" y="490" width="490" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1505" y="533.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SurgePricer</text>
-<text x="1505" y="559.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per 5-char cell: demand (5 min) / supply</text>
-<text x="1505" y="583.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">100 + (ratio - 100) / 2, step 10, cap 300</text>
-<polyline points="1505,300 1505,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1505,340 1498.5,325.4 1511.5,325.4" fill="#646e7d"/>
-<rect x="1550.2" y="307" width="79.7" height="26" rx="6" fill="#ffffff"/>
-<text x="1590" y="326" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">reserve</text>
-<polyline points="1180,245 1250,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1260,245 1245.4,251.5 1245.4,238.5" fill="#646e7d"/>
-<text x="1220" y="275" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest</text>
-<polyline points="405,370 405,660 1505,660 1505,620" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1505,610 1511.5,624.6 1498.5,624.6" fill="#646e7d"/>
-<rect x="816.9" y="648.5" width="266.2" height="23" rx="6" fill="#ffffff"/>
-<text x="950" y="665.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">quote: surge of the pickup zone</text>
-<rect x="30" y="680" width="1750" height="280" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="48" y="708" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Trip state machine (one table, checked on every call)</text>
-<rect x="70" y="760" width="163.6" height="46" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="151.8" y="789.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">REQUESTED</text>
-<rect x="343.6" y="760" width="139.7" height="46" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="413.4" y="789.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">MATCHED</text>
-<rect x="593.2" y="760" width="130.5" height="46" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="658.5" y="789.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ARRIVED</text>
-<rect x="833.7" y="760" width="182.9" height="46" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="925.2" y="789.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">IN_PROGRESS</text>
-<rect x="1126.6" y="760" width="165.7" height="46" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1209.5" y="789.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPLETED</text>
-<polyline points="233.6,783 333.6,783" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="343.6,783 329,789.5 329,776.5" fill="#646e7d"/>
-<polyline points="483.2,783 583.2,783" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="593.2,783 578.6,789.5 578.6,776.5" fill="#646e7d"/>
-<polyline points="723.7,783 823.7,783" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="833.7,783 819.1,789.5 819.1,776.5" fill="#646e7d"/>
-<polyline points="1016.6,783 1116.6,783" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1126.6,783 1112,789.5 1112,776.5" fill="#646e7d"/>
-<rect x="383.6" y="880" width="160.4" height="46" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="463.8" y="909.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CANCELLED</text>
-<polyline points="151.8,806 374,877" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="383.6,880 367.7,881.8 371.6,869.3" fill="#646e7d"/>
-<polyline points="413.4,806 458.2,871.7" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="463.8,880 450.2,871.6 461,864.3" fill="#646e7d"/>
-<polyline points="658.5,806 552.4,874.6" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="544,880 552.7,866.6 559.8,877.5" fill="#646e7d"/>
-<polyline points="433.4,760 433.4,726 151.8,726 151.8,750" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="151.8,760 145.3,745.4 158.3,745.4" fill="#646e7d"/>
-<rect x="227.5" y="714.5" width="130.2" height="23" rx="6" fill="#ffffff"/>
-<text x="292.6" y="731.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">driver declines</text>
-<text x="1290" y="886" font-size="17" fill="#4b5563" xml:space="preserve">COMPLETED and CANCELLED are final:</text>
-<text x="1290" y="912" font-size="17" fill="#4b5563" xml:space="preserve">a retried complete is rejected,</text>
-<text x="1290" y="938" font-size="17" fill="#4b5563" xml:space="preserve">so it cannot release or charge twice.</text>
-<rect x="20" y="976" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1006" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="989" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="182.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">clients</text>
-<rect x="271.3" y="989" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="313.3" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">API / trips</text>
-<rect x="429.5" y="989" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="471.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">index cells</text>
-<rect x="596.8" y="989" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="638.8" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">dispatch</text>
-<rect x="745.5" y="989" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="787.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">drivers</text>
-<rect x="879.8" y="989" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="921.8" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">pricing</text>
-<rect x="1013.3" y="989" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1055.3" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">cancelled</text>
-<polyline points="1171.1,1000 1207.1,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1217.1,1000 1202.5,1006.5 1202.5,993.5" fill="#646e7d"/>
-<text x="1229.1" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
-<polyline points="1290.1,1000 1326.1,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1336.1,1000 1321.5,1006.5 1321.5,993.5" fill="#646e7d"/>
-<text x="1348.1" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">cancel</text>
+<rect x="20" y="200" width="200" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="243.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rider app</text>
+<text x="120" y="269.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">quote, request,</text>
+<text x="120" y="293.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">cancel</text>
+<rect x="20" y="530" width="200" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="573.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Driver app</text>
+<text x="120" y="599.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">location every 4 s,</text>
+<text x="120" y="623.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">arrive / start / end</text>
+<rect x="280" y="200" width="220" height="450" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="390" y="408.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP server</text>
+<text x="390" y="434.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">RideService</text>
+<text x="390" y="458.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(composition root)</text>
+<polyline points="220,260 270,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,260 265.4,266.5 265.4,253.5" fill="#646e7d"/>
+<polyline points="220,590 270,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,590 265.4,596.5 265.4,583.5" fill="#646e7d"/>
+<rect x="590" y="175" width="570" height="500" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="608" y="202" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">DriverIndex: drivers by geohash cell (precision 6)</text>
+<rect x="616" y="225" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="699" y="252.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dbc</text>
+<rect x="630" y="277" width="38.3" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="649.2" y="297.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">d4</text>
+<rect x="792" y="225" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="875" y="252.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc1</text>
+<rect x="806" y="277" width="38.3" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="825.2" y="297.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">d2</text>
+<rect x="968" y="225" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1051" y="252.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc3</text>
+<rect x="616" y="357" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="699" y="384.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dbb</text>
+<rect x="792" y="357" width="166" height="122" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="875" y="384.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc0</text>
+<rect x="806" y="409" width="38.3" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="825.2" y="429.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">d1</text>
+<rect x="850.3" y="409" width="38.3" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="869.5" y="429.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">d3</text>
+<text x="875" y="464.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">pickup cell</text>
+<rect x="968" y="357" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1051" y="384.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc2</text>
+<rect x="616" y="489" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="699" y="516.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d8z</text>
+<rect x="792" y="489" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="875" y="516.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d9p</text>
+<rect x="968" y="489" width="166" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1051" y="516.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d9r</text>
+<text x="616" y="646" font-size="16" fill="#4b5563" xml:space="preserve">Search: own cell, then ring 1 (8 cells), ring 2 ...</text>
+<polyline points="500,425 580,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="590,425 575.4,431.5 575.4,418.5" fill="#646e7d"/>
+<text x="545" y="408.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">pings,</text>
+<text x="545" y="452.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">search</text>
+<rect x="1270" y="175" width="510" height="500" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1288" y="203" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Dispatch and pricing</text>
+<rect x="1300" y="225" width="450" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1525" y="263.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SurgePricer</text>
+<text x="1525" y="289.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per 5-char cell: demand (5 min) / supply</text>
+<text x="1525" y="313.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">100 + (ratio - 100) / 2, step 10, cap 300</text>
+<rect x="1300" y="375" width="450" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1525" y="413.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DriverRegistry</text>
+<text x="1525" y="439.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tryReserve: AVAILABLE -&gt; RESERVED</text>
+<text x="1525" y="463.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one atomic compare-and-set</text>
+<rect x="1300" y="545" width="450" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1525" y="583.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dispatcher</text>
+<text x="1525" y="609.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">nearest available, not declined;</text>
+<text x="1525" y="633.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ETA = road x 1.4 at 30 km/h</text>
+<polyline points="1525,545 1525,495" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1525,485 1531.5,499.6 1518.5,499.6" fill="#646e7d"/>
+<text x="1538" y="520" font-size="16" fill="#4b5563" xml:space="preserve">reserve</text>
+<polyline points="1300,600 1170,600" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1160,600 1174.6,593.5 1174.6,606.5" fill="#646e7d"/>
+<text x="1215" y="583.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest 5</text>
+<polyline points="390,200 390,140 1640,140 1640,215" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1640,225 1633.5,210.4 1646.5,210.4" fill="#646e7d"/>
+<rect x="734" y="127.5" width="282.1" height="25" rx="6" fill="#ffffff"/>
+<text x="875" y="145.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">quote: surge of the pickup zone</text>
+<polyline points="445,650 445,718 1380,718 1380,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,655 1386.5,669.6 1373.5,669.6" fill="#646e7d"/>
+<rect x="776.8" y="705.5" width="196.4" height="25" rx="6" fill="#ffffff"/>
+<text x="875" y="723.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">new trip: find a driver</text>
+<rect x="20" y="780" width="1760" height="270" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="808" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Trip state machine (one table, checked on every call)</text>
+<polyline points="335,650 335,770" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="335,780 328.5,765.4 341.5,765.4" fill="#646e7d"/>
+<text x="322" y="757" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">arrive, start, end, decline, cancel</text>
+<polyline points="1580,655 1580,770" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1580,780 1573.5,765.4 1586.5,765.4" fill="#646e7d"/>
+<text x="1594" y="725" font-size="16" fill="#4b5563" xml:space="preserve">driver reserved:</text>
+<text x="1594" y="749" font-size="16" fill="#4b5563" xml:space="preserve">trip is MATCHED</text>
+<rect x="70" y="865" width="163.6" height="46" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="151.8" y="894.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">REQUESTED</text>
+<rect x="423.6" y="865" width="139.7" height="46" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="493.4" y="894.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">MATCHED</text>
+<rect x="753.2" y="865" width="130.5" height="46" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="818.5" y="894.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ARRIVED</text>
+<rect x="1073.7" y="865" width="182.9" height="46" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1165.2" y="894.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">IN_PROGRESS</text>
+<rect x="1446.6" y="865" width="165.7" height="46" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1529.5" y="894.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPLETED</text>
+<polyline points="233.6,888 413.6,888" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="423.6,888 409,894.5 409,881.5" fill="#2563eb"/>
+<polyline points="563.2,888 743.2,888" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="753.2,888 738.6,894.5 738.6,881.5" fill="#2563eb"/>
+<polyline points="883.7,888 1063.7,888" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1073.7,888 1059.1,894.5 1059.1,881.5" fill="#2563eb"/>
+<polyline points="1256.6,888 1436.6,888" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1446.6,888 1432,894.5 1432,881.5" fill="#2563eb"/>
+<rect x="413.4" y="978" width="160.4" height="46" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="493.6" y="1007.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CANCELLED</text>
+<polyline points="151.8,911 151.8,1001 403.4,1001" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="413.4,1001 398.8,1007.5 398.8,994.5" fill="#dc2626"/>
+<polyline points="493.4,911 493.4,968" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="493.4,978 486.9,963.4 499.9,963.4" fill="#dc2626"/>
+<polyline points="818.5,911 818.5,1001 583.8,1001" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="573.8,1001 588.5,994.5 588.5,1007.5" fill="#dc2626"/>
+<polyline points="493.4,865 493.4,832 151.8,832 151.8,855" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="151.8,865 145.3,850.4 158.3,850.4" fill="#2563eb"/>
+<rect x="257.5" y="820.5" width="130.2" height="23" rx="6" fill="#ffffff"/>
+<text x="322.6" y="837.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">driver declines</text>
+<text x="1210" y="976" font-size="17" fill="#4b5563" xml:space="preserve">COMPLETED and CANCELLED are final: a retried</text>
+<text x="1210" y="1002" font-size="17" fill="#4b5563" xml:space="preserve">complete is rejected, so it cannot release or</text>
+<text x="1210" y="1028" font-size="17" fill="#4b5563" xml:space="preserve">charge twice.</text>
+<rect x="20" y="1076" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1106" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1089" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">clients</text>
+<rect x="271.3" y="1089" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="313.3" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">API / trip</text>
+<rect x="420.2" y="1089" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="462.2" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">index cells</text>
+<rect x="587.5" y="1089" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="629.5" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">dispatch</text>
+<rect x="736.1" y="1089" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="778.1" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">drivers</text>
+<rect x="870.4" y="1089" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="912.4" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">pricing</text>
+<rect x="1004" y="1089" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1046" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">cancelled</text>
+<polyline points="1161.8,1100 1197.8,1100" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1207.8,1100 1193.2,1106.5 1193.2,1093.5" fill="#646e7d"/>
+<text x="1219.8" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1280.7,1100 1316.7,1100" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1326.7,1100 1312.1,1106.5 1312.1,1093.5" fill="#2563eb"/>
+<text x="1338.7" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">state change</text>
+<polyline points="1486.2,1100 1522.2,1100" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1532.2,1100 1517.6,1106.5 1517.6,1093.5" fill="#dc2626"/>
+<text x="1544.2" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">cancel</text>
 </svg>

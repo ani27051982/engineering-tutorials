@@ -28,67 +28,71 @@ def scaling() -> Canvas:
     fan = golden(PATTERN, "fanout.json")
     w = load["workload"]
 
-    c = Canvas(1440, "Chat app at scale: gateways, partitions, fan-out and a gateway crash",
+    c = Canvas(1504, "Chat app at scale: gateways, partitions, fan-out and a gateway crash",
                "Scaled backbone of chat-app/ (gateway.js, partitioning.js, fanout.js, device.js, presence-scale.js). "
                "Numbers come from tests/regression/golden/*.json.")
 
     # 1. Deployment ------------------------------------------------------------------
-    zone(c, 20, 130, 1780, 790, "1. Connections on gateways, routing by session registry, storage partitioned by conversation", "blue")
-    dev = box(c, 45, 190, 255, 300, "Devices", ["dedupe by id,", "hold back gaps"], "gray", title_size=20, line_size=16)
-    lb = box(c, 45, 350, 255, 440, "Load balancer", ["health check 1 s"], "gray", title_size=20, line_size=16)
-    rc = box(c, 45, 500, 255, 610, "Reconnect", ["capped backoff,", "full jitter"], "gray", title_size=20, line_size=16)
+    zone(c, 20, 130, 1780, 835, "1. Connections on gateways, routing by session registry, storage partitioned by conversation", "blue")
+    dev = box(c, 45, 190, 230, 310, "Devices", ["dedupe by id,", "hold back gaps"], "gray", title_size=20, line_size=16)
+    lb = box(c, 45, 440, 230, 560, "Load balancer", ["health check 1 s"], "gray", title_size=20, line_size=16)
+    rc = box(c, 45, 695, 230, 815, "Reconnect", ["capped backoff,", "full jitter"], "gray", title_size=20, line_size=16)
 
+    tier = (290, 185, 475, 815)
+    c.rect(*tier, 16, WHITE, PAL["teal"][0], 1.6)
+    c.text(308, 195, "Gateway tier", 17, bold=True, color=PAL["teal"][0])
     gws = []
     for i in range(4):
-        y0 = 190 + i * 112
+        y0 = 230 + i * 144
         kind = "red" if f"g{i}" == w["crashGateway"] else "teal"
         lines = ["crashed at 6 s"] if kind == "red" else ["~100k sockets"]
-        gws.append(box(c, 320, y0, 540, y0 + 96, f"Gateway g{i}", lines, kind, title_size=19, line_size=16))
+        gws.append(box(c, 304, y0, 461, y0 + 128, f"Gateway g{i}", lines, kind, title_size=19, line_size=16))
     crashed = gws[1]
     cross(c, crashed.x1 - 22, crashed.y0 + 22, 10, PAL["red"][0])
 
-    reg = box(c, 610, 190, 905, 300, "Session registry", ["(user, device) -> gateway,", "session number per connect"],
+    reg = box(c, 632, 190, 885, 290, "Session registry", ["(user, device) -> gateway,", "session number per connect"],
               "purple", title_size=19, line_size=16)
-    rt = box(c, 610, 330, 905, 440, "Router", ["groups recipients by gateway:", "one RPC per gateway"], "blue",
+    rt = box(c, 632, 345, 885, 445, "Router", ["groups recipients by", "gateway: one RPC each"], "blue",
              title_size=19, line_size=16)
-    pr = box(c, 610, 470, 905, 600, "Presence service", ["1 batch/s per gateway,", "lazy: visible users only,",
-                                                          "30 s grace period"], "teal", title_size=19, line_size=16)
+    pr = box(c, 632, 520, 885, 645, "Presence service", ["1 batch/s per gateway,", "lazy: visible users only,",
+                                                         "30 s grace period"], "teal", title_size=19, line_size=16)
 
-    ds = box(c, 965, 190, 1255, 300, "DeliveryService", ["store, fan out, push;", "resume from cursors"], "amber",
-             title_size=19, line_size=16)
     thr = fan["threshold"]
-    fw = box(c, 965, 330, 1255, 440, "Fan-out on write", [f"<= {thr} members: a pointer", "in every member's inbox"],
+    fw = box(c, 1015, 190, 1280, 290, "Fan-out on write", [f"<= {thr} members: a pointer", "in every member's inbox"],
              "amber", title_size=19, line_size=16)
-    fr = box(c, 965, 470, 1255, 600, "Fan-out on read", [f"> {thr} members: stored once,", "read by cursor on resume"],
+    ds = box(c, 1015, 345, 1280, 500, "DeliveryService", ["store, fan out, push;", "resume from cursors"], "amber",
+             title_size=19, line_size=16)
+    fr = box(c, 1015, 555, 1280, 645, "Fan-out on read", [f"> {thr} members: stored once,", "read by cursor on resume"],
              "amber", title_size=19, line_size=16)
 
-    c.rect(1310, 180, 1760, 600, 16, WHITE, PAL["green"][0], 1.6)
-    c.text(1328, 190, f"{w['partitions']} partitions, ring of 64 vnodes", 17, bold=True, color=PAL["green"][0])
+    c.rect(1405, 185, 1760, 645, 16, WHITE, PAL["green"][0], 1.6)
+    c.text(1423, 195, f"{w['partitions']} partitions, ring of 64 vnodes", 17, bold=True, color=PAL["green"][0])
     for i in range(8):
         col, row = i % 4, i // 4
-        x0, y0 = 1328 + col * 106, 228 + row * 118
-        box(c, x0, y0, x0 + 96, y0 + 102, f"p{i}", ["L S A"], "green", title_size=18, line_size=16)
-    c.text(1328, 470, "L leader: seq per conversation,", 16, color=QUIET)
-    c.text(1328, 494, "dedupe (sender, clientMsgId).", 16, color=QUIET)
-    c.text(1328, 518, "S sync follower: ack after 2 of 3.", 16, color=QUIET)
-    c.text(1328, 542, "A async follower: may lag; token", 16, color=QUIET)
-    c.text(1328, 566, "minSeq sends a read to L.", 16, color=QUIET)
+        x0, y0 = 1422 + col * 81, 230 + row * 130
+        box(c, x0, y0, x0 + 76, y0 + 114, f"p{i}", ["L S A"], "green", title_size=18, line_size=16)
+    c.text(1423, 498, "L leader: seq per conversation,", 16, color=QUIET)
+    c.text(1423, 522, "dedupe (sender, clientMsgId).", 16, color=QUIET)
+    c.text(1423, 546, "S sync follower: ack after 2 of 3.", 16, color=QUIET)
+    c.text(1423, 570, "A async follower: may lag; token", 16, color=QUIET)
+    c.text(1423, 594, "minSeq sends a read to L.", 16, color=QUIET)
 
-    c.line([(lb.x1, lb.cy), (290, lb.cy)])
-    c.line([(290, gws[0].cy), (290, gws[-1].cy)])
-    for g in gws:
-        c.arrow([(290, g.cy), (g.x0, g.cy)])
     c.arrow([(dev.cx, dev.y1), (dev.cx, lb.y0)])
     c.arrow([(rc.cx, rc.y0), (rc.cx, lb.y1)])
-    c.arrow([(gws[0].x1, 238), (reg.x0, 238)], "register", at=(575, 222))
-    c.arrow([(rt.x0, 385), (gws[1].x1 + 8, 385)])
-    c.arrow([(gws[3].x1, 560), (pr.x0, 560)], "batches", at=(575, 586))
-    c.arrow([(ds.x0, 245), (reg.x1, 245)], "lookup", at=(935, 228))
-    c.arrow([(ds.x0, 280), (930, 280), (930, 385), (rt.x1, 385)])
-    c.arrow([(ds.cx, ds.y1), (ds.cx, fw.y0)])
-    c.arrow([(fw.x1, 385), (1310, 385)])
-    c.arrow([(fr.x1, 535), (1310, 535)])
-    c.arrow([(ds.x1, 245), (1310, 245)], "append", at=(1283, 228))
+    c.arrow([(lb.x1, lb.cy), (290, lb.cy)])
+    c.arrow([(475, reg.cy), (reg.x0, reg.cy)], "register")
+    c.arrow([(rt.x0, rt.cy), (475, rt.cy)], "push")
+    c.arrow([(475, 473), (ds.x0, 473)], "send", at=(550, 473))
+    c.arrow([(475, pr.cy), (pr.x0, pr.cy)], "batches")
+    c.arrow([(rt.cx, rt.y0), (rt.cx, reg.y1)])
+    c.text(rt.cx + 14, 306, "lookup", 18, color=QUIET)
+    c.arrow([(ds.x0, rt.cy), (rt.x1, rt.cy)], "route")
+    c.arrow([(ds.cx, ds.y0), (ds.cx, fw.y1)])
+    c.arrow([(ds.cx, ds.y1), (ds.cx, fr.y0)])
+    c.arrow([(fw.x1, fw.cy), (1405, fw.cy)])
+    c.arrow([(ds.x1, ds.cy), (1405, ds.cy)])
+    c.text_c(1337, ds.cy - 17, "append", 18, color=QUIET)
+    c.arrow([(fr.x1, fr.cy), (1405, fr.cy)])
 
     # Numbers from the golden files.
     hot = part["hotConversation"]
@@ -96,21 +100,22 @@ def scaling() -> Canvas:
     co = pres["coalescing"]
     le = pres["lazyVsEager"]
     facts = [
-        ("Add partition p8", [f"ring moves {part['addPartition']['movedPct']:g}% of conversations",
-                              f"hash % N would move {part['moduloMovedPct']:g}%"], "green"),
-        ("Hot group pinned", [f"partition shared with {hot['unpinned']['conversationsSharingIt']}",
-                              f"conversations -> {hot['pinned']['conversationsSharingIt']}"], "green"),
-        (f"Receipts, {rec['members']:,} members", [f"{ev['naiveEveryMemberEveryRead']:,} events naive",
-                                                   f"{ev['aggregatedEverySecond']:,} aggregated per second"], "purple"),
         ("Presence", [f"{co['heartbeats']:,} pings -> {co['batchesToPresence']} batches",
-                      f"{le['eagerNotifications']:,} eager -> {le['lazyNotifications']} lazy"], "teal"),
+                      f"{le['eagerNotifications']:,} eager -> {le['lazyNotifications']} lazy"], "teal", 500, 790, 755),
+        (f"Receipts, {rec['members']:,} members", [f"{ev['naiveEveryMemberEveryRead']:,} events naive",
+                                                   f"{ev['aggregatedEverySecond']:,} events, flushed every 1 s"],
+         "purple", 810, 1110, 1065),
+        ("Hot group pinned", [f"partition shared with {hot['unpinned']['conversationsSharingIt']}",
+                              f"conversations -> {hot['pinned']['conversationsSharingIt']}"], "green", 1125, 1444, 1428),
+        ("Add partition p8", [f"ring moves {part['addPartition']['movedPct']:g}% of conversations",
+                              f"hash % N would move {part['moduloMovedPct']:g}%"], "green", 1462, 1760, 1615),
     ]
-    for i, (title, lines, kind) in enumerate(facts):
-        x0 = 45 + i * 434
-        box(c, x0, 640, x0 + 414, 770, title, lines, kind, title_size=19, line_size=16)
+    for title, lines, kind, x0, x1, x in facts:
+        box(c, x0, 705, x1, 815, title, lines, kind, title_size=19, line_size=16)
+        c.arrow([(x, 705), (x, 645)], dash=True)
 
     # 2. Load test --------------------------------------------------------------------
-    zone(c, 20, 820, 1780, 1360,
+    zone(c, 20, 865, 1780, 1390,
          f"2. make load-test: {w['users']:,} users, {w['messagesPerSec']:,} messages/s for {w['durationSec']} s, "
          f"{w['gateways']} gateways, {w['partitions']} partitions; {w['crashGateway']} crashes at {w['crashAtSec']} s",
          "green")
@@ -118,9 +123,9 @@ def scaling() -> Canvas:
     panels = [("Reconnect peak (handshakes/s)", "reconnectPeakPerSec", 60, 620),
               ("p99 delivery, send to app (ms)", "p99Ms", 660, 1200),
               ("Inbox writes per second", "inboxWritesPerSec", 1240, 1760)]
-    top, bottom = 920, 1210
+    top, bottom = 965, 1255
     for title, key, x0, x1 in panels:
-        c.text(x0, 866, title, 19, bold=True)
+        c.text(x0, 911, title, 19, bold=True)
         peak = max(r[key] for r in rows) or 1
         slot = (x1 - x0) / len(rows)
         c.line([(x0, bottom), (x1 - 10, bottom)], QUIET, 2)
@@ -134,17 +139,17 @@ def scaling() -> Canvas:
             c.text_c((bx0 + bx1) / 2, bottom + 20, str(i + 1), 17, color=QUIET)
     x = 60
     for i, r in enumerate(rows):
-        b = chip(c, x, 1250, f"{i + 1}. {r['config']}", CONFIG_KIND[i], size=16, h=30)
+        b = chip(c, x, 1295, f"{i + 1}. {r['config']}", CONFIG_KIND[i], size=16, h=30)
         x = b.x1 + 16
     lost = sum(r["lostMessages"] for r in rows)
     dups = sum(r["duplicatesToApp"] for r in rows)
-    c.text(60, 1300, f"Every configuration: lost messages {lost}, duplicates delivered to the app {dups}, "
+    c.text(60, 1345, f"Every configuration: lost messages {lost}, duplicates delivered to the app {dups}, "
                      f"out of order {sum(r['outOfOrder'] for r in rows)} (checked for "
                      f"{rows[0]['expectedDeliveries']:,} message-device pairs).", 17, color=QUIET)
 
     legend(c, [("teal", "connections / presence"), ("purple", "registry / receipts"), ("blue", "routing"),
                ("amber", "delivery and fan-out"), ("green", "storage / healthy run"), ("red", "failure"),
-               ("gray", "client"), ("arrow", "call")])
+               ("gray", "client / no crash"), ("arrow", "call"), ("dash", "result measured on")])
     return c
 
 

@@ -74,11 +74,11 @@
 <text x="1624" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v19</text>
 <circle cx="1702" cy="312" r="7" fill="#d97706"/>
 <text x="1702" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v20</text>
-<polyline points="1312,256 1312,292" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1312,302 1305.5,287.4 1318.5,287.4" fill="#646e7d"/>
+<polyline points="1312,256 1312,295" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1312,305 1305.5,290.4 1318.5,290.4" fill="#646e7d"/>
 <text x="1312" y="247" font-size="16" fill="#7c3aed" font-weight="bold" text-anchor="middle" xml:space="preserve">rounded: v15</text>
-<polyline points="1546,256 1546,292" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1546,302 1539.5,287.4 1552.5,287.4" fill="#646e7d"/>
+<polyline points="1546,256 1546,295" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1546,305 1539.5,290.4 1552.5,290.4" fill="#646e7d"/>
 <text x="1546" y="247" font-size="16" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">in the region: v18</text>
 <text x="940" y="395" font-size="16" fill="#1f2937" xml:space="preserve">no token</text>
 <rect x="1120" y="376" width="52.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
@@ -170,4 +170,7 @@
 <text x="953.4" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">index</text>
 <rect x="1032.6" y="1259" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1074.6" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">check server</text>
+<polyline points="1220,1270 1256,1270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1266,1270 1251.4,1276.5 1251.4,1263.5" fill="#646e7d"/>
+<text x="1278" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">points at a version</text>
 </svg>

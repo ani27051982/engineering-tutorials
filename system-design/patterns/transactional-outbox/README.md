@@ -99,7 +99,7 @@ sequenceDiagram
     participant Broker
     participant Consumer
     Client->>Service: POST /orders {orderId: o-42}
-    Service->>DB: BEGIN; INSERT orders; INSERT outbox (evt-1, o-42, seq 1); COMMIT
+    Service->>DB: BEGIN, INSERT orders, INSERT outbox (evt-1, o-42, seq 1), COMMIT
     Service-->>Client: 201 Created (event committed, not yet published)
     loop every poll (or each new log record)
         Relay->>DB: claim PENDING rows of my partitions (SKIP LOCKED, lease 5 s)
@@ -108,8 +108,8 @@ sequenceDiagram
         Relay->>DB: mark SENT if my claim token still holds
     end
     Consumer->>Broker: poll partition
-    Consumer->>Consumer: BEGIN; inbox has evt-1? seq = last + 1?
-    Consumer->>Consumer: apply effect, insert inbox row, position = 1; COMMIT
+    Consumer->>Consumer: BEGIN, inbox has evt-1? seq = last + 1?
+    Consumer->>Consumer: apply effect, insert inbox row, position = 1, COMMIT
     Consumer->>Broker: commit offset
 ```
 

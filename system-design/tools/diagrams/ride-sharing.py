@@ -60,82 +60,91 @@ def neighbour(h, d_row, d_col):
 
 
 def architecture() -> Canvas:
-    c = Canvas(1040, "Ride sharing: geohash index, dispatch, trips and surge",
+    c = Canvas(1140, "Ride sharing: geohash index, dispatch, trips and surge",
                "ride-sharing/ (Java 21). Drivers ping locations into geohash cells; a request is priced, matched "
                "to the nearest available driver and reserved.")
     ns = golden(PATTERN, "nearest_search.json")
 
-    rider = box(c, 30, 160, 230, 270, "Rider app", ["quote, request,", "cancel"], "gray", line_size=16)
-    driver = box(c, 30, 330, 230, 440, "Driver app", ["location every 4 s,", "arrive / start / end"], "gray",
+    rider = box(c, 20, 200, 220, 320, "Rider app", ["quote, request,", "cancel"], "gray", line_size=16)
+    driver = box(c, 20, 530, 220, 650, "Driver app", ["location every 4 s,", "arrive / start / end"], "gray",
                  line_size=16)
-    http = box(c, 290, 230, 520, 370, "HTTP server", ["RideService", "(composition root)"], "blue", line_size=16)
-    c.arrow([(rider.x1, 215), (http.x0, 270)])
-    c.arrow([(driver.x1, 385), (http.x0, 330)])
+    http = box(c, 280, 200, 500, 650, "HTTP server", ["RideService", "(composition root)"], "blue", line_size=16)
+    c.arrow([(rider.x1, 260), (http.x0, 260)])
+    c.arrow([(driver.x1, 590), (http.x0, 590)])
 
     # The driver index: the pickup cell and its 8 neighbours, drivers placed by their golden cell.
-    zone(c, 580, 140, 1180, 640, "DriverIndex: drivers by geohash cell (precision 6)", "green")
+    zone(c, 590, 175, 1160, 675, "DriverIndex: drivers by geohash cell (precision 6)", "green", size=18)
     centre = ns["pickup_cell"]
     by_cell = {}
     for d, cell in ns["driver_cells"].items():
         by_cell.setdefault(cell, []).append(d)
-    cw, chh = 176, 122
+    cw, chh = 166, 122
     for r, d_row in enumerate((1, 0, -1)):
         for col, d_col in enumerate((-1, 0, 1)):
             cell = neighbour(centre, d_row, d_col)
-            x, y = 610 + col * (cw + 10), 190 + r * (chh + 10)
+            x, y = 616 + col * (cw + 10), 225 + r * (chh + 10)
             kind = "amber" if (d_row, d_col) == (0, 0) else "green"
             stroke, fill = PAL[kind]
             c.rect(x, y, x + cw, y + chh, 10, fill, stroke, 2)
             c.text_c(x + cw / 2, y + 22, cell, 17, bold=True, mono=True)
             cx = x + 14
             for i, d in enumerate(sorted(by_cell.get(cell, []))):
-                cx = chip(c, cx, y + 52 + (i // 3) * 40, d, "teal", size=15, h=30, pad=9).x1 + 6
+                cx = chip(c, cx, y + 52 + (i // 3) * 40, d, "teal", size=16, h=30, pad=9).x1 + 6
             if (d_row, d_col) == (0, 0):
-                c.text_c(x + cw / 2, y + 102, "pickup cell", 15, color=QUIET)
-    c.text(610, 640 - 44, "Search: own cell, then ring 1 (8 cells), ring 2 ...", 16, color=QUIET)
-    c.arrow([(http.x1, 300), (580, 300)])
-    c.text_c(550, 330, "pings,", 15, color=QUIET)
-    c.text_c(550, 352, "search", 15, color=QUIET)
+                c.text_c(x + cw / 2, y + 102, "pickup cell", 16, color=QUIET)
+    c.text(616, 631, "Search: own cell, then ring 1 (8 cells), ring 2 ...", 16, color=QUIET)
+    c.arrow([(http.x1, 425), (590, 425)])
+    c.text_c(545, 403, "pings,", 16, color=QUIET)
+    c.text_c(545, 447, "search", 16, color=QUIET)
 
-    zone(c, 1230, 140, 1780, 640, "Dispatch and pricing", "amber")
-    disp = box(c, 1260, 190, 1750, 300, "Dispatcher", ["nearest available, not declined;", "ETA = road x 1.4 at 30 km/h"],
-               "amber", line_size=16)
-    reg = box(c, 1260, 340, 1750, 450, "DriverRegistry", ["tryReserve: AVAILABLE -> RESERVED", "one atomic compare-and-set"],
-              "teal", line_size=16)
-    surge = box(c, 1260, 490, 1750, 610, "SurgePricer", ["per 5-char cell: demand (5 min) / supply",
+    zone(c, 1270, 175, 1780, 675, "Dispatch and pricing", "amber")
+    surge = box(c, 1300, 225, 1750, 335, "SurgePricer", ["per 5-char cell: demand (5 min) / supply",
                                                           "100 + (ratio - 100) / 2, step 10, cap 300"],
                 "purple", line_size=16)
-    c.arrow([(1505, disp.y1), (1505, reg.y0)], "reserve", at=(1590, 320))
-    c.arrow([(1180, 245), (1260, 245)])
-    c.text_c(1220, 270, "nearest", 15, color=QUIET)
-    # Quotes read the pickup zone's surge; the path runs between the two zones.
-    c.arrow([(405, http.y1), (405, 660), (1505, 660), (1505, surge.y1)], "quote: surge of the pickup zone",
-            at=(950, 660), label_size=16)
+    reg = box(c, 1300, 375, 1750, 485, "DriverRegistry", ["tryReserve: AVAILABLE -> RESERVED", "one atomic compare-and-set"],
+              "teal", line_size=16)
+    disp = box(c, 1300, 545, 1750, 655, "Dispatcher", ["nearest available, not declined;", "ETA = road x 1.4 at 30 km/h"],
+               "amber", line_size=16)
+    c.arrow([(1525, disp.y0), (1525, reg.y1)])
+    c.text(1538, 505, "reserve", 16, color=QUIET)
+    c.arrow([(disp.x0, 600), (1160, 600)])
+    c.text_c(1215, 578, "nearest 5", 16, color=QUIET)
+    c.arrow([(390, http.y0), (390, 140), (1640, 140), (1640, surge.y0)], "quote: surge of the pickup zone",
+            at=(875, 140), label_size=17)
+    c.arrow([(445, http.y1), (445, 718), (1380, 718), (1380, disp.y1)], "new trip: find a driver", at=(875, 718),
+            label_size=17)
 
-    zone(c, 30, 680, 1780, 960, "Trip state machine (one table, checked on every call)", "blue")
+    # The trip itself: RideService and the Dispatcher move it, the table allows or refuses.
+    zone(c, 20, 780, 1780, 1050, "Trip state machine (one table, checked on every call)", "blue")
+    c.arrow([(335, http.y1), (335, 780)])
+    c.text(322, 742, "arrive, start, end, decline, cancel", 16, color=QUIET, anchor="r")
+    c.arrow([(1580, disp.y1), (1580, 780)])
+    c.text(1594, 710, "driver reserved:", 16, color=QUIET)
+    c.text(1594, 734, "trip is MATCHED", 16, color=QUIET)
     states = [("REQUESTED", "blue"), ("MATCHED", "amber"), ("ARRIVED", "teal"), ("IN_PROGRESS", "teal"),
-              ("COMPLETED", "green")]
+              ("COMPLETED", "teal")]
+    move, stop = PAL["blue"][0], PAL["red"][0]
     xs = []
     x = 70
     for s, kind in states:
-        b = chip(c, x, 760, s, kind, size=19, h=46, pad=18, bold=True)
+        b = chip(c, x, 865, s, kind, size=19, h=46, pad=18, bold=True)
         xs.append(b)
-        x = b.x1 + 110
+        x = b.x1 + 190
     for a, b in zip(xs, xs[1:]):
-        c.arrow([(a.x1, 783), (b.x0, 783)])
-    cancel = chip(c, xs[1].x0 + 40, 880, "CANCELLED", "red", size=19, h=46, pad=18, bold=True)
-    for b in xs[:3]:
-        c.arrow([(b.cx, b.y1), (cancel.cx if b is xs[1] else (cancel.x0 if b is xs[0] else cancel.x1), cancel.y0)],
-                dash=True)
-    c.arrow([(xs[1].cx + 20, 760), (xs[1].cx + 20, 726), (xs[0].cx, 726), (xs[0].cx, 760)], "driver declines",
-            at=((xs[0].cx + xs[1].cx) / 2 + 10, 726), label_size=16)
-    c.text(1290, 870, "COMPLETED and CANCELLED are final:", 17, color=QUIET)
-    c.text(1290, 896, "a retried complete is rejected,", 17, color=QUIET)
-    c.text(1290, 922, "so it cannot release or charge twice.", 17, color=QUIET)
+        c.arrow([(a.x1, 888), (b.x0, 888)], color=move)
+    cancel = chip(c, xs[1].cx - 80, 978, "CANCELLED", "red", size=19, h=46, pad=18, bold=True)
+    c.arrow([(xs[0].cx, xs[0].y1), (xs[0].cx, cancel.cy), (cancel.x0, cancel.cy)], dash=True, color=stop)
+    c.arrow([(xs[1].cx, xs[1].y1), (xs[1].cx, cancel.y0)], dash=True, color=stop)
+    c.arrow([(xs[2].cx, xs[2].y1), (xs[2].cx, cancel.cy), (cancel.x1, cancel.cy)], dash=True, color=stop)
+    c.arrow([(xs[1].cx, 865), (xs[1].cx, 832), (xs[0].cx, 832), (xs[0].cx, 865)], "driver declines",
+            at=((xs[0].cx + xs[1].cx) / 2, 832), label_size=16, color=move)
+    c.text(1210, 960, "COMPLETED and CANCELLED are final: a retried", 17, color=QUIET)
+    c.text(1210, 986, "complete is rejected, so it cannot release or", 17, color=QUIET)
+    c.text(1210, 1012, "charge twice.", 17, color=QUIET)
 
-    legend(c, [("gray", "clients"), ("blue", "API / trips"), ("green", "index cells"), ("amber", "dispatch"),
+    legend(c, [("gray", "clients"), ("blue", "API / trip"), ("green", "index cells"), ("amber", "dispatch"),
                ("teal", "drivers"), ("purple", "pricing"), ("red", "cancelled"), ("arrow", "call"),
-               ("dash", "cancel")])
+               ("arrow-blue", "state change"), ("dash-red", "cancel")])
     return c
 
 

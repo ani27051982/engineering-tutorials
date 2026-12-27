@@ -61,7 +61,7 @@ def _policy(rows, name):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1130, "Cost-aware eviction: one cache, five policies, a flash tier behind it",
+    c = Canvas(1150, "Cost-aware eviction: one cache, five policies, a flash tier behind it",
                "caching-layers/cost-aware-eviction/ (Rust, standard library). The policy decides what stays in memory; "
                "the admission rule decides what is worth a flash write.")
     client = box(c, 40, 320, 200, 420, "Clients", ["GET, PUT"], "gray", title_size=19, line_size=15)
@@ -75,14 +75,15 @@ def architecture() -> Canvas:
     lock = box(c, 700, 215, 1200, 305, "Read-write lock",
                ["shared side: every hit", "exclusive side: reorder, fill, evict"], "gray", title_size=17, line_size=15)
     zone(c, 700, 345, 1200, 770, "one of five policies (policy.rs)", "gray", size=16)
-    rows = [("lru", "LRU (lru.rs)", "a hit moves the item to the head: exclusive"),
-            ("w-tinylfu", "W-TinyLFU (tinylfu.rs)", "a hit moves and counts: exclusive"),
-            ("sieve", "SIEVE (sieve.rs)", "a hit sets one bit: shared"),
-            ("s3-fifo", "S3-FIFO (s3fifo.rs)", "a hit adds to a counter, at most 3: shared"),
-            ("gdsf", "GDSF (gdsf.rs)", "priority = L + reads x cost / size: exclusive")]
-    for i, (key, title, note) in enumerate(rows):
+    rows = [("LRU (lru.rs)", "a hit moves the item to the head: exclusive"),
+            ("W-TinyLFU (tinylfu.rs)", "a hit moves and counts: exclusive"),
+            ("SIEVE (sieve.rs)", "a hit sets one bit: shared"),
+            ("S3-FIFO (s3fifo.rs)", "a hit adds to a counter, at most 3: shared"),
+            ("GDSF (gdsf.rs)", "priority = L + reads x cost / size: exclusive")]
+    for i, (title, note) in enumerate(rows):
         y = 382 + i * 76
-        box(c, 720, y, 1180, y + 66, title, [note], KIND[key], title_size=16, line_size=14)
+        box(c, 720, y, 1180, y + 66, title, [note], "teal" if note.endswith("shared") else "purple", title_size=16,
+            line_size=14)
 
     zone(c, 1370, 170, 1770, 790, "Flash tier, simulated (flash.rs)", "green")
     rule = box(c, 1400, 230, 1740, 370, "Admission rule",
@@ -103,18 +104,19 @@ def architecture() -> Canvas:
     c.arrow([(client.x1, client.cy), (service.x0, client.cy)])
     c.arrow([(service.x1, 330), (610, 330), (610, lock.cy), (lock.x0, lock.cy)], "1", at=(610, 296))
     c.arrow([(lock.cx, lock.y1), (lock.cx, 345)])
-    c.arrow([(1230, 260), (1300, 260), (1300, 300), (rule.x0, 300)], "2", at=(1300, 282))
+    c.arrow([(1230, 300), (rule.x0, 300)], "2", at=(1306, 300))
     c.arrow([(rule.cx, rule.y1), (rule.cx, budget.y0)])
     c.text(rule.cx + 14, 384, "worth a write", 15, color=QUIET)
     c.arrow([(budget.cx, budget.y1), (budget.cx, log.y0)])
     c.text(budget.cx + 14, 554, "within the budget", 15, color=QUIET)
     c.arrow([(log.x0, 665), (1230, 665)], "3", at=(1300, 665), dash=True)
-    c.arrow([(850, 790), (850, db.y0)], "4", at=(850, 832))
-    c.arrow([(1060, db.y0), (1060, 790)], "5", at=(1060, 832), dash=True)
+    c.arrow([(510, service.y1), (510, 915), (db.x0, 915)], "4", at=(510, 640))
+    c.arrow([(db.cx, db.y0), (db.cx, 790)], dash=True)
+    c.text(db.cx + 14, 824, "5", 18, color=QUIET)
     c.arrow([(sim.cx, sim.y0), (sim.cx, 838), (1190, 838), (1190, 790)], "replays", at=(1470, 838))
-    c.arrow([(480, service.y1), (480, 945), (db.x0, 945)], "PUT: write", at=(480, 780))
+    c.arrow([(430, service.y1), (430, 975), (db.x0, 975)], "PUT: write", at=(430, 735))
     c.arrow([(service.x1, 415), (670, 415)], "then drop", at=(606, 392), dash=True, label_size=15)
-    c.arrow([(320, metrics.y0), (320, service.y1)], "scrape", at=(320, 512))
+    c.arrow([(320, service.y1), (320, metrics.y0)], "exposes", at=(320, 506))
     y = 760
     for line in ["1  look in memory", "2  what leaves memory is offered to flash", "3  a flash hit goes back into memory",
                  "4  in neither tier: ask the database", "5  store the row, if it is still current"]:
@@ -122,7 +124,8 @@ def architecture() -> Canvas:
         y += 23
     _para(c, 40, y + 10, "A write changes the database, then drops the item from memory and from flash.", 380, 15)
     legend(c, [("blue", "service, simulation"), ("green", "flash"), ("amber", "costs database time or flash wear"),
-               ("gray", "shared parts"), ("arrow", "call"), ("dash", "copy or removal")])
+               ("gray", "clients, metrics, lock"), ("teal", "a hit takes the shared side"),
+               ("purple", "a hit takes the exclusive side"), ("arrow", "call"), ("dash", "copy or removal")])
     return c
 
 

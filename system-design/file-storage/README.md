@@ -85,7 +85,7 @@ flowchart LR
     API --> CH[Chunker<br/>chunking.js]
     API --> MD[(File metadata<br/>files.js: versions, shares)]
     API --> BS[(Block store<br/>blockstore.js: SHA-256 -> bytes, refcounts)]
-    CH --> BS
+    CH -->|putBlock| MD
     MD -->|"version = list of block hashes"| BS
     GC[Garbage collector] -->|"refcount 0"| BS
 ```

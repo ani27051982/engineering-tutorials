@@ -141,4 +141,9 @@
 <text x="974" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">commit, fixed</text>
 <rect x="1127.4" y="1249" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1169.4" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">failure, compensation</text>
+<rect x="1395" y="1249" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1437" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">provider</text>
+<polyline points="1542,1260 1578,1260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1588,1260 1573.4,1266.5 1573.4,1253.5" fill="#646e7d"/>
+<text x="1600" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
 </svg>

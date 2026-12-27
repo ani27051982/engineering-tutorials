@@ -97,13 +97,13 @@ def _hot_panel(c: Canvas) -> None:
                       f"{top['share_pct']:.1f}% of all requests; a 64-counter top-k found it exactly.", 17, 830)
     c.text(40, 810, "busiest node over the mean (1.00 = perfect)", 18, bold=True)
     for i, r in enumerate(rows):
-        yy = 848 + i * 86
+        yy = 848 + i * 83
         c.text(40, yy, r["name"], 17, bold=True)
         c.text(470, yy, f"p99 {r['p99_ms']:.0f} ms, {r['work_per_request']:.2f} work per request", 16, color=QUIET)
         w = 420 * (r["max_over_mean"] - 1) / (max(x["max_over_mean"] for x in rows) - 1)
         _bar(c, 40, yy + 28, w + 20, 30, HOT_KIND[i], f"{r['max_over_mean']:.2f}x")
     b = rows[1]
-    _para(c, 40, 1192, f"Bounded load needs no change to the data but sends {b['displaced']:,} requests to a "
+    _para(c, 40, 1176, f"Bounded load needs no change to the data but sends {b['displaced']:,} requests to a "
                        f"second node ({b['cache_misses']:,} cache misses).", 16, 830)
 
 

@@ -39,9 +39,9 @@ def _fleet(c: Canvas) -> None:
         c.text(x0 + 30, 488, "same worker numbers in both DCs: the dc field keeps them apart", 15, color=QUIET)
     for n in nodes[0]:
         c.arrow([(router.x1, router.cy), (585, router.cy), (585, n.cy), (n.x0, n.cy)])
-    target = nodes[1][0]
-    c.arrow([(router.cx, router.y1), (router.cx, 565), (1190, 565), (1190, target.cy), (target.x0, target.cy)],
-            dash=True, label="failover: DC 0 has no healthy node", at=(880, 565))
+    for n in nodes[1]:
+        c.arrow([(router.cx, router.y1), (router.cx, 565), (1190, 565), (1190, n.cy), (n.x0, n.cy)])
+    c.text_c(810, 565, "clients of DC 1, and failover when DC 0 has no healthy node", 18, color=QUIET, bg=WHITE)
 
 
 def _leases(c: Canvas) -> None:
@@ -150,7 +150,7 @@ def _ksort(c: Canvas) -> None:
 
 
 def scaling() -> Canvas:
-    c = Canvas(1350, "Unique ID generator at scale: leases, clocks, a fleet behind a router",
+    c = Canvas(1384, "Unique ID generator at scale: leases, clocks, a fleet behind a router",
                "Worker numbers come from leases; the ID's own timestamp is the fence. Numbers from "
                "tests/regression/golden (leases, rollback, loadtest, fleet).")
     _fleet(c)
@@ -158,9 +158,10 @@ def scaling() -> Canvas:
     _rollback(c)
     _loadtest(c)
     _ksort(c)
-    legend(c, [("blue", "node / lease A"), ("green", "lease store / new holder"), ("purple", "router"),
-               ("amber", "rollback strategy"), ("red", "refused / fence"), ("gray", "frozen / clients"),
-               ("arrow", "request"), ("dash", "lease or failover")])
+    legend(c, [("blue", "node / lease A"), ("green", "lease store / new holder / fast"), ("purple", "router"),
+               ("amber", "rollback strategy"), ("red", "refused or too slow"), ("teal", "how far out of order"),
+               ("gray", "frozen / clients"), ("arrow", "request"), ("dash", "lease, renewed every TTL/3"),
+               ("dash-red", "fence: lease A ends")])
     return c
 
 

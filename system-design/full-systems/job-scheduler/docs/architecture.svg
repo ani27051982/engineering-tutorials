@@ -1,131 +1,166 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed job scheduler: services and the database they share">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed job scheduler: services and the database they share">
 <title>Distributed job scheduler: services and the database they share</title>
-<rect x="0" y="0" width="1800" height="1120" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed job scheduler: services and the database they share</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/job-scheduler/ (Go, standard library). Cron, one-off and DAG jobs for many tenants; every due run starts once and takes effect once.</text>
-<rect x="20" y="140" width="310" height="800" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<rect x="20" y="140" width="270" height="810" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
-<rect x="40" y="190" width="270" height="230" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="175" y="234.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Tenants</text>
-<text x="175" y="261.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /v1/jobs</text>
-<text x="175" y="287.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key</text>
-<text x="175" y="313.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
-<text x="175" y="339.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">cron + time zone,</text>
-<text x="175" y="365.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">run_at,</text>
-<text x="175" y="391.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">or a DAG</text>
-<rect x="40" y="470" width="270" height="170" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="175" y="523.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
-<text x="175" y="550.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">pause, resume,</text>
-<text x="175" y="576.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">cancel a run,</text>
-<text x="175" y="602.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">read the DLQ</text>
-<text x="40" y="694" font-size="15" fill="#4b5563" xml:space="preserve">Lateness (actual start minus</text>
-<text x="40" y="715" font-size="15" fill="#4b5563" xml:space="preserve">planned time) is the SLI tenants</text>
-<text x="40" y="736" font-size="15" fill="#4b5563" xml:space="preserve">feel. It is a histogram in GET</text>
-<text x="40" y="757" font-size="15" fill="#4b5563" xml:space="preserve">/metrics.</text>
-<rect x="350" y="140" width="410" height="800" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="368" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Job API (service.go)</text>
-<rect x="380" y="190" width="350" height="230" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="555" y="260.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">API nodes</text>
-<text x="555" y="287.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">validate cron and zone</text>
-<text x="555" y="313.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent create</text>
-<text x="555" y="339.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">write the job and its</text>
-<text x="555" y="365.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">first next_fire_at</text>
-<rect x="380" y="470" width="350" height="170" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="555" y="523.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Observability</text>
-<text x="555" y="550.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">JSON logs: request_id,</text>
-<text x="555" y="576.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">job_id, run_id</text>
-<text x="555" y="602.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics</text>
-<text x="380" y="694" font-size="15" fill="#4b5563" xml:space="preserve">API nodes are stateless: any of them serves</text>
-<text x="380" y="715" font-size="15" fill="#4b5563" xml:space="preserve">any tenant. The database is the only shared</text>
-<text x="380" y="736" font-size="15" fill="#4b5563" xml:space="preserve">state.</text>
-<rect x="780" y="140" width="560" height="800" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
-<text x="798" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Database (store.go): one transaction per step</text>
-<rect x="800" y="190" width="58.8" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="829.4" y="212.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">jobs</text>
-<text x="800" y="246" font-size="15" fill="#4b5563" xml:space="preserve">job_id, tenant, partition, spec, version</text>
-<rect x="800" y="286" width="111" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="855.5" y="308.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">due_index</text>
-<text x="800" y="342" font-size="15" fill="#4b5563" xml:space="preserve">(partition, due_minute, job_id)</text>
-<rect x="800" y="382" width="77.8" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="838.9" y="404.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">leases</text>
-<text x="800" y="438" font-size="15" fill="#4b5563" xml:space="preserve">partition, owner, token, expires</text>
-<rect x="800" y="478" width="61.4" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="830.7" y="500.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs</text>
-<text x="800" y="534" font-size="15" fill="#4b5563" xml:space="preserve">UNIQUE (job_id, scheduled_at)</text>
-<rect x="800" y="574" width="115.7" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="857.9" y="596.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">executions</text>
-<text x="800" y="630" font-size="15" fill="#4b5563" xml:space="preserve">idempotency key -&gt; applied</text>
-<rect x="800" y="670" width="205" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="902.5" y="692.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">queue + dead letters</text>
-<text x="800" y="726" font-size="15" fill="#4b5563" xml:space="preserve">per tenant, per priority</text>
-<text x="800" y="794" font-size="15" fill="#4b5563" xml:space="preserve">A fire commits only with the partition's current lease token, and the</text>
-<text x="800" y="815" font-size="15" fill="#4b5563" xml:space="preserve">unique run key turns a second fire of the same time into a no-op.</text>
-<rect x="1360" y="140" width="420" height="380" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
-<text x="1378" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Scheduler nodes (scheduler.go)</text>
-<rect x="1380" y="190" width="380" height="210" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1570" y="250.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sched-1 ... sched-N</text>
-<text x="1570" y="277.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each owns partitions by lease</text>
-<text x="1570" y="303.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(rendezvous hashing)</text>
-<text x="1570" y="329.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">every tick: renew, read due,</text>
-<text x="1570" y="355.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">plan, commit with token</text>
-<text x="1380" y="434" font-size="15" fill="#4b5563" xml:space="preserve">Misfire policy, spread windows and smearing are</text>
-<text x="1380" y="455" font-size="15" fill="#4b5563" xml:space="preserve">decided here, with the database's clock.</text>
-<rect x="1360" y="540" width="420" height="400" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
-<text x="1378" y="568" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Workers (runtime.go)</text>
-<rect x="1380" y="590" width="380" height="210" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1570" y="650.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker pool</text>
-<text x="1570" y="677.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease a run (visibility timeout)</text>
-<text x="1570" y="703.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">heartbeat, timeout, cancel</text>
-<text x="1570" y="729.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">apply the effect once</text>
-<text x="1570" y="755.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ack, or retry with backoff</text>
-<text x="1380" y="834" font-size="15" fill="#4b5563" xml:space="preserve">After max attempts a run goes to the dead-letter</text>
-<text x="1380" y="855" font-size="15" fill="#4b5563" xml:space="preserve">queue.</text>
-<polyline points="310,300 370,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="380,300 365.4,306.5 365.4,293.5" fill="#646e7d"/>
-<polyline points="310,520 340,520 340,445 450,445 450,430" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="450,420 456.5,434.6 443.5,434.6" fill="#646e7d"/>
-<polyline points="730,300 780,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="790,300 775.4,306.5 775.4,293.5" fill="#646e7d"/>
-<rect x="730.2" y="259" width="59.6" height="22" rx="6" fill="#ffffff"/>
-<text x="760" y="275" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">create</text>
-<polyline points="1370,250 1340,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1330,250 1344.6,243.5 1344.6,256.5" fill="#646e7d"/>
-<polygon points="1380,250 1365.4,256.5 1365.4,243.5" fill="#646e7d"/>
-<rect x="1282.8" y="215" width="134.4" height="22" rx="6" fill="#ffffff"/>
-<text x="1350" y="231" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">renew, read due</text>
-<polyline points="1380,350 1340,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1330,350 1344.6,343.5 1344.6,356.5" fill="#646e7d"/>
-<rect x="1301" y="369" width="98" height="22" rx="6" fill="#ffffff"/>
-<text x="1350" y="385" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">commit fire</text>
-<polyline points="1340,660 1370,660" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1380,660 1365.4,666.5 1365.4,653.5" fill="#646e7d"/>
-<polygon points="1330,660 1344.6,653.5 1344.6,666.5" fill="#646e7d"/>
-<rect x="1306.4" y="625" width="87.3" height="22" rx="6" fill="#ffffff"/>
-<text x="1350" y="641" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">lease, ack</text>
-<polyline points="1380,760 1340,760" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1330,760 1344.6,753.5 1344.6,766.5" fill="#646e7d"/>
-<rect x="1322.5" y="773" width="54.9" height="22" rx="6" fill="#ffffff"/>
-<text x="1350" y="789" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">effect</text>
-<polyline points="1570,870 1570,980 555,980 555,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="555,640 561.5,654.6 548.5,654.6" fill="#646e7d"/>
-<rect x="938.8" y="969" width="242.3" height="22" rx="6" fill="#ffffff"/>
-<text x="1060" y="985" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">run events, lateness, attempts</text>
-<rect x="20" y="1056" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1086" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1069" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">API</text>
-<rect x="241" y="1069" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="283" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
-<rect x="396.4" y="1069" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="438.4" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">scheduling</text>
-<rect x="565.8" y="1069" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="607.8" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">execution</text>
-<rect x="725.5" y="1069" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="767.5" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">observability</text>
-<polyline points="913.7,1080 949.7,1080" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="959.7,1080 945.1,1086.5 945.1,1073.5" fill="#646e7d"/>
-<text x="971.7" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
-<polyline points="1032.6,1080 1068.6,1080" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1078.6,1080 1064,1086.5 1064,1073.5" fill="#646e7d"/>
-<text x="1090.6" y="1086" font-size="18" fill="#4b5563" xml:space="preserve">control / telemetry</text>
+<rect x="36" y="190" width="238" height="250" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="155" y="244.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Tenants</text>
+<text x="155" y="271.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /v1/jobs</text>
+<text x="155" y="297.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key</text>
+<text x="155" y="323.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="155" y="349.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">cron + time zone,</text>
+<text x="155" y="375.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">run_at,</text>
+<text x="155" y="401.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">or a DAG</text>
+<rect x="36" y="490" width="238" height="180" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="155" y="548.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
+<text x="155" y="575.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">pause, resume,</text>
+<text x="155" y="601.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">cancel a run,</text>
+<text x="155" y="627.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">read the DLQ</text>
+<text x="38" y="715" font-size="16" fill="#4b5563" xml:space="preserve">Lateness (actual start minus</text>
+<text x="38" y="738" font-size="16" fill="#4b5563" xml:space="preserve">planned time) is the SLI</text>
+<text x="38" y="761" font-size="16" fill="#4b5563" xml:space="preserve">tenants feel. It is a histogram</text>
+<text x="38" y="784" font-size="16" fill="#4b5563" xml:space="preserve">in GET /metrics.</text>
+<rect x="340" y="140" width="310" height="810" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="358" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Job API (service.go)</text>
+<rect x="358" y="190" width="274" height="562" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="495" y="322.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">API nodes</text>
+<text x="495" y="349.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">validate cron and zone</text>
+<text x="495" y="375.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent create</text>
+<text x="495" y="401.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">write the job and its</text>
+<text x="495" y="427.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">first next_fire_at</text>
+<text x="495" y="453.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="495" y="479.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">pause, resume, delete</text>
+<text x="495" y="505.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(each bumps the version)</text>
+<text x="495" y="531.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="495" y="557.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">run history,</text>
+<text x="495" y="583.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">cancel a run</text>
+<text x="495" y="609.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="495" y="635.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /v1/dlq</text>
+<text x="360" y="790" font-size="16" fill="#4b5563" xml:space="preserve">API nodes are stateless: any of</text>
+<text x="360" y="813" font-size="16" fill="#4b5563" xml:space="preserve">them serves any tenant. The</text>
+<text x="360" y="836" font-size="16" fill="#4b5563" xml:space="preserve">database is the only shared</text>
+<text x="360" y="859" font-size="16" fill="#4b5563" xml:space="preserve">state.</text>
+<rect x="780" y="140" width="470" height="810" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="798" y="166" font-size="17" fill="#d97706" font-weight="bold" xml:space="preserve">Database (store.go): one transaction per step</text>
+<rect x="798" y="190" width="434" height="72" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1015" y="220.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">jobs</text>
+<text x="1015" y="245.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">job_id, tenant, partition, spec, version</text>
+<rect x="798" y="290" width="434" height="72" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1015" y="320.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">due_index</text>
+<text x="1015" y="345.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(partition, due_minute, job_id)</text>
+<rect x="798" y="390" width="434" height="72" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1015" y="420.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">leases</text>
+<text x="1015" y="445.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">partition, owner, token, expires</text>
+<rect x="798" y="490" width="434" height="162" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1015" y="541.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">runs</text>
+<text x="1015" y="566.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">UNIQUE (job_id, scheduled_at)</text>
+<text x="1015" y="590.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">state, attempt, due_at</text>
+<text x="1015" y="614.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fence_token, lease_token, visible_at</text>
+<rect x="798" y="680" width="434" height="72" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1015" y="710.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">queue + dead letters</text>
+<text x="1015" y="735.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per tenant, per priority</text>
+<rect x="798" y="780" width="434" height="72" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1015" y="810.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">executions</text>
+<text x="1015" y="835.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency key -&gt; applied</text>
+<text x="800" y="883" font-size="16" fill="#4b5563" xml:space="preserve">A fire commits only with the partition's current lease</text>
+<text x="800" y="906" font-size="16" fill="#4b5563" xml:space="preserve">token, and the unique run key turns a second fire of</text>
+<text x="800" y="929" font-size="16" fill="#4b5563" xml:space="preserve">the same time into a no-op.</text>
+<rect x="1400" y="140" width="380" height="412" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1418" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Scheduler nodes (scheduler.go)</text>
+<rect x="1418" y="190" width="344" height="345" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1590" y="253" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sched-1 ... sched-N</text>
+<text x="1590" y="280" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each owns partitions by lease</text>
+<text x="1590" y="306" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(rendezvous hashing)</text>
+<text x="1590" y="332" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1590" y="358" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">every tick: renew, read due,</text>
+<text x="1590" y="384" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">plan, commit with token</text>
+<text x="1590" y="410" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1590" y="436" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">misfire policy, spread windows</text>
+<text x="1590" y="462" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">and smearing are decided here,</text>
+<text x="1590" y="488" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">with the database's clock</text>
+<rect x="1400" y="574" width="380" height="376" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1418" y="602" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Workers (runtime.go)</text>
+<rect x="1418" y="614" width="344" height="238" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1590" y="675.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker pool</text>
+<text x="1590" y="702.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease a run (visibility timeout)</text>
+<text x="1590" y="728.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">heartbeat, timeout, cancel</text>
+<text x="1590" y="754.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">apply the effect once</text>
+<text x="1590" y="780.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ack, or fail: the run is</text>
+<text x="1590" y="806.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">retried with backoff</text>
+<text x="1420" y="883" font-size="16" fill="#4b5563" xml:space="preserve">After max attempts a run goes to the</text>
+<text x="1420" y="906" font-size="16" fill="#4b5563" xml:space="preserve">dead-letter queue.</text>
+<polyline points="274,315 348,315" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="358,315 343.4,321.5 343.4,308.5" fill="#646e7d"/>
+<polyline points="274,580 348,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="358,580 343.4,586.5 343.4,573.5" fill="#646e7d"/>
+<polyline points="632,226 788,226" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="798,226 783.4,232.5 783.4,219.5" fill="#646e7d"/>
+<text x="715" y="216.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">create, pause</text>
+<polyline points="632,326 788,326" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="798,326 783.4,332.5 783.4,319.5" fill="#646e7d"/>
+<text x="715" y="316.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">first fire</text>
+<polyline points="632,571 788,571" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="798,571 783.4,577.5 783.4,564.5" fill="#646e7d"/>
+<text x="715" y="561.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">read, cancel</text>
+<polyline points="632,716 788,716" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="798,716 783.4,722.5 783.4,709.5" fill="#646e7d"/>
+<text x="715" y="706.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">read DLQ</text>
+<polyline points="1418,226 1242,226" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232,226 1246.6,219.5 1246.6,232.5" fill="#646e7d"/>
+<text x="1325" y="216.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">next fire time</text>
+<polyline points="1418,326 1242,326" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232,326 1246.6,319.5 1246.6,332.5" fill="#646e7d"/>
+<text x="1325" y="316.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">read due</text>
+<polyline points="1418,426 1242,426" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232,426 1246.6,419.5 1246.6,432.5" fill="#646e7d"/>
+<text x="1325" y="416.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">acquire, renew</text>
+<polyline points="1418,516 1242,516" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232,516 1246.6,509.5 1246.6,522.5" fill="#646e7d"/>
+<text x="1325" y="506.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">commit fire</text>
+<polyline points="1418,632 1242,632" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232,632 1246.6,625.5 1246.6,638.5" fill="#646e7d"/>
+<text x="1325" y="622.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">heartbeat, ack</text>
+<polyline points="1418,716 1242,716" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232,716 1246.6,709.5 1246.6,722.5" fill="#646e7d"/>
+<text x="1325" y="706.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">lease a run</text>
+<polyline points="1418,816 1242,816" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232,816 1246.6,809.5 1246.6,822.5" fill="#646e7d"/>
+<text x="1325" y="806.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">apply effect</text>
+<rect x="20" y="1010" width="1760" height="86" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="900" y="1047" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Observability</text>
+<text x="900" y="1073" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">JSON logs from every service with request_id, job_id, run_id; GET /metrics on the API nodes: lateness, attempts, retries, effects, queue depth</text>
+<polyline points="495,950 495,1000" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="495,1010 488.5,995.4 501.5,995.4" fill="#059669"/>
+<text x="507" y="981" font-size="16" fill="#059669" xml:space="preserve">request logs, /metrics</text>
+<polyline points="1015,950 1015,1000" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1015,1010 1008.5,995.4 1021.5,995.4" fill="#059669"/>
+<text x="1027" y="981" font-size="16" fill="#059669" xml:space="preserve">counters, lateness</text>
+<polyline points="1590,950 1590,1000" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1590,1010 1583.5,995.4 1596.5,995.4" fill="#059669"/>
+<text x="1602" y="981" font-size="16" fill="#059669" xml:space="preserve">run logs</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">clients</text>
+<rect x="271.3" y="1139" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="313.3" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">API</text>
+<rect x="371.8" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="413.8" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="527.2" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="569.2" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">scheduling</text>
+<rect x="696.6" y="1139" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="738.6" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">execution</text>
+<rect x="856.4" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="898.4" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">observability</text>
+<polyline points="1044.5,1150 1080.5,1150" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1090.5,1150 1075.9,1156.5 1075.9,1143.5" fill="#646e7d"/>
+<text x="1102.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1163.4,1150 1199.4,1150" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1209.4,1150 1194.8,1156.5 1194.8,1143.5" fill="#646e7d"/>
+<text x="1221.4" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">operator action</text>
+<polyline points="1390,1150 1426,1150" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1436,1150 1421.4,1156.5 1421.4,1143.5" fill="#059669"/>
+<text x="1448" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">logs, metrics</text>
 </svg>

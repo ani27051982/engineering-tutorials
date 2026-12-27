@@ -15,7 +15,8 @@ from render_diagrams import PAL, QUIET, Canvas, box, golden, legend, text_width,
 
 PATTERN = "sharding"
 
-SHARD_KIND = {"s0": "blue", "s1": "green", "s2": "purple", "s3": "teal", "s4": "amber"}
+# The split shard, its new shard and the shards that the split leaves alone.
+SHARD_KIND = {"s0": "gray", "s1": "gray", "s2": "purple", "s3": "gray", "s4": "blue"}
 
 
 def _config_kind(row) -> str:
@@ -25,7 +26,7 @@ def _config_kind(row) -> str:
 
 
 def scaling() -> Canvas:
-    c = Canvas(1075, "Sharding at scale: online split, load test, shard-key skew",
+    c = Canvas(1109, "Sharding at scale: online split, load test, shard-key skew",
                "Numbers from sharding/tests/regression/golden: reshard_end_to_end.json, load_test.json and "
                "shard_key_skew.json (virtual clock, same on every machine).")
     rs = golden("sharding", "reshard_end_to_end.json")
@@ -58,7 +59,7 @@ def scaling() -> Canvas:
 
     y_bar = 545
     num_slots = 4096
-    x0, x1 = 120, 850
+    x0, x1 = 128, 850
     for label, ranges, y in ((f"map v{job['map_version_before']}", rs["map_ranges_before"], y_bar),
                              (f"map v{job['map_version_after']}", rs["map_ranges"], y_bar + 52)):
         c.text(45, y + 6, label, 17, bold=True)
@@ -119,9 +120,10 @@ def scaling() -> Canvas:
                      "sends every new write to the last shard.", 16, 620):
         c.text(1140, y, line, 16, color=QUIET)
         y += 25
-    legend(c, [("blue", "uniform keys / cutover"), ("red", "celebrity on one shard"), ("green", "even enough"),
-               ("purple", "copy + verify / online split"), ("amber", "freeze / some skew"), ("arrow", "next phase"),
-               ("dash", "rollback")])
+    legend(c, [("blue", "uniform keys / cutover, new shard"), ("red", "celebrity on one shard / rollback"),
+               ("green", "even enough / done"), ("purple", "copy + verify / online split, split shard"),
+               ("amber", "freeze / some skew"), ("gray", "shard not in the split"), ("arrow", "next phase"),
+               ("dash-red", "rollback")])
     return c
 
 

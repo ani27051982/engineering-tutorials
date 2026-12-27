@@ -271,7 +271,8 @@ def algorithms() -> Canvas:
     _limiter_panel(c)
     _shuffle_panel(c)
     legend(c, [("green", "admitted / gradient"), ("amber", "queued / Erlang B / AIMD"), ("blue", "simulated"),
-               ("red", "rejected / lost"), ("purple", "AIMD on latency"), ("gray", "fixed 100")])
+               ("red", "rejected / lost"), ("purple", "AIMD on latency"), ("gray", "fixed 100 / dropped"),
+               ("teal", "fixed 12")])
     return c
 
 
@@ -331,6 +332,7 @@ def _tenant_panel(c: Canvas) -> None:
           830, 15, step=21)
     y = 830
     c.text(40, y, "Same load test:", 15, bold=True)
+    c.text(180, y, "(affected: green 0, amber few, red all)", 14, color=QUIET)
     c.text(560, y, "healthy", 15, bold=True, anchor="r")
     c.text(700, y, "noisy tenant", 15, bold=True, anchor="r")
     c.text(860, y, "affected", 15, bold=True, anchor="r")
@@ -391,7 +393,8 @@ def scaling() -> Canvas:
     _tenant_panel(c)
     _fleet_panel(c)
     legend(c, [("red", "no bulkhead / lost"), ("amber", "fixed per dependency"), ("blue", "adaptive (gradient)"),
-               ("green", "adaptive + shuffle shards"), ("teal", "cells"), ("purple", "tenant cap")])
+               ("green", "adaptive + shuffle shards"), ("teal", "cells"), ("purple", "tenant cap"),
+               ("gray", "empty cell")])
     return c
 
 

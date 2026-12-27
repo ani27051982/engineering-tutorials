@@ -290,7 +290,8 @@ def algorithms() -> Canvas:
     ], size=15, step=22, width=700, gap=6)
     assert cons  # read so the figure fails loudly if the golden file goes missing
     legend(c, [("blue", "read, monolith"), ("purple", "remote step"), ("teal", "saga log (orders-db)"),
-               ("amber", "payment"), ("green", "commit, fixed"), ("red", "failure, compensation")])
+               ("amber", "payment"), ("green", "commit, fixed"), ("red", "failure, compensation"),
+               ("gray", "provider"), ("arrow", "next step")])
     return c
 
 

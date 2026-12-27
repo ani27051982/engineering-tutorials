@@ -115,34 +115,34 @@
 <text x="1490" y="713" font-size="14" fill="#4b5563" xml:space="preserve">throughput: cap concurrency there.</text>
 <rect x="20" y="920" width="1160" height="270" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="38" y="948" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Capacity plan: forecast to instances (M/M/c sized to the p99 SLO)</text>
-<rect x="40" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="126" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20,000/s</text>
-<text x="126" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">today</text>
-<rect x="234" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="320" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">35,917/s</text>
-<text x="320" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+5%/month x 12</text>
-<polyline points="216,1015 224,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="234,1015 219.4,1021.5 219.4,1008.5" fill="#646e7d"/>
-<rect x="428" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="514" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">44,896/s</text>
-<text x="514" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 1.25 safety</text>
-<polyline points="410,1015 418,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="428,1015 413.4,1021.5 413.4,1008.5" fill="#646e7d"/>
-<rect x="622" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="708" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">22,448/s</text>
-<text x="708" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 regions, one down</text>
-<polyline points="604,1015 612,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="622,1015 607.4,1021.5 607.4,1008.5" fill="#646e7d"/>
-<rect x="816" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="902" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">150 + 1</text>
-<text x="902" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">/ 150 per instance</text>
-<polyline points="798,1015 806,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="816,1015 801.4,1021.5 801.4,1008.5" fill="#646e7d"/>
-<rect x="1010" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1096" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">453 total</text>
-<text x="1096" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 3 regions</text>
-<polyline points="992,1015 1000,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1010,1015 995.4,1021.5 995.4,1008.5" fill="#646e7d"/>
+<rect x="40" y="970" width="158" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="119" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20,000/s</text>
+<text x="119" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">today</text>
+<rect x="232" y="970" width="158" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="311" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">35,917/s</text>
+<text x="311" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+5%/month x 12</text>
+<polyline points="198,1015 222,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="232,1015 217.4,1021.5 217.4,1008.5" fill="#646e7d"/>
+<rect x="424" y="970" width="158" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="503" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">44,896/s</text>
+<text x="503" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 1.25 safety</text>
+<polyline points="390,1015 414,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="424,1015 409.4,1021.5 409.4,1008.5" fill="#646e7d"/>
+<rect x="616" y="970" width="158" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="695" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">22,448/s</text>
+<text x="695" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 regions, one down</text>
+<polyline points="582,1015 606,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="616,1015 601.4,1021.5 601.4,1008.5" fill="#646e7d"/>
+<rect x="808" y="970" width="158" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="887" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">150 + 1</text>
+<text x="887" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">/ 150 per instance</text>
+<polyline points="774,1015 798,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="808,1015 793.4,1021.5 793.4,1008.5" fill="#646e7d"/>
+<rect x="1000" y="970" width="158" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1079" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">453 total</text>
+<text x="1079" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 3 regions</text>
+<polyline points="966,1015 990,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1000,1015 985.4,1021.5 985.4,1008.5" fill="#646e7d"/>
 <text x="40" y="1094" font-size="15" fill="#1f2937" xml:space="preserve">Per instance: 4 workers x 20 ms = 200/s at 100%, but p99 under 120 ms only up to 75% (150/s).</text>
 <text x="40" y="1118" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Normal peak: 50% busy, p99 95 ms. Region and one instance down: 75%, p99 120 ms.</text>
 <text x="40" y="1142" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Naive plan (peak / 100% throughput): 225 instances, 99.8% busy, p99 10 s.</text>
@@ -174,7 +174,7 @@
 <rect x="1718" y="1029.6" width="22" height="60.4" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
 <text x="1716" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">7</text>
 <polyline points="1225,1020 1760,1020" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<text x="1762" y="1021" font-size="11" fill="#4b5563" text-anchor="end" xml:space="preserve">70%</text>
+<text x="1762" y="1014" font-size="11" fill="#4b5563" text-anchor="end" xml:space="preserve">70%</text>
 <text x="1220" y="1131" font-size="13" fill="#4b5563" xml:space="preserve">Global p99 20.1 to 10.2 ms after moving 6% of the load.</text>
 <text x="1220" y="1150" font-size="13" fill="#1f2937" xml:space="preserve">SLO 99.9%: multi-window pages a fast burn after 2 min, tickets a slow burn after</text>
 <text x="1220" y="1169" font-size="13" fill="#1f2937" xml:space="preserve">723 min; 0.1% over 5 min: 8 noise alerts.</text>
@@ -190,4 +190,7 @@
 <text x="999.6" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">model</text>
 <rect x="1085.7" y="1219" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1127.7" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">load test</text>
+<polyline points="1236.5,1230 1272.5,1230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1282.5,1230 1267.8,1236.5 1267.8,1223.5" fill="#646e7d"/>
+<text x="1294.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">next step of the plan</text>
 </svg>

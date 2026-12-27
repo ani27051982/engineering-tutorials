@@ -12,7 +12,7 @@
 <rect x="20" y="530" width="225" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="132.5" y="574" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client GET</text>
 <text x="132.5" y="602" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">/ticket</text>
-<rect x="270" y="150" width="1060" height="650" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<rect x="270" y="150" width="1020" height="650" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="288" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">idserver  (cmd/idserver, server.rs + http.rs)</text>
 <rect x="310" y="330" width="250" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="435" y="380.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">http::Server</text>
@@ -22,32 +22,32 @@
 <text x="715" y="380.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">IdService</text>
 <text x="715" y="408.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">routes, count</text>
 <text x="715" y="435.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">1..1000</text>
-<rect x="880" y="195" width="410" height="95" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1085" y="236.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Snowflake</text>
-<text x="1085" y="263.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">snowflake.rs: time | dc | worker | seq</text>
-<rect x="880" y="313" width="410" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1085" y="354.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">UUID v4</text>
-<text x="1085" y="381.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">uuid.rs: 122 random bits</text>
-<rect x="880" y="431" width="410" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1085" y="472.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">UUID v7</text>
-<text x="1085" y="499.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">uuid.rs: 48-bit ms + random</text>
-<rect x="880" y="549" width="410" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1085" y="590.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ULID (monotonic)</text>
-<text x="1085" y="617.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ulid.rs: 48-bit ms + 80 bits, base32</text>
-<rect x="880" y="667" width="410" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1085" y="708.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SegmentAllocator</text>
-<text x="1085" y="735.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ticket.rs: cached ranges</text>
-<rect x="1400" y="190" width="370" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1585" y="239" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clock</text>
-<text x="1585" y="267" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SystemClock / FakeClock (tests)</text>
-<rect x="1400" y="360" width="370" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1585" y="409" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rng</text>
-<text x="1585" y="437" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SplitMix64 seeded (tests)</text>
-<rect x="1400" y="560" width="370" height="200" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1585" y="627" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ticket servers</text>
-<text x="1585" y="655" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">A: 1, 3, 5, ...  (offset 1)</text>
-<text x="1585" y="682" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">B: 2, 4, 6, ...  (offset 2)</text>
-<text x="1585" y="709" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">increment 2, failover</text>
+<rect x="880" y="195" width="380" height="95" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1070" y="236.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Snowflake</text>
+<text x="1070" y="263.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">snowflake.rs: time | dc | worker | seq</text>
+<rect x="880" y="313" width="380" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1070" y="354.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">UUID v7</text>
+<text x="1070" y="381.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">uuid.rs: 48-bit ms + random</text>
+<rect x="880" y="431" width="380" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1070" y="472.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ULID (monotonic)</text>
+<text x="1070" y="499.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ulid.rs: 48-bit ms + 80 bits, base32</text>
+<rect x="880" y="549" width="380" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1070" y="590.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">UUID v4</text>
+<text x="1070" y="617.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">uuid.rs: 122 random bits</text>
+<rect x="880" y="667" width="380" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1070" y="708.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SegmentAllocator</text>
+<text x="1070" y="735.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ticket.rs: cached ranges</text>
+<rect x="1440" y="188" width="335" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1607.5" y="237" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clock</text>
+<text x="1607.5" y="265" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SystemClock / FakeClock (tests)</text>
+<rect x="1440" y="460" width="335" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1607.5" y="509" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rng</text>
+<text x="1607.5" y="537" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SplitMix64 seeded (tests)</text>
+<rect x="1440" y="615" width="335" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1607.5" y="672" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ticket servers</text>
+<text x="1607.5" y="700" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">A: 1, 3, 5, ...  (offset 1)</text>
+<text x="1607.5" y="727" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">B: 2, 4, 6, ...  (offset 2)</text>
+<text x="1607.5" y="754" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">increment 2, failover</text>
 <polyline points="245,280 285,280 285,400 300,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="310,400 295.4,406.5 295.4,393.5" fill="#646e7d"/>
 <polyline points="245,430 285,430 285,400 300,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -66,14 +66,17 @@
 <polygon points="880,596.5 865.4,603 865.4,590" fill="#646e7d"/>
 <polyline points="820,400 850,400 850,714.5 870,714.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="880,714.5 865.4,721 865.4,708" fill="#646e7d"/>
-<polyline points="1290,242.5 1345,242.5 1345,245 1390,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1400,245 1385.4,251.5 1385.4,238.5" fill="#646e7d"/>
-<polyline points="1290,478.5 1360,478.5 1360,415 1390,415" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1400,415 1385.4,421.5 1385.4,408.5" fill="#646e7d"/>
-<polyline points="1290,714.5 1360,714.5 1360,660 1390,660" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1400,660 1385.4,666.5 1385.4,653.5" fill="#646e7d"/>
-<rect x="1278.4" y="735" width="133.2" height="26" rx="6" fill="#ffffff"/>
-<text x="1345" y="754" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">segment of N</text>
+<polyline points="1260,242.5 1430,242.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1440,242.5 1425.4,249 1425.4,236" fill="#646e7d"/>
+<polyline points="1260,340.5 1390,340.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1260,458.5 1390,458.5 1390,242.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1260,380.5 1340,380.5 1340,520 1430,520" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1440,520 1425.4,526.5 1425.4,513.5" fill="#0d9488"/>
+<polyline points="1260,498.5 1340,498.5" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1260,596.5 1340,596.5 1340,520" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1260,714.5 1430,714.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,714.5 1425.4,721 1425.4,708" fill="#646e7d"/>
+<text x="1365" y="700" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">segment of N</text>
 <text x="310" y="577" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Each instance needs its own (datacenter, worker)</text>
 <text x="310" y="607" font-size="18" fill="#4b5563" xml:space="preserve">pair for Snowflake: 32 x 32 = 1,024 instances.</text>
 <text x="310" y="657" font-size="18" fill="#dc2626" xml:space="preserve">503 + Retry-After when the clock steps back</text>
@@ -81,22 +84,25 @@
 <text x="310" y="737" font-size="18" fill="#4b5563" xml:space="preserve">UUIDs and ULIDs need no coordination at all.</text>
 <rect x="20" y="856" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="886" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="869" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">HTTP layer</text>
-<rect x="309.4" y="869" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="351.4" y="886" font-size="18" fill="#4b5563" xml:space="preserve">Snowflake</text>
-<rect x="473.2" y="869" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="515.2" y="886" font-size="18" fill="#4b5563" xml:space="preserve">random-based IDs</text>
-<rect x="710.1" y="869" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="752.1" y="886" font-size="18" fill="#4b5563" xml:space="preserve">ticket servers</text>
-<rect x="904.1" y="869" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="946.1" y="886" font-size="18" fill="#4b5563" xml:space="preserve">injected</text>
-<rect x="1048" y="869" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1090" y="886" font-size="18" fill="#4b5563" xml:space="preserve">refusal</text>
-<polyline points="1181.3,880 1217.3,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1227.3,880 1212.7,886.5 1212.7,873.5" fill="#646e7d"/>
-<text x="1239.3" y="886" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
-<polyline points="1337.7,880 1373.7,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1383.7,880 1369.1,886.5 1369.1,873.5" fill="#646e7d"/>
-<text x="1395.7" y="886" font-size="18" fill="#4b5563" xml:space="preserve">reads clock / random</text>
+<rect x="140.5" y="869" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="182.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">process</text>
+<rect x="281.6" y="869" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="323.6" y="886" font-size="18" fill="#4b5563" xml:space="preserve">HTTP</text>
+<rect x="399.7" y="869" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="441.7" y="886" font-size="18" fill="#4b5563" xml:space="preserve">Snowflake</text>
+<rect x="563.5" y="869" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="605.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">random-based IDs</text>
+<rect x="800.4" y="869" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="842.4" y="886" font-size="18" fill="#4b5563" xml:space="preserve">tickets</text>
+<rect x="931.7" y="869" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="973.7" y="886" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
+<polyline points="1070,880 1106,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1116,880 1101.4,886.5 1101.4,873.5" fill="#646e7d"/>
+<text x="1128" y="886" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1226.5,880 1262.5,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1272.5,880 1257.9,886.5 1257.9,873.5" fill="#646e7d"/>
+<text x="1284.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">time</text>
+<polyline points="1355.1,880 1391.1,880" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1401.1,880 1386.5,886.5 1386.5,873.5" fill="#0d9488"/>
+<text x="1413.1" y="886" font-size="18" fill="#4b5563" xml:space="preserve">random bits</text>
 </svg>

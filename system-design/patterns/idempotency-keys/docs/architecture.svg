@@ -1,142 +1,167 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1130" viewBox="0 0 1800 1130" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Idempotency keys: one transfer, one key row, four phases">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1240" viewBox="0 0 1800 1240" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Idempotency keys: one transfer, one key row, four phases">
 <title>Idempotency keys: one transfer, one key row, four phases</title>
-<rect x="0" y="0" width="1800" height="1130" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1240" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Idempotency keys: one transfer, one key row, four phases</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/idempotency-keys/ (Python 3.12, standard library). POST /transfers with an Idempotency-Key; the key row lives on the same shard as the account it protects.</text>
-<rect x="30" y="170" width="270" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="165" y="209" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
-<text x="165" y="234" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key: k1</text>
-<text x="165" y="258" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Client-Id: acme</text>
-<text x="165" y="282" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">timeout 800 ms, retry</text>
-<text x="165" y="306" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">with jittered backoff</text>
-<rect x="420" y="170" width="300" height="160" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="570" y="221" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
-<text x="570" y="246" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py: validate,</text>
-<text x="570" y="270" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fingerprint the body,</text>
-<text x="570" y="294" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-ID, JSON logs</text>
-<rect x="790" y="170" width="320" height="160" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="950" y="221" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Slot router</text>
-<text x="950" y="246" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">client id, CRC-32,</text>
-<text x="950" y="270" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">64 slots, slot table,</text>
-<text x="950" y="294" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one shard per client</text>
-<rect x="1180" y="170" width="280" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1320" y="221" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
-<text x="1320" y="246" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replays, conflicts,</text>
-<text x="1320" y="270" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">keys stored, bytes,</text>
-<text x="1320" y="294" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">recovered, fenced</text>
-<rect x="1510" y="170" width="260" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1640" y="221" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Recovery worker</text>
-<text x="1640" y="246" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 1 s: take over</text>
-<text x="1640" y="270" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">keys whose lease</text>
-<text x="1640" y="294" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">expired; purge TTL</text>
-<polyline points="300,230 410,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="420,230 405.4,236.5 405.4,223.5" fill="#646e7d"/>
-<rect x="330.3" y="197" width="59.5" height="26" rx="6" fill="#ffffff"/>
-<text x="360" y="216" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST</text>
-<polyline points="420,290 310,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="300,290 314.6,283.5 314.6,296.5" fill="#646e7d"/>
-<rect x="321.5" y="299" width="77" height="26" rx="6" fill="#ffffff"/>
-<text x="360" y="318" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">answer</text>
-<polyline points="720,250 780,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="790,250 775.4,256.5 775.4,243.5" fill="#646e7d"/>
-<polyline points="570,330 570,370 1320,370 1320,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1320,330 1326.5,344.6 1313.5,344.6" fill="#646e7d"/>
-<rect x="30" y="400" width="1090" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-<text x="48" y="428" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">One shard (one lock, atomic transactions)</text>
-<rect x="60" y="450" width="500" height="190" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="310" y="494" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">keys  (client, key)</text>
-<text x="310" y="518" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fingerprint (SHA-256 of the body)</text>
-<text x="310" y="541" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">status: in_progress, completed, failed</text>
-<text x="310" y="564" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">recovery point, transfer id</text>
-<text x="310" y="587" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">response: status + exact bytes</text>
-<text x="310" y="610" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease token, locked_until, expires_at</text>
-<rect x="600" y="450" width="490" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="845" y="487.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">accounts  (client, account)</text>
-<text x="845" y="511.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">balance in cents, version</text>
-<rect x="600" y="555" width="490" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="845" y="592.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">transfers  (transfer id)</text>
-<text x="845" y="616.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">pending, sent, succeeded, failed</text>
-<polyline points="950,330 950,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="950,400 943.5,385.4 956.5,385.4" fill="#646e7d"/>
-<rect x="878.7" y="352" width="142.5" height="26" rx="6" fill="#ffffff"/>
-<text x="950" y="371" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">route by client</text>
-<text x="60" y="675" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Claim, debit and recovery point commit together, so a crash can only fall between whole commits.</text>
-<text x="60" y="699" font-size="16" fill="#4b5563" xml:space="preserve">Keys, accounts and transfers of a client move together when a shard is added.</text>
-<text x="60" y="755" font-size="16" fill="#4b5563" xml:space="preserve">Other shards: same tables for other clients. A partial index lists the keys still in progress.</text>
-<rect x="1180" y="450" width="590" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1475" y="496" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">External payment rail</text>
-<text x="1475" y="521" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">moves money: cannot be rolled back</text>
-<text x="1475" y="545" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">dedupes by transfer id (the downstream key)</text>
-<text x="1475" y="569" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">may be slow, refuse (503) or decline</text>
-<polyline points="1090,597 1170,597" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1180,597 1165.4,603.5 1165.4,590.5" fill="#646e7d"/>
-<rect x="1111" y="586" width="48.1" height="22" rx="6" fill="#ffffff"/>
-<text x="1135" y="602" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">send</text>
-<polyline points="1640,330 1640,436 580,436 580,470 570,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="560,470 574.6,463.5 574.6,476.5" fill="#646e7d"/>
-<text x="1180" y="418" font-size="15" fill="#d97706" xml:space="preserve">worker resumes at the recovery point</text>
-<rect x="1180" y="620" width="590" height="180" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
-<text x="1198" y="648" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Claim outcomes (one compare-and-set)</text>
-<rect x="1200" y="660" width="258.6" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1329.3" y="680.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">absent: insert in_progress, lease 30 s</text>
-<rect x="1490" y="660" width="201.5" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="1590.8" y="680.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">finished: replay stored bytes</text>
-<rect x="1200" y="704" width="156.6" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1278.3" y="724.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">other fingerprint: 422</text>
-<rect x="1490" y="704" width="221.1" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1600.5" y="724.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">in progress, leased: 409 or wait</text>
-<rect x="1200" y="748" width="253.2" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1326.6" y="768.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">in progress, lease expired: take over</text>
-<rect x="30" y="820" width="1740" height="230" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="48" y="848" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Phases and recovery points (a crash between two leaves the key in progress at the last one)</text>
-<rect x="50" y="870" width="316" height="90" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="208" y="910" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 1: claim</text>
-<text x="208" y="933" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">key row, point started</text>
-<rect x="400" y="870" width="316" height="90" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="558" y="910" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 2: local work</text>
-<text x="558" y="933" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">debit, insert transfer, transfer_created</text>
-<polyline points="366,915 390,915" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="400,915 385.4,921.5 385.4,908.5" fill="#646e7d"/>
-<text x="383" y="978.5" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
-<rect x="750" y="870" width="316" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="908" y="910" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">rail call</text>
-<text x="908" y="933" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">send(transfer id), no tx open</text>
-<polyline points="716,915 740,915" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="750,915 735.4,921.5 735.4,908.5" fill="#646e7d"/>
-<text x="733" y="978.5" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
-<rect x="1100" y="870" width="316" height="90" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1258" y="910" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 3: record</text>
-<text x="1258" y="933" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">rail answer, rail_sent</text>
-<polyline points="1066,915 1090,915" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1100,915 1085.4,921.5 1085.4,908.5" fill="#646e7d"/>
-<text x="1083" y="978.5" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
-<rect x="1450" y="870" width="316" height="90" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1608" y="910" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 4: finish</text>
-<text x="1608" y="933" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">succeeded or refund, store bytes</text>
-<polyline points="1416,915 1440,915" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1450,915 1435.4,921.5 1435.4,908.5" fill="#646e7d"/>
-<text x="1433" y="978.5" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
-<text x="50" y="1026" font-size="15" fill="#4b5563" xml:space="preserve">A transient rail failure releases the lease and answers 503 (not stored); the retry or the worker resumes at transfer_created and the rail's own key makes the second call a no-op.</text>
-<rect x="20" y="1066" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1096" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1079" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">service step</text>
-<rect x="321.6" y="1079" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="363.6" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">stored rows</text>
-<rect x="498.4" y="1079" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="540.4" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">replay</text>
-<rect x="626.6" y="1079" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="668.6" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">in progress, recovery</text>
-<rect x="888.7" y="1079" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="930.7" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">refused</text>
-<rect x="1028.4" y="1079" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1070.4" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">metrics</text>
-<rect x="1167.8" y="1079" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1209.8" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">outside the db</text>
-<polyline points="1370,1090 1406,1090" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1416,1090 1401.3,1096.5 1401.3,1083.5" fill="#646e7d"/>
-<text x="1428" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
-<polyline points="1488.9,1090 1524.9,1090" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1534.9,1090 1520.3,1096.5 1520.3,1083.5" fill="#646e7d"/>
-<text x="1546.9" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">background</text>
+<rect x="30" y="130" width="260" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="169" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="160" y="194" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key: k1</text>
+<text x="160" y="218" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Client-Id: acme</text>
+<text x="160" y="242" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">timeout 800 ms, retry</text>
+<text x="160" y="266" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">with jittered backoff</text>
+<rect x="30" y="372" width="260" height="138" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="160" y="412" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="160" y="437" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py: headers,</text>
+<text x="160" y="461" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-ID, JSON logs,</text>
+<text x="160" y="485" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">port 18106</text>
+<polyline points="110,290 110,362" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="110,372 103.5,357.4 116.5,357.4" fill="#646e7d"/>
+<text x="98" y="336" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">POST</text>
+<polyline points="210,372 210,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="210,290 216.5,304.6 203.5,304.6" fill="#646e7d"/>
+<text x="222" y="336" font-size="17" fill="#4b5563" xml:space="preserve">answer</text>
+<text x="390" y="153" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">A crash between two steps leaves the key in</text>
+<text x="390" y="177" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">progress at its last recovery point.</text>
+<text x="390" y="201" font-size="16" fill="#4b5563" xml:space="preserve">A transient rail failure releases the lease and answers</text>
+<text x="390" y="225" font-size="16" fill="#4b5563" xml:space="preserve">503 (not stored). The retry or the worker resumes at</text>
+<text x="390" y="249" font-size="16" fill="#4b5563" xml:space="preserve">transfer_created, and the rail's own key makes the</text>
+<text x="390" y="273" font-size="16" fill="#4b5563" xml:space="preserve">second call a no-op.</text>
+<rect x="880" y="130" width="360" height="124" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1060" y="163" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">External payment rail</text>
+<text x="1060" y="188" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">moves money: cannot be rolled back</text>
+<text x="1060" y="212" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">dedupes by transfer id (its own key)</text>
+<text x="1060" y="236" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">may be slow, refuse (503) or decline</text>
+<rect x="1280" y="130" width="220" height="124" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1390" y="163" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1390" y="188" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replays, conflicts,</text>
+<text x="1390" y="212" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">keys stored, bytes,</text>
+<text x="1390" y="236" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">recovered, fenced</text>
+<rect x="1540" y="130" width="230" height="124" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1655" y="163" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Recovery worker</text>
+<text x="1655" y="188" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 1 s: take over</text>
+<text x="1655" y="212" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">keys whose lease</text>
+<text x="1655" y="236" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">expired; purge TTL</text>
+<rect x="370" y="336" width="1400" height="200" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="388" y="364" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">TransferService (service.py): four phases, one rail call</text>
+<rect x="390" y="394" width="222" height="94" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="501" y="423.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 1: claim</text>
+<text x="501" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fingerprint the body,</text>
+<text x="501" y="472.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">key row, point started</text>
+<rect x="672" y="394" width="222" height="94" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="783" y="423.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 2: local work</text>
+<text x="783" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">debit, insert transfer,</text>
+<text x="783" y="472.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">point transfer_created</text>
+<polyline points="612,441 662,441" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="672,441 657.4,447.5 657.4,434.5" fill="#646e7d"/>
+<text x="642" y="467.5" font-size="16" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
+<rect x="954" y="394" width="222" height="94" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1065" y="423.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">rail call</text>
+<text x="1065" y="448.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">send(transfer id),</text>
+<text x="1065" y="472.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">no transaction open</text>
+<polyline points="894,441 944,441" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="954,441 939.4,447.5 939.4,434.5" fill="#646e7d"/>
+<text x="924" y="467.5" font-size="16" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
+<rect x="1236" y="394" width="222" height="94" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1347" y="423.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 3: record</text>
+<text x="1347" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rail answer on transfer,</text>
+<text x="1347" y="472.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">point rail_sent</text>
+<polyline points="1176,441 1226,441" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1236,441 1221.4,447.5 1221.4,434.5" fill="#646e7d"/>
+<text x="1206" y="467.5" font-size="16" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
+<rect x="1518" y="394" width="222" height="94" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1629" y="423.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tx 4: finish</text>
+<text x="1629" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">succeeded or refund,</text>
+<text x="1629" y="472.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">store status + bytes</text>
+<polyline points="1458,441 1508,441" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1518,441 1503.4,447.5 1503.4,434.5" fill="#646e7d"/>
+<text x="1488" y="467.5" font-size="16" fill="#dc2626" text-anchor="middle" xml:space="preserve">crash</text>
+<polyline points="290,441 380,441" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="390,441 375.4,447.5 375.4,434.5" fill="#646e7d"/>
+<polyline points="1035,394 1035,264" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1035,254 1041.5,268.6 1028.5,268.6" fill="#646e7d"/>
+<text x="1023" y="306" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">send</text>
+<polyline points="1095,254 1095,384" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1095,394 1088.5,379.4 1101.5,379.4" fill="#646e7d"/>
+<text x="1107" y="306" font-size="17" fill="#4b5563" xml:space="preserve">accepted or declined</text>
+<polyline points="1390,336 1390,264" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1390,254 1396.5,268.6 1383.5,268.6" fill="#646e7d"/>
+<text x="1402" y="306" font-size="17" fill="#4b5563" xml:space="preserve">counts</text>
+<polyline points="1655,254 1655,326" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1655,336 1648.5,321.4 1661.5,321.4" fill="#646e7d"/>
+<text x="1667" y="290" font-size="17" fill="#4b5563" xml:space="preserve">recover():</text>
+<text x="1667" y="314" font-size="17" fill="#4b5563" xml:space="preserve">resume</text>
+<rect x="30" y="620" width="610" height="504" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="648" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Claim outcomes (one compare-and-set)</text>
+<rect x="50" y="666" width="239.1" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="169.6" y="688.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">key absent or past its TTL</text>
+<text x="60" y="721" font-size="16" fill="#4b5563" xml:space="preserve">insert it in_progress, lease 30 s, token 1, then go on to tx 2</text>
+<rect x="50" y="756" width="239.3" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="169.6" y="778.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">finished, same fingerprint</text>
+<text x="60" y="811" font-size="16" fill="#4b5563" xml:space="preserve">replay the stored status and exact bytes, run nothing</text>
+<rect x="50" y="846" width="160.4" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="130.2" y="868.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">other fingerprint</text>
+<text x="60" y="901" font-size="16" fill="#4b5563" xml:space="preserve">422, run nothing</text>
+<rect x="50" y="936" width="180.8" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="140.4" y="958.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">in progress, leased</text>
+<text x="60" y="991" font-size="16" fill="#4b5563" xml:space="preserve">409 with Retry-After: 1, or wait for the first answer</text>
+<rect x="50" y="1026" width="239" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="169.5" y="1048.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">in progress, lease expired</text>
+<text x="60" y="1081" font-size="16" fill="#4b5563" xml:space="preserve">take over: token + 1, resume at its recovery point</text>
+<polyline points="520,620 520,498" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="520,488 526.5,502.6 513.5,502.6" fill="#2563eb"/>
+<rect x="700" y="620" width="1070" height="72" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1235" y="651" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Slot router (cluster.py)</text>
+<text x="1235" y="676" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CRC-32 of the client id, 64 slots, slot table: every row of one client is on one shard</text>
+<polyline points="580,488 580,576 1629,576 1629,488" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="783,488 783,576" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1347,488 1347,576" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1235,576 1235,610" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1235,620 1228.5,605.4 1241.5,605.4" fill="#646e7d"/>
+<text x="1249" y="602" font-size="17" fill="#4b5563" xml:space="preserve">every transaction</text>
+<rect x="700" y="750" width="1070" height="374" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="718" y="778" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">One shard (one lock, atomic transactions)</text>
+<polyline points="1235,692 1235,740" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1235,750 1228.5,735.4 1241.5,735.4" fill="#646e7d"/>
+<text x="1249" y="726" font-size="17" fill="#4b5563" xml:space="preserve">route by client</text>
+<rect x="720" y="796" width="500" height="190" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="970" y="837.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">keys  (client, key)</text>
+<text x="970" y="862.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fingerprint (SHA-256 of the request)</text>
+<text x="970" y="886.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">status: in_progress, completed, failed</text>
+<text x="970" y="910.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">recovery point, transfer id</text>
+<text x="970" y="934.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">response: status + exact bytes</text>
+<text x="970" y="958.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease token, locked_until, expires_at</text>
+<rect x="1250" y="796" width="500" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1500" y="833" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">accounts  (client, account)</text>
+<text x="1500" y="858" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">balance in cents, version</text>
+<rect x="1250" y="901" width="500" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1500" y="938" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">transfers  (transfer id)</text>
+<text x="1500" y="963" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">pending, sent, succeeded, failed</text>
+<text x="720" y="1017" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Debit, transfer row and recovery point commit together, so a crash can only fall between whole commits.</text>
+<text x="720" y="1041" font-size="16" fill="#4b5563" xml:space="preserve">Keys, accounts and transfers of a client move together when a shard is added. Other shards: same tables for other clients. A</text>
+<text x="720" y="1065" font-size="16" fill="#4b5563" xml:space="preserve">partial index lists the keys still in progress.</text>
+<rect x="20" y="1142" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1172" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1155" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">service code</text>
+<rect x="326.1" y="1155" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="368.1" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">stored rows, new key</text>
+<rect x="588.8" y="1155" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="630.8" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">replay</text>
+<rect x="717" y="1155" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="759" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">in progress, recovery</text>
+<rect x="979" y="1155" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1021" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">refused</text>
+<rect x="1118.8" y="1155" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1160.8" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">metrics</text>
+<rect x="1258.1" y="1155" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1300.1" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">outside the db</text>
+<polyline points="1460.3,1166 1496.3,1166" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1506.3,1166 1491.7,1172.5 1491.7,1159.5" fill="#646e7d"/>
+<text x="1518.3" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1579.2,1166 1615.2,1166" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1625.2,1166 1610.6,1172.5 1610.6,1159.5" fill="#646e7d"/>
+<text x="1637.2" y="1172" font-size="18" fill="#4b5563" xml:space="preserve">background</text>
+<polyline points="140.5,1200 176.5,1200" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="186.5,1200 171.9,1206.5 171.9,1193.5" fill="#2563eb"/>
+<text x="198.5" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">detail of tx 1</text>
 </svg>

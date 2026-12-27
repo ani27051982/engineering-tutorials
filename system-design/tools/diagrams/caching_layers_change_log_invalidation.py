@@ -56,65 +56,81 @@ def _count(n):
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
     setup = golden(PATTERN, "load_test.json")["setup"]
-    c = Canvas(1240, "Change-log invalidation: the commit log deletes the cache keys",
+    c = Canvas(1140, "Change-log invalidation: the commit log deletes the cache keys",
                "caching-layers/change-log-invalidation/ (Java 21). A write is finished when it is in the database; "
                "the cache follows from the log.")
-    client = box(c, 30, 170, 240, 300, "Client", ["GET /items/{id}", "PUT /items/{id}"], "gray", title_size=20,
+    blue, green, amber = PAL["blue"][0], PAL["green"][0], PAL["amber"][0]
+    client = box(c, 30, 200, 240, 340, "Client", ["GET /items/{id}", "PUT /items/{id}"], "gray", title_size=20,
                  line_size=16)
-    app = box(c, 380, 150, 720, 320, "App server", ["read: cache first,", "then database and fill",
+    _lines(c, 30, 358, [
+        ("Load test", INK, True), f"{setup['requestsPerSecond']:,} requests/s,",
+        f"{setup['cacheNodes']} cache nodes,", f"{setup['items']:,} items,", f"log lag {setup['logLagMs']} ms",
+    ], size=16, step=24, width=300)
+    app = box(c, 370, 170, 710, 370, "App server", ["read: cache first,", "then database and fill",
                                                     "write: commit, then", "delete keys (optional)"], "blue",
               title_size=20, line_size=16)
 
-    zone(c, 1040, 130, 1770, 420, "Cache nodes on a hash ring", "blue")
+    # Each rule is written inside the layer that keeps it.
+    zone(c, 1010, 130, 1770, 530, "Cache nodes on a hash ring", "blue")
     for i in range(3):
-        box(c, 1070 + i * 230, 180, 1280 + i * 230, 390, f"cache-{i + 1}",
+        x = 1030 + i * 250
+        box(c, x, 180, x + 220, 370, f"cache-{i + 1}",
             ["entries, each with", "the version it", "was read at", "tombstones", "floor"], "blue",
-            title_size=19, line_size=15)
+            title_size=19, line_size=16)
+    y = _lines(c, 1030, 386, [
+        ("Rule: refuse a fill that was read before the newest delete of its key.", blue, True),
+        "Order and repeats do not matter.",
+    ], size=16, step=24, width=720)
+    _lines(c, 1030, y + 10, [
+        ("Node that was cut off: serve nothing until hints or a flush are done", blue, True),
+        "and the log is settled up to its return.",
+    ], size=16, step=24, width=720)
 
-    zone(c, 350, 480, 750, 900, "Database", "green")
-    table = box(c, 380, 530, 720, 650, "items table", ["rows by id and category"], "green", title_size=19,
+    zone(c, 30, 520, 740, 1040, "Database", "green")
+    _lines(c, 50, 712, [
+        ("Rule: the row and its log record are one commit,", green, True),
+        "so there is no change without a record.",
+    ], size=16, step=24, width=280)
+    table = box(c, 370, 570, 710, 690, "items table", ["rows by id and category"], "green", title_size=19,
                 line_size=16)
-    log = box(c, 380, 730, 720, 870, "commit log", ["partitions, read by position", "row before, row after,",
+    log = box(c, 370, 850, 710, 990, "commit log", ["partitions, read by position", "row before, row after,",
                                                     "commit version"], "green", title_size=19, line_size=16)
 
-    zone(c, 1040, 480, 1770, 900, "Invalidator", "amber")
-    reader = box(c, 1070, 730, 1280, 870, "Reader", ["next records;", "change to keys:", "item, categories"],
-                 "amber", title_size=19, line_size=15)
-    queues = box(c, 1310, 730, 1510, 870, "Queues", ["one per cache node;", "one delete per key,",
-                                                          "highest version"], "amber", title_size=19, line_size=15)
-    packets = box(c, 1310, 530, 1510, 660, "Packets", ["50 deletes or 5 ms,", "whichever is first"], "amber",
-                  title_size=19, line_size=15)
-    store = box(c, 1540, 730, 1750, 870, "Checkpoint", ["position, hints for", "dead nodes, flushes;", "one write"],
-                "purple", title_size=19, line_size=15)
-    ack = box(c, 1540, 530, 1750, 660, "Settled?", ["position moves past", "acknowledged", "deletes only"], "purple",
-              title_size=19, line_size=15)
+    zone(c, 1010, 620, 1770, 1040, "Invalidator", "amber")
+    _lines(c, 1030, 664, [
+        ("Rule: save a position only when everything before it is acknowledged, or saved as a hint.", amber, True),
+        "A crash repeats deletes and loses none.",
+    ], size=16, step=23, width=236)
+    reader = box(c, 1030, 850, 1225, 990, "Reader", ["next records;", "change to keys:", "item, categories"],
+                 "amber", title_size=19, line_size=16)
+    queues = box(c, 1292, 850, 1488, 990, "Queues", ["one per cache node;", "one delete per key,",
+                                                     "highest version"], "amber", title_size=19, line_size=16)
+    packets = box(c, 1292, 670, 1488, 790, "Packets", ["50 deletes or 5 ms,", "whichever is first"], "amber",
+                  title_size=19, line_size=16)
+    ack = box(c, 1555, 670, 1750, 790, "Settled?", ["position moves past", "acknowledged", "deletes only"], "amber",
+              title_size=19, line_size=16)
+    store = box(c, 1555, 850, 1750, 990, "Checkpoint", ["position, hints for", "dead nodes, flushes;", "one write"],
+                "purple", title_size=19, line_size=16)
 
-    c.arrow([(client.x1, 235), (app.x0, 235)])
-    c.arrow([(app.x1, 200), (1040, 200)], "get, fill with version", at=(880, 200), label_size=16)
-    c.arrow([(app.x1, 280), (1040, 280)], "delete key (fast path)", at=(880, 280), dash=True, label_size=16)
-    c.arrow([(app.cx, app.y1), (app.cx, table.y0)], "read, commit", at=(app.cx, 400), label_size=16)
-    c.arrow([(table.cx, table.y1), (log.cx, log.y0)], "same commit", at=(table.cx, 690), label_size=16)
-    c.arrow([(log.x1, 800), (reader.x0, 800)], "tail from the position", at=(895, 800), label_size=16)
-    c.arrow([(reader.x1, 800), (queues.x0, 800)])
+    c.arrow([(client.x1, client.cy), (app.x0, client.cy)])
+    c.arrow([(app.x1, 220), (1010, 220)], "get, fill with version", at=(852, 220), label_size=17)
+    c.arrow([(app.x1, 320), (1010, 320)], "delete key (fast path)", at=(852, 320), dash=True, label_size=17)
+    c.arrow([(app.cx, app.y1), (app.cx, table.y0)], "read, commit", at=(app.cx, 446), label_size=17)
+    c.arrow([(table.cx, table.y1), (log.cx, log.y0)], "same commit", at=(table.cx, 765), label_size=17)
+    c.arrow([(log.x1, 920), (reader.x0, 920)], "tail from the position", at=(875, 920), label_size=17)
+    c.arrow([(reader.x1, 920), (queues.x0, 920)])
+    c.text_c((reader.x1 + queues.x0) / 2, 900, "keys", 16, color=QUIET)
     c.arrow([(queues.cx, queues.y0), (packets.cx, packets.y1)])
-    c.arrow([(packets.cx, packets.y0), (packets.cx, 420)], "deletes", at=(packets.cx, 455), label_size=16)
-    c.arrow([(packets.x1, 595), (ack.x0, 595)], dash=True)
+    c.arrow([(packets.cx, packets.y0), (packets.cx, 530)], "deletes", at=(packets.cx, 582), label_size=17)
+    c.arrow([(packets.x1, 730), (ack.x0, 730)])
+    c.text_c((packets.x1 + ack.x0) / 2, 710, "acks", 16, color=QUIET)
     c.arrow([(ack.cx, ack.y1), (store.cx, store.y0)])
-    c.arrow([(store.cx, store.y1), (store.cx, 930), (reader.cx, 930), (reader.cx, reader.y1)],
-            "after a crash: start from here", at=(1410, 930), dash=True, label_size=16)
-
-    zone(c, 30, 960, 1770, 1150, "The rules", "gray")
-    _lines(c, 50, 1000, [
-        "Database: the row and its log record are one commit, so there is no change without a record.",
-        "Cache node: refuse a fill that was read before the newest delete of its key. Order and repeats do not matter.",
-        "Invalidator: save a position only when everything before it is acknowledged, or saved as a hint. A crash "
-        "repeats deletes and loses none.",
-        "Node that was cut off: serve nothing until hints or a flush are done and the log is settled up to its return.",
-    ], size=16, step=26, width=1700)
-    c.text(50, 1114, f"Load test: {setup['requestsPerSecond']:,} requests/s, {setup['cacheNodes']} cache nodes, "
-                     f"{setup['items']:,} items, log lag {setup['logLagMs']} ms.", 15, color=QUIET)
-    legend(c, [("blue", "request path, cache"), ("green", "database"), ("amber", "invalidator"),
-               ("purple", "durable state"), ("arrow", "main path"), ("dash", "optional, answers, restart")])
+    c.text(ack.cx + 12, 807, "save", 16, color=QUIET)
+    c.arrow([(store.cx, store.y1), (store.cx, 1016), (reader.cx, 1016), (reader.cx, reader.y1)],
+            "after a crash: start from here", at=(1390, 1016), color=PAL["purple"][0], dash=True, label_size=17)
+    legend(c, [("gray", "client"), ("blue", "request path, cache"), ("green", "database"), ("amber", "invalidator"),
+               ("purple", "durable state"), ("arrow", "main path"), ("dash", "optional"),
+               ("dash-purple", "restart")])
     return c
 
 

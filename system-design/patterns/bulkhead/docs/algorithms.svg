@@ -287,5 +287,7 @@
 <rect x="1041.4" y="1349" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1083.4" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">AIMD on latency</text>
 <rect x="1260.4" y="1349" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1302.4" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">fixed 100</text>
+<text x="1302.4" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">fixed 100 / dropped</text>
+<rect x="1508.8" y="1349" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1550.8" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">fixed 12</text>
 </svg>

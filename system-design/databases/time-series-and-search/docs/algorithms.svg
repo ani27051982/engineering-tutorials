@@ -38,7 +38,7 @@
 <text x="40" y="583" font-size="14" fill="#4b5563" xml:space="preserve">1 bit.</text>
 <rect x="40" y="600" width="383.9" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="232" y="618.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">dod: 0 | 10+14b | 110+17b | 1110+20b | 1111+64b</text>
-<rect x="470" y="600" width="227.4" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="470" y="600" width="227.4" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="583.7" y="618.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">xor: 0 | 10 window | 11 new</text>
 <rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Cardinality: 10 scrapes at 10 s; head memory</text>

@@ -97,8 +97,8 @@ def architecture() -> Canvas:
     c.text_c(1225, 785, "every 5 s, changed or not", 15, color=QUIET, bg=WHITE)
     c.arrow([(sl.cx, sl.y1), (sl.cx, 785), (1425, 785), (1425, 975), (a.x1, 975)], dash=True)
     c.text_c(1540, 785, "every second", 15, color=QUIET, bg=WHITE)
-    c.arrow([(940, a.y0), (940, 785), (820, 785), (820, rp.y1)])
-    c.text_c(880, 785, "its own report", 15, color=QUIET, bg=WHITE)
+    c.arrow([(920, a.y0), (920, rp.y1)])
+    c.text_c(920, 785, "its own report", 15, color=QUIET, bg=WHITE)
     c.arrow([(1135, a.y1), (1135, dk.y0)], both=True)
     c.text_c(1135, 1055, "1. save", 15, color=QUIET, bg=WHITE)
     c.arrow([(970, a.y1), (970, mem.y0)])
@@ -113,7 +113,7 @@ def architecture() -> Canvas:
     for b in backs:
         c.arrow([(650, gw.y1), (650, 1220), (1448, 1220), (1448, b.cy), (b.x0, b.cy)])
     c.text_c(1240, 1220, "signed call", 15, color=QUIET, bg=WHITE)
-    legend(c, [("blue", "doors"), ("purple", "settings"), ("green", "publish"), ("red", "emergency"), ("amber", "shared"),
+    legend(c, [("gray", "people"), ("blue", "doors"), ("purple", "settings"), ("green", "publish"), ("red", "emergency"), ("amber", "shared"),
                ("teal", "serves requests"), ("arrow", "call or write"), ("dash", "polled")])
     return c
 
@@ -216,8 +216,8 @@ def algorithms() -> Canvas:
     _cold_panel(c)
     _bad_panel(c)
     _down_panel(c)
-    legend(c, [("green", "good, newest"), ("blue", "own disk / header"), ("amber", "release image"), ("red", "fails / not ready"),
-               ("purple", "customers")])
+    legend(c, [("green", "good, newest, checks"), ("blue", "own disk / header"), ("amber", "release image"), ("red", "fails / not ready"),
+               ("purple", "customers"), ("teal", "backends, routes, switches")])
     return c
 
 

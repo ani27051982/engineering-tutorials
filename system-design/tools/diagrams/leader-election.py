@@ -25,65 +25,115 @@ def paragraph(c: Canvas, x, y, s, width, size=17, color=QUIET, step=24):
 
 
 def architecture() -> Canvas:
-    c = Canvas(980, "Leader election: Raft terms, leases with fencing tokens, and bully",
-               "leader-election/ (Go). A simulated network (network.go) carries Raft messages; every node "
-               "serves its own view at GET /status (status.go).")
-    zone(c, 20, 150, 1000, 860, "Raft cluster  (raft.go)  on a simulated network  (network.go)", "blue")
+    c = Canvas(1300, "Leader election: Raft terms, leases with fencing tokens, and bully",
+               "leader-election/ (Go). Three ways to pick one leader. Every Raft node and lease node serves its own "
+               "view at GET /status (status.go).")
+    green, red, purple = PAL["green"][0], PAL["red"][0], PAL["purple"][0]
     split = golden(PATTERN, "raft_partition.json")["with_check_quorum"]
     maj, mino = split["majority"], split["minority"]
-    pos = {maj[0]: (60, 230), maj[1]: (380, 230), maj[2]: (700, 230), mino[0]: (200, 600), mino[1]: (560, 600)}
     status = {s["id"]: s for s in split["statuses_during_split"]}
     old = split["old_leader"]
     info = {i: f"{s['role']}, term {s['term']}" for i, s in status.items()}
     info[old] = f"ex-leader: {info[old]}"
     kinds = {i: "green" if s["role"] == "leader" else ("amber" if i == old else "blue") for i, s in status.items()}
-    nb = {}
-    for i, (x, y) in pos.items():
-        nb[i] = box(c, x, y, x + 270, y + 110, f"Node {i}", [info[i]], kinds[i], title_size=21, line_size=17)
-        chip(c, x + 70, y + 122, "GET /status", "gray", 16, h=30, mono=True)
+
+    # Status endpoint -----------------------------------------------------------
+    ops = box(c, 20, 136, 250, 236, "Operator", ["curl, load balancer"], "gray", title_size=21, line_size=17)
+    api = box(c, 420, 136, 900, 236, "StatusHandler (status.go)", ["one per node, answers with that node's own view",
+                                                                 "Raft nodes also serve GET /metrics"],
+              "purple", title_size=21, line_size=17)
+    c.arrow([(ops.x1, ops.cy), (api.x0, ops.cy)], "GET /status", label_size=17)
+
+    # Raft --------------------------------------------------------------------
+    zone(c, 20, 276, 920, 1000, "Raft cluster  (raft.go)", "blue")
+    pos = {maj[0]: (70, 364), maj[1]: (360, 364), maj[2]: (650, 364), mino[0]: (160, 794), mino[1]: (540, 794)}
+    nb = {i: box(c, x, y, x + (260 if i in mino else 240), y + 100, f"Node {i}", [info[i]], kinds[i], title_size=21, line_size=17)
+          for i, (x, y) in pos.items()}
+    stroke, fill = PAL["gray"]
+    c.rect(70, 546, 890, 712, 14, fill, stroke, 2.5)
+    c.text_c(480, 568, "Network  (network.go)", 21, bold=True)
+    c.text_c(480, 598, f"delay 1-3 ticks, random drops; still delivers among {{{', '.join(map(str, maj))}}}", 17,
+             color=QUIET)
+    c.line([(84, 624), (876, 624)], red, 3, dash=True)
+    c.text_c(480, 648, f"partition: {{{', '.join(map(str, mino))}}} cannot reach {{{', '.join(map(str, maj))}}}", 18,
+             color=red)
+    c.text_c(480, 682, f"still delivers between {mino[0]} and {mino[1]}; messages across the split are blocked", 17,
+             color=QUIET)
+
     lead = next(i for i in maj if status[i]["role"] == "leader")
-    for f in maj:
-        if f == lead:
-            continue
-        left = nb[f].cx < nb[lead].cx
-        c.arrow([(nb[lead].x0 if left else nb[lead].x1, 285), (nb[f].x1 if left else nb[f].x0, 285)],
-                "AppendEntries", at=((nb[lead].cx + nb[f].cx) / 2, 262), label_size=15)
-    c.line([(40, 470), (980, 470)], PAL["red"][0], 3, dash=True)
-    c.text(50, 478, f"partition: {{{', '.join(map(str, mino))}}} cannot reach {{{', '.join(map(str, maj))}}}", 17,
-           color=PAL["red"][0])
     cand = next((i for i in mino if status[i]["role"] == "candidate"), mino[1])
     other = mino[0] if cand == mino[1] else mino[1]
-    c.arrow([(nb[cand].x0, 650), (nb[other].x1, 650)], f"RequestVote (term {status[cand]['term']})",
-            at=((nb[cand].x0 + nb[other].x1) / 2, 625), label_size=15, dash=True)
+    c.arrow([(nb[lead].cx, 464), (nb[lead].cx, 546)])
+    c.text(nb[lead].cx + 14, 494, "AppendEntries", 17, color=QUIET)
+    for f in maj:
+        if f != lead:
+            c.arrow([(nb[f].cx, 546), (nb[f].cx, 464)])
+            c.text(nb[f].cx + 14, 494, "delivered", 17, color=QUIET)
+    c.arrow([(nb[cand].cx, 794), (nb[cand].cx, 712)])
+    c.text(nb[cand].cx + 14, 742, f"RequestVote (term {status[cand]['term']})", 17, color=QUIET)
+    c.arrow([(nb[other].cx, 712), (nb[other].cx, 794)])
+    c.text(nb[other].cx + 14, 742, "delivered", 17, color=QUIET)
+
+    c.line([(660, api.y1), (660, 334), (44, 334), (44, 916), (nb[mino[1]].cx, 916)], purple)
+    c.line([(660, 334), (nb[maj[2]].cx, 334)], purple)
+    for i in maj:
+        c.arrow([(nb[i].cx, 334), (nb[i].cx, 364)], color=purple)
+    for i in mino:
+        c.arrow([(nb[i].cx, 916), (nb[i].cx, 894)], color=purple)
+    c.text(674, 246, "Status(id)", 17, color=purple)
     leader = next(i for i, s in status.items() if s["role"] == "leader")
-    paragraph(c, 40, 790, f"The majority side elected node {leader} in term {status[leader]['term']}. With "
+    paragraph(c, 60, 930, f"The majority side elected node {leader} in term {status[leader]['term']}. With "
               f"CheckQuorum the old leader {old} stepped down; the minority keeps timing out and raising its "
-              "term, but can never collect 3 votes.", 940)
+              "term, but can never collect 3 votes.", 840)
 
-    zone(c, 1030, 150, 1780, 620, "Leases + fencing  (lease.go)", "purple")
-    a = box(c, 1060, 200, 1280, 300, "LeaseNode A", ["paused (GC), token 1"], "amber", title_size=20, line_size=16)
-    b = box(c, 1060, 360, 1280, 460, "LeaseNode B", ["holds lease, token 2"], "green", title_size=20, line_size=16)
-    ls = box(c, 1360, 200, 1750, 330, "LockService", ["Acquire / Renew / Release", "TTL 10 s, token += 1 per",
-                                                     "change of holder"], "purple", line_size=16)
-    fs = box(c, 1360, 400, 1750, 580, "FencedStorage", ["remembers highest token", "token 2 write: accepted",
+    # Leases ------------------------------------------------------------------
+    zone(c, 1070, 276, 1780, 800, "Leases + fencing  (lease.go)", "teal")
+    a = box(c, 1095, 364, 1305, 454, "LeaseNode A", ["paused (GC), token 1"], "amber", title_size=20, line_size=16)
+    b = box(c, 1545, 364, 1755, 454, "LeaseNode B", ["holds lease, token 2"], "green", title_size=20, line_size=16)
+    ls = box(c, 1280, 506, 1570, 622, "LockService", ["Acquire / Renew / Release", "TTL 10 s, token += 1 per",
+                                                     "change of holder"], "teal", title_size=20, line_size=16)
+    fs = box(c, 1280, 650, 1570, 786, "FencedStorage", ["remembers highest token", "token 2 write: accepted",
                                                        "token 1 write: rejected", "(UnfencedStorage accepts both)"],
-             "teal", line_size=16)
-    c.arrow([(a.x1, 230), (ls.x0, 230)], "renew fails", at=(1320, 214), label_size=15, dash=True)
-    c.arrow([(b.x1, 380), (1320, 380), (1320, 300), (ls.x0, 300)], "renew", at=(1320, 340), label_size=15)
-    c.arrow([(b.x1, 440), (fs.x0, 440)], "write, token 2", at=(1320, 470), label_size=15,
-            color=PAL["green"][0], label_color=PAL["green"][0])
-    c.arrow([(a.cx, a.y1), (a.cx, 330), (1040, 330), (1040, 560), (fs.x0, 560)], "late write, token 1",
-            at=(1200, 560), label_size=15, color=PAL["red"][0], label_color=PAL["red"][0])
+             "teal", title_size=20, line_size=16)
+    c.line([(api.x1, api.cy), (1425, api.cy), (1425, 334)], purple)
+    c.arrow([(1425, 334), (a.cx, 334), (a.cx, a.y0)], color=purple)
+    c.arrow([(1425, 334), (b.cx, 334), (b.cx, b.y0)], color=purple)
+    c.text(1066, 158, "Status() of A and of B", 17, color=purple)
+    c.arrow([(1235, a.y1), (1235, 564), (ls.x0, 564)], color=red, dash=True)
+    c.text(1246, 472, "renew fails", 17, color=red)
+    c.arrow([(1615, b.y1), (1615, 564), (ls.x1, 564)])
+    c.text(1602, 472, "renew", 17, color=QUIET, anchor="r")
+    c.arrow([(1115, a.y1), (1115, 718), (fs.x0, 718)], color=red)
+    c.text(1128, 662, "late write,", 17, color=red)
+    c.text(1128, 686, "token 1", 17, color=red)
+    c.arrow([(1735, b.y1), (1735, 718), (fs.x1, 718)], color=green)
+    c.text(1722, 662, "write,", 17, color=green, anchor="r")
+    c.text(1722, 686, "token 2", 17, color=green, anchor="r")
 
-    zone(c, 1030, 640, 1780, 860, "Bully  (bully.go)", "gray")
-    paragraph(c, 1050, 680, "ELECTION to every higher ID; no ANSWER before the timeout means 'I win'; then "
-              "COORDINATOR to all. The highest live ID leads.", 700, color=INK)
+    # Bully -------------------------------------------------------------------
+    zone(c, 1070, 832, 1780, 1000, "Bully  (bully.go)", "gray")
+    paragraph(c, 1090, 870, "ELECTION to every higher ID; no ANSWER before the timeout means 'I win'; then "
+              "COORDINATOR to all. The highest live ID leads.", 670, color=INK)
     two = golden(PATTERN, "bully.json")["leaders_during_split"]
-    paragraph(c, 1050, 760, f"No terms: during a partition each side elects its own leader ({two[0]} and "
-              f"{two[1]}).", 700,
-              color=PAL["red"][0])
-    legend(c, [("green", "current leader / lease holder"), ("amber", "stale leader"), ("blue", "follower"),
-               ("purple", "lock service"), ("teal", "storage"), ("arrow", "message"), ("dash", "fails / blocked")])
+    paragraph(c, 1090, 938, f"No terms: during a partition each side elects its own leader ({two[0]} and "
+              f"{two[1]}).", 680, color=red)
+
+    # What the three share ----------------------------------------------------
+    ex = box(c, 340, 1060, 1500, 1144, "Experiments (internal/scenarios)",
+             ["run all three designs with fixed seeds and a fake clock; cmd/golden saves the results that this picture shows"],
+             "gray", title_size=21, line_size=17)
+    c.arrow([(480, ex.y0), (480, 1000)], dash=True)
+    c.text(494, 1018, "RaftPartition()", 17, color=QUIET)
+    c.arrow([(1425, ex.y0), (1425, 1000)], dash=True)
+    c.text(1439, 1018, "Bully()", 17, color=QUIET)
+    c.arrow([(995, ex.y0), (995, 760), (1070, 760)], dash=True)
+    c.text_c(995, 736, "LeaseFencing()", 17, color=QUIET)
+    legend(c, [("green", "current leader / lease holder"), ("amber", "stale leader"),
+               ("blue", "Raft cluster, follower, candidate"), ("teal", "leases: lock service, storage"),
+               ("purple", "status endpoint"), ("gray", "operator, network, bully, experiments"),
+               ("arrow", "message"), ("arrow-purple", "reads status"), ("arrow-green", "accepted write"),
+               ("arrow-red", "rejected write"), ("dash-red", "failed renewal, partition"),
+               ("dash", "experiment runs it")])
     return c
 
 

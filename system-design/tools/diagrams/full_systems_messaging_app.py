@@ -337,7 +337,8 @@ def algorithms() -> Canvas:
     _delivery_panel(c, 20, 575, 895, 940)
     _gateway_panel(c, 905, 575, 1780, 940)
     legend(c, [("green", "safe or chosen"), ("red", "leaks or costly"), ("amber", "arrival or gateway"),
-               ("blue", "delivery state"), ("gray", "start")])
+               ("blue", "delivery state"), ("gray", "start"), ("purple", "encryption"),
+               ("arrow", "next receipt")])
     return c
 
 
@@ -490,6 +491,16 @@ def _growth_panel(c, x0, y0, x1, y1):
     ], size=15, step=22, color=INK, width=x1 - x0 - 720)
 
 
+def _key(c: Canvas, items):
+    """The legend, with a plain end on its dashed lines: here a dash marks a value or a moment, it is no arrow."""
+    n = len(c.ops)
+    legend(c, items)
+    heads = [op for op in c.ops[n:] if op[0] == "poly"]
+    for op, kind in zip(heads, [k for k, _ in items if k.startswith(("arrow", "dash"))]):
+        if kind.startswith("dash"):
+            c.ops.remove(op)
+
+
 def scaling() -> Canvas:
     c = Canvas(1400, "Messenger at scale: New Year's Eve, a gateway crash, capacity and growth",
                "Simulated with a virtual clock (deterministic, machine-independent); the capacity numbers are "
@@ -498,8 +509,8 @@ def scaling() -> Canvas:
     _timeline_panel(c, 20, 455, 895, 1015)
     _capacity_panel(c, 905, 455, 1780, 1015)
     _growth_panel(c, 20, 1030, 1780, 1310)
-    legend(c, [("green", "chosen design"), ("red", "slow, costly or crashed"), ("amber", "simulation"),
-               ("blue", "plan"), ("purple", "growth")])
+    _key(c, [("green", "chosen design"), ("red", "slow, costly or crashed"), ("amber", "simulation"),
+             ("blue", "plan"), ("purple", "growth"), ("dash-gray", "no crash"), ("dash-red", "the crash")])
     return c
 
 

@@ -213,7 +213,7 @@ def _timeline(c, db):
         "No per-call timeouts: reviews arrive at 123 ms, but the page waits for the hung call",
         "until the deadline. A page that queued 150 ms still answers in the 45 ms left.",
     ], size=15, step=21, width=830)
-    c.text(40, 640, "rows inside a block: catalogue, price, inventory, reviews, recommendations, personalisation,"
+    c.text(40, 627, "rows inside a block: catalogue, price, inventory, reviews, recommendations, personalisation,"
                     " ads, shipping", 13, color=QUIET)
 
 
@@ -313,6 +313,16 @@ def _expensive(c, ef):
     ], size=15, step=21, width=820)
 
 
+def _key(c: Canvas, items):
+    """The legend, with a plain end on its dashed lines: here a dash marks a value or a moment, it is no arrow."""
+    n = len(c.ops)
+    legend(c, items)
+    heads = [op for op in c.ops[n:] if op[0] == "poly"]
+    for op, kind in zip(heads, [k for k, _ in items if k.startswith(("arrow", "dash"))]):
+        if kind.startswith("dash"):
+            c.ops.remove(op)
+
+
 def algorithms() -> Canvas:
     c = Canvas(1270, "How it degrades: deadlines, fallbacks, brownout levels and a bad fallback",
                "Numbers from the worked examples in scalability/graceful-degradation/tests/regression/golden/ "
@@ -321,9 +331,9 @@ def algorithms() -> Canvas:
     _matrix(c, golden(PATTERN, "fallback_matrix.json"))
     _levels(c, golden(PATTERN, "brownout_hysteresis.json"))
     _expensive(c, golden(PATTERN, "expensive_fallback.json"))
-    legend(c, [("green", "live, served, level 0"), ("amber", "stale, approximate, level 1"),
-               ("teal", "static default"), ("red", "timeout, failed, level 2"), ("purple", "level 3"),
-               ("gray", "hidden, skipped")])
+    _key(c, [("green", "live, served, level 0"), ("amber", "stale, approximate, level 1"),
+             ("teal", "static default"), ("red", "timeout, failed, level 2"), ("purple", "level 3"),
+             ("gray", "hidden, skipped"), ("dash-red", "deadline")])
     return c
 
 
@@ -331,7 +341,7 @@ def algorithms() -> Canvas:
 # scaling
 # ---------------------------------------------------------------------------
 def _load_table(c, load):
-    zone(c, 20, 140, 1780, 470, "1. Chaos load test on a virtual clock (load_test.json)", "blue")
+    zone(c, 20, 140, 1780, 482, "1. Chaos load test on a virtual clock (load_test.json)", "blue")
     c.text(40, 180, "eu 400, us 600, ap 200 page views/s for 60 s, us doubles 30 to 45 s; faults: eu "
                     "recommendations hang, reviews +120 ms, us price 40% errors,", 15, color=QUIET)
     c.text(40, 202, "ap shard 2 slow, eu cart down. 20,000 SKUs, Zipf 1.0. Same seed, same numbers on every "
@@ -365,11 +375,11 @@ def _load_table(c, load):
 
 
 def _per_second(c, load):
-    zone(c, 20, 490, 900, 860, "2. The full design, second by second", "green")
+    zone(c, 20, 502, 900, 882, "2. The full design, second by second", "green")
     tl = load["fullDesignTimeline"]
     x0 = 120
     w = 12
-    y = 540
+    y = 552
     for reg in ("eu", "us", "ap"):
         t = tl[reg]
         c.text(40, y + 14, reg, 16, bold=True, color=INK)
@@ -394,9 +404,9 @@ def _per_second(c, load):
 
 
 def _partitioning(c, part):
-    zone(c, 920, 490, 1780, 860, "3. Degrade a shard or a region, not the world (partitioning.json)", "teal")
+    zone(c, 920, 502, 1780, 882, "3. Degrade a shard or a region, not the world (partitioning.json)", "teal")
     bs = part["breakerScope"]["results"]
-    y = 530
+    y = 542
     c.text(940, y, "ap shard 2 slow for 15 s: breaker key", 15, bold=True, color=INK)
     c.text(1300, y, "opens", 15, bold=True, color=INK)
     c.text(1380, y, "calls to shard 2", 15, bold=True, color=INK)
@@ -443,8 +453,8 @@ def _partitioning(c, part):
 
 
 def _consistency(c, con):
-    zone(c, 20, 880, 1780, 1190, "4. Consistency: what a stale page may promise (consistency.json)", "red")
-    y = 920
+    zone(c, 20, 902, 1780, 1212, "4. Consistency: what a stale page may promise (consistency.json)", "red")
+    y = 942
     c.text(40, y, "Stale price shown, price changed underneath", 15, bold=True, color=INK)
     y += 28
     for row in con["stalePriceAtCheckout"]:
@@ -462,7 +472,7 @@ def _consistency(c, con):
         "the cache time on every fallback kept a 25-minute-old price on sale.",
     ], size=14, step=20, width=800)
     x = 900
-    y = 920
+    y = 942
     c.text(x, y, "Oversell risk: one SKU, 40 units, sold out in about 40 s", 15, bold=True, color=INK)
     y += 28
     cols = [("refresh", x), ("threshold", x + 90), ("\"in stock\" while sold out", x + 200),
@@ -482,7 +492,7 @@ def _consistency(c, con):
 
 
 def scaling() -> Canvas:
-    c = Canvas(1270, "Graceful degradation at scale: chaos, partitions and consistency",
+    c = Canvas(1292, "Graceful degradation at scale: chaos, partitions and consistency",
                "Numbers from the deterministic simulation in scalability/graceful-degradation/tests/regression/"
                "golden/ (make golden).")
     load = golden(PATTERN, "load_test.json")

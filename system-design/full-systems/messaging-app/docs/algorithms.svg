@@ -164,4 +164,9 @@
 <text x="824.2" y="986" font-size="18" fill="#4b5563" xml:space="preserve">delivery state</text>
 <rect x="977.8" y="969" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="1019.8" y="986" font-size="18" fill="#4b5563" xml:space="preserve">start</text>
+<rect x="1091.7" y="969" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1133.7" y="986" font-size="18" fill="#4b5563" xml:space="preserve">encryption</text>
+<polyline points="1260.1,980 1296.1,980" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1306.1,980 1291.5,986.5 1291.5,973.5" fill="#646e7d"/>
+<text x="1318.1" y="986" font-size="18" fill="#4b5563" xml:space="preserve">next receipt</text>
 </svg>

@@ -199,4 +199,6 @@
 <text x="859" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">tracing</text>
 <rect x="952.3" y="1229" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="994.3" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">checker</text>
+<rect x="1094.8" y="1229" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1136.8" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">log everything</text>
 </svg>

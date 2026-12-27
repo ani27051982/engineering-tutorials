@@ -96,7 +96,7 @@ sequenceDiagram
     participant B as node b
     participant A as node a (stand-in)
     Cl->>Co: put("user:42", "Ada", context {})
-    Co->>Co: preference list [d, c, b]; walk [d, c, b, a, e]
+    Co->>Co: preference list [d, c, b], then walk [d, c, b, a, e]
     Co->>D: store, clock d:1
     Co--xC: down
     Co->>B: store

@@ -314,15 +314,16 @@ def _pipeline_panel(c, x0, y0, x1, y1):
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1120, "Photo feed: the four algorithms that make it work",
+    c = Canvas(1154, "Photo feed: the four algorithms that make it work",
                "Every number is from the lesson's golden files (tests/regression/golden/), "
                "produced by the same code that serves the API.")
     _fanout_panel(c, 20, 125, 895, 610)
     _ranking_panel(c, 905, 125, 1780, 610)
     _likes_panel(c, 20, 625, 895, 1040)
     _pipeline_panel(c, 905, 625, 1780, 1040)
-    legend(c, [("green", "right answer or chosen"), ("red", "wrong or costly"), ("amber", "measured cost"),
-               ("blue", "ranked post"), ("gray", "no work")])
+    legend(c, [("green", "right answer or chosen"), ("red", "wrong or costly"), ("amber", "measured cost, worker busy"),
+               ("blue", "post of a friend, bytes arrive"), ("gray", "zero, not started or crashed"),
+               ("purple", "upload"), ("arrow", "next state")])
     return c
 
 

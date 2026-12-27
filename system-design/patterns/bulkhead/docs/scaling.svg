@@ -144,6 +144,7 @@
 <text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">Cap = max(1, floor(share x limit)): share 0.25 of a pool of 16 is 4 permits per tenant; the noisy tenant's 5th</text>
 <text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">call gets 429 while t1, t2, t3 still run.</text>
 <text x="40" y="844" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Same load test:</text>
+<text x="180" y="843" font-size="14" fill="#4b5563" xml:space="preserve">(affected: green 0, amber few, red all)</text>
 <text x="560" y="844" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">healthy</text>
 <text x="700" y="844" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">noisy tenant</text>
 <text x="860" y="844" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">affected</text>
@@ -226,4 +227,6 @@
 <text x="1233.5" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">cells</text>
 <rect x="1303.8" y="1189" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1345.8" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">tenant cap</text>
+<rect x="1473" y="1189" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1515" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">empty cell</text>
 </svg>
