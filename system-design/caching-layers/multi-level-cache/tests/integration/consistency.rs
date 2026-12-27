@@ -65,6 +65,11 @@ fn versioned_entries_never_go_back_in_time_under_concurrency() {
                     );
                     seen[key as usize] = got;
                     reads += 1;
+                    // Readers that spin on the locks can keep the writers out
+                    // of them for minutes on a busy machine.
+                    if reads % 64 == 0 {
+                        thread::yield_now();
+                    }
                 }
             })
         })

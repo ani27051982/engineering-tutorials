@@ -5,7 +5,8 @@
 //!
 //! 1. L1 of instance `i`: a hit (or a negative hit) answers in microseconds.
 //! 2. On a miss, one fetch per key per instance ([`SingleFlight`]): other
-//!    readers of the same key on the same instance wait for it.
+//!    readers of the same key on the same instance wait for it. A fetch
+//!    that started before a write this instance knows about is not joined.
 //! 3. The fetch asks L2 (the key's owners on the ring); a hit fills L1.
 //! 4. An L2 miss queries the database, then fills L2 (every owner) and L1.
 //!    A missing row is cached as a negative entry in both.
@@ -15,9 +16,10 @@
 //! 1. Commit to the database; the row's version goes up by one.
 //! 2. Write the new value to L2 (versioned, so a concurrent older fill
 //!    loses).
-//! 3. Put it in instance `i`'s own L1 (read-your-writes for the writer).
+//! 3. Stop sharing instance `i`'s running fetch of the key, and put the value
+//!    in its own L1 (read-your-writes for the writer).
 //! 4. Publish `(key, version)` on the invalidation bus; every other instance
-//!    drops its L1 entry if it is older. Here delivery is immediate (or
+//!    stops sharing its running fetch and drops its L1 entry if it is older. Here delivery is immediate (or
 //!    lost, by the bus's drop rules); the simulation adds the delay.
 //!
 //! The HTTP service ([`crate::server`]) is one `Fleet<String>`; the worked
@@ -374,6 +376,11 @@ impl<V: Clone + ValueSize + Send + 'static> Fleet<V> {
         self.stats
             .l2_rejected_older
             .fetch_add(w.rejected_older as u64, Ordering::Relaxed);
+        // A fetch that started before this write may carry the old version. No
+        // reader that starts now may join it. This comes before the L1 change
+        // (here and on every other instance below): a reader that sees the new
+        // version in L1 and then misses must not find the old fetch either.
+        self.flights[i].forget(key);
         if self.cfg.l1.is_none() {
             return (version, 0);
         }
@@ -391,6 +398,7 @@ impl<V: Clone + ValueSize + Send + 'static> Fleet<V> {
             for (j, at) in plan {
                 match at {
                     Some(_) => {
+                        self.flights[j].forget(key);
                         lock(&self.l1s[j]).invalidate(key, version, now_us);
                     }
                     None => lost += 1,

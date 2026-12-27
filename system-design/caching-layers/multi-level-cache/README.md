@@ -145,7 +145,8 @@ flowchart LR
    the value, or 404 for a negative entry.
 2. On a miss, join the single-flight for this key on this instance: if a
    fetch is already running, wait for its result instead of starting
-   another.
+   another. A fetch that started before a write this instance already knows
+   about is not joined.
 3. The leader asks L2: the first live owner on the ring, then the next on a
    miss or timeout. A hit on the second owner is written back to the first
    (read repair).
@@ -157,12 +158,14 @@ flowchart LR
 1. The database write creates version `v + 1`.
 2. L2 is set to `v + 1` on every live owner (set-if-newer: a fill carrying an
    older version is refused).
-3. The writer puts `v + 1` in its own L1 (local write-through), so the user
-   who saved sees the save.
-4. The bus publishes `(key, v + 1)` to every other instance. Each L1 drops its
-   entry if it holds an older version, and in any case remembers a **floor**:
-   "nothing older than `v + 1` for this key" for one TTL. A message for a
-   version the instance already holds (or a newer one) is ignored.
+3. The writer stops sharing its running fetch of the key, if any, and puts
+   `v + 1` in its own L1 (local write-through), so the user who saved sees
+   the save.
+4. The bus publishes `(key, v + 1)` to every other instance. Each one stops
+   sharing its running fetch of the key first, then its L1 drops its entry if
+   it holds an older version, and in any case remembers a **floor**: "nothing
+   older than `v + 1` for this key" for one TTL. A message for a version the
+   instance already holds (or a newer one) is ignored.
 
 ### Versions and floors
 
@@ -219,7 +222,19 @@ A hot key that expires on one instance can be read 50 times in the next
 millisecond. Single-flight lets the first miss fetch and the others wait for
 its result. If the fetch panics, the waiters are woken and one of them
 becomes the new leader (a regression test checks this). Coalescing is per
-instance here; the L2 sees at most one fetch per key per instance.
+instance here; the L2 sees at most one shared fetch per key per instance.
+
+Sharing needs one more rule, because a running fetch can be older than a
+write. Say a slow fetch read version 1, then a write made version 2 and the
+invalidation arrived. L1's floor refuses the late fill, but a new reader that
+misses L1 and joins the old fetch would still be handed version 1, after this
+instance already served version 2. So a write or an invalidation calls
+`SingleFlight::forget`: readers already waiting get the old answer (they asked
+before the news), and the next reader starts a fresh fetch, which finds
+version 2 in L2. The order matters. L2 is set first, then the fetch is
+forgotten, then L1 changes, so whoever can see the new version in L1 can no
+longer find the old fetch. The cost is at most one extra L2 request per write
+on an instance that was fetching that key at that moment.
 
 ## Worked examples
 
@@ -413,7 +428,7 @@ moves 15.73% of 100,000 keys (1/7 is 14.3%); `hash mod 6 -> 7` would move
 | W-TinyLFU over LRU | +9 points at the same size, scan resistant | a 2 KB sketch, more code; a new hot key needs a few hits to get in |
 | Short L1 TTL | tighter bound on lost invalidations | more L1 misses, more L2 traffic |
 | 2 copies in L2 | a node loss is invisible to the database | twice the L2 memory, two writes per fill |
-| Coalescing | one fetch per key per instance | a waiter can get a value fetched just before a write (a few stale reads) |
+| Coalescing | one fetch per key per instance | a running fetch must be forgotten when a write arrives; a reader that joined before the news can still get the old value (a few stale reads) |
 | Negative caching | missing-id floods hit the database once per id | a created item depends on the invalidation reaching every L1 |
 
 ## Back-of-the-envelope
@@ -489,14 +504,17 @@ own writes on the writing instance.**
 * Monotonic per instance: versions mean an instance never goes back to an
   older version once it served a newer one. Tested under real threads by
   `versioned_entries_never_go_back_in_time_under_concurrency` (4 writers, 8
-  readers, every reader checks every version it sees).
+  readers, every reader checks every version it sees). Versions alone do not
+  give this: the shared fetch must be forgotten too
+  (`regression_reader_joins_a_fetch_from_before_the_write`).
 * Read your writes: local write-through on the writer
   (`regression_writer_reads_its_own_stale_l1`). Another instance (a load
   balancer that moves the user) can still see the old value for a few ms;
   route the user's next read to the same instance, or read from L2 for a
   short time after a write, if that matters.
 * The anomaly that remains measurable: a read that joins a coalesced fetch
-  started before a write can return the old version. The simulation counts
+  started before a write can return the old version while the write's
+  invalidation is still on its way to that instance. The simulation counts
   it as a stale read (it is one source of the 57 per million).
 * Stale reads are measured exactly in the simulation: a read is stale if the
   version it returns is older than the newest version committed before the
@@ -511,6 +529,7 @@ own writes on the writing instance.**
 | invalidation lost | `mlc_invalidations_total{event="dropped"}` | the L1 TTL bounds the stale window | `a_lost_invalidation_is_stale_only_until_the_l1_ttl`, `invalidation_claims` |
 | invalidations reordered or repeated | `mlc_invalidations_total{event="ignored"}` | versions | `regression_reordered_invalidation_evicts_newer_entry` |
 | slow fill races a write | `mlc_fills_rejected_older_total{level}` | floors in L1, set-if-newer in L2 | `regression_stale_populate_overwrites_newer_value`, `regression_l2_populate_without_version_check_resurrects_old_value`, `without_versions_a_late_fill_overwrites_a_newer_value` |
+| a reader joins a fetch from before a write | a version that goes down on one instance | a write or an invalidation forgets the running fetch | `regression_reader_joins_a_fetch_from_before_the_write`, `versioned_entries_never_go_back_in_time_under_concurrency` |
 | stampede on one key | `mlc_coalesced_reads_total`, `mlc_coalesce_waiting` | single-flight per instance | `concurrent_misses_on_one_instance_make_one_database_query`, `without_coalescing_every_miss_reaches_the_database` |
 | fetch leader panics | waiters would hang (`mlc_coalesce_waiting` stuck) | waiters retry, one becomes leader | `regression_singleflight_waiters_hang_when_the_leader_panics` |
 | mass expiry | `mlc_db_queries_total` rate spikes at a fixed period | TTL jitter | `regression_ttl_without_jitter_expires_together`, `expiry_claims` |
@@ -775,13 +794,13 @@ tests/
   regression/    golden JSON for every worked example + one test per named bug
 ```
 
-* **Unit tests** (`make test-unit`, 59 tests, inside each module): the LRU
+* **Unit tests** (`make test-unit`, 60 tests, inside each module): the LRU
   list; the sketch (counting, conservative update, aging, size); L1 policies
   (segmented LRU keeping a hot set through a scan, W-TinyLFU admitting by
   frequency), TTL and jitter, versions, floors and their bound, negative entries;
   the ring (distinct owners, balance, keys moved), L2 fallback, read repair,
   timeouts, detection and recovery; the database history; the bus delays
-  and losses; single-flight sharing; stack distances against a
+  and losses; single-flight sharing and forgetting; stack distances against a
   real LRU at every size, the warm-up variant and sizing; the fleet read
   and write paths; the simulation answering every read once and L1 taking
   reads off L2;
@@ -796,16 +815,17 @@ tests/
   run, versions under real threads, the late-fill race with and without
   versions, the stale window on the simulation with 2% loss, and the L2
   failure runs.
-* **Regression tests** (`make test-regression`, 23 tests):
+* **Regression tests** (`make test-regression`, 24 tests):
   `every_scenario_matches_its_golden_file` compares the 7 scenarios with
   their golden files, `no_stray_golden_files`, seven tests that pin the
-  claims this README and the images make, and 14 named bugs:
+  claims this README and the images make, and 15 named bugs:
   `regression_stale_populate_overwrites_newer_value`,
   `regression_l2_populate_without_version_check_resurrects_old_value`,
   `regression_reordered_invalidation_evicts_newer_entry`,
   `regression_negative_entry_hides_created_item`,
   `regression_ttl_without_jitter_expires_together`,
   `regression_singleflight_waiters_hang_when_the_leader_panics`,
+  `regression_reader_joins_a_fetch_from_before_the_write`,
   `regression_l2_node_rejoins_with_stale_data`,
   `regression_writer_reads_its_own_stale_l1`,
   `regression_tinylfu_sketch_never_ages`,

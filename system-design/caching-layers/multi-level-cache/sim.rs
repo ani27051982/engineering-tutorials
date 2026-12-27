@@ -606,6 +606,9 @@ impl State<'_> {
         let size = self.w.value_bytes;
         let w = self.l2.set(key, version, Some(()), size, t);
         self.count_l2(t, w.requests, 0);
+        // Later readers do not join a fetch from before this write (the same
+        // rule as `SingleFlight::forget` in the service).
+        self.inflight[inst as usize].remove(&key);
         if self.cfg.l1.is_none() {
             return;
         }
@@ -634,6 +637,7 @@ impl State<'_> {
             Ev::Recover(n) => self.l2.recover(n),
             Ev::WriteCommit(i, k) => self.write_commit(t, i, k),
             Ev::Deliver(i, k, v) => {
+                self.inflight[i as usize].remove(&k);
                 self.l1s[i as usize].invalidate(k, v, t);
             }
             Ev::DbRead(id) => self.db_read(t, id),

@@ -13,7 +13,13 @@
 //! [`SingleFlight`] is the thread version the HTTP service uses. If the
 //! leader panics, the waiters are woken and one of them becomes the new
 //! leader, instead of waiting forever
-//! (`regression_singleflight_waiters_hang_when_the_leader_panics`). The
+//! (`regression_singleflight_waiters_hang_when_the_leader_panics`).
+//!
+//! A running call may have read its value before a write that the caller
+//! already knows about. The write path therefore calls
+//! [`SingleFlight::forget`]: callers already waiting keep the old call's
+//! answer (they started before the news), later callers start a new one
+//! (`regression_reader_joins_a_fetch_from_before_the_write`). The
 //! simulation has its own virtual-time version in [`crate::sim`].
 //!
 //! Author: Animesh Kumar Dubey
@@ -140,6 +146,17 @@ impl<R: Clone> SingleFlight<R> {
         }
     }
 
+    /// Stop sharing the call running for `key`, if there is one: it runs to
+    /// its end and answers the callers already waiting, but the next caller
+    /// runs its own `f`. Its waiters leave the [`SingleFlight::waiting`]
+    /// count.
+    pub fn forget(&self, key: u64) {
+        self.flights
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .remove(&key);
+    }
+
     /// Calls that ran `f` (leaders).
     pub fn leaders(&self) -> u64 {
         self.leaders.load(Ordering::Relaxed)
@@ -210,6 +227,42 @@ mod tests {
         assert_eq!((sf.leaders(), sf.coalesced(), sf.in_flight()), (1, 7, 0));
         // A later call runs again.
         assert_eq!(sf.run(42, || 8), (8, false));
+    }
+
+    #[test]
+    fn a_forgotten_call_answers_its_waiters_and_no_one_else() {
+        let sf = Arc::new(SingleFlight::<u64>::new());
+        let (release_tx, release_rx) = mpsc::channel::<()>();
+        let leader = {
+            let sf = sf.clone();
+            thread::spawn(move || {
+                sf.run(5, || {
+                    release_rx.recv().unwrap();
+                    1
+                })
+            })
+        };
+        wait_until(|| sf.in_flight() == 1);
+        let waiter = {
+            let sf = sf.clone();
+            thread::spawn(move || sf.run(5, || 99))
+        };
+        wait_until(|| sf.waiting() == 1);
+        sf.forget(5);
+        sf.forget(6); // Nothing running: no effect.
+        assert_eq!((sf.in_flight(), sf.waiting()), (0, 0));
+        // A new call runs while the old one is still going, and the old
+        // one's end does not remove a newer call for the same key.
+        let newer = sf.run(5, || {
+            release_tx.send(()).unwrap();
+            wait_until(|| sf.coalesced() == 1);
+            assert_eq!(sf.in_flight(), 1, "the newer call is still shared");
+            2
+        });
+        assert_eq!(newer, (2, false));
+        assert_eq!(leader.join().unwrap(), (1, false));
+        assert_eq!(waiter.join().unwrap(), (1, true));
+        assert_eq!((sf.leaders(), sf.in_flight()), (2, 0));
     }
 
     #[test]

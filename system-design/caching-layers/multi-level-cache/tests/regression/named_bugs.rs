@@ -157,6 +157,57 @@ fn regression_singleflight_waiters_hang_when_the_leader_panics() {
     assert_eq!(sf.run(9, || 7), (7, false), "later callers are not stuck");
 }
 
+/// Bug: an instance goes back in time. A fetch that read version 1 before a
+/// write is still running when the write's invalidation reaches the
+/// instance. The next reader misses L1, joins that old fetch and returns
+/// version 1, even if it had already read version 2 there.
+#[test]
+fn regression_reader_joins_a_fetch_from_before_the_write() {
+    // Another instance's write (seen through the bus), and the reading
+    // instance's own write.
+    for writer in [0, 1] {
+        let f: Arc<Fleet<String>> = Arc::new(Fleet::new(
+            FleetConfig {
+                catalog: 20,
+                // No local write-through: the reader below must miss L1.
+                local_write_through: false,
+                ..FleetConfig::default()
+            },
+            |id| format!("item-{id} v1"),
+        ));
+        let started = Arc::new(std::sync::Barrier::new(2));
+        let (release, released) = std::sync::mpsc::channel::<()>();
+        let old_fetch = {
+            let (f, started) = (f.clone(), started.clone());
+            thread::spawn(move || {
+                f.flights(1).run(7, || {
+                    let old = f.read(2, 7, 0);
+                    started.wait();
+                    // Still running until released, or until a reader joins
+                    // (so this test fails instead of hanging).
+                    while released.try_recv().is_err() && f.flights(1).waiting() == 0 {
+                        thread::sleep(Duration::from_millis(1));
+                    }
+                    old
+                })
+            })
+        };
+        started.wait();
+        assert_eq!(f.write(writer, 7, "item-7 v2".into(), 0), (2, 0));
+        let r = f.read(1, 7, 0);
+        assert_eq!(
+            (r.version, r.coalesced),
+            (2, false),
+            "writer {writer}: it must not join the fetch that started before the write"
+        );
+        let _ = release.send(());
+        let (old, _) = old_fetch.join().unwrap();
+        assert_eq!(old.version, 1, "the old fetch still answers its own reader");
+        assert_eq!(f.read(1, 7, 0).version, 2);
+        assert_eq!(f.flights(1).in_flight(), 0);
+    }
+}
+
 /// Bug: an L2 node that was down comes back with the data it had, and
 /// serves the version from before the outage (a write went to the other
 /// copy while it was away).
