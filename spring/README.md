@@ -11,11 +11,11 @@ the upgrade changes.
 | Product | Folder | Version | Java | Tests (unit / integration / regression) |
 |---|---|---|---|---|
 | [Spring MVC](spring-mvc/README.md) | [`spring-mvc-5`](spring-mvc/spring-mvc-5/README.md) | Spring Framework 5.3.39 | 8 | 40 / 23 / 19 |
-| | [`spring-mvc-6`](spring-mvc/spring-mvc-6/README.md) | Spring Framework 6.2.19 | 17 | 41 / 20 / 22 |
+| | [`spring-mvc-6`](spring-mvc/spring-mvc-6/README.md) | Spring Framework 6.2.19 | 17 | 41 / 21 / 22 |
 | | [`spring-mvc-7`](spring-mvc/spring-mvc-7/README.md) | Spring Framework 7.1.1 | 21 | 51 / 31 / 25 |
 | [Spring Boot](spring-boot/README.md) | [`spring-boot-2`](spring-boot/spring-boot-2/README.md) | Spring Boot 2.7.18 | 11 | 32 / 36 / 14 |
-| | [`spring-boot-3`](spring-boot/spring-boot-3/README.md) | Spring Boot 3.5.16 | 21 | 26 / 36 / 19 |
-| | [`spring-boot-4`](spring-boot/spring-boot-4/README.md) | Spring Boot 4.2.0 | 21 | 22 / 37 / 20 |
+| | [`spring-boot-3`](spring-boot/spring-boot-3/README.md) | Spring Boot 3.5.16 | 21 | 27 / 37 / 19 |
+| | [`spring-boot-4`](spring-boot/spring-boot-4/README.md) | Spring Boot 4.2.0 | 21 | 23 / 41 / 20 |
 | [Spring AI](spring-ai/README.md) | [`spring-ai-1`](spring-ai/spring-ai-1/README.md) | Spring AI 1.1.8 on Boot 3.5.16 | 21 | 54 / 11 / 22 |
 | | [`spring-ai-2`](spring-ai/spring-ai-2/README.md) | Spring AI 2.1.0 on Boot 4.2.0 | 21 | 56 / 11 / 24 |
 

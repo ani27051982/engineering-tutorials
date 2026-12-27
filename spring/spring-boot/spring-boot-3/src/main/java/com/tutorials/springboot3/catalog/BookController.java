@@ -60,7 +60,8 @@ public class BookController {
      * (called through the declarative HTTP interface client).
      *
      * @param id book id
-     * @return book with its price, or without one when the pricing service has none
+     * @return book with its price, or without one when the pricing service has none; a 502 problem when
+     *         that service fails
      */
     @GetMapping("/{id}/price")
     public PricedBook price(@PathVariable long id) {

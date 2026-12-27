@@ -15,8 +15,8 @@ table, and `make test-db DB=<db>` to run the same tests on that database (see ea
 | Folder | Spring Boot | Spring Framework | Java | Notable stack | Tests (unit / integration / regression) |
 |---|---|---|---|---|---|
 | [`spring-boot-2`](spring-boot-2/README.md) | 2.7.18 | 5.3 | 11 | `javax.*`, Hibernate 5, Tomcat 9, Jackson 2 | 41 / 36 / 14 |
-| [`spring-boot-3`](spring-boot-3/README.md) | 3.5.16 | 6.2 | 21 | `jakarta.*`, Hibernate 6.6, Tomcat 10.1, Micrometer | 33 / 36 / 19 |
-| [`spring-boot-4`](spring-boot-4/README.md) | 4.2.0 | 7.1 | 21 | Jakarta EE 11, Hibernate 7, Tomcat 11, Jackson 3, JUnit 6 | 22 / 37 / 20 |
+| [`spring-boot-3`](spring-boot-3/README.md) | 3.5.16 | 6.2 | 21 | `jakarta.*`, Hibernate 6.6, Tomcat 10.1, Micrometer | 34 / 40 / 19 |
+| [`spring-boot-4`](spring-boot-4/README.md) | 4.2.0 | 7.1 | 21 | Jakarta EE 11, Hibernate 7, Tomcat 11, Jackson 3, JUnit 6 | 23 / 41 / 20 |
 
 Run any of them with its own JDK, for example
 `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 make -C spring-boot-4 test`.

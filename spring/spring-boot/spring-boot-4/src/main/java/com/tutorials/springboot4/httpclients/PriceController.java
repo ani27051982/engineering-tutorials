@@ -1,5 +1,7 @@
 package com.tutorials.springboot4.httpclients;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClientException;
 
 /**
  * {@code GET /api/books/{id}/price}: the catalogue calling the pricing service.
@@ -16,6 +19,8 @@ import org.springframework.web.client.HttpServerErrorException;
  */
 @RestController
 public class PriceController {
+
+    private static final Logger LOG = LoggerFactory.getLogger(PriceController.class);
 
     private final PricingService pricing;
 
@@ -60,6 +65,24 @@ public class PriceController {
     public ProblemDetail pricingDown(HttpServerErrorException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 "The pricing service answered " + ex.getStatusCode().value());
+        problem.setTitle("Pricing service unavailable");
+        return problem;
+    }
+
+    /**
+     * No usable answer: the connection was refused, the read timeout passed, the body broke off or
+     * made no sense. None of these is an {@code HttpServerErrorException}, so without this handler
+     * they would end as a plain 500. Spring picks the closest match, so the two handlers above still
+     * get their own exceptions. The caller sees no internals; the reason goes to the log.
+     *
+     * @param ex the last failure
+     * @return 502 Bad Gateway problem
+     */
+    @ExceptionHandler
+    public ProblemDetail noUsableAnswer(RestClientException ex) {
+        LOG.warn("No usable answer from the pricing service", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                "The pricing service gave no usable answer");
         problem.setTitle("Pricing service unavailable");
         return problem;
     }

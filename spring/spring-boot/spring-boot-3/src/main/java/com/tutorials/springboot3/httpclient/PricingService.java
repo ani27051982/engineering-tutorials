@@ -31,7 +31,8 @@ public class PricingService {
 
     /**
      * Declarative style: one interface method call. A 404 means "not priced", which is a normal
-     * answer for us, so it becomes {@link Optional#empty()}; other errors propagate.
+     * answer for us, so it becomes {@link Optional#empty()}. Every other failure (5xx, a timeout...)
+     * propagates as a {@code RestClientException}, which {@code CatalogProblemHandler} answers with a 502.
      *
      * @param isbn normalised ISBN
      * @return the quote, or empty when the service has no price

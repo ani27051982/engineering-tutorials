@@ -5,6 +5,8 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -20,7 +22,9 @@ import com.sun.net.httpserver.HttpServer;
  * <p>Rules: {@code GET /prices/{isbn}} returns 10.00 + the ISBN's last two digits as cents, in
  * EUR. It insists on {@code API-Version: 2.0} (400 otherwise), which proves the client's
  * version header is configured. {@link #failNextRequests(int)} makes the next requests answer 503
- * (to exercise {@code @Retryable}). ISBNs ending in 0 are unknown (404).
+ * (to exercise {@code @Retryable}). {@link #stallNextRequests(int)} and
+ * {@link #stallBodyOfNextRequests(int)} make the next requests hang, so that the client's read
+ * timeout ends them. ISBNs ending in 0 are unknown (404).
  *
  * @author Animesh Kumar Dubey
  */
@@ -29,6 +33,11 @@ public final class FakePricingServer implements AutoCloseable {
     private final HttpServer server;
     private final AtomicInteger requests = new AtomicInteger();
     private final AtomicInteger failuresLeft = new AtomicInteger();
+    private final AtomicInteger stallsLeft = new AtomicInteger();
+    private final AtomicInteger bodyStallsLeft = new AtomicInteger();
+
+    /** Exchanges left open on purpose; {@link #reset()} closes them. */
+    private final Queue<HttpExchange> stalled = new ConcurrentLinkedQueue<>();
 
     private FakePricingServer(HttpServer server) {
         this.server = server;
@@ -56,7 +65,17 @@ public final class FakePricingServer implements AutoCloseable {
         requests.incrementAndGet();
         String isbn = exchange.getRequestURI().getPath().substring("/prices/".length());
         String version = exchange.getRequestHeaders().getFirst("API-Version");
-        if (failuresLeft.getAndUpdate(n -> n > 0 ? n - 1 : 0) > 0) {
+        if (takeOne(stallsLeft)) {
+            // No answer at all. Returning keeps the connection open without blocking a server thread.
+            stalled.add(exchange);
+        } else if (takeOne(bodyStallsLeft)) {
+            // The status line and the first bytes arrive in time, the rest of the body never does.
+            stalled.add(exchange);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, 1000);
+            exchange.getResponseBody().write("{\"isbn\":".getBytes(StandardCharsets.UTF_8));
+            exchange.getResponseBody().flush();
+        } else if (takeOne(failuresLeft)) {
             send(exchange, 503, "");
         } else if (!"2.0".equals(version)) {
             send(exchange, 400, "{\"error\":\"API-Version 2.0 required, got " + version + "\"}");
@@ -66,6 +85,11 @@ public final class FakePricingServer implements AutoCloseable {
             String cents = isbn.substring(isbn.length() - 2);
             send(exchange, 200, "{\"isbn\":\"" + isbn + "\",\"amount\":10." + cents + ",\"currency\":\"EUR\"}");
         }
+    }
+
+    /** Counts one pending failure down; false when none is left. */
+    private static boolean takeOne(AtomicInteger left) {
+        return left.getAndUpdate(n -> n > 0 ? n - 1 : 0) > 0;
     }
 
     /** Writes status and (JSON) body. */
@@ -97,10 +121,29 @@ public final class FakePricingServer implements AutoCloseable {
         failuresLeft.set(count);
     }
 
-    /** Clears counters and pending failures. */
+    /**
+     * @param count how many of the next requests should get no answer at all
+     */
+    public void stallNextRequests(int count) {
+        stallsLeft.set(count);
+    }
+
+    /**
+     * @param count how many of the next requests should get a 200 whose body stops half-way
+     */
+    public void stallBodyOfNextRequests(int count) {
+        bodyStallsLeft.set(count);
+    }
+
+    /** Clears counters and pending failures, and closes the stalled exchanges. */
     public void reset() {
         requests.set(0);
         failuresLeft.set(0);
+        stallsLeft.set(0);
+        bodyStallsLeft.set(0);
+        for (HttpExchange exchange; (exchange = stalled.poll()) != null;) {
+            exchange.close();
+        }
     }
 
     /** Stops the server immediately. */

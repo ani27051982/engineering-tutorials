@@ -1,5 +1,6 @@
 package integration;
 
+import com.sun.net.httpserver.HttpServer;
 import com.tutorials.springmvc6.bootstrap.BookCatalogInitializer;
 import com.tutorials.springmvc6.catalog.Book;
 import com.tutorials.springmvc6.httpinterface.BookClient;
@@ -17,6 +18,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import support.EmbeddedTomcat;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -80,6 +85,27 @@ class HttpClientsIntegrationTest {
                     // Custom properties survive the round trip thanks to Spring's Jackson mix-in.
                     assertThat(ex.problem().getProperties()).containsEntry("isbn", "9780134685991");
                 });
+    }
+
+    /** An outage is not an answer to "does this book exist?": only a 404 may become an empty Optional. */
+    @Test
+    void restClientExchangeDoesNotMistakeAnOutageForAMissingBook() throws IOException {
+        HttpServer proxy = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        proxy.createContext("/", exchange -> { // a proxy in front of a dead server: 503 without a body
+            exchange.sendResponseHeaders(503, -1);
+            exchange.close();
+        });
+        proxy.start();
+        try {
+            BookRestClient client = new BookRestClient("http://localhost:" + proxy.getAddress().getPort());
+            assertThatThrownBy(() -> client.find(1)).isInstanceOfSatisfying(CatalogProblemException.class,
+                    ex -> assertThat(ex.problem().getStatus()).isEqualTo(503));
+            assertThatThrownBy(() -> client.create(new BookRequest("Copy", "Someone", "9780134685991", 2018)))
+                    .isInstanceOfSatisfying(CatalogProblemException.class,
+                            ex -> assertThat(ex.problem().getStatus()).isEqualTo(503));
+        } finally {
+            proxy.stop(0);
+        }
     }
 
     @Test

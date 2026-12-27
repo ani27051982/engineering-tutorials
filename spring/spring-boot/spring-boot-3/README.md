@@ -21,7 +21,7 @@ Each feature is a package under `src/main/java/com/tutorials/springboot3/` with 
 |---|---|---|---|
 | Java 17 baseline, `jakarta.*` namespace, records as DTOs and `@ConfigurationProperties` | 3.0 | `catalog`, `config` | `ConfigurationAndThreadsTest`, `BehaviourPinsTest` |
 | RFC 9457 `ProblemDetail`, `ErrorResponseException`, `ResponseEntityExceptionHandler` | 3.0 | `problem`, `catalog` | `BookControllerStandaloneTest`, `BookControllerWebMvcTest`, golden `problem-*.json` |
-| Declarative HTTP interface clients (`@HttpExchange`) | 3.0 | `httpclient` | `PricingServiceTest`, `PricingIntegrationTest` |
+| Declarative HTTP interface clients (`@HttpExchange`) | 3.0 | `httpclient` | `PricingServiceTest`, `PricingIntegrationTest`, `PricingFailureIntegrationTest` |
 | `RestClient` fluent client, `ClientHttpRequestFactoryBuilder` | 3.2 / 3.4 | `httpclient` | `PricingServiceTest`, `CatalogApiIntegrationTest` |
 | `JdbcClient` | 3.2 | `jdbcclient` | `PersistenceIntegrationTest`, golden `report-authors.json` |
 | Real databases through profiles (PostgreSQL, MySQL, Oracle, SQL Server); JPA, `JdbcClient` and `JdbcTemplate` on one table | 3.2 | `databases`, `application-<db>.yml`, `db/<db>/schema.sql` | `PersistenceOnH2Test`, `PersistenceOnDatabaseTest` (`make test-db`), `DatabaseDemoGoldenTest` |
@@ -35,14 +35,14 @@ Each feature is a package under `src/main/java/com/tutorials/springboot3/` with 
 | Testing: `@MockitoBean`, `MockMvcTester` | 3.4 (Framework 6.2) | `tests/` | `BookControllerWebMvcTest`, `BookControllerStandaloneTest` |
 | Docker Compose support, Testcontainers `@ServiceConnection` | 3.1 | README only | not used: they need Docker |
 
-Tests: 33 unit, 36 integration, 19 regression (88, counting parameterised cases), plus 13 `database` tests that run with `make test-db DB=<db>`.
+Tests: 34 unit, 40 integration, 19 regression (93, counting parameterised cases), plus 13 `database` tests that run with `make test-db DB=<db>`.
 
 ## The demo app
 
 ```
 GET    /api/books[?author=]        books sorted by title
 GET    /api/books/{id}             one book, or a 404 problem document
-GET    /api/books/{id}/price       the book + a quote from the pricing service (HTTP interface client)
+GET    /api/books/{id}/price       the book + a quote from the pricing service (HTTP interface client); 502 problem if that fails
 POST   /api/books                  201 + Location; 400 / 409 problems
 DELETE /api/books/{id}             204 or 404 problem
 GET    /api/reports/authors        JdbcClient report
@@ -134,6 +134,23 @@ HTTP interfaces remove request-building boilerplate, like Feign without an extra
 
 **When to use.** Interfaces for a remote API with several endpoints; the fluent `RestClient` for
 one-off calls or custom status handling.
+
+**When the remote service fails.** `PricingService.quote` treats a 404 as "not priced" and lets every
+other failure propagate. The controller advice (`CatalogProblemHandler.handleRemoteFailure`) turns those
+into one answer, a 502 problem. Its parameter is `RestClientException`, the parent of all of them,
+because they do not share a more specific type:
+
+| What the pricing service does | What the client throws |
+|---|---|
+| answers 5xx | `HttpServerErrorException` |
+| answers a 4xx other than 404 | `HttpClientErrorException` |
+| refuses the connection, or sends no answer within `catalog.pricing.timeout` | `ResourceAccessException` |
+| sends a 200 and stops in the middle of the body | `RestClientException` |
+
+A handler for `HttpServerErrorException` alone looks complete, but a timeout has no status code, so it
+would pass that handler by and end as a plain 500 that looks like a bug in our own service. Without any
+handler, all four rows do. There is no retry here (Boot 4 has `@Retryable` in core Spring); the caller
+waits for one timeout at most.
 
 **Common mistakes.** `RestClient.create()` instead of the injected `RestClient.Builder` (you lose Boot's
 Jackson settings, observations and customizers); forgetting that 4xx/5xx throw by default; no timeouts

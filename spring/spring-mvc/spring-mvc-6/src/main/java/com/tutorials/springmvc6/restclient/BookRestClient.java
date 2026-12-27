@@ -7,7 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClient.RequestHeadersSpec.ConvertibleClientHttpResponse;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,17 +58,25 @@ public class BookRestClient {
     }
 
     /**
-     * {@code exchange()} hands over the raw response, so "404" can be a normal result.
+     * {@code exchange()} hands over the raw response, so "404" can be a normal result. The price: no
+     * status is an error by itself any more, so every other error status must be checked by hand.
      *
      * @param id the book id
      * @return the book, or empty when the server answers 404
+     * @throws CatalogProblemException with the server's problem for any other error status
      */
     public Optional<Book> find(long id) {
         return rest.get()
                 .uri("/api/books/{id}", id)          // URI template, variables are encoded for us
-                .exchange((request, response) -> response.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)
-                        ? Optional.<Book>empty()
-                        : Optional.ofNullable(response.bodyTo(Book.class)));
+                .exchange((request, response) -> {
+                    if (response.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                        return Optional.empty();
+                    }
+                    if (response.getStatusCode().isError()) {
+                        throw problemOf(response);
+                    }
+                    return Optional.ofNullable(response.bodyTo(Book.class));
+                });
     }
 
     /**
@@ -83,10 +93,16 @@ public class BookRestClient {
                 .body(request)                        // serialised by the Jackson converter
                 .exchange((req, response) -> {
                     if (response.getStatusCode().isError()) {
-                        // Spring's Jackson setup knows how to read ProblemDetail (including extra properties).
-                        throw new CatalogProblemException(response.bodyTo(ProblemDetail.class));
+                        throw problemOf(response);
                     }
                     return response.bodyTo(Book.class);
                 });
+    }
+
+    /** The error as an exception. A proxy in front of the server may answer 502 or 503 without a body. */
+    private static CatalogProblemException problemOf(ConvertibleClientHttpResponse response) throws IOException {
+        // Spring's Jackson setup knows how to read ProblemDetail (including extra properties).
+        ProblemDetail problem = response.bodyTo(ProblemDetail.class);
+        return new CatalogProblemException(problem != null ? problem : ProblemDetail.forStatus(response.getStatusCode()));
     }
 }

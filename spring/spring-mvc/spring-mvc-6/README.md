@@ -188,14 +188,24 @@ creates these clients as beans (see spring-mvc-7).
 
 ```java
 return rest.get().uri("/api/books/{id}", id)
-        .exchange((request, response) -> response.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)
-                ? Optional.<Book>empty() : Optional.ofNullable(response.bodyTo(Book.class)));
+        .exchange((request, response) -> {
+            if (response.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
+                return Optional.empty();
+            }
+            if (response.getStatusCode().isError()) {
+                throw problemOf(response);          // a CatalogProblemException
+            }
+            return Optional.ofNullable(response.bodyTo(Book.class));
+        });
 ```
 
 **Why.** WebClient-style fluency without reactive dependencies; RestTemplate is in maintenance
 mode (deprecated in 7.1).
 
-**Common mistakes.** Using `MultipartBodyBuilder` without Reactor on the classpath (use a
+**Common mistakes.** Forgetting that `exchange()` switches the default error handling off:
+`retrieve()` throws for every 4xx and 5xx, `exchange()` for none. Without the second check above, a
+503 without a body reads as an empty `Optional`, so an outage looks like "this book does not exist"
+(`restClientExchangeDoesNotMistakeAnOutageForAMissingBook`); using `MultipartBodyBuilder` without Reactor on the classpath (use a
 `MultiValueMap` of `HttpEntity` parts, see `ServletStackIntegrationTest`); expecting redirects to
 be followed (the default JDK client does not).
 

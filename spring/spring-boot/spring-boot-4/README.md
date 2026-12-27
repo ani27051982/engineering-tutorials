@@ -27,8 +27,8 @@ Each feature is a package under `src/main/java/com/tutorials/springboot4/`, with
 |---|---|---|---|
 | Modular starters and auto-configuration modules (`spring-boot-starter-webmvc`, `-restclient`, `-webmvc-test`, ...) | 4.0 | `pom.xml` | every Boot test (new test packages) |
 | API versioning from `spring.mvc.apiversion.*`, `@GetMapping(version = ...)`, deprecation headers | 4.0 (Framework 7.0) | `versioning` | `BookControllerStandaloneTest`, `ApplicationIntegrationTest`, `BehaviourPinsTest`, golden `books-v*.json` |
-| HTTP service groups: `@ImportHttpServices` + `spring.http.serviceclient.<group>.*` (base URL, timeouts, API version) | 4.0 (Framework 7.0) | `httpclients` | `PricingClientIntegrationTest`, golden `price-1.json` |
-| `@Retryable` / `@EnableResilientMethods` in Spring core | 4.0 (Framework 7.0) | `httpclients.PricingService` | `PricingClientIntegrationTest` |
+| HTTP service groups: `@ImportHttpServices` + `spring.http.serviceclient.<group>.*` (base URL, timeouts, API version) | 4.0 (Framework 7.0) | `httpclients` | `PricingClientIntegrationTest`, `PriceControllerTest`, golden `price-1.json` |
+| `@Retryable` / `@EnableResilientMethods` in Spring core | 4.0 (Framework 7.0) | `httpclients.PricingService` | `PricingClientIntegrationTest`, `PricingTimeoutIntegrationTest`, `PricingUnreachableIntegrationTest` |
 | Jackson 3: `@JacksonComponent`, `JsonMapperBuilderCustomizer`, `spring.jackson.json.read.*` | 4.0 | `jackson3` | `JacksonComponentTest`, `BehaviourPinsTest` |
 | JSpecify null-safety (`@NullMarked` packages, `@Nullable`) | 4.0 (Framework 7.0) | every `package-info.java` | compile-time; `BookControllerStandaloneTest` (nullable `genre`) |
 | `ProblemDetail` from `ErrorResponseException`; 7.1 no longer fills `instance` | 3.0 / 7.1 | `catalog` | `WebMvcSliceTest`, golden `problem-*.json` |
@@ -37,7 +37,7 @@ Each feature is a package under `src/main/java/com/tutorials/springboot4/`, with
 | Testing: `RestTestClient`, `@AutoConfigureRestTestClient`, `@MockitoBean`, `MockMvcTester`, JUnit 6 | 4.0 | `tests/` | `ApplicationIntegrationTest`, `WebMvcSliceTest`, `JpaSliceTest` |
 | Real databases through profiles (PostgreSQL, MySQL, Oracle, SQL Server); JPA, `JdbcClient` and `JdbcTemplate` on one table | 4.0 modules | `databases`, `application-<db>.yml`, `db/<db>/schema.sql` | `PersistenceOnH2Test`, `PersistenceOnDatabaseTest` (`make test-db`), `DatabaseDemoGoldenTest` |
 
-Tests: 22 unit, 37 integration, 20 regression (79 in total), plus 13 `database` tests that run with `make test-db DB=<db>`.
+Tests: 23 unit, 41 integration, 20 regression (84 in total), plus 13 `database` tests that run with `make test-db DB=<db>`.
 
 Framework 7 features that need no Boot support (`BeanRegistrar`, `@ConcurrencyLimit`, the HTTP
 `QUERY` method, `RetryTemplate`) are shown in `../../spring-mvc/spring-mvc-7`, so they are not
@@ -156,13 +156,35 @@ fake server answers 400 without it.
 ## `@Retryable` in core Spring (`httpclients.PricingService`)
 
 ```java
-@Retryable(includes = {HttpServerErrorException.class, ResourceAccessException.class},
+@Retryable(includes = {HttpServerErrorException.class, IOException.class},
         maxRetries = 2, delay = 50, multiplier = 2.0)
 public PricedBook price(long bookId) { ... }
 ```
 
 **What and why.** Framework 7 brought retries (and `@ConcurrencyLimit`) into `spring-core`; turn them on
 with `@EnableResilientMethods`. No Spring Retry dependency, no AspectJ.
+
+`includes` is matched against the exception and its causes. That matters here, because the failures
+of one HTTP call do not share a type:
+
+| What the pricing service does | What the client throws | Attempts | What our caller gets |
+|---|---|---|---|
+| answers 5xx | `HttpServerErrorException` | 3 | 502 |
+| refuses the connection, or sends no answer within `read-timeout` | `ResourceAccessException`, cause `IOException` | 3 | 502 |
+| sends a 200 and stops in the middle of the body | `RestClientException`, cause `IOException` | 3 | 502 |
+| answers 404 | `HttpClientErrorException.NotFound` | 1 | 404 |
+| answers another 4xx | `HttpClientErrorException` | 1 | 502 |
+
+`PriceController` needs a handler for each of them. A handler for `HttpServerErrorException` alone looks
+complete, but a timeout has no status code, so it would pass that handler by and end as a plain 500
+that looks like a bug in our own service. The last handler takes `RestClientException`, the common
+parent, and logs the cause. This lesson keeps one answer, 502, for "the pricing service failed"; a
+gateway that wants to tell the two apart answers 504 Gateway Timeout for the timeout.
+
+Retries multiply the timeout: with `read-timeout: 2s` a silent service holds the caller (and a server
+thread) for three timeouts plus the delays, about 6.2 seconds, before the 502. Pick the timeout and
+`maxRetries` together. `timeout` on `@Retryable` also helps: once that much time has passed no new
+attempt starts (one that is already running is not cut short).
 
 **When to use.** Idempotent calls that fail for transient reasons (5xx, timeouts).
 

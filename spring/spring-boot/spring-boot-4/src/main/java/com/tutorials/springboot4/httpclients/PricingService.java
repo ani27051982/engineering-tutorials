@@ -1,19 +1,23 @@
 package com.tutorials.springboot4.httpclients;
 
+import java.io.IOException;
+
 import com.tutorials.springboot4.catalog.Book;
 import com.tutorials.springboot4.catalog.BookService;
 
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
 
 /**
  * Prices a catalogue book through the declarative {@link PriceClient}.
  *
  * <p>{@code @Retryable} (Spring Framework 7, activated by {@code @EnableResilientMethods} on the
  * application class) retries the remote call on 5xx answers and I/O errors, the typical transient
- * failures. A 404 from the pricing service ({@code HttpClientErrorException}) is not retried.
+ * failures. {@code includes} is matched against the exception and its causes, so
+ * {@code IOException} covers a refused connection and a timeout ({@code ResourceAccessException})
+ * as well as an answer that breaks off half-way (a plain {@code RestClientException}). A 404 from
+ * the pricing service ({@code HttpClientErrorException}) is not retried.
  *
  * @author Animesh Kumar Dubey
  */
@@ -36,7 +40,7 @@ public class PricingService {
      * @param bookId catalogue id
      * @return the book with its price
      */
-    @Retryable(includes = {HttpServerErrorException.class, ResourceAccessException.class},
+    @Retryable(includes = {HttpServerErrorException.class, IOException.class},
             maxRetries = 2, delay = 50, multiplier = 2.0)
     public PricedBook price(long bookId) {
         Book book = books.get(bookId);

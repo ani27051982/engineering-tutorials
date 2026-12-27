@@ -13,6 +13,7 @@ import com.tutorials.springboot3.httpclient.PriceQuote;
 import com.tutorials.springboot3.httpclient.PricingService;
 import com.tutorials.springboot3.problem.CatalogProblemHandler;
 import java.math.BigDecimal;
+import java.net.ConnectException;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -22,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.web.client.ResourceAccessException;
 
 /**
  * Standalone controller tests written with {@link MockMvcTester} (Framework 6.2), the AssertJ-based
@@ -74,6 +76,18 @@ class BookControllerStandaloneTest {
         assertThat(mvc.get().uri("/api/books/1/price"))
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.price.amount").isEqualTo(10.99);
+    }
+
+    @Test
+    void unreachablePricingServiceIsA502ThatKeepsInternalsToItself() {
+        when(books.get(1L)).thenReturn(new BookResponse(1L, "9780134757599", "Refactoring", "Martin Fowler", 2018, 2));
+        when(pricing.quote("9780134757599")).thenThrow(new ResourceAccessException(
+                "I/O error on GET request for \"http://pricing.internal:9000/prices/9780134757599\"", new ConnectException()));
+
+        assertThat(mvc.get().uri("/api/books/1/price"))
+                .hasStatus(HttpStatus.BAD_GATEWAY)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyText().contains("Pricing service unavailable").doesNotContain("pricing.internal");
     }
 
     @Test
