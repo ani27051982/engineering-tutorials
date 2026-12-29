@@ -3,11 +3,13 @@ package clitest
 import (
 	"flag"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -26,6 +28,23 @@ func TestRunSetsTheCommandLineAndCapturesStdout(t *testing.T) {
 	// A second run gets a fresh flag set, so -name can be defined again.
 	if got := Run(t, main); got != "hello world, args []\n" {
 		t.Fatalf("second Run = %q", got)
+	}
+}
+
+// The port must be one that nobody else is given by chance: a server test once
+// failed because a listener on port 0 got the port before the server did.
+func TestFreeAddrStaysOutOfTheRangeOfPortZero(t *testing.T) {
+	seen := map[string]bool{}
+	for i := 0; i < 20; i++ {
+		addr := FreeAddr(t)
+		_, p, err := net.SplitHostPort(addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if port, _ := strconv.Atoi(p); port < 20000 || port > 31999 || seen[addr] {
+			t.Fatalf("FreeAddr = %q after %v", addr, seen)
+		}
+		seen[addr] = true
 	}
 }
 

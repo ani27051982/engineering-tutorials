@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -64,14 +65,28 @@ func Run(t testing.TB, main func(), args ...string) string {
 	return out
 }
 
-// FreeAddr returns a loopback address with a port that was free a moment ago.
+// freeAddrCalls counts the FreeAddr calls of this process.
+var freeAddrCalls atomic.Int64
+
+// FreeAddr returns a loopback address for a server under test to listen on.
+// The port is free when FreeAddr looks, and nobody gets it by chance before
+// the server takes it: it lies below the range that Linux (32768 up) and macOS
+// (49152 up) use for port 0 and for outgoing connections. Each process starts
+// at its own block of 12 ports, so test binaries that go test runs side by
+// side do not pick the same one.
 func FreeAddr(t testing.TB) string {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	must(t, err)
-	addr := ln.Addr().String()
-	ln.Close()
-	return addr
+	const first, blocks, size = 20000, 1000, 12
+	for i := 0; i < blocks*size; i++ {
+		offset := (os.Getpid()%blocks*size + int(freeAddrCalls.Add(1)-1)) % (blocks * size)
+		addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(first+offset))
+		if ln, err := net.Listen("tcp", addr); err == nil {
+			ln.Close()
+			return addr
+		}
+	}
+	t.Fatal("no free port between 20000 and 31999")
+	return ""
 }
 
 // WaitHTTP polls url until it answers (any status) or the timeout passes.
