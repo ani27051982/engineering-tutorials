@@ -20,6 +20,7 @@ import (
 
 	js "tutorials/system-design/full-systems/job-scheduler"
 	"tutorials/system-design/full-systems/job-scheduler/internal/scenarios"
+	"tutorials/system-design/full-systems/job-scheduler/internal/sim"
 )
 
 // TestGoldenFiles re-runs every scenario and simulation and compares with
@@ -244,5 +245,25 @@ func TestRegression_CatchUpFloodsTheQueue(t *testing.T) {
 	q, d, _ := s.Depths()
 	if q > 5 || d < len(runs)-5 {
 		t.Fatalf("catch-up runs not smeared: %d queued now, %d delayed", q, d)
+	}
+}
+
+// The real load run once failed on a busy machine: the failover took just
+// over a second, one commit caught up two seconds of the same every-second
+// job, and the default concurrency policy (forbid) skipped the second. The
+// store was right; the load run's cron jobs have to allow overlap. A longer
+// lease makes every failover take more than a second.
+func TestRegression_LoadRunSurvivesASlowFailover(t *testing.T) {
+	cfg := sim.DefaultHTTPConfig()
+	cfg.OneOff, cfg.LeaseTTL = 300, 2500*time.Millisecond
+	r, err := sim.RunHTTP(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.OK() {
+		t.Fatalf("problems: %v", r.Problems)
+	}
+	if r.MaxLatenessMs < 1000 {
+		t.Fatalf("failover took %.0f ms: this run did not test a slow one", r.MaxLatenessMs)
 	}
 }

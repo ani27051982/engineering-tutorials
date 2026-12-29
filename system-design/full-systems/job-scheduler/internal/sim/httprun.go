@@ -39,6 +39,7 @@ type HTTPConfig struct {
 	Cron     int // every-second cron jobs
 	CronSecs int // how long the cron jobs stay active, in seconds
 	Seed     uint64
+	LeaseTTL time.Duration // partition lease: a crashed node's partitions wait up to this long, default 1 s
 }
 
 // DefaultHTTPConfig is the size make load-test uses.
@@ -148,12 +149,15 @@ func (c *client) getJSON(path string, v any) error {
 
 // RunHTTP drives the real service over loopback HTTP.
 func RunHTTP(cfg HTTPConfig) (HTTPResult, error) {
+	if cfg.LeaseTTL <= 0 {
+		cfg.LeaseTTL = time.Second
+	}
 	res := HTTPResult{Config: cfg}
 	store := js.NewStore(js.StoreConfig{Partitions: 64, Fairness: js.FairWFQ, Visibility: time.Second,
 		Backoff: js.Backoff{Base: 100 * time.Millisecond, Max: time.Second, Factor: 2, Jitter: js.JitterFull},
 		Seed:    cfg.Seed})
 	cluster := js.NewCluster(js.ClusterConfig{Store: store, Nodes: 3, Workers: 16, Tick: 20 * time.Millisecond,
-		LeaseTTL: time.Second, MisfireThreshold: LatenessBound})
+		LeaseTTL: cfg.LeaseTTL, MisfireThreshold: LatenessBound})
 	svc := js.NewService(js.ServiceConfig{Store: store, Cluster: cluster})
 	srv := httptest.NewServer(svc.Handler()) // 127.0.0.1, port 0
 	defer srv.Close()
@@ -187,12 +191,17 @@ func RunHTTP(cfg HTTPConfig) (HTTPResult, error) {
 	}
 	begin := time.Now()
 
-	// Cron jobs: every second, with seconds field.
+	// Cron jobs: every second, with seconds field. A failover may take longer
+	// than a second (the lease, plus the wait until a node next looks at it),
+	// and then one commit catches up two or more seconds of the same job.
+	// They must be allowed to overlap: under the default, forbid, the store
+	// would rightly skip the second one, and the check below wants them all.
 	cronIDs := make([]string, cfg.Cron)
 	for i := range cronIDs {
 		code, data, err := c.do(http.MethodPost, "/v1/jobs", map[string]any{
 			"tenant": fmt.Sprintf("cron-%d", i%3), "name": fmt.Sprintf("tick-%d", i), "cron": "* * * * * *",
-			"work": map[string]any{"duration_ms": 20}}, nil)
+			"concurrency": js.ConcurrencyAllow,
+			"work":        map[string]any{"duration_ms": 20}}, nil)
 		if err != nil || code != http.StatusCreated {
 			return res, fmt.Errorf("create cron job: %d %v %s", code, err, data)
 		}
@@ -297,7 +306,7 @@ func RunHTTP(cfg HTTPConfig) (HTTPResult, error) {
 	res.P50Ms, res.P95Ms, res.P99Ms = pctF(lat, 50), pctF(lat, 95), pctF(lat, 99)
 
 	// Look at ownership while sched-1 is down, then bring it back.
-	time.Sleep(1500 * time.Millisecond)
+	time.Sleep(cfg.LeaseTTL + 500*time.Millisecond)
 	st, err := c.getStats()
 	if err != nil {
 		return res, err
@@ -481,7 +490,7 @@ func HTTPReport(r HTTPResult) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "clients %d, one-off jobs %d (10%% fail once, 3%% crash after the effect), cron jobs %d every second for %d s\n",
 		r.Config.Clients, r.Config.OneOff, r.Config.Cron, r.Config.CronSecs)
-	fmt.Fprintf(&b, "scheduler node sched-1 crashed through the admin API %.2f s in (a third of the way through the creates), restarted 1.5 s later\n", r.FailoverAt.Seconds())
+	fmt.Fprintf(&b, "scheduler node sched-1 crashed through the admin API %.2f s in (a third of the way through the creates), restarted %.1f s later\n", r.FailoverAt.Seconds(), (r.Config.LeaseTTL + 500*time.Millisecond).Seconds())
 	fmt.Fprintf(&b, "partitions by owner: before %v, after the crash %v\n", r.OwnedBefore, r.OwnedAfterCrash)
 	t := &Table{Head: []string{"check", "result"}}
 	t.Add("one-off jobs with exactly one succeeded run", fmt.Sprintf("%d of %d", r.OneOffOK, r.Config.OneOff))

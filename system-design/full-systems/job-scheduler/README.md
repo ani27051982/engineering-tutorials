@@ -742,7 +742,9 @@ with 3 scheduler nodes, 16 workers and 64 partitions (lease 1 s,
 visibility timeout 1 s). 16 concurrent clients create 2,000 one-off jobs
 due within 0.3 to 2 s (10% fail once, 3% "crash" after their effect, every
 20th create is replayed with the same `Idempotency-Key`) and 10 cron jobs
-fire every second for 6 s. A third of the way through, `sched-1` is crashed
+fire every second for 6 s. They use `"concurrency": "allow"`: a failover
+can take just over a second, one commit then catches up two seconds of the
+same job, and `forbid` would skip the second. A third of the way through, `sched-1` is crashed
 through the admin API and restarted 1.5 s later. It checks, and fails the
 command if any check fails: every one-off job has exactly one succeeded
 run, every replay returned the same job, every cron second fired once with
@@ -908,8 +910,10 @@ curl -s localhost:18149/metrics | grep -E 'run_lateness_seconds_(sum|count)|part
   `TestRegression_ClockSkewFiresEarly`,
   `TestRegression_ZeroPriorityMeantHigh` (priority's zero value used to
   mean high, which silently disabled smearing),
-  `TestRegression_DSTSkippedAndDoubledDailyJob` and
-  `TestRegression_CatchUpFloodsTheQueue`.
+  `TestRegression_DSTSkippedAndDoubledDailyJob`,
+  `TestRegression_CatchUpFloodsTheQueue` and
+  `TestRegression_LoadRunSurvivesASlowFailover` (the load run's every-second
+  jobs were skipped when a failover took more than a second).
 
 Everything that involves time runs on an injected clock with fixed seeds,
 except the runtime and HTTP tests, which assert outcomes and never speed.
