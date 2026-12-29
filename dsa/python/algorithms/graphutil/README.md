@@ -8,8 +8,8 @@ Every graph lesson takes **plain inputs** instead of a `Graph` object:
 * `source`: the start vertex (where it matters).
 
 This folder turns those inputs into adjacency lists so each lesson can focus on
-its own idea. (The graph *data structure* lesson will live in
-`datastructures/graph/`.)
+its own idea. (The graph *data structure* lesson is in
+[`datastructures/graph/`](../../datastructures/graph/README.md).)
 
 ## API
 ```python

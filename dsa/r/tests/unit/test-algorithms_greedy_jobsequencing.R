@@ -5,8 +5,8 @@
 test_that("job_sequencing schedules by profit into the latest free slot", {
   jobs <- list(list("a", 2, 100), list("b", 1, 19), list("c", 2, 27), list("d", 1, 25), list("e", 3, 15))
   expect_identical(job_sequencing(jobs), list(profit = 142, count = 3, schedule = c("c", "a", "e")))
-  jobs <- list(list("a", 4, 20), list("b", 1, 10), list("c", 1, 40), list("d", 1, 30))
-  expect_identical(job_sequencing(jobs)$schedule, c("c", "a"))
+  jobs <- list(list("a", 2, 100), list("b", 1, 50))
+  expect_identical(job_sequencing(jobs)$schedule, c("b", "a"))
 })
 
 test_that("job_sequencing keeps input order on equal profits and schedules zero-profit jobs", {

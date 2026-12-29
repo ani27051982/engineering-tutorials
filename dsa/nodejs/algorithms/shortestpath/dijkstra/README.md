@@ -19,7 +19,8 @@ Time O((V + E) log V), space O(V + E).
 
 ## When to use it
 - Road networks, routing, any weighted shortest path with weights >= 0.
-- Negative weights need Bellman-Ford (coming); all-pairs needs Floyd-Warshall (coming).
+- Negative weights need [Bellman-Ford](../bellmanford/README.md); all-pairs needs
+  [Floyd-Warshall](../floydwarshall/README.md).
 
 ## Usage
 ```js

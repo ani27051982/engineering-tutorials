@@ -207,9 +207,9 @@ tombstones. `remove` replaces the entry with a TOMBSTONE (never with EMPTY).
 3. No rebuild: store k in the first tombstone seen in step 1 (tombstones −1), else in
    the EMPTY slot that ended the probe.
 
-Consequence (checked in the fixtures): the capacity only depends on the number of
-live keys, exactly as for chaining, and the table always keeps ≥ 25% EMPTY slots,
-so a probe always terminates.
+Consequence (checked in the fixtures): the capacity only depends on the largest number
+of live keys so far (nothing shrinks), exactly as for chaining, and the table always keeps
+≥ 25% EMPTY slots, so a probe always terminates.
 
 Complexity (both): `put`/`get`/`contains`/`remove` O(1) expected, O(n) worst case;
 resize O(n), amortised O(1); `keys`/`items` O(n log n) because of the sort.
@@ -417,7 +417,7 @@ Note: this class sorts its neighbours; the graph ALGORITHMS (graphutil adjacency
 lists) keep edge insertion order. Do not mix them up.
 
 Complexity (list / matrix): add_edge O(deg) / O(1); has_edge O(deg) / O(1);
-neighbors O(deg log deg) / O(n); in_degree O(V+E) / O(n); edges O(V+E) / O(n²);
+neighbors O(deg log deg) / O(n); in_degree O(V+E) / O(n); edges O(V + E log E) / O(n²);
 space O(V+E) / O(n²).
 
 Named bugs:

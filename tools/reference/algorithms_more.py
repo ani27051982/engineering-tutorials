@@ -957,7 +957,7 @@ def greedy_cases():
         ("all same deadline", [["a", 1, 10], ["b", 1, 30], ["c", 1, 20]]),
         ("profit ties keep input order", [["a", 2, 10], ["b", 2, 10], ["c", 2, 10]]),
         ("large deadline", [["a", 10, 1], ["b", 1, 2], ["c", 2, 3]]),
-        ("latest free slot", [["a", 4, 20], ["b", 1, 10], ["c", 1, 40], ["d", 1, 30]]),
+        ("latest free slot", [["a", 2, 100], ["b", 1, 50]]),
         ("zero profit job still scheduled", [["a", 1, 0], ["b", 2, 5]]),
         ("deadline zero is an error", [["a", 0, 5]]), ("negative profit is an error", [["a", 1, -5]]),
     ]

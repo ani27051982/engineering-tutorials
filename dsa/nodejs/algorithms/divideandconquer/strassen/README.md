@@ -55,6 +55,8 @@ strassen([[1, 2]], [[1, 2]]);                   // throws RangeError (1x2 times 
   small. With entries around 6.7·10^7 a 2x2 product came out wrong by 1. The lesson checks every
   sum and product and throws `RangeError` instead. (64-bit integers that wrap do not have this
   problem: the wrap cancels too.)
+- Returning `-0`: in JavaScript `0 * -1` is `-0`, which `console.log` prints as `-0` and
+  `assert.deepStrictEqual` treats as different from `0`. The base case adds `0` to turn it into `0`.
 
 ## How to run
 `strassen.js` ends with a small `main()` demo that prints each step. It runs only when the

@@ -43,8 +43,9 @@ ternary_search(1:10)                  # 9 (a monotone vector is unimodal too)
 * Plateaus (equal neighbours) break the precondition: the comparison cannot
   tell which side the peak is on. `c(0, 0, 0, 0, 0, 0, 0, 9, 0)` returns 0;
   the function stays deterministic but is not meant for such input.
-* Looping while `lo < hi` with integer thirds: when the range is 2 or 3
-  elements wide, m1 and m2 stop moving. Finish with a small scan instead.
+* Looping while `lo < hi` with `lo = m1` / `hi = m2` (without `+ 1` / `- 1`):
+  when the range is 2 or 3 elements wide, m1 is `lo` and m2 is `hi`, so the
+  range stops shrinking.
 * Using it on data that is not unimodal at all.
 
 ## How to run

@@ -37,7 +37,7 @@ clashing givens, no solution.
 
 | | |
 |---|---|
-| Time | exponential worst case (up to 9^k for k empty cells); real puzzles need thousands of checks |
+| Time | exponential worst case (up to 9^k for k empty cells); an easy puzzle needs about 2,000 checks, a hard one hundreds of thousands |
 | Space | O(81): the grid and the list of empty cells; recursion depth ≤ 81 |
 
 ## When to use it

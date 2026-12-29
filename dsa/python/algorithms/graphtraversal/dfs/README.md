@@ -31,7 +31,8 @@ crash. We simulate the call stack instead:
 4. Stop when the stack is empty.
 
 Keeping the iterator (not just the vertex) on the stack is what makes the order
-identical to the recursive version. Pushing all neighbours at once would not.
+identical to the recursive version. Pushing all neighbours at once, in adjacency order,
+would not: the last one comes off the stack first.
 
 ## Complexity
 O(V + E) time, O(V + E) space (adjacency lists, `seen`, and a stack of at most V iterators).
@@ -51,7 +52,8 @@ assert dfs(6, edges, directed=False, source=0) == [0, 1, 3, 4, 2, 5]
 
 ## Common mistakes
 * A literally recursive DFS in Python on a long path: `RecursionError` (named regression test).
-* An iterative DFS that pushes all neighbours at once: it visits in a different order than the recursive one.
+* An iterative DFS that pushes all neighbours at once in adjacency order: it visits them in
+  reverse. Pushing them in reverse order gives the recursive order.
 * Marking vertices seen only when popped in that push-all version: vertices are output twice.
 
 ## How to run

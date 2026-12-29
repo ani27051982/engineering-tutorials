@@ -13,6 +13,6 @@ Explore choices depth first and undo a choice as soon as it cannot lead to a sol
 ## Adding an algorithm here
 Create `algorithms/backtracking/<algorithm>/` with the code (`<snake_case>.R`,
 roxygen `#'` comments, Big-O in the doc comment) and a `README.md`, add
-`tests/unit/test-algorithms_backtracking_<algorithm>.R`, and change the row above
-from "coming" to a link. `load_all.R` finds the new file by itself; see
+`tests/unit/test-algorithms_backtracking_<algorithm>.R`, and add a
+row to the table above. `load_all.R` finds the new file by itself; see
 "Adding a lesson" in [`dsa/r/README.md`](../../README.md).

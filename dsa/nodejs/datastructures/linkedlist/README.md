@@ -16,7 +16,7 @@ A chain of nodes, each holding a value and a `next` pointer. We keep both a
 
 ### When to use it
 - Many insertions/removals at the front, or splicing nodes you already hold.
-- As the building block for stacks, queues, adjacency lists and LRU caches.
+- As the building block for stacks, queues and adjacency lists.
 - Avoid it for random access: `get(i)` would be O(n), and nodes are scattered in memory.
 
 ### Complexity

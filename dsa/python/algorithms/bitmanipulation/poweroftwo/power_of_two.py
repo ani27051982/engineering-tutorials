@@ -14,8 +14,8 @@ def is_power_of_two(n: int) -> bool:
     ``n > 0`` check, done first (negative numbers and 0 are never powers of two).
 
     In Python ``&`` binds tighter than ``==``, so ``n & (n - 1) == 0`` means
-    ``(n & (n - 1)) == 0``. In C, Java, JS and Go-style precedence it does NOT, and the
-    parentheses are required.
+    ``(n & (n - 1)) == 0``. In C, Java and JavaScript it does NOT, and the parentheses are
+    required.
 
     Complexity: O(1).
     """

@@ -12,6 +12,8 @@ package pairsum
 // anything at or left of j (they are all <= sorted[j]), so i can move right.
 // Symmetrically, a sum that is too large rules out sorted[j].
 //
+// Sums are kept in int (64-bit), so they wrap around for numbers near its limits.
+//
 // Complexity: O(n) time, O(1) space.
 func PairSum(sorted []int, target int) []int {
 	i, j := 0, len(sorted)-1

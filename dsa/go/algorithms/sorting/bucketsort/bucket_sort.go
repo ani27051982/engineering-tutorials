@@ -6,6 +6,8 @@
 // Author: Animesh Kumar Dubey
 package bucketsort
 
+import "math/bits"
+
 // BucketSort spreads the n values over n buckets that split [min, max] into
 // equal-width ranges, insertion-sorts each bucket and concatenates them.
 // See BucketSortByKey for the details; BucketSort uses the value as its key.
@@ -25,8 +27,9 @@ func BucketSort(xs []int) []int {
 // (integer division). Because k - min <= max - min < max - min + 1, the
 // index is always in [0, n-1], and the maximum lands in the LAST bucket.
 // Dividing by max - min instead (a common slip) puts the maximum in bucket n,
-// one past the end. The product (k - min) * n is computed in int (64-bit), so
-// a span of 2*10^9 times n = 150 is fine.
+// one past the end. The product (k - min) * n does not always fit in 64 bits (a
+// million nanosecond timestamps spread over a day already reach 8.6*10^19), so
+// bucketIndex computes it in 128 bits.
 //
 // Bucket order follows key order (a larger key never lands in an earlier
 // bucket), so sorting each bucket and concatenating sorts everything.
@@ -46,11 +49,9 @@ func BucketSortByKey[T any](xs []T, key func(T) int) []T {
 	for _, x := range xs {
 		low, high = min(low, key(x)), max(high, key(x))
 	}
-	width := high - low + 1 // > 0; "+1" keeps the maximum inside bucket n-1
-
 	buckets := make([][]T, n)
 	for _, x := range xs {
-		b := (key(x) - low) * n / width
+		b := bucketIndex(key(x), low, high, n)
 		buckets[b] = append(buckets[b], x)
 	}
 	for _, bucket := range buckets {
@@ -58,6 +59,19 @@ func BucketSortByKey[T any](xs []T, key func(T) int) []T {
 		out = append(out, bucket...)
 	}
 	return out
+}
+
+// bucketIndex returns (k - low) * n / (high - low + 1) for low <= k <= high,
+// exactly for every int. Differences are taken in uint64, where the span of any
+// two ints fits; bits.Mul64 gives the 128-bit product and bits.Div64 divides it.
+func bucketIndex(k, low, high, n int) int {
+	hi, lo := bits.Mul64(uint64(k)-uint64(low), uint64(n))
+	width := uint64(high) - uint64(low) + 1 // "+1" keeps the maximum inside bucket n-1
+	if width == 0 {                         // the span is 2^64 - 1, so width is 2^64: keep the high half
+		return int(hi)
+	}
+	b, _ := bits.Div64(hi, lo, width)
+	return int(b)
 }
 
 // insertionSortByKey sorts a bucket in place, stably. Buckets are expected to

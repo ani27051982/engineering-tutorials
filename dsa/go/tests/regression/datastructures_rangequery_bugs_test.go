@@ -52,7 +52,7 @@ func TestDSFenwickPrefixSumIsInclusive(t *testing.T) {
 }
 
 // Bug (range_query_non_power_of_two_length): a segment tree sized 2n, or a
-// Fenwick loop bound off by one, breaks for lengths like 7 and 11.
+// Fenwick loop bound off by one, breaks for lengths like 11.
 func TestDSRangeQueryNonPowerOfTwoLength(t *testing.T) {
 	for _, n := range []int{7, 11} {
 		values := make([]int, n)

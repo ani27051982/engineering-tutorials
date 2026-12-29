@@ -21,8 +21,9 @@ import java.util.NoSuchElementException;
  * probe forever. Before storing a new key, if {@code 4 * (size + tombstones + 1) > 3 * capacity}
  * the table is rebuilt (live entries re-inserted in old slot order into an all-EMPTY array):
  * at double the capacity if the LIVE keys alone exceed the 3/4 load, otherwise at the same
- * capacity, which just clears the tombstones. So capacity depends only on the live keys (exactly
- * as in {@link ChainingHashTable}) and at least a quarter of the slots are always EMPTY.
+ * capacity, which just clears the tombstones. So capacity depends only on the largest number of
+ * live keys so far (exactly as in {@link ChainingHashTable}; it never shrinks) and at least a
+ * quarter of the slots are always EMPTY.
  *
  * <p>Bucket function: {@code floorMod(key.hashCode(), capacity)}, identical to the chaining
  * table (identity for {@link Integer} keys; floored so negative keys work). Initial capacity 8.

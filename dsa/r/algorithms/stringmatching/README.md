@@ -13,6 +13,6 @@ Find occurrences of a pattern in a text, or structure inside a string. The four 
 ## Adding an algorithm here
 Create `algorithms/stringmatching/<algorithm>/` with the code (`<snake_case>.R`,
 roxygen `#'` comments, Big-O in the doc comment) and a `README.md`, add
-`tests/unit/test-algorithms_stringmatching_<algorithm>.R`, and change the row above
-from "coming" to a link. `load_all.R` finds the new file by itself; see
+`tests/unit/test-algorithms_stringmatching_<algorithm>.R`, and add a
+row to the table above. `load_all.R` finds the new file by itself; see
 "Adding a lesson" in [`dsa/r/README.md`](../../README.md).

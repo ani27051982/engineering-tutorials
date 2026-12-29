@@ -12,6 +12,8 @@ package containerwithmostwater
 // help (width shrinks and the height is still capped by the shorter line),
 // so always move the shorter one.
 //
+// The area is kept in int (64-bit), so it wraps around for heights near its limits.
+//
 // Complexity: O(n) time, O(1) space.
 func MaxArea(heights []int) int {
 	i, j, best := 0, len(heights)-1, 0

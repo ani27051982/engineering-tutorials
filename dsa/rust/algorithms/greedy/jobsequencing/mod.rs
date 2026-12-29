@@ -159,8 +159,8 @@ mod tests {
 
     #[test]
     fn latest_free_slot_keeps_early_slots_open() {
-        let jobs = [("a", 4, 20), ("b", 1, 10), ("c", 1, 40), ("d", 1, 30)];
-        assert_eq!(ids(&jobs), (60, vec!["c".into(), "a".into()]));
+        let jobs = [("a", 2, 100), ("b", 1, 50)];
+        assert_eq!(ids(&jobs), (150, vec!["b".into(), "a".into()]));
     }
 
     #[test]

@@ -70,8 +70,9 @@ kosaraju.Kosaraju(5, links) // [[0 1 2] [3 4]]
 
 * **Pass 2 on the original graph**: the DFS from a source component flows
   downstream and swallows other components.
-* **Pass 2 in increasing finish time**: starts in a sink of the original
-  graph, which is a source of the transposed one; same leak.
+* **Pass 2 in increasing finish time**: the vertex that finishes first need
+  not sit in a source component of the original graph, so its DFS on the
+  transposed graph can leak into other components.
 * **Recording pre-order instead of finish order in pass 1.**
 
 ## Related lessons

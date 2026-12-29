@@ -64,5 +64,6 @@ python3 -m algorithms.divideandconquer.quickselect.quickselect
 ```
 
 ## Related lessons
-[Quick sort](../../sorting/quicksort/README.md) (same partition),
+[Quick sort](../../sorting/quicksort/README.md) (the same idea on both sides,
+with a median-of-three pivot and a three-way partition),
 [merge sort with inversions](../mergesort/README.md).

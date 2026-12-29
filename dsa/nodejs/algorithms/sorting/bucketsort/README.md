@@ -9,7 +9,8 @@ File: [`bucket-sort.js`](bucket-sort.js) · API: `bucketSort(xs, keyOf?)` → ne
 ## How it works
 1. `n = xs.length` buckets over the key range `[min, max]`; `width = max - min + 1`.
 2. Put each element, in input order, into bucket `floor((key - min) * n / width)`.
-   This is always in `[0, n-1]` because `key - min < width`.
+   This is in `[0, n-1]` because `key - min < width`. The code still caps it at `n - 1`,
+   because rounding can lift it to `n` for a span above 2^52.
 3. Insertion-sort every bucket (stable), then concatenate buckets 0..n-1.
 
 ```
@@ -40,6 +41,7 @@ bucketSort([-1e9, 1e9, 0]);       // [-1000000000, 0, 1000000000]
 - Dividing by `max - min` instead of `max - min + 1`: the maximum lands in bucket `n`, past the end.
 - Dividing before multiplying (`(key - min) / width * n` with integer division) puts everything in bucket 0.
 - 32-bit overflow of `(key - min) * n` in typed languages (it reaches n · 2·10^9 here): use 64 bits.
+- Trusting the formula alone in floating point: keys `[2**52, -(2**52)]` give index 2 for 2 buckets.
 - An unstable inner sort (or `>=` in the insertion step) makes the whole sort unstable.
 
 ## How to run

@@ -4,6 +4,8 @@
 // Author: Animesh Kumar Dubey
 package interpolationsearch
 
+import "math/bits"
+
 // InterpolationSearch returns the index of the LEFTMOST element equal to
 // target in the ascending slice xs, or -1 if target is absent.
 //
@@ -19,8 +21,8 @@ package interpolationsearch
 // be target, so it probes lo instead of dividing by zero. After a hit it
 // steps left over equal values to return the leftmost copy.
 //
-// The product (target - xs[lo]) * (hi - lo) is computed in int (64-bit); it
-// can overflow only for value spreads near 2^63 / n.
+// The product (target - xs[lo]) * (hi - lo) does not fit in 64 bits when the
+// values are spread wider than about 2^63 / n, so probe computes it in 128 bits.
 //
 // Complexity: O(log log n) probes expected on uniformly spread values, O(n)
 // worst case (for example exponentially growing values); stepping left over
@@ -31,7 +33,7 @@ func InterpolationSearch(xs []int, target int) int {
 	for lo <= hi && xs[lo] <= target && target <= xs[hi] {
 		pos := lo
 		if xs[hi] != xs[lo] {
-			pos = lo + (target-xs[lo])*(hi-lo)/(xs[hi]-xs[lo])
+			pos = probe(xs, lo, hi, target)
 		}
 		switch {
 		case xs[pos] == target:
@@ -46,4 +48,16 @@ func InterpolationSearch(xs []int, target int) int {
 		}
 	}
 	return -1
+}
+
+// probe returns lo + (target - xs[lo]) * (hi - lo) / (xs[hi] - xs[lo]) for
+// xs[lo] <= target <= xs[hi] and xs[lo] < xs[hi], exactly for every int.
+// Differences are taken in uint64, where the span of any two ints fits;
+// bits.Mul64 gives the 128-bit product and bits.Div64 divides it.
+func probe(xs []int, lo, hi, target int) int {
+	offset := uint64(target) - uint64(xs[lo])
+	span := uint64(xs[hi]) - uint64(xs[lo])
+	high, low := bits.Mul64(offset, uint64(hi-lo))
+	step, _ := bits.Div64(high, low, span)
+	return lo + int(step)
 }

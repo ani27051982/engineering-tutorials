@@ -18,6 +18,9 @@ import { identityKey, integerKeys } from '../integer-keys.js';
  * one past the end. Multiply BEFORE dividing so integer division does not lose
  * the fraction. The product reaches about `n · 2·10^9`, which needs 64-bit
  * integers in typed languages; JS numbers are exact while it stays below 2^53.
+ * Past that the quotient is rounded. Rounding never reverses the order of two
+ * keys, but for a span above 2^52 it can lift the index of the largest keys to
+ * n, so the index is capped at n - 1.
  *
  * Elements are distributed in input order and each bucket is sorted with a
  * stable insertion sort, so the result is stable too.
@@ -42,7 +45,8 @@ export function bucketSort(input, keyOf = /** @type {KeyOf<T>} */ (identityKey))
   /** @type {Array<Array<{ item: T, key: number }>>} */
   const buckets = Array.from({ length: n }, () => []);
   input.forEach((item, i) => {
-    buckets[Math.floor(((keys[i] - min) * n) / width)].push({ item, key: keys[i] });
+    const index = Math.min(n - 1, Math.floor(((keys[i] - min) * n) / width));
+    buckets[index].push({ item, key: keys[i] });
   });
 
   const out = [];

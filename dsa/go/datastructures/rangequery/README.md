@@ -51,7 +51,8 @@ values [5, 2, 8, 1]               [0,3] sum 16 min 1
   partial, so O(log n).
 * **Update** `a[i] = v` (an ASSIGNMENT): set the leaf, then recompute the
   sum and min of every ancestor.
-* Arrays of 4n nodes are always enough (2n only for powers of two).
+* Arrays of 4n nodes are always enough (2n is guaranteed only
+  for powers of two).
 
 ### Fenwick tree (binary indexed tree)
 
@@ -131,7 +132,7 @@ fmt.Println(low, sum)
 * **Exclusive prefix sums**: `PrefixSum(i)` includes `a[i]`; with 1-based
   internals that is `prefix(i + 1)`.
 * **Sizing the segment tree 2n**: works for powers of two, overflows for
-  lengths like 7 or 11. Use 4n.
+  lengths like 6 or 11. Use 4n.
 * **0-based Fenwick loops**: `lowbit(0) == 0`, so `j += lowbit(j)` never
   moves from 0. Keep the internals 1-based.
 * **Exclusive vs inclusive range ends**: this lesson's `[l, r]` includes r.

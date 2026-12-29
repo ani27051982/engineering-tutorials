@@ -7,6 +7,7 @@
 package regression
 
 import (
+	"math"
 	"slices"
 	"testing"
 	"time"
@@ -30,6 +31,19 @@ func TestCoreBucketSortMaximumLandsInLastBucket(t *testing.T) {
 		if got := bucketsort.BucketSort(in); !slices.Equal(got, want) {
 			t.Errorf("BucketSort(%v) = %v, want %v", in, got, want)
 		}
+	}
+}
+
+// Computing (key - min) * n or max - min in int wraps for keys that are far
+// apart: bucket sort got a negative bucket index, radix sort a negative digit.
+func TestCoreBucketAndRadixSortWideKeysDoNotOverflow(t *testing.T) {
+	in := []int{math.MaxInt, -3, math.MinInt, 4_000_000_000_000_000_000, 0, -4_000_000_000_000_000_000}
+	want := []int{math.MinInt, -4_000_000_000_000_000_000, -3, 0, 4_000_000_000_000_000_000, math.MaxInt}
+	if got := bucketsort.BucketSort(in); !slices.Equal(got, want) {
+		t.Errorf("BucketSort = %v, want %v", got, want)
+	}
+	if got := radixsort.RadixSort(in); !slices.Equal(got, want) {
+		t.Errorf("RadixSort = %v, want %v", got, want)
 	}
 }
 

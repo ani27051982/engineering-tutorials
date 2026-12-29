@@ -39,7 +39,7 @@ def test_hash_tables_match_dict(seed: int) -> None:
                 with pytest.raises(KeyError):
                     probing.get(key)
         assert chaining.size() == probing.size() == len(model)
-        assert chaining.capacity() == probing.capacity()  # same policy: capacity depends on live keys only
+        assert chaining.capacity() == probing.capacity()  # same policy: tombstones never add capacity
     expected = [[k, model[k]] for k in sorted(model)]
     assert chaining.items() == probing.items() == expected
     assert chaining.keys() == probing.keys() == sorted(model)

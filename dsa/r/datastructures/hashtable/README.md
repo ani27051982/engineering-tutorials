@@ -49,7 +49,8 @@ middle of the cluster 1, 9, 17 would make 17 unreachable. `put(k, v)`:
 
 Counting tombstones in step 2 guarantees at least a quarter of the slots are
 EMPTY, so every probe terminates. With these rules both tables always have
-the same capacity for the same live keys.
+the same capacity after the same operations. It depends on the largest number
+of live keys so far, because nothing shrinks.
 
 ## Complexity
 | Operation | Expected | Worst case |

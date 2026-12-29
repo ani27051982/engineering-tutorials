@@ -41,8 +41,8 @@ functions use different methods.
 
 ## When to use it
 Ranking/ordering problems: longest chain of nested boxes or envelopes (after
-sorting by one dimension), minimum deletions to make a sequence sorted
-(`n - LIS`), longest run of improving measurements.
+sorting by one dimension), minimum deletions to make a sequence
+strictly increasing (`n - LIS`), longest run of improving measurements.
 
 ## When not to
 For a *contiguous* increasing run a single linear scan is enough; for

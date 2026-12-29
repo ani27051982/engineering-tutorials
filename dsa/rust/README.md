@@ -146,11 +146,12 @@ Run one lesson's tests with a filter, for example `cargo test --lib sorting::qui
   failures are `Err(DsaError::...)`. The regression suite maps `None` to the fixtures' `-1` and
   `Err` to `"error"`.
 * **Rust names**: the fixtures' `size` is `len()` and `to_list` is `to_vec()`, following `Vec`.
-  Every collection also has `is_empty()`, `iter()` and `FromIterator` (so `collect()` works).
+  The array, the deque and the linked lists also have `iter()`; these, the search trees, the heaps,
+  the hash tables and the trie implement `FromIterator` (so `collect()` works).
 * **Indexes are `usize`**, so a negative index cannot even be passed. The fixtures' `get(-1)`
   case is reported as `"error"` by the test harness when it converts the argument.
 * **No `unsafe`, no panics** in library code, except `expect` on internal invariants in the
-  linked list arena (documented; a failure there would be a bug in the module itself).
+  linked list and red-black tree arenas (documented; a failure there would be a bug in the module itself).
 * **Deep structures, small stacks**: an unbalanced BST and a naive quicksort can recurse `n`
   levels deep. The BST walks iteratively (and implements `Drop` by hand) and quicksort recurses
   only into the smaller half; regression tests run them on a 256 KiB thread stack to prove it.

@@ -34,7 +34,7 @@ For `[10, 9, 2, 5, 3, 7, 101, 18]`: length 4, sequence `[2, 5, 7, 101]`.
 ## When to use it
 - Longest chain of growing values: stacking boxes, envelopes (sort by one side, LIS on the other),
   longest rising streak of scores with gaps allowed.
-- Building block for "minimum deletions to make sorted" (`n - LIS`).
+- Building block for "minimum deletions to make strictly increasing" (`n - LIS`).
 - Not for *contiguous* runs: that is a single linear scan.
 
 ## Usage

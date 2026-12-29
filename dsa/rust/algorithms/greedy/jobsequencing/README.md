@@ -55,7 +55,7 @@ assert_eq!(plan.schedule, ["c", "a", "e"]);
 
 ## Common mistakes
 
-* Placing a job in the earliest free slot (`latest free slot` case loses profit).
+* Placing a job in the earliest free slot: `a(2, 100)` in slot 1 leaves `b(1, 50)` nowhere.
 * Sorting by deadline instead of profit.
 * A 0-based slot array, so deadline 1 maps nowhere.
 * Allocating `max deadline` slots when deadlines can be huge.

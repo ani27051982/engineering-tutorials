@@ -33,9 +33,9 @@ func RadixSort(xs []int) []int {
 // is a classic bug: in Go -45 % 10 is -5, an invalid bucket index.)
 //
 // Passes continue while place <= max - min, so there is always at least one
-// pass and every digit of the largest shifted key is used. All arithmetic is
-// on int, which is 64-bit on the platforms Go supports for this repo, so
-// max - min up to 2*10^9 and place up to 10^10 do not overflow.
+// pass and every digit of the largest shifted key is used. Shifted keys and
+// place are uint64: the span of any two ints fits in it, while max - min in int
+// overflows for keys of opposite sign that are more than 2^63 - 1 apart.
 //
 // Complexity: O(d * (n + 10)) time, d = number of digits of max - min;
 // O(n) extra space for the buckets.
@@ -49,15 +49,15 @@ func RadixSortByKey[T any](xs []T, key func(T) int) []T {
 	for _, x := range out {
 		low, high = min(low, key(x)), max(high, key(x))
 	}
-	span := high - low // every shifted key lies in [0, span]
+	span := uint64(high) - uint64(low) // every shifted key lies in [0, span]
 
 	buckets := make([][]T, 10)
-	for place := 1; ; place *= 10 {
+	for place := uint64(1); ; place *= 10 {
 		for d := range buckets {
 			buckets[d] = buckets[d][:0] // reuse the backing arrays between passes
 		}
 		for _, x := range out { // input order in, so each bucket stays stable
-			digit := (key(x) - low) / place % 10
+			digit := (uint64(key(x)) - uint64(low)) / place % 10
 			buckets[digit] = append(buckets[digit], x)
 		}
 		i := 0

@@ -42,8 +42,8 @@ assert longest_substring_without_repeats("abba") == "ab"
 ## Common mistakes
 * Moving `start` backwards to an occurrence that is already outside the window (`"abba"`
   then gives `"bba"`).
-* `>=` when comparing lengths: returns a later window on ties (`"aab"` should give `"ab"`
-  at index 1, and `"pwwkew"` `"wke"`, not `"kew"`).
+* `>=` when comparing lengths: returns a later window on ties (`"pwwkew"` should give
+  `"wke"`, not `"kew"`).
 * Restarting the scan from `last[ch] + 1` (O(n²) and easy to get wrong).
 
 ## How to run

@@ -26,8 +26,9 @@ public final class SudokuSolver {
      * with several solutions this order defines which one is returned.
      *
      * <p>Time is exponential in the number of empty cells in the worst case (at most 9^k), but
-     * the row/column/box pruning makes typical puzzles take a few thousand checks. Smarter
-     * solvers pick the cell with the fewest candidates first or use bit masks per unit.
+     * the row/column/box pruning brings an easy puzzle down to a few thousand checks and a hard
+     * one to hundreds of thousands. Smarter solvers pick the cell with the fewest candidates first
+     * or use bit masks per unit.
      *
      * @param grid 9 rows of 9 values in 0..9
      * @return a new, fully solved grid

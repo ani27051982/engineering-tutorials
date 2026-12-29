@@ -21,8 +21,8 @@ and get scheduled when a slot is free. `[]` gives `{"profit": 0, "count": 0, "sc
    `profit` = the sum of their profits.
 
 **Why latest?** A job with a late deadline placed early would block a slot a tighter job
-needs. In the `latest free slot` case (`a:4/20, b:1/10, c:1/40, d:1/30`), `c` takes slot 1,
-`a` takes slot 4: profit 60. Placing `a` in slot 1 would leave `c` nowhere.
+needs. With `a:2/100, b:1/50`, `a` takes slot 2 and `b` slot 1: profit 150. Placing `a` in
+slot 1 would leave `b` nowhere: profit 100.
 
 **Why highest profit first?** The sets of jobs that can all meet their deadlines form a
 matroid, and for matroids "add the heaviest element that keeps the set feasible" is optimal.

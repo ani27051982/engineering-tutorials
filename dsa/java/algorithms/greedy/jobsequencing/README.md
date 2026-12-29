@@ -41,7 +41,7 @@ result.schedule(); // [c, a, e]
 A deadline `< 1` or a profit `< 0` throws `IllegalArgumentException`; no jobs gives profit 0.
 
 ## Common mistakes
-- Putting each job in the earliest free slot (loses profit; see the `latest free slot` case).
+- Putting each job in the earliest free slot (loses profit, as in the example above).
 - Sorting by deadline instead of profit.
 - A 0-based slot array, so a job with deadline 1 has nowhere to go.
 

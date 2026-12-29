@@ -17,7 +17,7 @@ shifting elements.
 ```
 capacity 4, after enqueue 1,2,3 / dequeue, dequeue / enqueue 4,5:
 index:  0   1   2   3
-value: [4] [5] [3] [ ]     head = 2, count = 3   -> queue order 3, 4, 5
+value: [5] [ ] [3] [4]     head = 2, count = 3   -> queue order 3, 4, 5
 ```
 
 ### When to use it

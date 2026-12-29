@@ -5,6 +5,7 @@
 package bucketsort
 
 import (
+	"math"
 	"math/rand"
 	"slices"
 	"testing"
@@ -54,6 +55,28 @@ func TestMaximumGoesToLastBucket(t *testing.T) {
 	}
 	if got := BucketSort(xs); !slices.Equal(got, []int{0, 10, 10}) {
 		t.Fatalf("got %v", got)
+	}
+}
+
+func TestWideKeysDoNotOverflow(t *testing.T) {
+	// A million nanosecond timestamps spread over a day: (k - min) * n
+	// reaches 8.6*10^19, past MaxInt64.
+	const n = 1_000_000
+	stamps := make([]int, n)
+	for i := range stamps {
+		stamps[i] = 1_700_000_000_000_000_000 + (n-1-i)*86_400_000
+	}
+	cases := map[string][]int{
+		"nanosecond timestamps": stamps,
+		"span above MaxInt64":   {math.MaxInt, -5, math.MinInt + 1, 3, 0, math.MaxInt - 1},
+		"every int is possible": {math.MaxInt, 7, math.MinInt, -7, 0},
+	}
+	for name, in := range cases {
+		want := slices.Clone(in)
+		slices.Sort(want)
+		if got := BucketSort(in); !slices.Equal(got, want) {
+			t.Errorf("%s: not sorted", name)
+		}
 	}
 }
 

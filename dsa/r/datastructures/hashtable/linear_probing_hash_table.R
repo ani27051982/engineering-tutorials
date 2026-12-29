@@ -22,7 +22,7 @@
 #   * 4 * (count + tombstones) <= 3 * capacity, so at least a quarter of the
 #     slots are EMPTY and every probe terminates
 #   * capacity starts at 8 and only doubles; with the rule in put() it ends up
-#     exactly the same as the chaining table's for the same live keys
+#     exactly the same as the chaining table's after the same operations
 #
 # Author: Animesh Kumar Dubey
 

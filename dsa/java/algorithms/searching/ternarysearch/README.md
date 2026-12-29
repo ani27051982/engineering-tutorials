@@ -40,7 +40,7 @@ TernarySearch.ternarySearch(List.of(1, 3, 5, 7, 6, 2)); // 3
 - Using it on data that is not strictly unimodal (plateaus, several peaks): the answer is
   meaningless.
 - Moving `lo = m1` / `hi = m2` without the `+ 1` / `- 1` and looping forever on small ranges.
-- Stopping the loop at `hi - lo > 0` with integer thirds: `m1` and `m2` can coincide.
+- Leaving the loop with two or three candidates left and returning `lo` without comparing them.
 
 ## How to run
 `TernarySearch` has a `main` that demonstrates this lesson and prints each step. From the

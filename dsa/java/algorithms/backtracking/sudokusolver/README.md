@@ -18,7 +18,7 @@ For a puzzle with several solutions, this cell and digit order decides which one
 ## Complexity
 | Time | Space |
 |---|---|
-| exponential worst case (≤ 9^k for k empty cells); a few thousand checks for typical puzzles | O(81) grid copy + O(k) recursion |
+| exponential worst case (≤ 9^k for k empty cells); about 2,000 checks for an easy puzzle, hundreds of thousands for a hard one | O(81) grid copy + O(k) recursion |
 
 ## When to use it
 - Any constraint-satisfaction problem with small domains: sudoku, kakuro, timetabling,

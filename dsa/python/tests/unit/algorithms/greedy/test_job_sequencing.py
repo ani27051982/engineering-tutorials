@@ -22,8 +22,8 @@ def test_empty() -> None:
 
 
 def test_latest_free_slot_keeps_early_slots_for_tight_jobs() -> None:
-    jobs = [("a", 4, 20), ("b", 1, 10), ("c", 1, 40), ("d", 1, 30)]
-    assert job_sequencing(jobs) == {"profit": 60, "count": 2, "schedule": ["c", "a"]}
+    jobs = [("a", 2, 100), ("b", 1, 50)]
+    assert job_sequencing(jobs) == {"profit": 150, "count": 2, "schedule": ["b", "a"]}
 
 
 def test_profit_ties_keep_input_order() -> None:

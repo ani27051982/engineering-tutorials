@@ -27,7 +27,8 @@ never modifies its input.
 1. `n = len(xs)`; find `min` and `max`; `width = max - min + 1`.
 2. Element with key `k` goes to bucket `(k - min) * n / width` (integer
    division). That index is always in `[0, n-1]`; the `+ 1` in `width` is
-   what keeps the maximum out of bucket `n`.
+   what keeps the maximum out of bucket `n`. The product is computed in 128
+   bits, so it cannot overflow.
 3. Elements are distributed in input order.
 4. Insertion-sort each bucket (stable, and fast for tiny buckets).
 5. Concatenate the buckets in order: bucket `i` only holds keys smaller than
@@ -68,8 +69,10 @@ bucketsort.BucketSort([]int{78, 17, 39, 26, 72, 94, 21, 12, 23, 68})
 
 * **Dividing by `max - min`**: the maximum maps to bucket `n` (index out of
   range), and `max == min` divides by zero.
-* **Overflow** in `(k - min) * n` with 32-bit integers: the span can be
-  2*10^9.
+* **Overflow** in `(k - min) * n`: with 32-bit integers a span of 2*10^9 is
+  already too much, and with 64-bit integers a million nanosecond timestamps
+  spread over a day are. The wrapped product gives a negative bucket index.
+  This lesson uses a 128-bit product (`bits.Mul64` and `bits.Div64`).
 * **Using an unstable sort inside the buckets** when stability matters.
 
 ## Related lessons

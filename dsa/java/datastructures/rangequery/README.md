@@ -85,7 +85,7 @@ ft.rangeSum(0, 1);       // 4
 - Treating segment-tree `update` as "add" (repeating it changes the sum again).
 - Off-by-one between 0-based public indices and the Fenwick tree's 1-based slots; exclusive
   instead of inclusive prefix sums.
-- Allocating `2n` segment-tree slots for an n that is not a power of two (needs up to 4n).
+- Allocating `2n` segment-tree slots for an n that is not a power of two (it can need up to 4n).
 - `int` sums, or an `int` delta in `update`, that overflow (named regression test
   `fenwickUpdateDeltaNeeds64Bits`).
 

@@ -25,7 +25,7 @@ import { isPowerOfTwo } from './power-of-two.js';
 isPowerOfTwo(1);         // true (2^0)
 isPowerOfTwo(1024);      // true
 isPowerOfTwo(0);         // false
-isPowerOfTwo(-2 ** 31);  // false
+isPowerOfTwo(-(2 ** 31));  // false (JavaScript rejects -2 ** 31 without the parentheses)
 ```
 
 ## Common mistakes

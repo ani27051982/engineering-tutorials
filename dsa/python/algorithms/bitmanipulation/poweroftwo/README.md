@@ -41,9 +41,9 @@ assert not is_power_of_two(-8)
 
 ## Common mistakes
 * Forgetting `n > 0`: 0 is reported as a power of two.
-* Precedence in C, Java, JavaScript and Go-like languages: `n & (n - 1) == 0` parses as
-  `n & ((n - 1) == 0)`. Python binds `&` tighter than `==`, but the parentheses make the
-  intent clear anyway.
+* Precedence in C, Java and JavaScript: `n & (n - 1) == 0` parses as `n & ((n - 1) == 0)`.
+  Python, Go and Rust bind `&` tighter than `==`, but the parentheses make the intent clear
+  anyway.
 * Counting bits with a loop or using floating-point `log2` (rounding errors for large n).
 
 ## How to run

@@ -24,7 +24,7 @@ ternary_search(items: Sequence[C]) -> int   # index of the maximum; ValueError o
 
 For a sorted-array lookup binary search needs fewer comparisons; ternary search
 is for **unimodal** data where "which side is the target on?" is answered by
-comparing two neighbours of the slope.
+comparing two points of the sequence.
 
 ## When to use it
 * A list or function that rises then falls (peak finding, optimising a convex/concave cost).
@@ -42,8 +42,8 @@ assert ternary_search([1, 2, 3]) == 2   # strictly increasing counts as unimodal
 * Plateaus (equal neighbours): the comparison cannot tell the sides apart and
   the answer may be wrong, e.g. `[0, 0, 0, 0, 0, 0, 0, 9, 0]` returns 0. The
   precondition is **strict** unimodality.
-* Looping while `lo < hi` with these updates: on 2 elements `m1 == lo`,
-  `m2 == hi` and the loop can stall; stop at ≤ 3 elements and scan.
+* Looping while `lo < hi` with `lo = m1` / `hi = m2` (without `+ 1` / `- 1`): on 2 or 3
+  elements `m1 == lo`, `m2 == hi` and the loop never ends.
 * Forgetting the empty-list case (there is no maximum).
 
 ## How to run

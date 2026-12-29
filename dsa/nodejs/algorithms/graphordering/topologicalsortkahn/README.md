@@ -13,7 +13,8 @@ API: `topologicalSortKahn(n, edges)` → an order, or `[]` if there is a cycle (
    all in-degree-0 vertices in **ascending id**; this makes the output deterministic.
 3. Dequeue `u`, append it to the order, and decrement the in-degree of each successor;
    enqueue any successor that reaches 0.
-4. If fewer than `n` vertices were output, the rest lie on a cycle: return `[]`.
+4. If fewer than `n` vertices were output, the rest lie on a cycle or behind one (reachable
+   from it): return `[]`.
 
 ## Complexity
 Time O(V + E), space O(V + E).

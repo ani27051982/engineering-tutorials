@@ -8,8 +8,10 @@ package regression
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"testing"
+	"time"
 
 	"tutorials/dsa/algorithms/searching/binarysearchonanswer"
 	"tutorials/dsa/algorithms/searching/exponentialsearch"
@@ -30,6 +32,20 @@ func TestCoreInterpolationSearchAllEqualDoesNotDivideByZero(t *testing.T) {
 			t.Errorf("miss %d = %d, want -1", target, got)
 		}
 	}
+}
+
+// Computing (target - xs[lo]) * (hi - lo) in int wraps for values that are far
+// apart: the probe leaves the range (a panic) or the search never ends.
+func TestCoreInterpolationSearchWideValuesDoNotOverflow(t *testing.T) {
+	xs := []int{0, 1e18, 2e18, 3e18, 4e18, 5e18, 6e18, 7e18, 8e18, 9e18}
+	withDeadline(t, 5*time.Second, func() string {
+		for i, x := range xs {
+			if got := interpolationsearch.InterpolationSearch(xs, x); got != i {
+				return fmt.Sprintf("InterpolationSearch(%d) = %d, want %d", x, got, i)
+			}
+		}
+		return ""
+	})
 }
 
 // Jumping while the FIRST element of the next block is < target, and

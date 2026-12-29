@@ -81,7 +81,7 @@ Each category folder has a README that indexes its algorithms:
 |---|---|---|---|
 | `linearsearch` | Linear search: works on unsorted data | Unsorted or tiny data, one-off searches | O(n) |
 | `binarysearch` | Binary search: leftmost match, lower bound, rotated arrays | Sorted arrays | O(log n) |
-| `jumpsearch` | Jump search: jump √n blocks, scan one | Sorted data where stepping back is costly | O(√n) |
+| `jumpsearch` | Jump search: jump in blocks of √n, scan one | Sorted data where stepping back is costly | O(√n) |
 | `interpolationsearch` | Interpolation search: probe where the value should be | Sorted, uniformly distributed numbers | O(log log n) expected, O(n) worst |
 | `exponentialsearch` | Exponential search: double a bound, then binary search | Unbounded or huge sorted sequences, target near the front | O(log i) |
 | `ternarysearch` | Ternary search: peak of a unimodal array | Maximum of a unimodal function or array | O(log n) |

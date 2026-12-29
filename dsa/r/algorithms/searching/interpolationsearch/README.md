@@ -49,7 +49,8 @@ interpolation_search(rep(7, 5), 7)                # 0 (no division by zero)
   product in parentheses.
 * Probing outside `[lo, hi]` because the loop guard
   `items[lo] <= target <= items[hi]` was left out.
-* 32-bit overflow of the product in fixed-width languages (R doubles are exact).
+* Overflow of the product in fixed-width languages. R doubles are exact up to
+  2^53; past that the probe is rounded, but it still lands in `[lo, hi]`.
 
 ## How to run
 [`interpolation_search.R`](interpolation_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:

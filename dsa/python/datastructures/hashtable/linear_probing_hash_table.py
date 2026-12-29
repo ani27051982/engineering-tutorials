@@ -54,7 +54,8 @@ class LinearProbingHashTable(Generic[V]):
       with no EMPTY slot between its home slot and itself;
     * ``4 * (size + tombstones) <= 3 * capacity``, so at least a quarter of the
       slots are EMPTY and every probe terminates;
-    * the capacity depends only on the number of live keys (same as chaining).
+    * the capacity depends only on the largest number of live keys so far (same as
+      chaining; it never shrinks).
 
     Complexity: ``put``, ``get``, ``contains``, ``remove`` O(1) expected, O(n)
     worst case; a rebuild is O(n), amortised O(1) per put; ``keys``/``items``

@@ -22,7 +22,7 @@ there: the first copy is in the block where the jumping stopped.
 ## Complexity
 | Time | Extra space |
 |---|---|
-| O(√n): at most √n jumps plus one block of √n | O(1) |
+| O(√n): about √n jumps plus one block of √n | O(1) |
 
 ## When to use it
 Sorted data where moving forward is cheap but going back is expensive (a

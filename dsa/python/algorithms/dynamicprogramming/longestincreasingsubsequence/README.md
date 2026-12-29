@@ -46,7 +46,7 @@ For the example this gives `[2, 5, 7, 101]` (indices 2, 3, 5, 6).
 ## When to use it
 * Longest chain of anything with a total order: stacking boxes, nested envelopes
   (sort by one dimension, LIS on the other), scheduling with increasing keys.
-* `n - lis_length(nums)` = fewest deletions to make a sequence sorted.
+* `n - lis_length(nums)` = fewest deletions to make a sequence strictly increasing.
 * Patience sorting is the fast choice when you only need the length.
 * Not for "longest increasing *substring*" (contiguous): that is a one-pass scan.
 

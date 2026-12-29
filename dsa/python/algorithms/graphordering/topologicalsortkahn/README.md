@@ -18,7 +18,7 @@ function takes no `directed` flag. Weights, if given, are ignored.
 3. Dequeue `u` (FIFO), output it, and "remove" its outgoing edges: decrement the
    in-degree of each neighbour; enqueue any that drop to 0.
 4. If all `n` vertices were output, that is the order. Otherwise the leftover
-   vertices sit on a cycle: return `[]`.
+   vertices sit on a cycle or behind one (reachable from it): return `[]`.
 
 Seeding in ascending id and processing FIFO makes the answer unique, so every
 language produces the same order for the shared fixtures.

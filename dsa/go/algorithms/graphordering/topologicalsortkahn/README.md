@@ -30,8 +30,8 @@ and a weight in `[u, v, w]` is ignored.
    vertex in **ascending id**.
 3. Dequeue `u`, append it to the order, and for each edge `u -> v` (in list
    order) decrement `indegree[v]`; when it reaches 0, enqueue `v`.
-4. If the order holds fewer than `n` vertices, the rest sit on a cycle:
-   return an empty slice.
+4. If the order holds fewer than `n` vertices, the rest sit on a cycle
+   or behind one (reachable from it): return an empty slice.
 
 ## Complexity
 

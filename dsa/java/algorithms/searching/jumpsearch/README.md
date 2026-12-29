@@ -18,7 +18,7 @@ the leftmost one overall.
 ## Complexity
 | Time | Space |
 |---|---|
-| O(√n): at most √n jumps plus a scan of at most √n elements | O(1) |
+| O(√n): about √n jumps plus a scan of at most √n elements | O(1) |
 
 ## When to use it
 - Storage where moving **backwards** is expensive but forward skips are cheap (tapes, singly

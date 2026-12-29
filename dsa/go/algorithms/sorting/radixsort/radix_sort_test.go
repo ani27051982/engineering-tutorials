@@ -5,6 +5,7 @@
 package radixsort
 
 import (
+	"math"
 	"slices"
 	"testing"
 
@@ -37,6 +38,19 @@ func TestContract(t *testing.T) {
 		}
 		if !slices.Equal(in, original) {
 			t.Errorf("%s: input mutated", name)
+		}
+	}
+}
+
+func TestSpanAboveMaxInt64(t *testing.T) {
+	for _, in := range [][]int{
+		{math.MaxInt, math.MinInt, 0},
+		{5_000_000_000_000_000_000, 1, -5_000_000_000_000_000_000, 2, 12, -7},
+	} {
+		want := slices.Clone(in)
+		slices.Sort(want)
+		if got := RadixSort(in); !slices.Equal(got, want) {
+			t.Errorf("RadixSort(%v) = %v, want %v", in, got, want)
 		}
 	}
 }

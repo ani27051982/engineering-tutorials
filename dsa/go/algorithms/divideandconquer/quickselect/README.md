@@ -70,5 +70,7 @@ v, _ := quickselect.Quickselect([]int{3, 2, 1, 5, 6, 4}, 2) // 2
 
 ## Related lessons
 
-* [Quick sort](../../sorting/quicksort/README.md): the same partition, both sides.
+* [Quick sort](../../sorting/quicksort/README.md): the same idea, but it
+  sorts both sides (that lesson uses a median-of-three pivot and a three-way
+  partition).
 * [Merge sort / inversions](../mergesort/README.md)

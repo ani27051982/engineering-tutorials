@@ -87,7 +87,7 @@ fen.rangeSum(0, 1);   // 14
 ## Common mistakes
 - **Update as increment**: `update` means assignment; doing `+=` double counts on a second update.
 - **Exclusive prefix sums**: `prefixSum(i)` must include `a[i]` (1-based position `i + 1`).
-- Sizing the segment tree array 2n: for n not a power of two the tree needs up to ~4n cells.
+- Sizing the segment tree array 2n: for n not a power of two the tree can need up to ~4n cells.
 - A lowbit loop starting at index 0 never terminates (`0 & -0 === 0`): Fenwick is 1-based.
 
 ## How to run

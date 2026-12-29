@@ -20,6 +20,8 @@ import "slices"
 // is not reported again, and step hi in. Because i, lo and hi only increase
 // in value order, the output comes out already sorted.
 //
+// Sums are kept in int (64-bit), so they wrap around for numbers near its limits.
+//
 // Complexity: O(n^2) time (O(n log n) sort + n two-pointer passes), O(n)
 // space for the copy.
 func ThreeSum(nums []int, target int) [][]int {

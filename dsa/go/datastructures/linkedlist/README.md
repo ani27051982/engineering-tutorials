@@ -38,7 +38,7 @@ head                      tail
 ## When to use it
 
 * Many insertions or removals at the front (O(1), no shifting).
-* As the building block for queues, adjacency lists or LRU caches.
+* As the building block for queues or adjacency lists.
 * Avoid it for index-based access (O(n)) and tight loops over the data:
   nodes are scattered in memory, which is slow for the CPU cache. In Go, a
   slice is usually the better default; the standard library's

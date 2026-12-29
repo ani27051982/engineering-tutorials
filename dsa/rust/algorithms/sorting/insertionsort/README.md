@@ -61,7 +61,7 @@ assert_eq!(insertion_sort_by_key(&records, |r| r.0), vec![(1, "z"), (2, "b"), (2
 
 * Comparing with `<=` instead of `<`: equal elements get swapped and stability is lost.
 * Starting the outer loop at 0, or letting `j` go below 0 (`usize` underflow in Rust).
-* Using it on large random inputs: quadratic time adds up fast (10⁵ elements ≈ 5·10⁹ steps).
+* Using it on large random inputs: quadratic time adds up fast (10⁵ random elements ≈ 2.5·10⁹ steps).
 
 ## Related lessons
 

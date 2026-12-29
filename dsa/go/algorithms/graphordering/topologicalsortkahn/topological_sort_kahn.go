@@ -52,7 +52,7 @@ func TopologicalSort(n int, edges [][]int) ([]int, error) {
 			}
 		}
 	}
-	// Vertices on a cycle never reach in-degree 0, so they are missing.
+	// Vertices on (or behind) a cycle never reach in-degree 0, so they are missing.
 	if len(order) != n {
 		return []int{}, nil
 	}

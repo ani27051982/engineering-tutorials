@@ -30,8 +30,8 @@ queue is at `(head + count) % len(buf)`, so writes wrap around to the start
 and reuse slots freed by `Dequeue`.
 
 ```
-buf:   [ 5 | 6 | _ | 3 | 4 ]      head = 3, count = 4
-                     ^front       order: 3 4 5 6
+buf:   [ 5 | _ | 3 | 4 ]          head = 2, count = 3
+                 ^front           order: 3 4 5
 ```
 
 When the buffer is full it doubles and **unrolls** the contents, so the

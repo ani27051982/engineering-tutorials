@@ -90,7 +90,8 @@ assert fen.get(0) == 0
 ## Common mistakes
 * Treating `update` as `+=` in the segment tree (only visible when an index is updated twice).
 * An exclusive `prefix_sum` (off by one element) or mixing 0- and 1-based positions in Fenwick.
-* Allocating `2n` segment-tree slots: enough only when n is a power of two.
+* Allocating `2n` segment-tree slots: always enough only when n is a power of two (n = 6
+  already uses slot 13).
 * Forgetting that any range on an empty tree is invalid.
 
 ## How to run

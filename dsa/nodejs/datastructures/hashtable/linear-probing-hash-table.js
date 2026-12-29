@@ -29,7 +29,8 @@
  *
  * Invariants: `4 * (size + tombstones) <= 3 * capacity`, so at least a quarter
  * of the slots are EMPTY and every probe terminates. The capacity depends only
- * on the number of live keys (exactly as for the chaining table).
+ * on the largest number of live keys so far (exactly as for the chaining table;
+ * it never shrinks).
  *
  * @module datastructures/hashtable/linear-probing-hash-table
  *

@@ -103,7 +103,7 @@ use it, usage, common mistakes); every category folder has a `README.md` indexin
 | | [timsort](algorithms/sorting/timsort/README.md) | `TimSort` | natural runs + binary insertion + merges |
 | [Searching](algorithms/searching/README.md) | [linearsearch](algorithms/searching/linearsearch/README.md) | `LinearSearch` | works on unsorted data |
 | | [binarysearch](algorithms/searching/binarysearch/README.md) | `BinarySearch` | leftmost match, lower bound, rotated arrays |
-| | [jumpsearch](algorithms/searching/jumpsearch/README.md) | `JumpSearch` | jump √n blocks, scan one |
+| | [jumpsearch](algorithms/searching/jumpsearch/README.md) | `JumpSearch` | jump in blocks of √n, scan one |
 | | [interpolationsearch](algorithms/searching/interpolationsearch/README.md) | `InterpolationSearch` | probe where the value should be |
 | | [exponentialsearch](algorithms/searching/exponentialsearch/README.md) | `ExponentialSearch` | double a bound, then binary search |
 | | [ternarysearch](algorithms/searching/ternarysearch/README.md) | `TernarySearch` | peak of a unimodal array |

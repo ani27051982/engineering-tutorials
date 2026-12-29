@@ -22,7 +22,10 @@
 #' whole sort happens to be stable too.
 #' O(n) expected time when values are spread evenly (about one per bucket),
 #' O(n^2) worst case (everything in one bucket), O(n) extra space.
-#' `(x - min) * n` exceeds 32 bits for wide ranges; R doubles are exact there.
+#' `(x - min) * n` exceeds 32 bits for wide ranges; R doubles are exact up to
+#' 2^53. Past that the quotient is rounded. Rounding never reverses the order
+#' of two values, but for a span above 2^52 it can lift the index of the largest
+#' values one past the end, so the index is capped at the last bucket.
 #'
 #' @param xs Numeric vector.
 #' @return A new sorted numeric vector.
@@ -37,6 +40,7 @@ bucket_sort <- function(xs) {
   buckets <- vector("list", n)  # n empty (NULL) buckets
   for (x in a) {
     b <- ((x - low) * n) %/% width + 1  # parenthesised: %/% binds tighter than *
+    b <- min(b, n)  # rounding can lift b to n + 1 when the span is above 2^52
     buckets[[b]] <- c(buckets[[b]], x)  # buckets stay tiny on average
   }
   unlist(lapply(buckets, function(bucket) if (is.null(bucket)) numeric(0) else insertion_sort(bucket)))

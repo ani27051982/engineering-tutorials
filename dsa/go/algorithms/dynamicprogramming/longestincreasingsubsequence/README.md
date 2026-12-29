@@ -52,8 +52,8 @@ list is lexicographically smallest, so every language returns the same one.
 
 Longest chain of growing values (stock prices, version numbers), box/envelope
 nesting after sorting by one dimension, the "minimum deletions to make a
-sequence sorted" (`n - LIS`). For very long inputs where you only need the
-length, use the O(n log n) method.
+sequence strictly increasing" (`n - LIS`). For very long inputs where you only
+need the length, use the O(n log n) method.
 
 ## API
 

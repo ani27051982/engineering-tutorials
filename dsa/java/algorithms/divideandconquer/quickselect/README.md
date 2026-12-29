@@ -53,5 +53,6 @@ mvn -q compile && java -cp target/classes algorithms.divideandconquer.quickselec
 ```
 
 ## Related lessons
-- [sorting/quicksort](../../sorting/quicksort/README.md): the same partition, both sides.
+- [sorting/quicksort](../../sorting/quicksort/README.md): the same idea, but it sorts both
+  sides (that lesson uses a median-of-three pivot and a three-way partition).
 - [mergesort](../mergesort/README.md): the other half of the divide-and-conquer pair.

@@ -5,6 +5,7 @@
 package interpolationsearch
 
 import (
+	"math"
 	"math/rand"
 	"slices"
 	"testing"
@@ -33,6 +34,24 @@ func TestTable(t *testing.T) {
 	for _, tc := range tests {
 		if got := InterpolationSearch(tc.xs, tc.target); got != tc.want {
 			t.Errorf("%s: got %d, want %d", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestWideValuesDoNotOverflow(t *testing.T) {
+	// (target - xs[lo]) * (hi - lo) passes MaxInt64 in all of these.
+	cases := map[string][]int{
+		"steps of 10^18":      {0, 1e18, 2e18, 3e18, 4e18, 5e18, 6e18, 7e18, 8e18, 9e18},
+		"span above MaxInt64": {math.MinInt, -3e18, -1, 0, 1, 3e18, math.MaxInt},
+	}
+	for name, xs := range cases {
+		for i, x := range xs {
+			if got := InterpolationSearch(xs, x); got != i {
+				t.Errorf("%s: InterpolationSearch(%d) = %d, want %d", name, x, got, i)
+			}
+		}
+		if got := InterpolationSearch(xs, 2); got != -1 {
+			t.Errorf("%s: absent value found at %d", name, got)
 		}
 	}
 }

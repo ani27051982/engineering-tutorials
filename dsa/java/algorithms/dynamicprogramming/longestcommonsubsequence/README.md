@@ -19,7 +19,7 @@ not necessarily next to each other. `"ace"` is a subsequence of `"abcde"`; `"aec
 ## When to use it
 - `diff` tools and version control (the lines both files share), DNA sequence comparison,
   plagiarism detection.
-- For "how many edits to turn a into b" use edit distance (coming).
+- For "how many edits to turn a into b" use [edit distance](../editdistance/README.md).
 
 ## Usage
 ```java

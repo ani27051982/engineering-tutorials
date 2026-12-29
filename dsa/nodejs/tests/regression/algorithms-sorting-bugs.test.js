@@ -22,6 +22,12 @@ it('bucket_sort_maximum_lands_in_bucket_n', () => {
   assert.deepEqual(bucketSort([0, 10]), [0, 10]);
 });
 
+it('bucket_sort_rounded_index_reaches_bucket_n', () => {
+  // Broken version: no cap. For a span above 2^52 the quotient n - n/width can be rounded up to n.
+  const big = 2 ** 52;
+  assert.deepEqual(bucketSort([big, 0, -big]), [-big, 0, big]);
+});
+
 it('radix_sort_negative_numbers', () => {
   // Broken version: digit = key % 10 without shifting; -45 % 10 === -5 is not a bucket.
   assert.deepEqual(radixSort([170, -45, 75, -90, -802, 24, -2, 66, 0]), [-802, -90, -45, -2, 0, 24, 66, 75, 170]);

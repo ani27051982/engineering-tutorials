@@ -52,8 +52,8 @@ returns the one whose **indices** are lexicographically smallest:
 ## When to use it
 
 Longest chain of nested boxes or envelopes (after sorting one dimension), longest rising trend in a
-series, the minimum number of deletions to make a sequence sorted (`n − LIS`), and as a building
-block for patience-diff style algorithms. Not for *contiguous* runs: that is a simple O(n) scan.
+series, the minimum number of deletions to make a sequence strictly increasing (`n − LIS`), and as
+a building block for patience-diff style algorithms. Not for *contiguous* runs: that is a simple O(n) scan.
 
 ## Usage
 

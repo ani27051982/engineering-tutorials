@@ -64,8 +64,8 @@ exponentialsearch.ExponentialSearch([]int{100, 105, 110, 115, 120}, 115) // 3
 * **Searching `[bound/2, bound)`** instead of up to and including
   `min(bound, n-1)`: misses the target when it sits exactly at `bound` (for
   example the last element of a 17-element slice).
-* **Starting the binary search at `bound/2 + 1`**: misses index 0 or a
-  leftmost duplicate at `bound/2`.
+* **Starting the binary search at `bound/2 + 1`**: misses index 0 (when
+  `bound` is still 1).
 
 ## Related lessons
 

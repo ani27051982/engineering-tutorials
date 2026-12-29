@@ -31,8 +31,8 @@ over `j < i` with `nums[j] < nums[i]`.
 
 ## When to use it
 - Longest chain of anything that must strictly grow: box nesting (after sorting one
-  dimension), versions, scheduling by two keys, "minimum deletions to make a list sorted"
-  (`n - lis`).
+  dimension), versions, scheduling by two keys, "minimum deletions to make a list
+  strictly increasing" (`n - lis`).
 - Use the patience method when you only need the length of a large input; use the DP when you
   need a specific subsequence or `n` is small.
 - Not for *contiguous* runs (that is a single linear scan) and not for non-decreasing

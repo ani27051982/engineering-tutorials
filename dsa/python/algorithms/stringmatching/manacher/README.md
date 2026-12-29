@@ -26,7 +26,7 @@ s = "cbbd"     t = # c # b # b # d #
 ```
 
 ## Complexity
-O(n) time (`right` only moves forward, and every comparison moves it), O(n) space.
+O(n) time (`right` only moves forward, and every successful comparison moves it), O(n) space.
 Expanding around each of the 2n−1 centres is the simpler O(n²) alternative.
 
 ## When to use it

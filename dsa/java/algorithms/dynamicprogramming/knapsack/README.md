@@ -29,7 +29,8 @@ This is *pseudo-polynomial*: fast when the capacity is small, but the problem is
 ## When to use it
 - Budget allocation, cargo loading, choosing projects under a resource limit, subset-sum style
   questions.
-- If items can be split, the greedy fractional knapsack (coming) is optimal and much faster.
+- If items can be split, the greedy
+  [fractional knapsack](../../greedy/fractionalknapsack/README.md) is optimal and much faster.
 
 ## Usage
 ```java

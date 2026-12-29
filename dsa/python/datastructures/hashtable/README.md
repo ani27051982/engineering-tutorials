@@ -42,8 +42,9 @@ at most **3/4**, checked in integers: `4 * (size + 1) > 3 * capacity` means "gro
    reuse the first tombstone seen, or the EMPTY slot that ended the probe.
 
 Tombstones count toward the load factor, so at least a quarter of the slots stay
-EMPTY and every probe terminates. The capacity depends only on the number of live
-keys, so both tables always report the same capacity.
+EMPTY and every probe terminates. The capacity depends only on the largest number of
+live keys so far (it never shrinks), so after the same operations both tables report the
+same capacity.
 
 ```
 capacity 8, keys 1, 9, 17 (all bucket 1), then remove(9)

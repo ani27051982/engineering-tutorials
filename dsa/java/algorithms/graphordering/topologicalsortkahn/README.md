@@ -10,7 +10,8 @@ prerequisites.
    FIFO). This seeding plus FIFO order makes the result deterministic.
 3. Dequeue `u`, append it to the order, and "remove" its outgoing edges: decrement the in-degree
    of each neighbour, enqueuing any neighbour that drops to 0.
-4. If fewer than `n` vertices were output, the rest lie on a cycle: return an empty list.
+4. If fewer than `n` vertices were output, the rest lie on a cycle or behind one (reachable
+   from it): return an empty list.
 
 ## Complexity
 | Time | Space |

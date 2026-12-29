@@ -79,8 +79,9 @@ radixsort.RadixSortByKey(orders, func(o order) int { return o.postcode })
   unstable.
 * **Stopping on `place > max`** instead of `place > max - min`: with a shift,
   the span decides how many digits there are.
-* **32-bit arithmetic**: `max - min` reaches 2*10^9 for values in
-  [-10^9, 10^9].
+* **Overflow of `max - min`**: it reaches 2*10^9 for values in
+  [-10^9, 10^9], too much for 32 bits, and up to 2^64 - 1 for two `int`s of
+  opposite sign, too much for `int`. This lesson shifts in `uint64`.
 
 ## Related lessons
 

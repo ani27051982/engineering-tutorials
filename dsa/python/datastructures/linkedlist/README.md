@@ -22,7 +22,7 @@ Invariant: `head is None` ⇔ `tail is None` ⇔ `size == 0`, and `tail.next is 
 
 ### When to use it
 * Many insertions/removals at the front, or splicing nodes you already hold.
-* A building block for stacks, queues, hash-table buckets, LRU caches.
+* A building block for stacks, queues, hash-table buckets.
 * Avoid it for random access by index (O(n)) or when memory locality matters.
 
 ### Complexity

@@ -54,7 +54,7 @@ function quadrant(m, r, c, h) {
  */
 function multiplySquare(x, y) {
   const n = x.length;
-  if (n === 1) return [[exact(x[0][0] * y[0][0])]]; // base case: plain scalar product
+  if (n === 1) return [[exact(x[0][0] * y[0][0]) + 0]]; // base case: plain scalar product; + 0 turns -0 into 0
   const h = n / 2;
   const [a11, a12, a21, a22] = [quadrant(x, 0, 0, h), quadrant(x, 0, 1, h), quadrant(x, 1, 0, h), quadrant(x, 1, 1, h)];
   const [b11, b12, b21, b22] = [quadrant(y, 0, 0, h), quadrant(y, 0, 1, h), quadrant(y, 1, 0, h), quadrant(y, 1, 1, h)];

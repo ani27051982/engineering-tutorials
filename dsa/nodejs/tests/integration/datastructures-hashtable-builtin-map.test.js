@@ -8,7 +8,7 @@ import { ChainingHashTable } from '../../datastructures/hashtable/chaining-hash-
 import { LinearProbingHashTable } from '../../datastructures/hashtable/linear-probing-hash-table.js';
 import { mulberry32, randomInt } from '../helpers/random.js';
 
-/** Expected capacity for `size` live keys: start at 8, double while 4 * size > 3 * capacity. */
+/** Expected capacity: start at 8, double while 4 * maxSizeSeen > 3 * capacity; it never shrinks. */
 function expectedCapacity(maxSizeSeen) {
   let capacity = 8;
   while (4 * maxSizeSeen > 3 * capacity) capacity *= 2;

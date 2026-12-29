@@ -21,6 +21,8 @@ var ErrWindowOutOfRange = errors.New("k must be between 1 and len(nums)")
 // FIRST window's sum, not 0, so an all-negative input gives a negative
 // answer.
 //
+// Sums are kept in int (64-bit), so they wrap around for numbers near its limits.
+//
 // Complexity: O(n) time, O(1) extra space.
 func MaxSumSubarray(nums []int, k int) (int, error) {
 	if k < 1 || k > len(nums) {

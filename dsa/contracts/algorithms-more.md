@@ -196,8 +196,9 @@ Each key holds a list of case objects. 331 new cases in total.
 * O(n log n + n·D) with the simple slot scan (mention the DSU speed-up).
 * Fixture: `job_sequencing[]` `{name, jobs, expected}` where expected is the object (or
   `"error"`); exact.
-* Named bugs: placing a job in the earliest free slot (`latest free slot` case loses profit);
-  sorting by deadline; slot array indexed from 0 so deadline 1 maps nowhere.
+* Named bugs: placing a job in the earliest free slot (jobs `a(2, 100)`, `b(1, 50)` earn 150 with
+  the latest free slot, 100 with the earliest; `large deadline` case); sorting by deadline;
+  slot array indexed from 0 so deadline 1 maps nowhere.
 
 ---
 
@@ -363,7 +364,7 @@ Existing (unchanged) keys, documented for completeness:
 * O(n).
 * Fixture: `longest_substring_without_repeats[]` `{text, length, substring}`, both exact.
 * Named bugs: moving `start` backwards (`"abba"` expects `"ab"`, length 2); `>=` on ties
-  returning a later window (`"pwwkew"` expects `"wke"`, `"aab"` expects `"ab"`).
+  returning a later window (`"pwwkew"` expects `"wke"`).
 
 ### 6.3 minimumwindowsubstring — `algorithms/slidingwindow/minimumwindowsubstring/`
 * `minimum_window_substring(s: str, t: str) -> str` — shortest substring of `s` containing every

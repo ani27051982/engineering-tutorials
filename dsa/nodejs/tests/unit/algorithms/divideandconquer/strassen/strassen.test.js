@@ -23,6 +23,11 @@ describe('strassen', () => {
     assert.deepEqual(strassen(a, id), a);
     assert.deepEqual(strassen(id, a), a);
   });
+  it('returns 0, never -0, for a zero times a negative number', () => {
+    assert.deepEqual(strassen([[0]], [[-1]]), [[0]]);
+    assert.deepEqual(strassen([[2, 0], [-1, -3], [-3, -3]], [[0, 0, 0, -2], [3, -3, 0, -3]]),
+      [[0, 0, 0, -4], [-9, 9, 0, 11], [-9, 9, 0, 15]]);
+  });
   it('does not mutate the inputs', () => {
     const a = Object.freeze([Object.freeze([1, 2])]);
     const b = Object.freeze([Object.freeze([3]), Object.freeze([4])]);

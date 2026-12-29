@@ -19,7 +19,8 @@ Each step discards one candidate that cannot be in any answer, so no valid pair 
 | O(n) | O(1) |
 
 ## When to use it
-- Sorted input and a pair (or, with an outer loop, a triple: three sum, coming) with a given sum.
+- Sorted input and a pair (or, with an outer loop, a triple: [three sum](../threesum/README.md)) with a
+  given sum.
 - Unsorted input: a hash set gives O(n) without sorting; sorting first costs O(n log n).
 
 ## Usage

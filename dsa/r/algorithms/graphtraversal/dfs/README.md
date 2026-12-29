@@ -40,8 +40,8 @@ dfs(6, edges, directed = FALSE, source = 0)   # 0 1 3 4 2 5
 ## Common mistakes
 * Recursive DFS in R on a long path: "evaluation nested too deeply"
   (guarded by a named regression test on a 10,000-vertex path).
-* Iterative DFS that pushes all neighbours at once: it visits them in a
-  different (reversed) order from the recursive version.
+* Iterative DFS that pushes all neighbours at once in adjacency order: it
+  visits them in reverse. Push them in reverse to get the recursive order.
 * Forgetting the `seen` check, which loops forever on a cycle.
 
 ## How to run

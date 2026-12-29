@@ -72,7 +72,10 @@ interpolationsearch.InterpolationSearch(ids, 1050) // 5
 * **Division by zero** when `xs[lo] == xs[hi]` (an all-equal range).
 * **Probing outside `[lo, hi]`**: happens if the loop does not check
   `xs[lo] <= target <= xs[hi]` first.
-* **Overflow** of `(target - xs[lo]) * (hi - lo)` in 32-bit arithmetic.
+* **Overflow** of `(target - xs[lo]) * (hi - lo)`: easy in 32 bits, and in 64
+  bits as soon as the values are spread wider than about 2^63 / n. The wrapped
+  probe lands outside `[lo, hi]` or the loop never ends. This lesson uses a
+  128-bit product (`bits.Mul64` and `bits.Div64`).
 * **Returning the first hit** instead of the leftmost duplicate.
 
 ## Related lessons

@@ -70,4 +70,4 @@ python3 -m algorithms.dynamicprogramming.editdistance.edit_distance
 
 ## Related lessons
 [Longest common subsequence](../longestcommonsubsequence/README.md) (same table shape),
-[knapsack](../knapsack/README.md) (the same two-row space trick).
+[knapsack](../knapsack/README.md) (the same trick taken further: one row).

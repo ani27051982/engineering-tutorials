@@ -35,8 +35,8 @@ There are no error cases; `""` gives `""`. Comparison is case-sensitive (`"Aa"` 
 
 ## Common mistakes
 - Moving `start` backwards to an old occurrence (`"abba"` would report length 3).
-- Updating the best on `>=`, which returns a later window on ties (`"aab"` must give `"ab"` at 1, and
-  `"pwwkew"` must give `"wke"`, not `"kew"`).
+- Updating the best on `>=`, which returns a later window on ties (`"pwwkew"` must
+  give `"wke"`, not `"kew"`).
 - Restarting the scan from `start` after a repeat, which is O(n²).
 
 ## How to run

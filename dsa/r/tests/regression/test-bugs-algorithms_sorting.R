@@ -13,6 +13,11 @@ test_that("bucket_sort_maximum_lands_in_bucket_n", {
   expect_equal(bucket_sort(c(0, 10, 10)), c(0, 10, 10))
 })
 
+test_that("bucket_sort_rounded_index_reaches_bucket_n", {
+  # Bug: no cap. For a span above 2^52 the quotient n - n/width can be rounded up to n.
+  expect_identical(bucket_sort(c(2^53, 0, 5)), c(0, 5, 2^53))
+})
+
 test_that("bucket_sort_precedence_of_integer_division", {
   # Bug (R-specific): `(x - min) * n %/% width` parses as (x - min) * (n %/% width).
   expect_equal(bucket_sort(c(5, 1, 4, 2, 3, 9, 0)), c(0, 1, 2, 3, 4, 5, 9))

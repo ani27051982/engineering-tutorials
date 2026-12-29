@@ -13,7 +13,7 @@ import "slices"
 // Layout: node 1 covers [0, n-1]; node k covering [lo, hi] has children 2k
 // (covering [lo, mid]) and 2k+1 (covering [mid+1, hi]), mid = (lo+hi)/2.
 // Arrays of 4n nodes are always enough, whatever n (a power of two needs
-// only 2n, other lengths need more, which is why "2n" is a classic bug).
+// only 2n, other lengths can need more, which is why "2n" is a classic bug).
 //
 // Invariants: sums[k] and mins[k] are the sum and minimum of values over
 // node k's range; values is the plain array.

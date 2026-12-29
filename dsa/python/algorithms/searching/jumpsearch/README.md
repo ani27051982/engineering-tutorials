@@ -22,7 +22,7 @@ smaller than the target, so no copy of the target can be in a skipped block.
 ## Complexity
 | Time | Extra space |
 |---|---|
-| O(√n): at most √n jumps plus a scan of √n elements | O(1) |
+| O(√n): about √n jumps plus a scan of √n elements | O(1) |
 
 Block size `m` costs about `n / m + m` steps, smallest at `m = √n`.
 

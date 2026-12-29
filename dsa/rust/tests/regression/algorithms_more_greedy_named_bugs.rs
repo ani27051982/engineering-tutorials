@@ -58,11 +58,11 @@ fn huffman_single_symbol_gets_a_one_bit_code() {
 
 #[test]
 fn job_sequencing_uses_the_latest_free_slot() {
-    // Bug: the earliest free slot puts "a" (deadline 4) in slot 1, which
-    // blocks "c" (deadline 1, profit 40): profit 20 + 0 instead of 60.
-    let plan = job_sequencing(&[("a", 4, 20), ("b", 1, 10), ("c", 1, 40), ("d", 1, 30)]).unwrap();
-    assert_eq!(plan.profit, 60);
-    assert_eq!(plan.schedule, ["c", "a"]);
+    // Bug: the earliest free slot puts "a" (deadline 2) in slot 1, which
+    // leaves "b" (deadline 1) nowhere: profit 100 instead of 150.
+    let plan = job_sequencing(&[("a", 2, 100), ("b", 1, 50)]).unwrap();
+    assert_eq!(plan.profit, 150);
+    assert_eq!(plan.schedule, ["b", "a"]);
 }
 
 #[test]

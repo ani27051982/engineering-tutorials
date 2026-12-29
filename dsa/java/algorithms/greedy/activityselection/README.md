@@ -34,7 +34,8 @@ ActivitySelection.activitySelection(new int[][] {{1, 3}, {0, 3}, {3, 3}, {2, 3}}
 An activity with `start > finish` throws `IllegalArgumentException`.
 
 ## Common mistakes
-- Sorting by start time (one long early activity blocks many short ones) or by length.
+- Sorting by start time (one long early activity blocks many short ones) or by length (one short
+  activity blocks the two longer ones it overlaps).
 - Using `>` instead of `>=`, which makes touching activities incompatible.
 - Returning indices into the sorted list instead of the original input.
 - Ignoring the tie-break, so different (equally large) answers come back across languages.

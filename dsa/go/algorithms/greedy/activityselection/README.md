@@ -59,8 +59,9 @@ picked, _ := activityselection.ActivitySelection([][2]int{{1, 3}, {2, 5}, {3, 5}
 
 ## Common mistakes
 
-* **Sorting by start time** (or by length): a long early activity blocks
-  everything.
+* **Sorting by start time**: a long early activity blocks everything.
+* **Sorting by length**: a short activity blocks the two longer ones it
+  overlaps.
 * **Strict `>`**: touching activities become incompatible.
 * **Returning indices into the sorted order** instead of the original ones.
 * **Ignoring the tie-break**: an unstable sort on finish alone can return a

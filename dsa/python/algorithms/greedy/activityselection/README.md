@@ -44,7 +44,9 @@ assert activity_selection([[1, 3], [3, 5]]) == [0, 1]   # touching is fine
 ```
 
 ## Common mistakes
-* Sorting by start time or by length: `[[0, 10], [1, 2], [3, 4]]` then picks one long activity.
+* Sorting by start time: `[[0, 10], [1, 2], [3, 4]]` then gives one long activity instead of two.
+* Sorting by length: `[[1, 5], [4, 7], [6, 10]]` then gives the short middle one instead of the
+  other two.
 * `>` instead of `>=`: touching activities wrongly treated as overlapping.
 * Returning positions in the sorted order instead of the original indices.
 

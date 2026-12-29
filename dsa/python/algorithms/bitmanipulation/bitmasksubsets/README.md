@@ -49,8 +49,8 @@ assert bitmask_subsets([]) == [[]]
 ## Common mistakes
 * Reading bit `n - 1 - i`: reverses which element each bit means.
 * `range((1 << n) - 1)`: drops the full set.
-* `1 << n` overflows 32-bit integers past n = 31 in fixed-width languages; the 20-item cap
-  keeps the output manageable anyway.
+* `1 << n` overflows a signed 32-bit integer from n = 31 on in fixed-width languages; the
+  20-item cap keeps the output manageable anyway.
 
 ## How to run
 Run the demo in `main()` at the end of `bitmask_subsets.py`; it prints each step of the lesson. From the repo root:

@@ -38,7 +38,7 @@ export function topologicalSortKahn(n, edges) {
       if (inDegree[to] === 0) queue.enqueue(to);
     }
   }
-  // Vertices on a cycle never reach in-degree 0, so they are missing from `order`.
+  // Vertices on (or behind) a cycle never reach in-degree 0, so they are missing from `order`.
   return order.length === n ? order : [];
 }
 

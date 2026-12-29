@@ -3,7 +3,7 @@
 # Author: Animesh Kumar Dubey
 
 test_that("activity_selection sorts by finish time, not start time", {
-  # Bug: sorting by start picks the long [0, 6] first and only fits 2.
+  # Bug: sorting by start picks the long [0, 6] first and only fits 1.
   expect_identical(activity_selection(list(c(0, 6), c(1, 2), c(3, 4), c(5, 7))), c(1, 2, 3))
 })
 
@@ -35,9 +35,9 @@ test_that("huffman gives a lone symbol a non-empty code", {
 })
 
 test_that("job_sequencing uses the LATEST free slot", {
-  # Bug: the earliest free slot puts "a" in slot 1 and loses job "c".
-  jobs <- list(list("a", 4, 20), list("b", 1, 10), list("c", 1, 40), list("d", 1, 30))
-  expect_identical(job_sequencing(jobs)$profit, 60)
+  # Bug: the earliest free slot puts "a" in slot 1 and loses job "b" (profit 100).
+  jobs <- list(list("a", 2, 100), list("b", 1, 50))
+  expect_identical(job_sequencing(jobs)$profit, 150)
 })
 
 test_that("job_sequencing maps deadline 1 to the first slot", {

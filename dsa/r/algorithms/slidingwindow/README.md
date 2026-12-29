@@ -11,6 +11,6 @@ Keep a window over a sequence and update its summary incrementally as it slides,
 ## Adding an algorithm here
 Create `algorithms/slidingwindow/<algorithm>/` with the code (`<snake_case>.R`,
 roxygen `#'` comments, Big-O in the doc comment) and a `README.md`, add
-`tests/unit/test-algorithms_slidingwindow_<algorithm>.R`, and change the row above
-from "coming" to a link. `load_all.R` finds the new file by itself; see
+`tests/unit/test-algorithms_slidingwindow_<algorithm>.R`, and add a
+row to the table above. `load_all.R` finds the new file by itself; see
 "Adding a lesson" in [`dsa/r/README.md`](../../README.md).

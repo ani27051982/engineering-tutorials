@@ -15,8 +15,8 @@ has no cycle (a DAG).
    six languages.
 3. Dequeue a vertex, output it, and "remove" its outgoing edges by
    decrementing the in-degree of each target; a target that reaches 0 is enqueued.
-4. If fewer than n vertices were output, the rest sit on a cycle: return an
-   empty vector.
+4. If fewer than n vertices were output, the rest sit on a cycle or behind
+   one (reachable from it): return an empty vector.
 
 ## Complexity
 O(V + E) time, O(V) extra space.

@@ -14,7 +14,7 @@ array, the index `head` of the oldest element and a `count`. Element `k`
 ```
 capacity 4, after enqueue 1,2,3 / dequeue x2 / enqueue 4,5:
 index:  0   1   2   3
-value: [4] [5] [3] [ ]      head = 2, count = 3   -> queue order 3, 4, 5 (wrapped)
+value: [5] [ ] [3] [4]      head = 2, count = 3   -> queue order 3, 4, 5 (wrapped)
 ```
 
 When full, the buffer doubles and the possibly wrapped contents are **unrolled**

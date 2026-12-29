@@ -40,8 +40,8 @@ longestSubstringWithoutRepeats('');           // ''
 ## Common mistakes
 - `start = last[ch] + 1` without checking `last[ch] >= start`: on `"abba"` the window jumps
   *backwards* at the final `a` and reports `"bba"`.
-- `>=` when comparing with the best length: returns a later window on ties (`"aab"` must give `"ab"`
-  at index 1, `"pwwkew"` must give `"wke"`, not `"kew"`).
+- `>=` when comparing with the best length: returns a later window on ties (`"pwwkew"` must give
+  `"wke"`, not `"kew"`).
 - Restarting the window from scratch at each repeat (O(n^2)).
 
 ## How to run

@@ -26,8 +26,8 @@ public final class TopologicalSortKahn {
      * <p>Output a vertex with no remaining incoming edges and "remove" its outgoing edges by
      * decrementing its neighbours' in-degrees. The FIFO queue (the tutorial
      * {@link CircularQueue}) is seeded with the zero in-degree vertices in ascending id, which
-     * makes the result deterministic. If some vertices are never output, they sit on a cycle and
-     * no topological order exists.
+     * makes the result deterministic. If some vertices are never output, they sit on a cycle or
+     * behind one (reachable from it), and no topological order exists.
      *
      * @param n     number of vertices ({@code 0 .. n-1})
      * @param edges directed edges, each {@code {u, v}} or {@code {u, v, w}} (weights are ignored)

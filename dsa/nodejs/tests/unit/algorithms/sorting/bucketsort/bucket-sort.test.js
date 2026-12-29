@@ -15,6 +15,11 @@ describe('bucketSort', () => {
   it('handles a range of 2·10^9 (the bucket product exceeds 32 bits)', () => {
     assert.deepEqual(bucketSort([1e9, -1e9, 0, 7, -7]), [-1e9, -7, 0, 7, 1e9]);
   });
+  it('keeps the maximum in the last bucket when rounding lifts the index to n', () => {
+    const big = 2 ** 52; // max - min + 1 = 2^53 + 1 is itself rounded, to 2^53
+    assert.deepEqual(bucketSort([big, -big]), [-big, big]);
+    assert.deepEqual(bucketSort([big, 1, -big, -1, 0]), [-big, -1, 0, 1, big]);
+  });
   it('degrades gracefully when every key lands in one bucket', () => {
     const input = [1000, 1, 2, 3, 4, 5, 6, 7, 8, 9];
     assert.deepEqual(bucketSort(input), [1, 2, 3, 4, 5, 6, 7, 8, 9, 1000]);

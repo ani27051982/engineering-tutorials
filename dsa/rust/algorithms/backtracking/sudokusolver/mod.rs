@@ -97,7 +97,8 @@ pub fn parse_grid(rows: &[Vec<i64>]) -> Result<Grid, SudokuError> {
 /// `(3 * (row / 3), 3 * (col / 3))` with integer division.
 ///
 /// Time: exponential in the number of empty cells in the worst case (9^k);
-/// real puzzles need a few thousand checks. Space: O(81).
+/// an easy puzzle needs a few thousand checks, a hard one hundreds of
+/// thousands. Space: O(81).
 ///
 /// # Errors
 /// [`SudokuError::ValueOutOfRange`], [`SudokuError::ClashingGivens`] or

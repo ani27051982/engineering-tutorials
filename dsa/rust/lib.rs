@@ -5,7 +5,7 @@
 //! lives in its own folder next to a `README.md` that explains it:
 //!
 //! * `datastructures/<topic>/`: one folder per data structure
-//!   ([`datastructures`] lists all fifteen, built and coming).
+//!   ([`datastructures`] lists all fifteen).
 //! * `algorithms/<category>/<algorithm>/`: one folder per algorithm, grouped
 //!   in fifteen categories ([`algorithms`]). For example
 //!   [`algorithms::sorting::mergesort`] lives in `algorithms/sorting/mergesort/`

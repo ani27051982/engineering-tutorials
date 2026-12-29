@@ -15,9 +15,9 @@ pytestmark = pytest.mark.regression
 
 
 def test_job_sequencing_uses_the_latest_free_slot() -> None:
-    """Earliest-free-slot puts 'a' (deadline 4) in slot 1 and loses 'c' (40): profit 30 + 20 instead of 60."""
-    result = job_sequencing([("a", 4, 20), ("b", 1, 10), ("c", 1, 40), ("d", 1, 30)])
-    assert result == {"profit": 60, "count": 2, "schedule": ["c", "a"]}
+    """Earliest-free-slot puts 'a' (deadline 2) in slot 1 and loses 'b' (50): profit 100 instead of 150."""
+    result = job_sequencing([("a", 2, 100), ("b", 1, 50)])
+    assert result == {"profit": 150, "count": 2, "schedule": ["b", "a"]}
 
 
 def test_job_sequencing_deadline_one_maps_to_slot_one() -> None:

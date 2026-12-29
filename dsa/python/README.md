@@ -200,7 +200,7 @@ What each suite covers:
 
 ## Adding a lesson
 
-Several people (or agents) add lessons in parallel, so every lesson lives in files
+Several people add lessons in parallel, so every lesson lives in files
 of its own. For an algorithm `<algorithm>` in category `<category>`:
 
 | What | Where |

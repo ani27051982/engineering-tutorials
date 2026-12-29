@@ -22,7 +22,8 @@ def topological_sort_kahn(n: int, edges: Iterable[Edge]) -> list[int]:
 
     The queue is seeded with every zero in-degree vertex in ascending id and
     processed FIFO, which makes the answer unique and comparable across
-    languages. If some vertices never reach in-degree 0 they sit on a cycle.
+    languages. If some vertices never reach in-degree 0 they sit on a cycle or
+    behind one (reachable from it).
 
     Raises:
         ValueError: if ``n`` is negative or an edge is malformed.

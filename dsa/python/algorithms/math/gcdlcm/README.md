@@ -2,7 +2,8 @@
 
 ## What it is
 * `gcd(a, b)`: the greatest integer dividing both. `gcd(12, 18) = 6`.
-* `lcm(a, b)`: the smallest non-negative integer divisible by both. `lcm(12, 18) = 36`.
+* `lcm(a, b)`: the smallest positive integer divisible by both, or 0 if either is 0.
+  `lcm(12, 18) = 36`.
 
 ```python
 gcd(a: int, b: int) -> int   # >= 0; gcd(0, 0) = 0, gcd(a, 0) = |a|

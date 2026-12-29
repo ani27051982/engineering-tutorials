@@ -30,7 +30,8 @@ come early. O(1) extra space besides the output.
 
 ## When to use it
 * Short patterns and short texts: it has no preprocessing and great cache behaviour;
-  `str.find` uses a tuned variant of this idea.
+  `str.find` uses a tuned variant of this idea (since Python 3.10 it switches to the
+  linear-time Two-Way algorithm for long inputs).
 * As the reference to test faster algorithms against.
 * Not for long, repetitive patterns or huge texts: use [KMP](../kmp/README.md) or
   [Z](../zalgorithm/README.md) (linear worst case).

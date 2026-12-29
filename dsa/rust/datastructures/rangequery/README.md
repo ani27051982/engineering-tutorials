@@ -112,7 +112,7 @@ assert_eq!(fen.range_sum(2, 4), Ok(11));
   (`segment_tree_update_is_assignment_not_increment`).
 * An exclusive Fenwick prefix sum, or mixing the 0-based API with the 1-based array
   (`fenwick_prefix_sum_is_inclusive`).
-* Sizing the segment tree `2n` and overflowing for lengths that are not a power of two
+* Sizing the segment tree `2n`: it can overflow for lengths that are not a power of two
   (`range_query_non_power_of_two_length`).
 * Using a Fenwick tree for range minimum: subtraction does not undo a minimum.
 * Looping `while i > 0` with a signed `lowbit` in a language where `-i` overflows; `usize` needs

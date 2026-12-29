@@ -17,7 +17,7 @@
 #' below the target, so the first block whose last element is >= target is the
 #' only place the leftmost copy can be. Then scan that block left to right,
 #' stopping early at the first element greater than the target.
-#' O(sqrt(n)) comparisons (at most sqrt(n) jumps plus one block), O(1) space.
+#' O(sqrt(n)) comparisons (about sqrt(n) jumps plus one block), O(1) space.
 #' Useful when jumping forward is cheap but stepping back is expensive.
 #'
 #' @param xs Numeric vector sorted ascending (duplicates allowed).

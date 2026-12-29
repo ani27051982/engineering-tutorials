@@ -13,6 +13,6 @@ Visit the vertices of a graph. Every lesson takes plain inputs `(n, edges, direc
 ## Adding an algorithm here
 Create `algorithms/graphtraversal/<algorithm>/` with the code (`<snake_case>.R`,
 roxygen `#'` comments, Big-O in the doc comment) and a `README.md`, add
-`tests/unit/test-algorithms_graphtraversal_<algorithm>.R`, and change the row above
-from "coming" to a link. `load_all.R` finds the new file by itself; see
+`tests/unit/test-algorithms_graphtraversal_<algorithm>.R`, and add a
+row to the table above. `load_all.R` finds the new file by itself; see
 "Adding a lesson" in [`dsa/r/README.md`](../../README.md).

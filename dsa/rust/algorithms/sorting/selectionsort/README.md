@@ -42,7 +42,7 @@ at most n − 1 swaps.
 
 ## When to use it
 
-When writes are much more expensive than reads (each element moves at most once), or to teach the
+When writes are much more expensive than reads (at most n − 1 swaps), or to teach the
 "select the next output element" idea that heap sort speeds up. Not when the input may be nearly
 sorted: selection sort cannot take advantage of it.
 

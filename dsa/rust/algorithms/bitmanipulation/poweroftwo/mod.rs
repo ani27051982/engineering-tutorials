@@ -14,9 +14,9 @@
 ///   (without it 0 would count as a power of two).
 /// * `n > 0` is checked first, so negative numbers (including the most
 ///   negative one, whose `n - 1` would overflow) never reach the bit test.
-/// * In C, Java, JavaScript and Go, `n & (n - 1) == 0` parses as
-///   `n & ((n - 1) == 0)`; Rust gives `&` a higher precedence than `==`,
-///   but the parentheses below keep the code readable in every language.
+/// * In C, Java and JavaScript, `n & (n - 1) == 0` parses as
+///   `n & ((n - 1) == 0)`; Rust and Go give `&` a higher precedence than
+///   `==`, but the parentheses below keep the code readable in every language.
 ///
 /// O(1) time and space. (The standard library has `u64::is_power_of_two`.)
 ///
