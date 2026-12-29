@@ -157,6 +157,7 @@ type request struct {
 	path     string
 	arrival  time.Duration
 	overhead time.Duration
+	shaken   time.Duration // end of the latest connection handshake
 	inst     *instance
 	done     bool
 	cacheKey string
@@ -626,8 +627,10 @@ func (w *world) attempt(in *instance, r *request, up *upstream, tryTimeout time.
 		}
 	}
 	br := in.breakers[name]
+	var generation uint64
 	if br != nil {
-		if err := br.Allow(); err != nil {
+		var err error
+		if generation, err = br.Allow(); err != nil {
 			release()
 			cb(503, true)
 			return
@@ -641,7 +644,7 @@ func (w *world) attempt(in *instance, r *request, up *upstream, tryTimeout time.
 		}
 		settled = true
 		if br != nil {
-			br.Record(code < 500)
+			br.Record(generation, code < 500)
 		}
 		release()
 		cb(code, false)
@@ -651,8 +654,12 @@ func (w *world) attempt(in *instance, r *request, up *upstream, tryTimeout time.
 		w.schedule(w.vt+tryTimeout, func() { settle(504) })
 	}
 	if w.cfg.NoPooling {
-		r.overhead += w.cfg.HandshakeCost
-		w.schedule(w.vt+w.cfg.HandshakeCost, start)
+		// The parts of a profile page open their connections at the same
+		// time: count only what comes on top of a handshake already running.
+		end := w.vt + w.cfg.HandshakeCost
+		r.overhead += end - max(w.vt, r.shaken)
+		r.shaken = end
+		w.schedule(end, start)
 		return
 	}
 	start()
@@ -937,7 +944,8 @@ func Workload() map[string]any {
 		"duration_s": c.Duration.Seconds(), "normal_rps": c.Rate, "clients": c.Clients,
 		"abuser_rps": c.AbuserRate, "abuser_connections": c.AbuserConns, "limit_rps": c.Limit.Rate, "limit_burst": c.Limit.Burst,
 		"gateway_cpu_ms": ms(c.GatewayCPU), "cores_per_instance": c.CoresPerInstance, "max_inflight_per_instance": c.MaxInflight,
-		"central_rtt_ms": ms(c.CentralRTT), "handshake_ms": ms(c.HandshakeCost), "detect_after_s": c.DetectAfter.Seconds(),
+		"max_inflight_single_instance": Fleet()[0].MaxInflight,
+		"central_rtt_ms":               ms(c.CentralRTT), "handshake_ms": ms(c.HandshakeCost), "detect_after_s": c.DetectAfter.Seconds(),
 		"route_mix":   "40% GET catalog, 25% GET user, 15% GET orders, 10% GET profile (users + orders), 5% PUT user, 5% POST orders",
 		"slow_orders": "mean 800 ms instead of 15 ms from 5 s to 20 s (isolation table only)",
 	}

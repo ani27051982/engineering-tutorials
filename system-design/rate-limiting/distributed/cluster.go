@@ -52,6 +52,10 @@ func Slot(key string) int { return int(crc16(HashTag(key))) % Slots }
 
 // Cluster routes every call to the shard that owns the key's slot.
 type Cluster struct {
+	// mu guards shards and owner. A call holds it for reading until its
+	// script has finished, not only for the lookup: otherwise AddShard could
+	// move the slot in between, and the script would run on the old, now
+	// empty shard and grant a fresh burst.
 	mu     sync.RWMutex
 	clock  ratelimit.Clock
 	shards []*Store
@@ -93,9 +97,8 @@ func (c *Cluster) ShardOf(key string) int {
 	return c.owner[Slot(key)]
 }
 
+// store finds the shard of keys. The caller holds c.mu.
 func (c *Cluster) store(keys ...string) (*Store, error) {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
 	slot := Slot(keys[0])
 	for _, k := range keys[1:] {
 		if Slot(k) != slot {
@@ -135,6 +138,8 @@ func (c *Cluster) AddShard() int {
 
 // IncrWindow implements Backend.
 func (c *Cluster) IncrWindow(key string, limit int, window time.Duration, clientNow *time.Time) (ratelimit.Decision, error) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	s, _ := c.store(key)
 	return s.IncrWindow(key, limit, window, clientNow)
 }
@@ -145,6 +150,8 @@ func (c *Cluster) GCRA(cells []Cell, cost int, clientNow *time.Time) (ratelimit.
 	for i, cell := range cells {
 		keys[i] = cell.Key
 	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	s, err := c.store(keys...)
 	if err != nil {
 		return ratelimit.Decision{}, -1, err
@@ -154,6 +161,8 @@ func (c *Cluster) GCRA(cells []Cell, cost int, clientNow *time.Time) (ratelimit.
 
 // SyncBucket implements Backend.
 func (c *Cluster) SyncBucket(cell Cell, used int, since time.Time, clientNow *time.Time) (time.Duration, error) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	s, _ := c.store(cell.Key)
 	return s.SyncBucket(cell, used, since, clientNow)
 }

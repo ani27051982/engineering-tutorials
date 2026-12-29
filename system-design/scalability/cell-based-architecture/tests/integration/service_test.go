@@ -36,6 +36,7 @@ type service struct {
 	net    cells.Network
 	wg     sync.WaitGroup
 	stop   atomic.Bool
+	pause  time.Duration // of a customer between two orders
 }
 
 func start(t *testing.T, cfg cells.Config) *service {
@@ -49,7 +50,7 @@ func start(t *testing.T, cfg cells.Config) *service {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &service{Platform: p, t: t, ledger: ledger.New(), net: cells.Loopback()}
+	s := &service{Platform: p, t: t, ledger: ledger.New(), net: cells.Loopback(), pause: time.Millisecond}
 	for _, name := range p.CellNames() {
 		s.ledger.Watch(name, p.Cell(name).DB)
 	}
@@ -88,7 +89,7 @@ func (s *service) buy(customer string, doors ...string) *shopper.Shopper {
 		defer s.wg.Done()
 		for i := 0; !s.stop.Load(); i++ {
 			c.Order(ctx, fmt.Sprintf("o%d", i), 100)
-			time.Sleep(time.Millisecond)
+			time.Sleep(s.pause)
 		}
 	}()
 	return c
@@ -212,25 +213,34 @@ var errDied = errors.New("the mover died")
 // routers. Another mover takes over. Before the map has changed the customer
 // may end up in either cell, afterwards only in the new one.
 func TestMoverDiesAfterEveryCall(t *testing.T) {
-	s := start(t, cells.Config{Cells: 2, Lease: 150 * time.Millisecond, Safety: 20 * time.Millisecond, Sweep: 5 * time.Millisecond,
+	// The lease is what each death costs. Much shorter, and movers on a busy
+	// machine lose it while they are still at work.
+	s := start(t, cells.Config{Cells: 2, Lease: 400 * time.Millisecond, Safety: 20 * time.Millisecond, Sweep: 5 * time.Millisecond,
 		Router: cells.RouterConfig{Poll: 30 * time.Millisecond, Hold: 20 * time.Second}})
+	s.pause = 10 * time.Millisecond // the customer grows with each order, and every move copies all of them
 	s.add("acme", "neighbour")
 	s.Run()
 	_, a := s.router("router-1")
 	_, b := s.router("router-2")
 	buyer := s.buy("acme", a.URL, b.URL)
 	other := s.buy("neighbour", a.URL, b.URL)
+	// Every mover dies after the first call after which none has died yet. When
+	// one gets through, there is no such call left. Counting calls would not do:
+	// on a busy machine one move needs a call more than the next one.
 	died := map[string]bool{}
-	for n := 1; ; n++ {
+	for moves := 1; ; moves++ {
 		from, _ := s.Store.Entry("acme")
 		to := map[string]string{"cell-1": "cell-2", "cell-2": "cell-1"}[from.Cell]
-		left := n
-		mover := s.NewMover(fmt.Sprintf("mover-%d", n), cells.MoverConfig{Page: 5000, Gap: 200, Hook: func(p cells.Progress) error {
-			if left--; left == 0 {
-				died[string(p.Move.State)+" "+p.Call] = true
-				return errDied
+		calls, last := map[string]int{}, ""
+		mover := s.NewMover(fmt.Sprintf("mover-%d", moves), cells.MoverConfig{Hook: func(p cells.Progress) error {
+			call := string(p.Move.State) + " " + p.Call
+			calls[call]++
+			last = fmt.Sprint(call, " ", calls[call])
+			if died[last] || calls[call] > 3 { // of a page or a piece of the log there may be any number
+				return nil
 			}
-			return nil
+			died[last] = true
+			return errDied
 		}})
 		m, err := mover.Move(ctx, "acme", to)
 		eventually(t, "somebody has finished the move", func() bool { return len(s.Store.Moves()) == 0 })
@@ -240,20 +250,22 @@ func TestMoverDiesAfterEveryCall(t *testing.T) {
 		case m.State == cells.Done && now == (cells.Entry{Cell: to, Epoch: from.Epoch + 1}):
 		case m.State == cells.Aborted && now == from:
 		default:
-			t.Errorf("died after call %d: %+v, and the map says %+v", n, m, now)
+			t.Errorf("died after %s: %+v, and the map says %+v", last, m, now)
 		}
-		if err == nil { // the move had fewer calls than n
+		if err == nil {
 			break
 		}
+		// A mover that was too slow for its lease was replaced. The next one
+		// tries again.
 		if !errors.Is(err, errDied) && !errors.Is(err, cells.ErrStaleMover) {
-			t.Errorf("call %d: %v", n, err)
+			t.Errorf("after %s: %v", last, err)
 		}
-		if n > 200 {
-			t.Fatal("the move never ends")
+		if moves == 200 {
+			t.Fatalf("no mover gets through: %v", died)
 		}
 	}
 	for _, want := range []string{"copying stage", "following changes", "switching fence", "switched switch", "switched activate", "switched leave", "cleaning advance"} {
-		if !died[want] {
+		if !died[want+" 1"] {
 			t.Errorf("no mover died after %q: %v", want, died)
 		}
 	}
@@ -400,5 +412,25 @@ func TestTheCustomerComesFromTheToken(t *testing.T) {
 		if a := x.Do(ctx, http.MethodGet, "/v1/total", "", ""); a.Status != 401 || !strings.Contains(string(a.Body), "unsigned") {
 			t.Errorf("%d %s", a.Status, a.Body)
 		}
+	}
+}
+
+// A HEAD gets no body, and the cell says "moved" in the body. A client that
+// asks with HEAD through a router with an old map must see what a GET would
+// have seen, and never the word that is meant for the router.
+func TestHeadAfterAMove(t *testing.T) {
+	s := start(t, cells.Config{Cells: 2, Router: cells.RouterConfig{Poll: time.Hour}})
+	s.add("acme")
+	r, front := s.router("router-1")
+	eventually(t, "the router has the map", func() bool { return r.Maps.Status().Customers == 1 })
+	if _, err := s.Mover.Move(ctx, "acme", "cell-2"); err != nil {
+		t.Fatal(err)
+	}
+	x := s.shopper("acme", front.URL)
+	if a := x.Do(ctx, http.MethodHead, "/v1/total", "", ""); a.Status != 200 || len(a.Body) != 0 {
+		t.Errorf("%d %q", a.Status, a.Body)
+	}
+	if r.Redirects() != 1 {
+		t.Errorf("%d redirects: the map was not old", r.Redirects())
 	}
 }

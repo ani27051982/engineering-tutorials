@@ -5,8 +5,9 @@
 // connections, 30 ms per load, FIFO queue).
 //
 // Mix: 50% menu, 20% search, 20% tracking, 6% quote, 4% place order.
-// Menu popularity is skewed and one viral restaurant gets 8% of all menu
-// reads. Service times (ms): L1 0.2, L2 1.5, database 30 (x5 for 1% of
+// Menu popularity is skewed; 8% of the menu reads are sent to one viral
+// restaurant, which is also the most popular of the rest, so it gets about
+// 11.5% of all menu reads. Service times (ms): L1 0.2, L2 1.5, database 30 (x5 for 1% of
 // loads), search 3 + 0.01 per cell scanned + 0.02 per candidate, tracking
 // 1.5, quote 4, place order 12 (the payment is asynchronous, so the
 // gateway's 300 ms is not in this number). Every time has +-25% jitter.
@@ -59,7 +60,7 @@ type APIResult struct {
 	APIs             []APILatency   `json:"apis"`
 	MenuOutcomes     map[string]int `json:"menu_outcomes"`
 	DBLoads          int            `json:"db_menu_loads"`
-	DBLoadsPerSecMax int            `json:"db_menu_loads_max_per_second"`
+	DBLoadsPerSecMax int            `json:"db_menu_loads_max_per_second"` // asked for in one second; the pool does about 640/s
 	ViralLoads       int            `json:"db_loads_of_viral_menu"`
 	HottestShardPct  float64        `json:"hottest_l2_shard_pct"`
 	EvenShardPct     float64        `json:"even_l2_shard_pct"`
@@ -267,7 +268,7 @@ func APITable(rs []APIResult) string {
 		for _, a := range r.APIs {
 			out += fmt.Sprintf("%-58s %-12s %8d %9.2f %9.2f %9.2f\n", r.Name, a.API, a.Requests, a.P50, a.P95, a.P99)
 		}
-		out += fmt.Sprintf("  -> database menu loads %d (max %d/s), of the viral menu %d; hottest L2 shard %.1f%% of L2 reads (even %.1f%%); menu outcomes %v\n",
+		out += fmt.Sprintf("  -> database menu loads %d (max %d asked for in one second), of the viral menu %d; hottest L2 shard %.1f%% of L2 reads (even %.1f%%); menu outcomes %v\n",
 			r.DBLoads, r.DBLoadsPerSecMax, r.ViralLoads, r.HottestShardPct, r.EvenShardPct, r.MenuOutcomes)
 	}
 	return out

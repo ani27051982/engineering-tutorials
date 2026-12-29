@@ -6,8 +6,11 @@
 package delivery
 
 import (
+	"context"
+	"fmt"
 	"math"
 	"math/rand/v2"
+	"sync"
 	"testing"
 	"time"
 )
@@ -302,5 +305,96 @@ func TestTokenBucket(t *testing.T) {
 	clock.Advance(2 * time.Second)
 	if ok, _ := tb.Allow("c"); !ok {
 		t.Fatal("refilled")
+	}
+}
+
+// A ping that crosses a cell border takes the rider out of one shard and puts
+// them into another. A read in between must not miss the rider: the engine
+// would call them lost and cancel the order.
+func TestRiderIsFoundWhileCrossingACellBorder(t *testing.T) {
+	idx := NewRiderIndex(8)
+	idx.Update("d1", koramangala, 1, Epoch)
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		for seq := int64(2); ; seq++ {
+			select {
+			case <-stop:
+				return
+			default:
+				idx.Update("d1", Offset(koramangala, float64(seq%2)*5, 0), seq, Epoch) // 5 km: another shard
+			}
+		}
+	}()
+	missed := 0
+	for i := 0; i < 500000; i++ {
+		if _, ok := idx.Get("d1"); !ok {
+			missed++
+		}
+	}
+	close(stop)
+	<-done
+	if missed > 0 {
+		t.Fatalf("a rider who pings all the time was missed %d times", missed)
+	}
+}
+
+func TestRemoveWhileCellsMoveLeavesNoGhost(t *testing.T) {
+	for round := 0; round < 100; round++ {
+		idx := NewRiderIndex(4)
+		for i := 0; i < 200; i++ {
+			idx.Update(fmt.Sprint("d", i), Offset(koramangala, float64(i%7)*0.6, 0), 1, Epoch)
+		}
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() { defer wg.Done(); idx.Rebalance(16) }()
+		go func() {
+			defer wg.Done()
+			for i := 0; i < 200; i++ {
+				idx.Remove(fmt.Sprint("d", i))
+			}
+		}()
+		wg.Wait()
+		if n := idx.Count(); n != 0 {
+			t.Fatalf("round %d: %d riders left after all were removed", round, n)
+		}
+	}
+}
+
+func TestRiderIndexKeepsNoEmptyCells(t *testing.T) {
+	idx := NewRiderIndex(2)
+	for i := 0; i < 500; i++ { // one phone reporting places all over the world
+		idx.Update("d1", Point{Lat: float64(i%170) - 85, Lng: float64(i%350) - 175}, int64(i+1), Epoch)
+	}
+	cells := 0
+	for _, s := range idx.shards {
+		cells += len(s.cells)
+	}
+	if cells != 1 {
+		t.Fatalf("one rider, %d cells kept", cells)
+	}
+}
+
+func TestLoadThatPanicsReleasesItsReaders(t *testing.T) {
+	c := NewMenuCache(DefaultCacheConfig())
+	now := func() time.Time { return Epoch }
+	if _, _, err := c.GetOrLoad(context.Background(), "k", now, func() ([]byte, error) { panic("database driver") }); err == nil {
+		t.Fatal("the panic is an error")
+	}
+	if v, out, err := c.GetOrLoad(context.Background(), "k", now, func() ([]byte, error) { return []byte("menu"), nil }); err != nil || out != Miss || string(v) != "menu" {
+		t.Fatalf("the next reader loads again: %q %s %v", v, out, err)
+	}
+}
+
+func TestTokenBucketForgetsFullBuckets(t *testing.T) {
+	clock := NewManualClock(Epoch)
+	tb := NewTokenBucket(1, 5, clock)
+	for i := 0; i < 1000; i++ {
+		tb.Allow(fmt.Sprint("customer-", i))
+	}
+	clock.Advance(time.Minute)
+	tb.Allow("one more")
+	if len(tb.buckets) != 1 {
+		t.Fatalf("%d buckets kept a minute later", len(tb.buckets))
 	}
 }

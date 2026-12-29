@@ -6,6 +6,7 @@
 package ratelimit
 
 import (
+	"errors"
 	"math/rand"
 	"net/http"
 	"strconv"
@@ -24,7 +25,13 @@ import (
 type Backoff struct {
 	Base time.Duration // first back-off step, for example 100 ms
 	Cap  time.Duration // largest jitter range, for example 10 s
-	Rand *rand.Rand    // seeded in tests; nil means no jitter (deterministic floor only)
+	// Rand is a seeded source for tests and simulations. Leave it nil in
+	// production: nil uses math/rand's own source, which is seeded randomly
+	// and safe for many goroutines. A *rand.Rand is not.
+	Rand *rand.Rand
+	// NoJitter waits exactly Retry-After. Only for tests: every client that
+	// does this comes back at the same moment.
+	NoJitter bool
 }
 
 // Wait returns the delay before retry number attempt (1 for the first retry).
@@ -38,24 +45,44 @@ func (b Backoff) Wait(attempt int, retryAfter time.Duration) time.Duration {
 	}
 	span = min(span, b.Cap)
 	jitter := time.Duration(0)
-	if b.Rand != nil && span > 0 {
-		jitter = time.Duration(b.Rand.Int63n(int64(span)))
+	if !b.NoJitter && span > 0 {
+		if b.Rand != nil {
+			jitter = time.Duration(b.Rand.Int63n(int64(span)))
+		} else {
+			jitter = time.Duration(rand.Int63n(int64(span)))
+		}
 	}
 	return max(retryAfter, 0) + jitter
 }
 
+// maxServerWait is the longest wait a server's header can order. It also
+// keeps huge values from overflowing time.Duration, where they would turn
+// into a negative wait: an immediate retry.
+const maxServerWait = 24 * time.Hour
+
+// headerSeconds reads a whole, non-negative number of seconds, cut at
+// maxServerWait.
+func headerSeconds(v string) (time.Duration, bool) {
+	s, err := strconv.ParseUint(v, 10, 63)
+	if errors.Is(err, strconv.ErrRange) || err == nil && s > uint64(maxServerWait/time.Second) {
+		return maxServerWait, true
+	}
+	return time.Duration(s) * time.Second, err == nil
+}
+
 // ParseRetryAfter reads Retry-After as delta seconds or an HTTP date
-// (RFC 9110 allows both). A missing or malformed value returns 0.
+// (RFC 9110 allows both). A missing or malformed value returns 0, and a
+// wait of more than a day counts as one day.
 func ParseRetryAfter(h http.Header, now time.Time) time.Duration {
 	v := h.Get("Retry-After")
 	if v == "" {
 		return 0
 	}
-	if s, err := strconv.Atoi(v); err == nil && s >= 0 {
-		return time.Duration(s) * time.Second
+	if d, ok := headerSeconds(v); ok {
+		return d
 	}
 	if t, err := http.ParseTime(v); err == nil && t.After(now) {
-		return t.Sub(now)
+		return min(t.Sub(now), maxServerWait)
 	}
 	return 0
 }
@@ -69,11 +96,8 @@ func ProactiveWait(h http.Header) time.Duration {
 	if err != nil || rem > 0 {
 		return 0
 	}
-	reset, err := strconv.Atoi(h.Get("RateLimit-Reset"))
-	if err != nil || reset < 0 {
-		return 0
-	}
-	return time.Duration(reset) * time.Second
+	reset, _ := headerSeconds(h.Get("RateLimit-Reset"))
+	return reset
 }
 
 // RetryingClient sends a request and retries 429 answers using Backoff.

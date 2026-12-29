@@ -115,7 +115,7 @@ func TestClientStateMachine(t *testing.T) {
 	if string(c.Text) != "Xabcdef" {
 		t.Fatalf("text %q", string(c.Text))
 	}
-	next, _ := c.Receive(2, "a", o1.Seq, Op{})
+	next, _ := c.Receive(2, "a", o1.Seq, InsertAt(4, 4, "d"))
 	if next == nil || next.BaseRev != 2 || next.Op.String() != `[5 "ef"]` || c.State() != AwaitingConfirm {
 		t.Fatalf("after ack: %+v %s", next, c.State())
 	}

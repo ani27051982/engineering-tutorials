@@ -56,8 +56,10 @@ func mix64(x uint64) uint64 {
 }
 
 // SpreadOffset is a deterministic offset in [0, window) for one fire of one
-// job: the same job and fire time always get the same offset (like the "H"
-// in a Jenkins schedule), so every scheduler node and every retry agrees.
+// job: the same job and fire time always get the same offset, so every
+// scheduler node and every retry agrees. The fire time is part of the hash,
+// so the offset differs from day to day (the "H" in a Jenkins schedule is one
+// fixed value per job).
 func SpreadOffset(jobID string, nominal time.Time, window time.Duration) time.Duration {
 	if window <= 0 {
 		return 0

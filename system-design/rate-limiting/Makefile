@@ -30,9 +30,10 @@ run:
 	$(GO) run ./cmd/demo
 
 # Start the gateway node (hierarchical limits, /metrics) on 127.0.0.1:$(PORT)
-# until Ctrl-C.
+# until Ctrl-C. -fault-injection adds POST /admin/store, which takes the
+# simulated store down (for the demo in the README only).
 serve:
-	$(GO) run ./cmd/server -addr 127.0.0.1:$(PORT)
+	$(GO) run ./cmd/server -addr 127.0.0.1:$(PORT) -fault-injection
 
 # Run the demo, then start the gateway on 127.0.0.1:$(PORT), check /health,
 # one API call and /metrics on it, and stop it. Fails if a check fails or if

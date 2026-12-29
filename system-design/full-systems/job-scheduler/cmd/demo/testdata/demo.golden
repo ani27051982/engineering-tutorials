@@ -56,8 +56,10 @@
    fire_once_now  runs after recovery [11:00:00 (catch-up, started 11:08:00)], missed times dropped 3
    fire_all       runs after recovery [10:15:00 (catch-up, started 11:08:00) 10:30:00 (catch-up, started 11:08:00) 10:45:00 (catch-up, started 11:08:00) 11:00:00 (catch-up, started 11:08:00)], missed times dropped 0
    skip           runs after recovery <nil>, missed times dropped 4
+   fire_all with concurrency forbid, runs of 5 min: [10:15:00 (catch-up, started 11:08:00) 10:30:00 (catch-up, started 11:13:00) 10:45:00 (catch-up, started 11:18:00) 11:00:00 (catch-up, started 11:23:00)]
    smear none  peak queue  3428, on-time runs p99 lateness  382.0 s
    smear 10m0s peak queue   468, on-time runs p99 lateness   81.8 s
+   [ok  ] fire_all with forbid runs every missed time, one after another
    [ok  ] smearing the catch-up over 10 minutes cuts the peak queue by more than half
 
 == 5. fairness between tenants and the midnight herd

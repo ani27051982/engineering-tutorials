@@ -136,7 +136,7 @@ func TestAPIRejectsBadRequests(t *testing.T) {
 	// admin
 	e.want(404, "POST", "/admin/crash?node=n9", "", "", `no node \"n9\"`)
 	e.want(404, "POST", "/admin/restart?node=n9", "", "", `no node \"n9\"`)
-	e.want(500, "POST", "/admin/move?doc=doc&node=n9", "", "", `no node \"n9\"`)
+	e.want(404, "POST", "/admin/move?doc=doc&node=n9", "", "", `no node \"n9\"`)
 	e.want(404, "POST", "/admin/move?doc=missing&node=n1", "", "", "error")
 	e.want(200, "POST", "/admin/restart?node=n2", "", "", `"restarted":"n2"`)
 }

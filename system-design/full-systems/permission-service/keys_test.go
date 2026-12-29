@@ -85,7 +85,7 @@ func TestParseKeys(t *testing.T) {
 	if err != nil || !strings.HasPrefix(r.Sign("x"), "new.") || len(r.keys) != 2 {
 		t.Fatalf("%v", err)
 	}
-	for _, bad := range []string{"new", "new:xyz", "new:abcd", "new:" + a + ",old:abcd"} {
+	for _, bad := range []string{"new", "new:xyz", "new:abcd", "new:" + a + ",old:abcd", "new:" + a + ",new:" + b} {
 		_, err := ParseKeys("login", bad)
 		if err == nil || strings.Contains(err.Error(), "abcd") || strings.Contains(err.Error(), a) {
 			t.Errorf("%q: %v", bad, err)
@@ -151,6 +151,7 @@ func TestOnlySignedCallsGetIn(t *testing.T) {
 		"more time":    func(r *http.Request) { r.Header.Set(headerBudget, "99999") },
 		"other path":   func(r *http.Request) { r.URL.Path = "/v1/check" },
 		"no signature": func(r *http.Request) { r.Header.Del(headerSignature) },
+		"other server": func(r *http.Request) { r.Header.Set(headerTarget, "us-east-1") },
 	} {
 		r := signedCall(h, "{}")
 		change(r)
@@ -180,7 +181,7 @@ func TestBodies(t *testing.T) {
 		wantErr(t, err, want)
 	}
 	var q CheckRequest
-	for _, bad := range []string{"", "[]", `{"object":"nonsense"}`, `{"tokn":"x"}`, `{} {}`} {
+	for _, bad := range []string{"", "[]", `{"object":"nonsense"}`, `{"tokn":"x"}`, `{} {}`, `{}}`, `{}]`, `{} x`} {
 		wantErr(t, decode([]byte(bad), &q), ErrBadRequest)
 	}
 }

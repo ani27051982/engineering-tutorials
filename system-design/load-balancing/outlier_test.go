@@ -146,3 +146,20 @@ func TestOutlierRequestVolumeGuardsAgainstTinySamples(t *testing.T) {
 		t.Fatalf("ejected on too little data: %v", o.Ejected())
 	}
 }
+
+// Envoy's rule has no lower bar, and this shows what that means: when every
+// peer is perfect, one error in 1,000 requests is a "statistical outlier".
+func TestOutlierSuccessRateEjectsForASingleErrorWhenPeersArePerfect(t *testing.T) {
+	clk := newFakeClock()
+	bs := pool(6)
+	o := NewOutlierDetector(DefaultOutlierConfig(), clk.now, bs...)
+	for i := 0; i < 1000; i++ {
+		for _, b := range bs {
+			o.Record(b, !(b == bs[0] && i == 500))
+		}
+	}
+	clk.advance(10 * time.Second)
+	if got := o.Ejected(); o.Alive(bs[0]) {
+		t.Fatalf("ejected %v; if a minimum failure rate was added, the README's trade-off table changes too", got)
+	}
+}

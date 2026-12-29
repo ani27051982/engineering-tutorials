@@ -12,6 +12,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Kind of job.
@@ -31,7 +33,7 @@ const (
 // Concurrency policies for runs of the same job (Kubernetes CronJob names).
 const (
 	ConcurrencyAllow   = "allow"   // runs may overlap
-	ConcurrencyForbid  = "forbid"  // skip a fire while the previous run is still active
+	ConcurrencyForbid  = "forbid"  // skip a fire while the previous run is still active (missed times of fire_all wait for it)
 	ConcurrencyReplace = "replace" // cancel the active run, start the new one
 )
 
@@ -65,7 +67,7 @@ func (p Priority) Rank() int {
 
 // Run states.
 const (
-	RunScheduled      = "scheduled"       // created, waiting for its due time (spread window, smear, retry backoff)
+	RunScheduled      = "scheduled"       // created, waiting for its due time (spread window, smear) or behind a catch-up run
 	RunQueued         = "queued"          // due, waiting for a worker
 	RunRunning        = "running"         // leased by a worker
 	RunRetryWait      = "retry_wait"      // failed, waiting for its backoff
@@ -76,10 +78,10 @@ const (
 	RunUpstreamFailed = "upstream_failed" // a workflow step whose dependency died
 )
 
-// Terminal reports whether a run state is final.
+// Terminal reports whether a run (or workflow run) state is final.
 func Terminal(state string) bool {
 	switch state {
-	case RunSucceeded, RunDead, RunCancelled, RunSkipped, RunUpstreamFailed:
+	case RunSucceeded, RunDead, RunCancelled, RunSkipped, RunUpstreamFailed, WorkflowFailed:
 		return true
 	}
 	return false
@@ -174,6 +176,25 @@ func (s JobSpec) Validate() (*Schedule, *time.Location, error) {
 	if s.Window < 0 || s.Window > 24*time.Hour {
 		return nil, nil, errors.New("window must be between 0 and 24h")
 	}
+	for field, name := range map[string]string{"tenant": s.Tenant, "name": s.Name} {
+		if err := checkName(field, name); err != nil {
+			return nil, nil, err
+		}
+	}
+	if !s.RunAt.IsZero() && (s.RunAt.Year() < 1970 || s.RunAt.Year() > 2200) {
+		return nil, nil, errors.New("run_at must be between the years 1970 and 2200") // the due index counts in int64 nanoseconds
+	}
+	if len(s.Workflow) > MaxWorkflowSteps {
+		return nil, nil, fmt.Errorf("workflow: %d steps, at most %d are allowed", len(s.Workflow), MaxWorkflowSteps)
+	}
+	for _, st := range s.Workflow {
+		if err := checkName("workflow step", st.Name); err != nil {
+			return nil, nil, err
+		}
+		if len(st.DependsOn) > MaxWorkflowSteps {
+			return nil, nil, fmt.Errorf("workflow: step %q has more than %d dependencies", st.Name, MaxWorkflowSteps)
+		}
+	}
 	if len(s.Workflow) > 0 {
 		if _, err := TopoOrder(s.Workflow); err != nil {
 			return nil, nil, err
@@ -196,6 +217,19 @@ func (s JobSpec) Validate() (*Schedule, *time.Location, error) {
 	}
 	return sched, loc, nil
 }
+
+// checkName bounds a name a client chose: it ends up in map keys, metric
+// labels and every log line.
+func checkName(field, name string) error {
+	if len(name) > 128 || !utf8.ValidString(name) || strings.ContainsFunc(name, unicode.IsControl) {
+		return fmt.Errorf("%s must be at most 128 bytes of text without control characters", field)
+	}
+	return nil
+}
+
+// MaxWorkflowSteps bounds a workflow: every step costs work under the
+// store's lock, so an unbounded DAG would stall every tenant.
+const MaxWorkflowSteps = 100
 
 // TopoOrder validates a workflow DAG (unique names, known dependencies, no
 // cycle) and returns its steps in a dependency order (Kahn's algorithm,
@@ -268,6 +302,18 @@ type Job struct {
 	schedule *Schedule
 	loc      *time.Location
 	active   map[string]bool // ids of runs (or workflow runs) still queued or running
+	line     []fire          // fires that wait for the active run, oldest first (fire_all with forbid)
+	behind   bool            // still working off missed times: new fires join the line
+	held     bool            // the line is full: out of the due index until it is half empty
+}
+
+// fire is a run (or workflow run) that has been created, with what its
+// start needs.
+type fire struct {
+	id    string
+	pr    PlannedRun
+	node  string
+	token uint64
 }
 
 // JobView is a copy of a job safe to hand out of the store.
@@ -331,6 +377,7 @@ type Run struct {
 	cancelRequested bool
 	seq             uint64
 	readySeq        uint64
+	evicted         bool // no longer in the job's history: forgotten once it is finished
 }
 
 // IdemKey is the run's idempotency key: retries and redeliveries of the
@@ -359,10 +406,16 @@ type WorkflowRun struct {
 	ID          string              `json:"workflow_run_id"`
 	JobID       string              `json:"job_id"`
 	ScheduledAt time.Time           `json:"scheduled_at"`
-	State       string              `json:"state"` // running, succeeded, failed, cancelled
+	State       string              `json:"state"` // scheduled (behind a catch-up run), running, succeeded, failed, cancelled
 	Steps       map[string]*StepRun `json:"steps"`
 	Order       []string            `json:"order"`
+
+	started int // steps started so far
+	rows    int // step runs the store still keeps
 }
+
+// WorkflowFailed is the state of a workflow run with a dead step.
+const WorkflowFailed = "failed"
 
 // StepRun is the state of one step in a workflow run.
 type StepRun struct {
@@ -371,4 +424,6 @@ type StepRun struct {
 	State     string   `json:"state"` // waiting, or a run state
 	RunID     string   `json:"run_id,omitempty"`
 	Started   int      `json:"start_order,omitempty"`
+
+	work WorkSpec
 }

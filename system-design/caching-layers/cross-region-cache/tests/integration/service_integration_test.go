@@ -149,6 +149,9 @@ func TestHeadersHealthAndLogs(t *testing.T) {
 	if id := w.do("GET", "/regions/eu-west/items/item-3", "").header.Get("X-Request-Id"); id != "xr-00000001" {
 		t.Fatalf("generated request id %q", id)
 	}
+	if id := w.do("GET", "/regions/eu-west/items/item-3", "", "X-Request-Id", strings.Repeat("x", 129)).header.Get("X-Request-Id"); id != "xr-00000002" {
+		t.Fatalf("a request id that is too long was kept: %q", id)
+	}
 	var line map[string]any
 	first, _, _ := strings.Cut(w.logs.String(), "\n")
 	if err := json.Unmarshal([]byte(first), &line); err != nil {
@@ -170,11 +173,13 @@ func TestBadRequests(t *testing.T) {
 		{"GET", "/regions/eu-west/items/item-1", "soon", "", 400},
 		{"GET", "/regions/eu-west/items/missing", "", "", 404},
 		{"GET", "/regions/eu-west/items/missing?mode=main", "", "", 404},
-		{"PUT", "/regions/eu-west/items/item-1", "", strings.Repeat("x", 64<<10+1), 400},
+		{"HEAD", "/regions/eu-west/items/missing", "", "", 404},
+		{"PUT", "/regions/eu-west/items/item-1", "", strings.Repeat("x", 64<<10+1), 413},
 		{"POST", "/admin/stream", "", "", 400},
 		{"POST", "/admin/stream?region=us-east", "", "", 400},
 		{"POST", "/admin/stream?region=eu-west&lag_ms=soon", "", "", 400},
 		{"POST", "/admin/stream?region=eu-west&lag_ms=-1", "", "", 400},
+		{"POST", "/admin/stream?region=eu-west&lag_ms=9300000000000", "", "", 400}, // in nanoseconds this wraps round to a negative lag
 		{"POST", "/admin/stream?region=eu-west&paused=perhaps", "", "", 400},
 		{"POST", "/admin/link?region=eu-west&down=perhaps", "", "", 400},
 		{"POST", "/admin/warm?region=eu-west&from=eu-west", "", "", 400},
@@ -187,6 +192,31 @@ func TestBadRequests(t *testing.T) {
 	if w.svc.Main().Pos() != 5 || w.svc.Link("eu-west").Down() {
 		t.Error("a refused request changed something")
 	}
+}
+
+// TestPanicIsAnsweredAndLogged lets one request panic in the middle of a far
+// read: the client gets a 500, and nothing stays locked behind it.
+func TestPanicIsAnsweredAndLogged(t *testing.T) {
+	var once sync.Once
+	logs := &syncBuffer{}
+	svc, err := cr.NewService(cr.ServiceConfig{Items: 1, Clock: cr.NewManualClock(cr.Epoch), Logger: slog.New(slog.NewJSONHandler(logs, nil)),
+		Sleep: func(context.Context, time.Duration) { once.Do(func() { panic("boom") }) }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(svc.Handler())
+	defer srv.Close()
+	w := &world{t: t, svc: svc, url: srv.URL}
+	if r := w.do("GET", "/regions/eu-west/items/item-0?mode=main", ""); r.code != 500 || r.text != "{\"error\":\"internal error\"}\n" {
+		t.Fatalf("%d %q", r.code, r.text)
+	}
+	if !strings.Contains(logs.String(), `"panic":"boom"`) {
+		t.Fatalf("not logged: %s", logs.String())
+	}
+	if n := w.metric("http_requests_total", `code="500"`); n != 1 {
+		t.Fatalf("%v answers with 500 counted", n)
+	}
+	w.put("eu-west", "item-0", cr.ModeBoth)
 }
 
 func TestAdminTokenGuardsTheAdminRoutes(t *testing.T) {

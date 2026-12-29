@@ -6,6 +6,7 @@
 package crawler
 
 import (
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -35,8 +36,13 @@ type robotsGroup struct {
 
 type robotsRule struct {
 	allow   bool
-	pattern string
+	pattern string // percent-encoded the way Normalize writes a path
 }
+
+// MaxCrawlDelay caps a Crawl-delay: one request a day bothers no server, and
+// a typo such as "Crawl-delay: 9999999999" must not overflow (which would
+// turn the longest wait into none) or park the crawl for 300 years.
+const MaxCrawlDelay = 24 * time.Hour
 
 // ParseRobots parses the text of a robots.txt file. It never fails: a
 // garbled line is skipped, so a typo cannot turn into "disallow everything".
@@ -44,7 +50,9 @@ func ParseRobots(text string) *Robots {
 	r := &Robots{}
 	var cur *robotsGroup
 	lastWasAgent := false
-	for _, line := range strings.Split(text, "\n") {
+	text = strings.TrimPrefix(text, "\ufeff") // a byte order mark is not part of "User-agent"
+	// RFC 9309 allows CR, LF and CRLF as the end of a line.
+	for _, line := range strings.FieldsFunc(text, func(r rune) bool { return r == '\n' || r == '\r' }) {
 		if i := strings.IndexByte(line, '#'); i >= 0 {
 			line = line[:i]
 		}
@@ -68,20 +76,28 @@ func ParseRobots(text string) *Robots {
 		case "allow", "disallow":
 			// Rules before any User-agent line belong to no group.
 			if cur != nil {
-				cur.rules = append(cur.rules, robotsRule{allow: key == "allow", pattern: value})
+				cur.rules = append(cur.rules, robotsRule{allow: key == "allow", pattern: robotsPath(value)})
 			}
+			lastWasAgent = false
 		case "crawl-delay":
 			if cur != nil {
 				if secs, err := strconv.ParseFloat(value, 64); err == nil && secs >= 0 {
-					cur.crawlDelay = time.Duration(secs * float64(time.Second))
+					cur.crawlDelay = time.Duration(math.Min(secs, MaxCrawlDelay.Seconds()) * float64(time.Second))
 					cur.hasDelay = true
 				}
 			}
+			lastWasAgent = false
 		}
-		lastWasAgent = false
+		// Any other line (Sitemap, a typo) is ignored and does not end a
+		// list of User-agent lines.
 	}
 	return r
 }
+
+// robotsPath brings a pattern or a path to one percent-encoding (RFC 9309
+// section 2.2.2), so that /%7Ejoe/ and /~joe/, or /café/ and /caf%C3%A9/,
+// are the same rule.
+func robotsPath(s string) string { return normalizePercent(escapeUnsafe(s)) }
 
 // AllowAll is the policy for a host whose robots.txt is missing (4xx).
 func AllowAll() *Robots { return &Robots{} }
@@ -142,6 +158,7 @@ func (p Policy) Allowed(pathAndQuery string) bool {
 	if pathAndQuery == "" {
 		pathAndQuery = "/"
 	}
+	pathAndQuery = robotsPath(pathAndQuery)
 	if pathAndQuery == "/robots.txt" {
 		return true
 	}

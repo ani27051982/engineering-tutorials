@@ -49,6 +49,10 @@ var next = map[MoveState][]MoveState{
 // beforeSwitch reports whether the map still names the source.
 func (s MoveState) beforeSwitch() bool { return s == Copying || s == Following || s == Switching }
 
+// waiting reports whether the customer may be served by nobody just now, so
+// that a move in this state is urgent.
+func (s MoveState) waiting() bool { return s == Switching || s == Switched || s == Aborting }
+
 // Move is one entry of the journal.
 type Move struct {
 	ID       uint64    `json:"id"`
@@ -92,9 +96,12 @@ type MapStore struct {
 
 // NewMapStore creates an empty store. A mover that says nothing for lease
 // may be replaced; the rows of a customer that has left are kept for safety.
+// The time of its birth is the generation of its maps. A real store keeps
+// that number next to the map, and gets a new one only when it starts from
+// nothing or from a backup.
 func NewMapStore(clock Clock, seal *KeyRing, lease, safety time.Duration) *MapStore {
 	return &MapStore{clock: clock, seal: seal, lease: lease, safety: safety,
-		m: Map{Cells: map[string][]string{}, Customers: map[string]Entry{}}, sizes: map[string]float64{}, max: map[string]float64{}}
+		m: Map{Generation: uint64(clock.Now().UnixMilli()), Cells: map[string][]string{}, Customers: map[string]Entry{}}, sizes: map[string]float64{}, max: map[string]float64{}}
 }
 
 func (s *MapStore) changed() {
@@ -102,11 +109,13 @@ func (s *MapStore) changed() {
 	s.sealed = nil
 }
 
-// Sealed returns the signed map if it is newer than version after, or nil.
-func (s *MapStore) Sealed(after uint64) []byte {
+// Sealed returns the signed map, or nil if the caller has it already: this
+// version, or a later one, of this generation. A caller with a map of another
+// generation gets the map in any case and decides for itself.
+func (s *MapStore) Sealed(generation, after uint64) []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.m.Version <= after {
+	if s.m.Generation == generation && s.m.Version <= after {
 		return nil
 	}
 	if s.sealed == nil {
@@ -134,17 +143,17 @@ func (s *MapStore) AddCell(name string, urls []string, limit float64) {
 	}
 }
 
-// used is what a cell has promised: its customers, and those on their way.
-func (s *MapStore) used(cell string) (sum float64, customers int) {
+// used is what each cell has promised: its customers, and those on their way.
+// One walk over the customers serves all cells.
+func (s *MapStore) used() (sum map[string]float64, customers map[string]int) {
+	sum, customers = map[string]float64{}, map[string]int{}
 	for c, e := range s.m.Customers {
-		if e.Cell == cell {
-			sum += s.sizes[c]
-			customers++
-		}
+		sum[e.Cell] += s.sizes[c]
+		customers[e.Cell]++
 	}
 	for _, m := range s.moves {
-		if m.To == cell && m.State.beforeSwitch() {
-			sum += s.sizes[m.Customer]
+		if m.State.beforeSwitch() {
+			sum[m.To] += s.sizes[m.Customer]
 		}
 	}
 	return sum, customers
@@ -159,9 +168,9 @@ func (s *MapStore) Cells() []CellStatus {
 
 func (s *MapStore) cells() []CellStatus {
 	var out []CellStatus
+	used, customers := s.used()
 	for name, urls := range s.m.Cells {
-		used, n := s.used(name)
-		out = append(out, CellStatus{name, urls, s.max[name], used, n})
+		out = append(out, CellStatus{name, urls, s.max[name], used[name], customers[name]})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
@@ -214,7 +223,7 @@ func (s *MapStore) Begin(customer, to, mover string) (Move, error) {
 			return Move{}, fmt.Errorf("%w: move %d of %s is not finished", ErrState, m.ID, customer)
 		}
 	}
-	if used, _ := s.used(to); s.max[to]-used < s.sizes[customer] {
+	if used, _ := s.used(); s.max[to]-used[to] < s.sizes[customer] {
 		return Move{}, fmt.Errorf("%w: %s", ErrFull, to)
 	}
 	m := &Move{ID: uint64(len(s.moves) + 1), Term: 1, Customer: customer, From: e.Cell, To: to, Epoch: e.Epoch, State: Copying,
@@ -363,7 +372,9 @@ type storeCall struct {
 	Customer string    `json:"customer,omitempty"`
 	To       string    `json:"to,omitempty"`
 	Size     float64   `json:"size,omitempty"`
-	After    uint64    `json:"after,omitempty"`
+	// The map that a router has already.
+	Generation uint64 `json:"generation,omitempty"`
+	After      uint64 `json:"after,omitempty"`
 }
 
 // storeName is the receiver in signed calls to the store.
@@ -373,7 +384,7 @@ const storeName = "map-store"
 // and everything else for the control plane.
 func (s *MapStore) handler(hop, control signer) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /control/map", controlHandler(hop, storeName, func(_ context.Context, q storeCall) ([]byte, error) { return s.Sealed(q.After), nil }))
+	mux.HandleFunc("POST /control/map", controlHandler(hop, storeName, func(_ context.Context, q storeCall) ([]byte, error) { return s.Sealed(q.Generation, q.After), nil }))
 	mux.HandleFunc("POST /control/cells", controlHandler(control, storeName, func(context.Context, storeCall) ([]CellStatus, error) { return s.Cells(), nil }))
 	mux.HandleFunc("POST /control/moves", controlHandler(control, storeName, func(context.Context, storeCall) ([]Move, error) { return s.Moves(), nil }))
 	mux.HandleFunc("POST /control/place", controlHandler(control, storeName, func(_ context.Context, q storeCall) (Entry, error) { return s.Place(q.Customer, q.Size) }))

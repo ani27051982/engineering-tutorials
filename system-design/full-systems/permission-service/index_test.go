@@ -167,3 +167,56 @@ func TestIndexLooksThroughTheSmallerSide(t *testing.T) {
 		}
 	}
 }
+
+// Bug: replica 0 was down when the log was lost. The index was built from
+// its old state again at every pump and never caught up, although the other
+// replica was there and up to date.
+func TestIndexStartsAgainFromTheReplicaThatIsAhead(t *testing.T) {
+	m, _ := newMain(time.Hour)
+	r := NewRegion("eu", m, 2, 0, 0)
+	mustWrite(t, m, adds("group:a#member@user:bob"))
+	r.Pump()
+	r.Index.Stop()
+	r.Replicas[0].SetFault(FaultDown)
+	mustWrite(t, m, removes("group:a#member@user:bob"))
+	m.TrimLog(2)
+	r.Index.Start()
+	for i := 0; i < 5; i++ {
+		r.Pump()
+	}
+	if hit, known := contains(t, r.Index, 2, "user:bob", "group:a#member"); hit || !known || r.Index.Stats().Rebuilds != 2 {
+		t.Errorf("hit %v, known %v, %d rebuilds", hit, known, r.Index.Stats().Rebuilds)
+	}
+	// If no replica is ahead, a new start would bring nothing: it waits.
+	r.Replicas[1].SetFault(FaultDown)
+	mustWrite(t, m, adds("group:a#member@user:bob"))
+	m.TrimLog(3)
+	r.Pump()
+	if st := r.Index.Stats(); st.Rebuilds != 2 || st.Applied != 2 {
+		t.Errorf("%+v", st)
+	}
+	r.Replicas[1].SetFault(FaultNone)
+	r.Pump()
+	if hit, _ := contains(t, r.Index, 3, "user:bob", "group:a#member"); !hit || r.Index.Stats().Rebuilds != 3 {
+		t.Errorf("hit %v, %+v", hit, r.Index.Stats())
+	}
+}
+
+// Groups come and go; what is left of them must not pile up.
+func TestIndexKeepsNothingOfGroupsThatAreGone(t *testing.T) {
+	m, clock := newMain(10 * time.Second)
+	r := NewRegion("eu", m, 1, 0, 0)
+	for i := 0; i < 50; i++ {
+		s := []string{fmt.Sprintf("group:%d#member@group:x%d#member", i, i), fmt.Sprintf("group:x%d#member@user:%d", i, i)}
+		mustWrite(t, m, adds(s...))
+		r.Pump()
+		mustWrite(t, m, removes(s...))
+	}
+	r.Pump()
+	clock.Advance(11 * time.Second)
+	m.Clean()
+	r.Pump()
+	if x := r.Index; len(x.direct)+len(x.nested)+len(x.children)+len(x.parents)+len(x.over) != 0 {
+		t.Errorf("%d users, %d groups, %d and %d links, %d notes left", len(x.direct), len(x.nested), len(x.children), len(x.parents), len(x.over))
+	}
+}

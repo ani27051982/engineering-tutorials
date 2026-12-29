@@ -138,35 +138,35 @@
   "window": [
     {
       "window_kib": 16,
-      "bound_window_over_rtt_per_s": 400,
+      "bound_per_s": 400,
       "measured_per_s": 332.8,
       "peak_receiver_buffer": 16,
       "window_updates": 416
     },
     {
       "window_kib": 32,
-      "bound_window_over_rtt_per_s": 800,
+      "bound_per_s": 800,
       "measured_per_s": 570.8,
       "peak_receiver_buffer": 32,
       "window_updates": 356
     },
     {
       "window_kib": 64,
-      "bound_window_over_rtt_per_s": 1000,
+      "bound_per_s": 1000,
       "measured_per_s": 887.6,
       "peak_receiver_buffer": 64,
       "window_updates": 277
     },
     {
       "window_kib": 128,
-      "bound_window_over_rtt_per_s": 1000,
+      "bound_per_s": 1000,
       "measured_per_s": 998,
       "peak_receiver_buffer": 128,
       "window_updates": 155
     },
     {
       "window_kib": 256,
-      "bound_window_over_rtt_per_s": 1000,
+      "bound_per_s": 1000,
       "measured_per_s": 998,
       "peak_receiver_buffer": 256,
       "window_updates": 77

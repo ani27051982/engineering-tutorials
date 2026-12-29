@@ -17,7 +17,7 @@
 <text x="175" y="529" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 op in flight, rest buffered</text>
 <text x="175" y="555" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">transforms remote ops</text>
 <text x="175" y="581" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">undo stack per user</text>
-<text x="175" y="607" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">cursor: 100 ms throttle</text>
+<text x="175" y="607" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">new client id per session</text>
 <rect x="40" y="830" width="270" height="230" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="175" y="913" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Editor (CRDT mode)</text>
 <text x="175" y="939" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">RGA replica, unique IDs</text>
@@ -36,7 +36,7 @@
 <text x="615" y="666" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">document id:</text>
 <text x="615" y="692" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease holder, else</text>
 <text x="615" y="718" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">rendezvous hash</text>
-<text x="615" y="744" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ pins (rebalance)</text>
+<text x="615" y="744" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ pins (admin move)</text>
 <text x="615" y="770" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
 <text x="615" y="796" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">relays CRDT ops</text>
 <text x="615" y="822" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">without ordering them</text>
@@ -51,11 +51,11 @@
 <text x="1065" y="479.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n1: owns 'welcome' (lease epoch 3)</text>
 <text x="1065" y="505.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">role check on EVERY op</text>
 <text x="1065" y="531.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(viewer, commenter, editor)</text>
-<text x="1065" y="557.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe (client, seq),</text>
+<text x="1065" y="557.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe (user, client, seq),</text>
 <text x="1065" y="583.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">transform past newer revisions</text>
 <text x="1065" y="609.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">append to the log, THEN acknowledge</text>
-<text x="1065" y="635.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">broadcast batch every 50 ms</text>
-<text x="1065" y="661.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(ops + cursors)</text>
+<text x="1065" y="635.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">send each op to the editors at commit,</text>
+<text x="1065" y="661.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a cursor at most once per 100 ms</text>
 <text x="1065" y="687.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">snapshot every N revs, compact the log</text>
 <rect x="865" y="785" width="400" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1065" y="813" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n2</text>
@@ -65,8 +65,8 @@
 <rect x="865" y="940" width="400" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1065" y="968" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n3</text>
 <text x="1065" y="994" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns other docs</text>
-<text x="1065" y="1020" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot doc: alone here</text>
-<text x="1065" y="1046" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">after rebalancing</text>
+<text x="1065" y="1020" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">any document can be</text>
+<text x="1065" y="1046" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">moved here (admin)</text>
 <rect x="1410" y="130" width="370" height="950" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="1428" y="156" font-size="17" fill="#7c3aed" font-weight="bold" xml:space="preserve">Durable state (store.go, lease.go)</text>
 <rect x="1430" y="180" width="330" height="270" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>

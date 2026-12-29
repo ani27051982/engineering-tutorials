@@ -15,8 +15,11 @@ import "time"
 // the TAT, the key is no more than Burst periods ahead of now.
 //
 // It makes exactly the same decisions as TokenBucket with the same rate and
-// capacity (a unit test proves it on random traffic), but the state is a
-// single int64. That is why GCRA is the usual choice for a central store:
+// capacity (a unit test proves it on random traffic, on a clock that only
+// moves forward), but the state is a single timestamp: 8 bytes in a store,
+// one time.Time (24 bytes) here. If the clock steps back, GCRA refuses until
+// it has caught up, while the bucket still hands out the tokens it holds.
+// The small state is why GCRA is the usual choice for a central store:
 // one GET and one SET inside a Lua script (or the redis-cell CL.THROTTLE
 // command), no refill bookkeeping, and an exact Retry-After for free.
 type GCRAPolicy struct {
@@ -26,14 +29,15 @@ type GCRAPolicy struct {
 
 // NewGCRAPolicy builds a policy from a rate per second and a burst size.
 func NewGCRAPolicy(ratePerSecond float64, burst int) GCRAPolicy {
-	return GCRAPolicy{Period: perRequest(ratePerSecond), Burst: burst}
+	return GCRAPolicy{Period: perRequest(ratePerSecond, burst), Burst: burst}
 }
 
 // Step is the whole algorithm. Given the stored TAT (zero for a new key)
 // and the current time it returns the decision and the TAT to store. On a
 // rejection the returned TAT equals the old one, so rejected requests cost
 // nothing (the same rule as the sliding log: retries must not extend a
-// lockout). cost is usually 1; a lease of k tokens uses cost k.
+// lockout). cost is usually 1; a lease of k tokens uses cost k. A cost above
+// Burst never fits, however long the caller waits.
 func (p GCRAPolicy) Step(tat, now time.Time, cost int) (time.Time, Decision) {
 	tolerance := time.Duration(p.Burst) * p.Period
 	if tat.Before(now) {

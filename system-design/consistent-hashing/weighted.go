@@ -39,9 +39,21 @@ type Node struct {
 	Weight int `json:"weight,omitempty"`
 	// Zone is the availability zone (a failure domain that loses power or
 	// network as a whole); Rack is the rack inside it. Empty means the
-	// node is its own domain.
+	// node is its own domain at that level: a node with a zone but no rack
+	// counts as a rack of its own.
 	Zone string `json:"zone,omitempty"`
 	Rack string `json:"rack,omitempty"`
+}
+
+// validate checks what every way of adding a node must check.
+func (n Node) validate() error {
+	if !validName(n.Name) {
+		return ErrBadNodeName
+	}
+	if n.Weight < 0 || n.Weight > MaxWeight {
+		return ErrBadWeight
+	}
+	return nil
 }
 
 // Level says which failure domain replicas must not share.
@@ -82,20 +94,20 @@ func ParseLevel(s string) (Level, bool) {
 	return LevelNode, false
 }
 
+// domainID names one failure domain. The fields are kept apart, so no
+// choice of names can make two different domains look the same.
+type domainID struct{ zone, rack, node string }
+
 // domain returns the failure domain of node at level. Callers hold the lock.
-func (r *Ring) domain(node string, level Level) string {
+func (r *Ring) domain(node string, level Level) domainID {
 	s := r.specs[node]
-	switch level {
-	case LevelZone:
-		if s.Zone != "" {
-			return s.Zone
-		}
-	case LevelRack:
-		if s.Rack != "" || s.Zone != "" {
-			return s.Zone + "/" + s.Rack
-		}
+	switch {
+	case level == LevelZone && s.Zone != "":
+		return domainID{zone: s.Zone}
+	case level == LevelRack && s.Rack != "":
+		return domainID{zone: s.Zone, rack: s.Rack}
 	}
-	return "node:" + node
+	return domainID{node: node}
 }
 
 // ReplicasAcross returns n nodes for key, walking clockwise like Replicas
@@ -115,15 +127,39 @@ func (r *Ring) ReplicasAcross(key string, n int, level Level) ([]string, error) 
 	if n < 1 || n > len(r.nodes) {
 		return nil, ErrTooFewNodes
 	}
-	domains := map[string]bool{}
-	for node := range r.nodes {
-		domains[r.domain(node, level)] = true
-	}
-	if n > len(domains) {
+	if n > r.domains(level) {
 		return nil, ErrTooFewDomains
 	}
+	return r.walkAcross(key, n, level), nil
+}
+
+// replicasUpTo is ReplicasAcross for a caller that did not ask for a number
+// of copies: want is lowered to what the ring can place, counted under the
+// same lock as the walk, so a node that leaves in between cannot turn a
+// default into an error.
+func (r *Ring) replicasUpTo(key string, want int, level Level) ([]string, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if len(r.points) == 0 {
+		return nil, ErrEmptyRing
+	}
+	return r.walkAcross(key, max(1, min(want, r.domains(level))), level), nil
+}
+
+// domains counts the distinct failure domains. Callers hold the lock.
+func (r *Ring) domains(level Level) int {
+	seen := map[domainID]bool{}
+	for node := range r.nodes {
+		seen[r.domain(node, level)] = true
+	}
+	return len(seen)
+}
+
+// walkAcross collects n nodes in distinct domains clockwise from key.
+// Callers hold the lock and guarantee 1 <= n <= domains(level).
+func (r *Ring) walkAcross(key string, n int, level Level) []string {
 	out := make([]string, 0, n)
-	used := map[string]bool{}
+	used := map[domainID]bool{}
 	start := r.search(Hash32(key))
 	for i := 0; i < len(r.points) && len(out) < n; i++ {
 		p := r.points[(start+i)%len(r.points)]
@@ -133,7 +169,7 @@ func (r *Ring) ReplicasAcross(key string, n int, level Level) ([]string, error) 
 			out = append(out, p.node)
 		}
 	}
-	return out, nil
+	return out
 }
 
 // Spec returns the description of a member node.
@@ -148,12 +184,25 @@ func (r *Ring) Spec(node string) (Node, bool) {
 func (r *Ring) Specs() []Node {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
+	return r.specList()
+}
+
+// specList is Specs for callers that hold the lock.
+func (r *Ring) specList() []Node {
 	out := make([]Node, 0, len(r.specs))
 	for _, s := range r.specs {
 		out = append(out, s)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
+}
+
+// snapshot returns the members, their shares and the version of one and the
+// same membership. Three separate calls could each see a different one.
+func (r *Ring) snapshot() (nodes []Node, sharesPPM map[string]int, version uint64) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.specList(), r.sharesPPM(), r.version
 }
 
 // SetWeight changes a node's weight in place. Points "<node>#0" up to the
@@ -179,15 +228,19 @@ func (r *Ring) SetWeight(node string, weight int) error {
 	case newN > oldN:
 		r.addPoints(node, oldN, newN)
 	case newN < oldN:
-		drop := map[uint32]bool{}
+		// Counted, not just marked: two points of one node can share a
+		// hash, and then only the one that goes may be dropped.
+		drop := map[uint32]int{}
 		for i := newN; i < oldN; i++ {
-			drop[Hash32(node+"#"+strconv.Itoa(i))] = true
+			drop[Hash32(node+"#"+strconv.Itoa(i))]++
 		}
 		kept := r.points[:0]
 		for _, p := range r.points {
-			if !(p.node == node && drop[p.hash]) {
-				kept = append(kept, p)
+			if p.node == node && drop[p.hash] > 0 {
+				drop[p.hash]--
+				continue
 			}
+			kept = append(kept, p)
 		}
 		r.points = kept
 	}

@@ -275,3 +275,90 @@ func TestRegression_OpenBreakerIsNeverEvictedFromGroup(t *testing.T) {
 		t.Fatal("the open breaker was evicted and replaced by a closed one")
 	}
 }
+
+// Bug: HalfOpenMaxWait was counted from the moment the breaker went
+// half-open, and a /metrics scrape moves it there too. A probe sent more than
+// 60 s later was thrown away the moment it answered ("probe_timeout"), so an
+// endpoint with rare traffic never closed again after the dependency was back.
+func TestRegression_ProbeLongAfterHalfOpenStillCloses(t *testing.T) {
+	b, clock := breaker(t, nil)
+	trip(b)
+	clock.Advance(time.Second)
+	if b.Snapshot().State != cb.HalfOpen { // what a scrape does
+		t.Fatal("setup: expected half-open")
+	}
+	clock.Advance(2 * time.Minute)
+	p, err := b.Acquire()
+	if err != nil {
+		t.Fatal(err)
+	}
+	clock.Advance(20 * time.Millisecond)
+	p.Done(nil)
+	if s := b.Snapshot(); s.State != cb.Closed || s.Counters.Late != 0 {
+		t.Fatalf("a passing probe left the breaker %s (%+v)", s.State, s.Counters)
+	}
+}
+
+// Bug: a cancelled call was counted as a success, so clients that hung up
+// during the half-open period closed the breaker on a dependency that was
+// still down.
+func TestRegression_CancelledProbeDoesNotCloseTheBreaker(t *testing.T) {
+	b, clock := breaker(t, nil)
+	trip(b)
+	clock.Advance(time.Second)
+	for i := 0; i < 3; i++ {
+		p, err := b.Acquire()
+		if err != nil {
+			t.Fatalf("the cancelled probe %d kept its slot: %v", i, err)
+		}
+		p.Done(fmt.Errorf("get price: %w", context.Canceled))
+		if b.State() != cb.HalfOpen {
+			t.Fatalf("a cancelled probe moved the breaker to %s", b.State())
+		}
+	}
+	p, _ := b.Acquire()
+	p.Done(errBoom)
+	if b.State() != cb.Open {
+		t.Fatal("the first real answer decides")
+	}
+}
+
+// Bug: Caller.Do (what the service uses) recorded the outcome only after the
+// call returned. A panic in the call kept the half-open probe slot, and every
+// call was rejected until HalfOpenMaxWait.
+func TestRegression_PanicInsideCallerDoesNotLeakHalfOpenProbe(t *testing.T) {
+	clock := cb.NewManualClock(cb.Epoch)
+	cfg := cb.DefaultConfig("")
+	cfg.HalfOpenProbes, cfg.Clock = 1, clock
+	c := &cb.Caller{Breakers: cb.NewGroup(cfg, 10, 1), Timeout: time.Second}
+	ctx := context.Background()
+	for i := 0; i < 20; i++ {
+		_, _ = c.Do(ctx, "dep", func(context.Context) error { return errBoom })
+	}
+	clock.Advance(time.Second)
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Error("the panic must go on to the caller")
+			}
+		}()
+		_, _ = c.Do(ctx, "dep", func(context.Context) error { panic("bug in the client") })
+	}()
+	if s := c.Breakers.Get("dep").Snapshot(); s.State != cb.Open || s.ProbesInFlight != 0 {
+		t.Fatalf("after a panicking probe: %s, %d probes in flight", s.State, s.ProbesInFlight)
+	}
+}
+
+// Bug: a 404 was passed through but left the cached value in place, so the
+// next failure of the dependency brought a deleted product back with its old
+// price.
+func TestRegression_DeletedProductDoesNotComeBackFromTheCache(t *testing.T) {
+	f := &cb.Fallback[int]{Cache: cb.NewStaleCache[int](time.Hour, 0, cb.NewManualClock(cb.Epoch))}
+	ctx := context.Background()
+	_, _ = f.Get(ctx, "p1", func(context.Context) (int, error) { return 1999, nil })
+	_, _ = f.Get(ctx, "p1", func(context.Context) (int, error) { return 0, cb.NotAFailure(&cb.StatusError{Code: 404}) })
+	a, err := f.Get(ctx, "p1", func(context.Context) (int, error) { return 0, errBoom })
+	if err == nil {
+		t.Fatalf("a deleted product was served from %s with price %d", a.Source, a.Value)
+	}
+}

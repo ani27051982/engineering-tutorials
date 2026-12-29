@@ -9,7 +9,9 @@ package crawler
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"sync"
 	"testing"
 	"time"
 )
@@ -129,5 +131,103 @@ func TestDNSCacheAnswersRepeatsAndCachesFailures(t *testing.T) {
 	st := d.Stats()
 	if st.Lookups != 12 || st.Resolved != 3 || st.Hits != 9 || st.Failures != 2 {
 		t.Fatalf("stats %+v", st)
+	}
+}
+
+// gateResolver answers when the test opens the gate, or fails when the
+// caller's context ends first.
+type gateResolver struct {
+	mu      sync.Mutex
+	calls   int
+	started chan struct{} // one value per call
+	gate    chan struct{}
+}
+
+func (r *gateResolver) LookupHost(ctx context.Context, _ string) ([]string, error) {
+	r.mu.Lock()
+	r.calls++
+	r.mu.Unlock()
+	r.started <- struct{}{}
+	select {
+	case <-r.gate:
+		return []string{"10.0.0.1"}, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// Lookups of one host at the same time once all went to the resolver.
+func TestDNSCacheJoinsLookupsOfOneHost(t *testing.T) {
+	r := &gateResolver{started: make(chan struct{}, 50), gate: make(chan struct{})}
+	d := NewDNSCache(r, NewFakeClock(t0))
+	var wg sync.WaitGroup
+	for i := 0; i < 50; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if a, err := d.Lookup(context.Background(), "a.test"); err != nil || a != "10.0.0.1" {
+				t.Error(a, err)
+			}
+		}()
+	}
+	for d.Stats().Lookups < 50 { // all 50 have asked before the answer comes
+		time.Sleep(time.Millisecond)
+	}
+	close(r.gate)
+	wg.Wait()
+	if st := d.Stats(); r.calls != 1 || st.Resolved != 1 || st.Hits != 49 {
+		t.Fatalf("%d resolver calls, stats %+v", r.calls, st)
+	}
+}
+
+// A caller that gives up once left its own "context canceled" in the cache
+// as a DNS failure, so the next callers failed for a minute.
+func TestDNSCacheDoesNotCacheACancelledLookup(t *testing.T) {
+	r := &gateResolver{started: make(chan struct{}, 9), gate: make(chan struct{})}
+	d := NewDNSCache(r, NewFakeClock(t0))
+	ctx, cancel := context.WithCancel(context.Background())
+	first := make(chan error, 1)
+	go func() { _, err := d.Lookup(ctx, "a.test"); first <- err }()
+	<-r.started
+
+	// A second caller waits for the first one's query; a third gives up.
+	second := make(chan error, 1)
+	go func() { _, err := d.Lookup(context.Background(), "a.test"); second <- err }()
+	gone, goneCancel := context.WithCancel(context.Background())
+	goneCancel()
+	if _, err := d.Lookup(gone, "a.test"); !errors.Is(err, context.Canceled) {
+		t.Fatalf("a waiter whose context ended: %v", err)
+	}
+
+	cancel()
+	if err := <-first; !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	close(r.gate)
+	if err := <-second; err != nil {
+		t.Fatalf("the next caller got the first one's error: %v", err)
+	}
+	if a, err := d.Lookup(context.Background(), "a.test"); err != nil || a != "10.0.0.1" {
+		t.Fatal(a, err)
+	}
+}
+
+// Expired entries once stayed for ever: one per host ever seen.
+func TestDNSCacheForgetsExpiredHosts(t *testing.T) {
+	clk := NewFakeClock(t0)
+	d := NewDNSCache(&fakeResolver{}, clk) // every name fails: cached for a minute
+	for i := 0; i < 20_000; i++ {
+		_, _ = d.Lookup(context.Background(), fmt.Sprintf("h%d.test", i))
+		clk.Advance(time.Second)
+	}
+	if n := len(d.entries); n > 2*dnsSweepMin {
+		t.Fatalf("%d entries held, about 60 of them live", n)
+	}
+}
+
+func TestPolitenessTimeoutCountsLikeA503(t *testing.T) {
+	p := NewPoliteness(PolitenessConfig{})
+	if next := p.Observe("a.test", t0, 100*time.Millisecond, 0, 0); next.Sub(t0) != 2*time.Second || p.Strikes("a.test") != 1 {
+		t.Fatalf("next in %v, strikes %d", next.Sub(t0), p.Strikes("a.test"))
 	}
 }

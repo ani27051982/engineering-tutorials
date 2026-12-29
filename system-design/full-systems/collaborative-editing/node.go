@@ -19,6 +19,7 @@ package collab
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -66,10 +67,10 @@ type liveDoc struct {
 	unflushed     []Entry // ack-before-log only
 	lastSnap      int
 	lastPublished int
-	presenceSeq   int
-	presenceBatch []Cursor
 	comments      []Comment // anchored at the current revision
 }
+
+type roleKey struct{ doc, user string }
 
 type roleEntry struct {
 	role    Role
@@ -85,7 +86,8 @@ type Node struct {
 	mu         sync.Mutex
 	alive      bool
 	docs       map[string]*liveDoc
-	roles      map[string]roleEntry // doc + "\x00" + user
+	roles      map[roleKey]roleEntry
+	rolesSwept time.Time
 	transforms int
 }
 
@@ -101,7 +103,7 @@ func NewNode(cfg NodeConfig) *Node {
 	if cfg.PresenceInterval == 0 {
 		cfg.PresenceInterval = 100 * time.Millisecond
 	}
-	return &Node{ID: cfg.ID, cfg: cfg, clock: clockOrReal(cfg.Clock), alive: true, docs: map[string]*liveDoc{}, roles: map[string]roleEntry{}}
+	return &Node{ID: cfg.ID, cfg: cfg, clock: clockOrReal(cfg.Clock), alive: true, docs: map[string]*liveDoc{}, roles: map[roleKey]roleEntry{}}
 }
 
 // Alive reports whether the node is running.
@@ -129,6 +131,11 @@ func (n *Node) DocsOpen() int {
 // Open loads doc from the newest snapshot plus the log tail and serves it
 // under lease.
 func (n *Node) Open(doc string, lease Lease) (*Document, error) {
+	// First shut out older owners, then read: whatever they still try to
+	// write is refused instead of landing behind the state loaded here.
+	if err := n.cfg.Store.Fence(doc, lease.Epoch); err != nil {
+		return nil, err
+	}
 	snap, tail, err := n.cfg.Store.Load(doc)
 	if err != nil {
 		return nil, err
@@ -140,21 +147,30 @@ func (n *Node) Open(doc string, lease Lease) (*Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Comments were stored anchored at some revision: move them to now.
+	// Comments were stored anchored at some revision: move them to now. The
+	// log always reaches back that far, because comments are stored again,
+	// moved up, before a snapshot lets the log be compacted.
 	comments := n.cfg.Store.Comments(doc)
 	for i := range comments {
-		if es, err := d.Since(comments[i].Rev); err == nil {
-			for _, e := range es {
-				comments[i].Pos = TransformIndex(e.Op, comments[i].Pos, true)
-			}
+		es, err := n.cfg.Store.ReadFrom(doc, comments[i].Rev)
+		if err != nil {
+			return nil, fmt.Errorf("comment %d on %s cannot be placed: %w", comments[i].ID, doc, err)
 		}
-		comments[i].Rev = d.Rev()
+		for _, e := range es {
+			comments[i].Pos = TransformIndex(e.Op, comments[i].Pos, true)
+		}
+		// With ack-before-log the comment may be ahead of the log it lost.
+		comments[i].Pos, comments[i].Rev = min(comments[i].Pos, d.Len()), d.Rev()
 	}
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	if !n.alive {
 		return nil, ErrNodeDown
 	}
+	// Roles cached when this node owned the document before may be out of
+	// date: changes since then were announced to the owner of the time.
+	n.dropRoles(doc)
+	n.drop(doc) // opened again under a new lease: wake readers of the old copy
 	n.docs[doc] = &liveDoc{doc: d, lease: lease, presence: NewPresence(n.cfg.PresenceInterval), changed: make(chan struct{}),
 		lastSnap: snap.Rev, lastPublished: -1, comments: comments}
 	return d, nil
@@ -177,28 +193,61 @@ func (n *Node) role(doc, user string) Role {
 	if ttl == 0 {
 		return n.cfg.Store.RoleOf(doc, user)
 	}
-	key := doc + "\x00" + user
+	key := roleKey{doc, user}
 	now := n.clock.Now()
 	if e, ok := n.roles[key]; ok && (ttl < 0 || now.Before(e.expires)) {
 		return e.role
 	}
 	r := n.cfg.Store.RoleOf(doc, user)
-	n.roles[key] = roleEntry{role: r, expires: now.Add(ttl)}
+	if r != RoleNone { // strangers are looked up every time, not remembered
+		n.roles[key] = roleEntry{role: r, expires: now.Add(ttl)}
+	}
 	return r
 }
 
-// InvalidateRoles drops cached roles of doc (sharing changed). The
-// connect-time-only bug (RoleCacheTTL < 0) ignores it.
+// InvalidateRoles drops cached roles of doc (sharing changed) and the
+// cursors of users who may no longer read it. The connect-time-only bug
+// (RoleCacheTTL < 0) ignores it.
 func (n *Node) InvalidateRoles(doc string) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	n.dropRoles(doc)
+	if ld, ok := n.docs[doc]; ok && n.cfg.RoleCacheTTL >= 0 {
+		ld.presence.RemoveUnless(func(user string) bool { return n.cfg.Store.RoleOf(doc, user).Allows(ActRead) })
+		ld.wake() // streams check the role again before they send anything
+	}
+}
+
+func (n *Node) dropRoles(doc string) {
 	if n.cfg.RoleCacheTTL < 0 {
 		return
 	}
 	for k := range n.roles {
-		if len(k) > len(doc) && k[:len(doc)] == doc && k[len(doc)] == 0 {
+		if k.doc == doc {
 			delete(n.roles, k)
 		}
+	}
+}
+
+// sweepRoles forgets expired roles, once per TTL.
+func (n *Node) sweepRoles(now time.Time) {
+	if ttl := n.cfg.RoleCacheTTL; ttl <= 0 || now.Sub(n.rolesSwept) < ttl {
+		return
+	}
+	n.rolesSwept = now
+	for k, e := range n.roles {
+		if !now.Before(e.expires) {
+			delete(n.roles, k)
+		}
+	}
+}
+
+// drop forgets an open document this node no longer owns and wakes its
+// waiting readers, so they go and look for the new owner.
+func (n *Node) drop(doc string) {
+	if ld, ok := n.docs[doc]; ok {
+		delete(n.docs, doc)
+		ld.wake()
 	}
 }
 
@@ -209,11 +258,35 @@ func (n *Node) Authorize(doc, user string, a Action) error {
 	return Check(n.role(doc, user), a)
 }
 
+// writable returns an open document whose lease has not run out in our own
+// view. The log's fencing check covers the case where our clock is wrong.
+func (n *Node) writable(doc string) (*liveDoc, error) {
+	ld, err := n.live(doc)
+	if err != nil {
+		return nil, err
+	}
+	if !n.clock.Now().Before(ld.lease.Expires) {
+		n.drop(doc)
+		return nil, fmt.Errorf("%w: lease on %s expired", ErrNotOwner, doc)
+	}
+	return ld, nil
+}
+
 // Submit accepts one operation from a client.
+//
+// The node's lock is held until the operation is in the log. That keeps the
+// lesson's code short, and it costs nothing while the log is a slice in
+// memory. With a real log write of some milliseconds it would let the whole
+// server do one write at a time: a real server needs a lock per document and
+// group commit (one write for all the operations that are waiting).
 func (n *Node) Submit(doc, user, client string, seq, baseRev int, op Op) (Entry, bool, error) {
-	start := n.clock.Now()
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	return n.submit(doc, user, client, seq, baseRev, op)
+}
+
+func (n *Node) submit(doc, user, client string, seq, baseRev int, op Op) (Entry, bool, error) {
+	now := n.clock.Now()
 	ld, err := n.live(doc)
 	if err != nil {
 		return Entry{}, false, err
@@ -222,12 +295,8 @@ func (n *Node) Submit(doc, user, client string, seq, baseRev int, op Op) (Entry,
 		n.cfg.Metrics.inc(func(m *Metrics) *CounterVec { return m.Ops }, 1, "forbidden")
 		return Entry{}, false, err
 	}
-	now := n.clock.Now()
-	if !now.Before(ld.lease.Expires) {
-		// Our own view says the lease ran out: stop accepting writes. The
-		// log's fencing check covers the case where our clock is wrong.
-		delete(n.docs, doc)
-		return Entry{}, false, fmt.Errorf("%w: lease on %s expired", ErrNotOwner, doc)
+	if ld, err = n.writable(doc); err != nil {
+		return Entry{}, false, err
 	}
 	var persist func(Entry) error
 	if !n.cfg.AckBeforeLog {
@@ -247,11 +316,13 @@ func (n *Node) Submit(doc, user, client string, seq, baseRev int, op Op) (Entry,
 			outcome = "future"
 		case errors.Is(err, ErrFenced), errors.Is(err, ErrConflict):
 			outcome = "fenced"
-			delete(n.docs, doc) // someone else owns it now
+			n.drop(doc) // someone else owns it now
 		case errors.Is(err, ErrStoreDown):
 			outcome = "log_unavailable"
 		case errors.Is(err, ErrBadOp):
 			outcome = "bad_op"
+		case errors.Is(err, ErrSeqReused):
+			outcome = "seq_reused"
 		}
 		n.cfg.Metrics.inc(func(m *Metrics) *CounterVec { return m.Ops }, 1, outcome)
 		return Entry{}, false, err
@@ -263,7 +334,7 @@ func (n *Node) Submit(doc, user, client string, seq, baseRev int, op Op) (Entry,
 	if n.cfg.AckBeforeLog {
 		ld.unflushed = append(ld.unflushed, e)
 	}
-	ld.presence.Transform(e.Op, client)
+	ld.presence.Transform(e.Op, user, client)
 	for i := range ld.comments {
 		ld.comments[i].Pos = TransformIndex(e.Op, ld.comments[i].Pos, true)
 		ld.comments[i].Rev = e.Rev
@@ -271,7 +342,7 @@ func (n *Node) Submit(doc, user, client string, seq, baseRev int, op Op) (Entry,
 	ld.wake()
 	n.maybeSnapshot(doc, ld)
 	n.cfg.Metrics.inc(func(m *Metrics) *CounterVec { return m.Ops }, 1, "applied")
-	n.cfg.Metrics.observeOp(n.clock.Now().Sub(start).Seconds())
+	n.cfg.Metrics.observeOp(n.clock.Now().Sub(now).Seconds())
 	return e, false, nil
 }
 
@@ -289,7 +360,11 @@ func (n *Node) maybeSnapshot(doc string, ld *liveDoc) {
 		return
 	}
 	ld.lastSnap = ld.doc.Rev()
-	_ = n.cfg.Store.PutComments(doc, ld.comments) // re-anchor at the snapshot
+	// Store the comments anchored at the snapshot before the log they would
+	// need to be moved forward is compacted away.
+	if err := n.cfg.Store.PutComments(doc, ld.lease.Epoch, ld.comments); err != nil {
+		return
+	}
 	n.cfg.Metrics.inc(func(m *Metrics) *CounterVec { return m.Snapshots }, 1, n.ID)
 	keepFrom := ld.doc.Rev() - n.cfg.KeepLog
 	if keepFrom > 0 {
@@ -351,15 +426,13 @@ func (n *Node) UpdateCursor(doc, user, client string, rev, pos int) (bool, Curso
 		return false, Cursor{}, err
 	}
 	for _, e := range es {
-		pos = TransformIndex(e.Op, pos, e.Client == client)
+		pos = TransformIndex(e.Op, pos, e.User == user && e.Client == client)
 	}
 	pos = max(0, min(pos, ld.doc.Len()))
 	now := n.clock.Now()
 	sent := ld.presence.Update(client, user, pos, now)
 	c := Cursor{Client: client, User: user, Pos: pos, At: now}
 	if sent {
-		ld.presenceSeq++
-		ld.presenceBatch = []Cursor{c}
 		ld.wake()
 		n.cfg.Metrics.inc(func(m *Metrics) *CounterVec { return m.Presence }, 1, "broadcast")
 	} else {
@@ -377,7 +450,7 @@ func (n *Node) Cursors(doc string) ([]Cursor, int, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	return ld.presence.All(), ld.presenceSeq, nil
+	return ld.presence.All(), ld.presence.Seq, nil
 }
 
 // AddComment anchors a comment at pos in revision rev (commenter or above).
@@ -386,7 +459,7 @@ func (n *Node) Cursors(doc string) ([]Cursor, int, error) {
 func (n *Node) AddComment(doc, user string, rev, pos int, text string) (Comment, error) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	ld, err := n.live(doc)
+	ld, err := n.writable(doc)
 	if err != nil {
 		return Comment{}, err
 	}
@@ -401,10 +474,12 @@ func (n *Node) AddComment(doc, user string, rev, pos int, text string) (Comment,
 		pos = TransformIndex(e.Op, pos, true)
 	}
 	c := Comment{ID: len(ld.comments) + 1, User: user, Text: text, Pos: max(0, min(pos, ld.doc.Len())), Rev: ld.doc.Rev()}
-	ld.comments = append(ld.comments, c)
-	if err := n.cfg.Store.PutComments(doc, ld.comments); err != nil {
+	// Durable first, like an operation: only then does anybody see it.
+	all := append(slices.Clip(ld.comments), c)
+	if err := n.cfg.Store.PutComments(doc, ld.lease.Epoch, all); err != nil {
 		return Comment{}, err
 	}
+	ld.comments = all
 	return c, nil
 }
 
@@ -420,23 +495,24 @@ func (n *Node) Comments(doc string) ([]Comment, error) {
 }
 
 // Restore makes the document's text equal to what it was at revision rev,
-// as a new operation by user (history is never rewritten, and the restore
-// transforms against concurrent edits like any other op).
+// as a new operation by user (history is never rewritten, and edits made at
+// the same time are transformed past it like past any other op). The
+// difference is taken and committed under one lock, so two restores at once
+// cannot both insert the old text. The entry has no client id: it is made
+// here and never resent, so it must not take part in the de-duplication of
+// client operations.
 func (n *Node) Restore(doc, user string, rev int) (Entry, error) {
 	old, err := n.cfg.Store.TextAt(doc, rev)
 	if err != nil {
 		return Entry{}, err
 	}
 	n.mu.Lock()
+	defer n.mu.Unlock()
 	ld, err := n.live(doc)
 	if err != nil {
-		n.mu.Unlock()
 		return Entry{}, err
 	}
-	cur, base := ld.doc.Runes(), ld.doc.Rev()
-	op := Diff(cur, []rune(old))
-	n.mu.Unlock()
-	e, _, err := n.Submit(doc, user, "restore:"+user, base+1, base, op)
+	e, _, err := n.submit(doc, user, "", 0, ld.doc.Rev(), Diff(ld.doc.Runes(), []rune(old)))
 	return e, err
 }
 
@@ -471,13 +547,14 @@ func (n *Node) Tick() []string {
 		return nil
 	}
 	now := n.clock.Now()
+	n.sweepRoles(now)
 	var lost []string
 	for _, doc := range n.sortedDocs() {
 		ld := n.docs[doc]
 		l, err := n.cfg.Leases.Renew(doc, n.ID, ld.lease.Epoch)
 		if err != nil {
 			lost = append(lost, doc)
-			delete(n.docs, doc)
+			n.drop(doc)
 			continue
 		}
 		ld.lease = l
@@ -485,9 +562,8 @@ func (n *Node) Tick() []string {
 			n.cfg.Publish(doc, ld.doc.Rev(), ld.doc.Text(), now)
 			ld.lastPublished = ld.doc.Rev()
 		}
-		if batch := ld.presence.Flush(now); len(batch) > 0 {
-			ld.presenceSeq++
-			ld.presenceBatch = batch
+		ld.presence.Expire(now)
+		if len(ld.presence.Flush(now)) > 0 {
 			ld.wake()
 		}
 	}
@@ -503,8 +579,9 @@ func (n *Node) sortedDocs() []string {
 	return out
 }
 
-// Close gives a document up on purpose (rebalancing): flush, snapshot,
-// release the lease. The next request opens it on its new owner.
+// Close gives a document up on purpose (rebalancing): flush, snapshot (with
+// the comments anchored at it), release the lease. The next request opens it
+// on its new owner.
 func (n *Node) Close(doc string) error {
 	n.Flush()
 	n.mu.Lock()
@@ -516,10 +593,13 @@ func (n *Node) Close(doc string) error {
 	if len(ld.unflushed) > 0 {
 		return fmt.Errorf("cannot close %s: %d operations not logged", doc, len(ld.unflushed))
 	}
-	_ = n.cfg.Store.SaveSnapshot(doc, ld.lease.Epoch, ld.doc.Snapshot(n.clock.Now()))
+	// If the store refuses (we are fenced), the new owner has all it needs
+	// in the log and the older snapshot, so the document is given up anyway.
+	if err := n.cfg.Store.PutComments(doc, ld.lease.Epoch, ld.comments); err == nil {
+		_ = n.cfg.Store.SaveSnapshot(doc, ld.lease.Epoch, ld.doc.Snapshot(n.clock.Now()))
+	}
 	n.cfg.Leases.Release(doc, n.ID, ld.lease.Epoch)
-	delete(n.docs, doc)
-	ld.wake()
+	n.drop(doc)
 	return nil
 }
 
@@ -538,7 +618,7 @@ func (n *Node) Crash() []Entry {
 	n.cfg.Metrics.inc(func(m *Metrics) *CounterVec { return m.Lost }, float64(len(lost)), n.ID)
 	n.alive = false
 	n.docs = map[string]*liveDoc{}
-	n.roles = map[string]roleEntry{}
+	n.roles = map[roleKey]roleEntry{}
 	return lost
 }
 
@@ -569,12 +649,18 @@ func (n *Node) PresenceStats(doc string) (updates, sent, coalesced int) {
 	return 0, 0, 0
 }
 
-// PresenceBatch returns the last broadcast cursor batch and its sequence.
-func (n *Node) PresenceBatch(doc string) ([]Cursor, int) {
+// PresenceSince returns the cursors broadcast after presence sequence number
+// after, and the current number. If the count started again (the document was
+// opened again), everything counts as new.
+func (n *Node) PresenceSince(doc string, after int) ([]Cursor, int) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if ld, ok := n.docs[doc]; ok {
-		return append([]Cursor(nil), ld.presenceBatch...), ld.presenceSeq
+	ld, ok := n.docs[doc]
+	if !ok {
+		return nil, after
 	}
-	return nil, 0
+	if after > ld.presence.Seq {
+		after = 0
+	}
+	return ld.presence.Since(after), ld.presence.Seq
 }

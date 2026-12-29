@@ -163,7 +163,9 @@ type Sharded struct {
 }
 
 // NewSharded splits cfg.Workers and cfg.MaxQueue evenly over shards when
-// perShard is true (each shard gets at least one worker).
+// perShard is true; the first shards get what is left over. A shard gets at
+// least one worker, so with more shards than workers the total is larger
+// than cfg.Workers.
 func NewSharded(cfg Config, shards int, perShard bool, clock Clock) (*Sharded, error) {
 	if shards < 1 {
 		shards = 1
@@ -172,19 +174,35 @@ func NewSharded(cfg Config, shards int, perShard bool, clock Clock) (*Sharded, e
 	n := 1
 	if s.perShard {
 		n = shards
-		cfg.Workers = max(1, cfg.Workers/shards)
-		if cfg.MaxQueue > 0 {
-			cfg.MaxQueue = max(1, cfg.MaxQueue/shards)
-		}
 	}
 	for i := 0; i < n; i++ {
-		l, err := NewLimiter(cfg, clock)
+		c := cfg
+		if s.perShard {
+			c.Workers = share(cfg.Workers, shards, i)
+			if cfg.MaxQueue > 0 {
+				c.MaxQueue = share(cfg.MaxQueue, shards, i)
+			}
+		}
+		l, err := NewLimiter(c, clock)
 		if err != nil {
 			return nil, err
 		}
 		s.limiters = append(s.limiters, l)
 	}
 	return s, nil
+}
+
+// share is part i of total split over n, at least 1 (a total below 1 stays
+// as it is, for Validate to refuse).
+func share(total, n, i int) int {
+	if total < 1 {
+		return total
+	}
+	part := total / n
+	if i < total%n {
+		part++
+	}
+	return max(1, part)
 }
 
 // For returns the limiter that serves shard.

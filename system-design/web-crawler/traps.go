@@ -54,12 +54,13 @@ var DefaultSessionParams = []string{"jsessionid", "phpsessid", "sessionid", "ses
 //     shape per host are accepted.
 //
 // It belongs to one crawl (or, in a cluster, to the node that owns the
-// host), so its counts are not shared.
+// host), so its counts are not shared. When a host moves to another node
+// its counts are rebuilt there from the URLs accepted so far (RestoreHost).
 type TrapGuard struct {
 	cfg      TrapConfig
 	session  map[string]bool
-	patterns map[string]int // host + shape -> URLs accepted
-	Trapped  map[string]int // reason -> URLs refused
+	patterns map[string]map[string]int // host -> shape -> URLs accepted
+	Trapped  map[string]int            // reason -> URLs refused
 }
 
 // NewTrapGuard returns a guard with cfg's limits.
@@ -79,7 +80,7 @@ func NewTrapGuard(cfg TrapConfig) *TrapGuard {
 	if cfg.SessionParams == nil {
 		cfg.SessionParams = DefaultSessionParams
 	}
-	g := &TrapGuard{cfg: cfg, session: map[string]bool{}, patterns: map[string]int{}, Trapped: map[string]int{}}
+	g := &TrapGuard{cfg: cfg, session: map[string]bool{}, patterns: map[string]map[string]int{}, Trapped: map[string]int{}}
 	for _, p := range cfg.SessionParams {
 		g.session[strings.ToLower(p)] = true
 	}
@@ -95,12 +96,18 @@ func (g *TrapGuard) Clean(normalized string) string {
 		return normalized
 	}
 	changed := false
-	if i := strings.IndexByte(u.Path, ';'); i >= 0 {
-		param := strings.ToLower(u.Path[i+1:])
-		if eq := strings.IndexByte(param, '='); eq > 0 && g.session[param[:eq]] {
-			u.Path = u.Path[:i]
-			u.RawPath = ""
-			changed = true
+	// Work on the escaped path, segment by segment: only the session
+	// parameter goes, and %2F stays an escaped slash.
+	if escaped := u.EscapedPath(); strings.Contains(escaped, ";") {
+		segs := strings.Split(escaped, "/")
+		for i, seg := range segs {
+			segs[i] = g.cleanSegment(seg)
+		}
+		if cleaned := strings.Join(segs, "/"); cleaned != escaped {
+			if p, err := url.PathUnescape(cleaned); err == nil {
+				u.Path, u.RawPath = p, cleaned
+				changed = true
+			}
 		}
 	}
 	if u.RawQuery != "" {
@@ -121,10 +128,27 @@ func (g *TrapGuard) Clean(normalized string) string {
 	if !changed {
 		return normalized
 	}
-	if u.Path == "" {
-		u.Path = "/"
+	// Normalise again: "..;sid=1" has become a real "..", and robots.txt must
+	// be asked about the path the server will see.
+	cleaned, err := Normalize(u.String(), nil)
+	if err != nil {
+		return normalized
 	}
-	return u.String()
+	return cleaned
+}
+
+// cleanSegment drops the session parameters of one path segment
+// ("shop;v=1;jsessionid=A" becomes "shop;v=1").
+func (g *TrapGuard) cleanSegment(seg string) string {
+	parts := strings.Split(seg, ";")
+	kept := parts[:1]
+	for _, p := range parts[1:] {
+		if name, _, ok := strings.Cut(p, "="); ok && g.session[strings.ToLower(name)] {
+			continue
+		}
+		kept = append(kept, p)
+	}
+	return strings.Join(kept, ";")
 }
 
 // Structure checks what the URL alone shows (length, depth, repeated
@@ -163,13 +187,29 @@ func (g *TrapGuard) structure(normalized string) string {
 // SkipTrapPattern once the cap is reached. Call it only for URLs that are
 // new (after the seen test), so repeats do not use the cap.
 func (g *TrapGuard) Admit(normalized string) string {
-	key := HostOf(normalized) + " " + Shape(normalized)
-	if g.patterns[key] >= g.cfg.MaxPerPattern {
+	host, shape := HostOf(normalized), Shape(normalized)
+	if g.patterns[host][shape] >= g.cfg.MaxPerPattern {
 		g.Trapped[SkipTrapPattern]++
 		return SkipTrapPattern
 	}
-	g.patterns[key]++
+	g.count(host, shape)
 	return ""
+}
+
+func (g *TrapGuard) count(host, shape string) {
+	if g.patterns[host] == nil {
+		g.patterns[host] = map[string]int{}
+	}
+	g.patterns[host][shape]++
+}
+
+// RestoreHost sets the counts of a host taken over from another node to the
+// URLs accepted for it so far, so a move does not give every shape a new cap.
+func (g *TrapGuard) RestoreHost(host string, accepted []string) {
+	delete(g.patterns, host)
+	for _, u := range accepted {
+		g.count(host, Shape(u))
+	}
 }
 
 // Shape is the pattern generated pages share: the path with every purely

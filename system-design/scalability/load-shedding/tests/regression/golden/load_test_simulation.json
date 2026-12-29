@@ -67,33 +67,33 @@
       "strategy": "deadline",
       "load": 1.5,
       "requests": 22343,
-      "goodput_rps": 1033.07,
-      "success_pct": 69.36,
-      "critical_success_pct": 72.36,
+      "goodput_rps": 1026.4,
+      "success_pct": 68.91,
+      "critical_success_pct": 73,
       "class_success_pct": {
-        "background": 72.11,
-        "critical": 72.36,
-        "normal": 68.13
+        "background": 72.5,
+        "critical": 73,
+        "normal": 67.28
       },
       "tenant_success_pct": {
-        "t1": 70.22,
-        "t2": 69.48,
-        "t3": 69.64,
-        "t4": 68.04
+        "t1": 68.55,
+        "t2": 68.79,
+        "t3": 69.79,
+        "t4": 68.51
       },
-      "p50_ms": 973.28,
-      "p95_ms": 1132.43,
-      "p99_ms": 1944.41,
-      "wasted_work_pct": 14.62,
-      "attempt_rps": 3161.13,
-      "retry_pct": 52.88,
+      "p50_ms": 975.73,
+      "p95_ms": 1131.74,
+      "p99_ms": 1576.47,
+      "wasted_work_pct": 14.97,
+      "attempt_rps": 3177.47,
+      "retry_pct": 53.12,
       "throttled_pct": 0,
-      "shed_pct": 66.37,
+      "shed_pct": 66.74,
       "shed_by_reason": {
-        "concurrency_limit": 30829,
-        "deadline": 643
+        "concurrency_limit": 31117,
+        "deadline": 695
       },
-      "work_goodput_units_per_s": 1455.13
+      "work_goodput_units_per_s": 1433.4
     },
     {
       "name": "1.5x CoDel + adaptive LIFO",
@@ -329,33 +329,33 @@
       "strategy": "deadline",
       "load": 2,
       "requests": 30030,
-      "goodput_rps": 1034.73,
-      "success_pct": 51.68,
-      "critical_success_pct": 53.94,
+      "goodput_rps": 1034.27,
+      "success_pct": 51.66,
+      "critical_success_pct": 53.7,
       "class_success_pct": {
-        "background": 53.66,
-        "critical": 53.94,
-        "normal": 50.8
+        "background": 54.37,
+        "critical": 53.7,
+        "normal": 50.59
       },
       "tenant_success_pct": {
-        "t1": 51.43,
-        "t2": 51.91,
-        "t3": 52.02,
-        "t4": 51.39
+        "t1": 51.68,
+        "t2": 50.74,
+        "t3": 51.94,
+        "t4": 52.26
       },
-      "p50_ms": 985.64,
-      "p95_ms": 1134.3,
-      "p99_ms": 1183.59,
-      "wasted_work_pct": 14.29,
-      "attempt_rps": 4812.27,
-      "retry_pct": 58.4,
+      "p50_ms": 984.1,
+      "p95_ms": 1134.65,
+      "p99_ms": 1182.58,
+      "wasted_work_pct": 14.78,
+      "attempt_rps": 4802.53,
+      "retry_pct": 58.31,
       "throttled_pct": 0,
-      "shed_pct": 77.89,
+      "shed_pct": 77.82,
       "shed_by_reason": {
-        "concurrency_limit": 55614,
-        "deadline": 610
+        "concurrency_limit": 55444,
+        "deadline": 613
       },
-      "work_goodput_units_per_s": 1454.13
+      "work_goodput_units_per_s": 1438.53
     },
     {
       "name": "2x CoDel + adaptive LIFO",
@@ -592,33 +592,33 @@
       "strategy": "deadline",
       "load": 5,
       "requests": 75226,
-      "goodput_rps": 1052.27,
-      "success_pct": 20.98,
-      "critical_success_pct": 21.54,
+      "goodput_rps": 1049.27,
+      "success_pct": 20.92,
+      "critical_success_pct": 22.39,
       "class_success_pct": {
-        "background": 22.05,
-        "critical": 21.54,
-        "normal": 20.6
+        "background": 22.16,
+        "critical": 22.39,
+        "normal": 20.37
       },
       "tenant_success_pct": {
-        "t1": 20.8,
-        "t2": 20.91,
-        "t3": 21.14,
-        "t4": 21.07
+        "t1": 20.87,
+        "t2": 20.95,
+        "t3": 21.08,
+        "t4": 20.78
       },
-      "p50_ms": 992,
-      "p95_ms": 1135.01,
-      "p99_ms": 1166.19,
-      "wasted_work_pct": 13.23,
-      "attempt_rps": 13946.33,
-      "retry_pct": 64.04,
+      "p50_ms": 993.14,
+      "p95_ms": 1135.28,
+      "p99_ms": 1164.71,
+      "wasted_work_pct": 13.38,
+      "attempt_rps": 13955.13,
+      "retry_pct": 64.06,
       "throttled_pct": 0,
-      "shed_pct": 92.26,
+      "shed_pct": 92.28,
       "shed_by_reason": {
-        "concurrency_limit": 192562,
-        "deadline": 440
+        "concurrency_limit": 192662,
+        "deadline": 511
       },
-      "work_goodput_units_per_s": 1463.2
+      "work_goodput_units_per_s": 1450.4
     },
     {
       "name": "5x CoDel + adaptive LIFO",

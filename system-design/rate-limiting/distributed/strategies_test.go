@@ -6,6 +6,7 @@
 package distributed
 
 import (
+	"strconv"
 	"testing"
 	"time"
 
@@ -225,5 +226,91 @@ func TestClientTimestampsWithSkewOverAdmit(t *testing.T) {
 	}
 	if got := run(true); got != 20 {
 		t.Fatalf("client time: %d, want 20 (two windows at once)", got)
+	}
+}
+
+// Keys that have gone quiet leave the maps on the node, and a key whose local
+// bucket is still in debt stays: dropping it would hand it a new burst.
+func TestNodesForgetQuietKeys(t *testing.T) {
+	clk := ratelimit.NewFakeClock(t0)
+	g := &Guard{Backend: NewStore(clk)}
+	exact := &CentralGCRA{G: g, Policy: perSecond(1), CacheDenials: true}
+	local := &LocalSync{G: g, Policy: perSecond(1), Interval: 100 * time.Millisecond, Share: 1}
+	h := &Hybrid{Exact: exact, Approx: local, HotAbove: 9}
+	for i := 0; i < 5000; i++ {
+		k := strconv.Itoa(i)
+		h.Decide(k, clk.Now())
+		h.Decide(k, clk.Now()) // refused, so it enters the deny cache
+		local.Decide(k, clk.Now())
+	}
+	local.Sync(clk.Now())
+	clk.Advance(time.Minute)
+	local.Sync(clk.Now())
+	for i := 0; i < 6000; i++ { // enough new keys for the next sweep of the other two
+		k := "new" + strconv.Itoa(i)
+		h.Decide(k, clk.Now())
+		h.Decide(k, clk.Now())
+	}
+	if len(exact.denied) != 6000 || len(h.rates) != 6000 || len(local.keys) != 0 {
+		t.Fatalf("kept %d refusals, %d rates, %d local buckets; want 6000, 6000 and 0", len(exact.denied), len(h.rates), len(local.keys))
+	}
+
+	slow := &LocalSync{G: g, Policy: ratelimit.NewGCRAPolicy(1, 100), Interval: 100 * time.Millisecond, Share: 1}
+	spend := func() (n int) {
+		for i := 0; i < 200; i++ {
+			if slow.Decide("k", clk.Now()).Decision.Allowed {
+				n++
+			}
+		}
+		return n
+	}
+	spend()
+	slow.Sync(clk.Now())
+	clk.Advance(5 * time.Second) // quiet for 50 intervals, 5 tokens earned back
+	slow.Sync(clk.Now())
+	if n := spend(); n != 5 {
+		t.Fatalf("%d admitted after 5 quiet seconds at 1/s, want 5", n)
+	}
+}
+
+// Both local answers fill Reset, which becomes the RateLimit-Reset header.
+func TestLocalAnswersSayWhenTheQuotaIsFull(t *testing.T) {
+	clk := ratelimit.NewFakeClock(t0)
+	split := &LocalSync{G: &Guard{Backend: NewStore(clk)}, Policy: perSecond(10), Share: 0.5}
+	for i := 0; i < 5; i++ {
+		if d := split.Decide("k", clk.Now()).Decision; !d.Allowed || d.Reset != time.Duration(i+1)*200*time.Millisecond {
+			t.Fatalf("request %d of this node's 5: %+v", i, d)
+		}
+	}
+	if d := split.Decide("k", clk.Now()).Decision; d.Allowed || d.Reset != time.Second || d.RetryAfter != 200*time.Millisecond {
+		t.Fatalf("refusal: %+v, want 1 token in 200 ms and all 5 in 1 s", d)
+	}
+	cached := &CentralGCRA{G: &Guard{Backend: NewStore(clk)}, Policy: perSecond(10), CacheDenials: true}
+	for i := 0; i < 11; i++ {
+		cached.Decide("k", clk.Now())
+	}
+	clk.Advance(50 * time.Millisecond)
+	r := cached.Decide("k", clk.Now())
+	if r.Outcome != LocalOnly || r.Decision.RetryAfter != 50*time.Millisecond || r.Decision.Reset != 950*time.Millisecond {
+		t.Fatalf("cached refusal: %+v", r)
+	}
+}
+
+// The price of a timeout on a sync, pinned so nobody is surprised: the store
+// did run it, the node cannot know that and sends the same spend again. The
+// fleet is stricter than it should be for a while, never looser.
+func TestTimedOutSyncIsChargedAgain(t *testing.T) {
+	clk := ratelimit.NewFakeClock(t0)
+	store := NewStore(clk)
+	g := &Guard{Backend: store, Net: fixedNet(20 * time.Millisecond), Timeout: 5 * time.Millisecond}
+	n := &LocalSync{G: g, Policy: perSecond(10), Interval: time.Second, Share: 1}
+	for i := 0; i < 3; i++ {
+		n.Decide("k", clk.Now())
+	}
+	n.Sync(clk.Now()) // runs on the store, answers too late
+	g.Net = Healthy{}
+	n.Sync(clk.Now())
+	if level, _ := store.SyncBucket(Cell{Key: "k", Policy: perSecond(10)}, 0, clk.Now(), nil); level != 400*time.Millisecond {
+		t.Fatalf("store level %v, want 4 tokens: 3 were spent and 6 charged", level)
 	}
 }

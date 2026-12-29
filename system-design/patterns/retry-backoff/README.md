@@ -13,7 +13,7 @@ does the opposite: every client retries at the same moment, every layer of
 a call chain multiplies the retries of the layer below, and a server that
 was down for ten seconds comes back to six times its normal load and goes
 straight down again. This lesson builds a retry policy that is safe to run
-everywhere: six backoff strategies with and without jitter, an overall
+everywhere: seven delay policies with and without jitter, an overall
 deadline with per-try timeouts, a classifier that knows which failures may
 be retried (idempotent methods, `429` and `503` with `Retry-After`,
 connection resets), retry budgets, server push-back and hedged requests. A
@@ -51,17 +51,19 @@ Do not retry when:
 
 Functional:
 
-- Retry a call up to `MaxAttempts` times (default 3) with one of seven
-  delay policies: immediate, fixed, exponential, capped, full jitter, equal
-  jitter, decorrelated jitter.
+- Make up to `MaxAttempts` attempts, the first try included (left unset: one
+  attempt, no retry), with one of seven delay policies: immediate, fixed,
+  exponential, capped, full jitter, equal jitter, decorrelated jitter.
 - Never retry a non-idempotent request without an `Idempotency-Key`,
-  except when the connection was refused (the request never left).
+  except when no connection was made (the request never left) or the server
+  answered `429` (it says it did nothing).
 - Honour `Retry-After` in seconds or as an HTTP date, up to 30 s; wait the
   longer of the backoff and `Retry-After`.
 - Stop at the caller's deadline; give each try the smaller of the per-try
   timeout and what is left.
 - Spend at most 10% extra requests on retries per destination (retry
-  budget), and stop when the server pushes back.
+  budget), plus the tokens saved before and an optional floor per second,
+  and stop when the server pushes back.
 - Keep one `X-Request-Id` and the same body for every attempt; send
   `X-Retry-Attempt: n` so the server can count retries.
 - Hedge: send a second copy after the p95 latency, take the first answer,
@@ -109,7 +111,7 @@ The package is one Go module, `go 1.22`, standard library only:
 | `policy.go` | `Policy.Next`: the single decision function; `Do` runs it with per-try timeouts |
 | `budget.go` | Retry budget (Finagle style token bucket) and one budget per destination |
 | `hedge.go` | Latency tracker and hedged requests that cancel the loser |
-| `idempotency.go` | Idempotency-key store and a versioned store with `If-Match` |
+| `idempotency.go` | Idempotency-key store and an in-memory versioned store whose writes can be conditional, like a `PUT` with `If-Match` |
 | `partition.go` | Consistent-hash ring used to give each shard its own budget |
 | `amplification.go` | A chain of layers, each with its own policy, to measure amplification |
 | `client.go`, `server.go` | The real HTTP client and the demo server |
@@ -117,11 +119,13 @@ The package is one Go module, `go 1.22`, standard library only:
 | `internal/sim` | Virtual-clock outage and herd simulations and the real HTTP load run |
 | `internal/scenarios` | The worked examples, written to `tests/regression/golden/*.json` |
 
-The important design choice is that `Policy.Next` is pure: it takes the
-attempt number, the verdict on the last attempt, the deadline and the time,
-and returns either a delay or a stop reason. The real client and the
-simulation call the same function, so the simulation measures the code that
-runs in production, not a model of it.
+The important design choice is that `Policy.Next` reads no clock, does not
+sleep and does no I/O: it takes the attempt number, the verdict on the last
+attempt, the previous delay, the time and the deadline, and returns either a
+delay or a stop reason. Its only side effects are the token it takes from
+the budget and the jitter it draws, so call it once per attempt. The real
+client and the simulation call the same function, so the simulation measures
+the code that runs in production, not a model of it.
 
 ## How it works
 
@@ -133,7 +137,8 @@ runs in production, not a model of it.
 
 1. Is the failure retryable at all? `Classify` answers retry or stop with
    a reason (`status_503`, `connection_reset`, `not_idempotent`, ...). A
-   push-back header stops at once.
+   push-back of `-1` (or one that is not a number) stops at once; a positive
+   one is a wait in milliseconds, treated like `Retry-After`.
 2. Was this the last attempt? Stop with `max_attempts`.
 3. Delay = backoff for this attempt. If the server sent `Retry-After`, the
    delay is the longer of the two; if `Retry-After` is above 30 s, stop with
@@ -143,9 +148,15 @@ runs in production, not a model of it.
 5. Take one token from the retry budget; if there is none, stop with
    `budget_exhausted`.
 
-The order matters. Each step is a bug fixed in `tests/regression`: a short
+The order matters. Most steps have a bug fixed in `tests/regression`: a short
 `Retry-After` once shortened the backoff, a retry slept past the deadline,
 and so on.
+
+One limit to know: when `Retry-After` is the longer one, the client waits
+exactly that long, with no jitter on top. Clients that were all told
+`Retry-After: 1` at the same moment come back at the same moment. In
+production, add a random extra wait on the client, or let the server send
+different values.
 
 ### Backoff policies
 
@@ -153,7 +164,7 @@ With base `b`, cap `c` and attempt `n` (the delay before retry `n`):
 
 | Policy | Delay | Note |
 | --- | --- | --- |
-| immediate | 0 | Only for tests; the worst choice in every simulation |
+| immediate | 0 | Also what a `Policy` with no `Backoff` does; highest peak and lowest success in the outage simulation with 6 attempts |
 | fixed | `b` | Every failed client retries in lock step |
 | exponential | `b x 2^(n-1)` | Spreads attempts out in time but not between clients |
 | capped | `min(c, b x 2^(n-1))` | Bounds the wait; still in lock step |
@@ -162,9 +173,16 @@ With base `b`, cap `c` and attempt `n` (the delay before retry `n`):
 | decorrelated jitter | `min(c, random(b, 3 x previous))` | Depends on the previous delay, not on `n` |
 
 `2^(n-1)` is computed with a guard: before the fix in
-`TestRegression_ExponentialBackoffOverflowedToANegativeDelay`, attempt 64
-shifted into the sign bit and gave a negative delay, so the client retried
-in a tight loop.
+`TestRegression_ExponentialBackoffOverflowedToANegativeDelay`, the delay
+before retry 38 (base 100 ms) shifted into the sign bit and became negative,
+so the client retried in a tight loop.
+
+The jitter needs a random source that differs between processes. A `Policy`
+with no `Rand` uses the one that Go seeds afresh in every process; a fixed
+seed there would give every client the same "random" delays, which is the
+same as no jitter (`TestRegression_DefaultJitterWasTheSameInEveryProcess`).
+The simulations and most tests pass a seeded `Rand` on purpose, to get the
+same numbers every time.
 
 ### What is retryable
 
@@ -172,7 +190,7 @@ in a tight loop.
 | --- | --- | --- |
 | `429 Too Many Requests` | retry, honour `Retry-After` | retry (the server says it did nothing) |
 | `408`, `502`, `503`, `504` | retry, honour `Retry-After` | stop: `not_idempotent` |
-| connection refused | retry | retry (nothing was sent) |
+| connection refused (`connection_refused`), name not found or connect timeout (`dial_error`) | retry | retry (nothing was sent) |
 | connection reset, EOF, per-try timeout | retry | stop: the server may have acted |
 | `500` and other `5xx` | stop | stop |
 | `4xx` | stop | stop |
@@ -181,20 +199,25 @@ in a tight loop.
 ### Deadline and per-try timeouts
 
 The caller owns the deadline; each try gets `min(PerTryTimeout, deadline -
-now)`. Without the second term a try can be cut off by the caller's
-context half way, and the error looks like a timeout of the server.
-`TestRegression_PerTryTimeoutLongerThanWhatWasLeftOfTheDeadline` covers it.
+now)`. The second term means that no try is planned to outlive the caller. A
+Go context inherits the deadline of its parent anyway; the simulation, or a
+client that sends its timeout to the server in a header, has only this
+number. `TestRegression_PerTryTimeoutLongerThanWhatWasLeftOfTheDeadline`
+covers it.
 
 ### Retry budget
 
 The budget is a token bucket in milli-tokens: every original request
 deposits `0.1` tokens, every retry withdraws `1`, the bucket holds at most
 `cap` tokens, and a small floor (`minPerSecond`) lets a quiet client still
-retry. Retries are therefore at most 10% of requests over time, whatever
-happens downstream. Integer milli-tokens are deliberate: with `float64`,
-ten deposits of `0.1` add up to `0.9999999999999999`, which is less than
-one, and the retry the client earned was denied
-(`TestRegression_BudgetFloatDriftDeniedTheRetryEarned`).
+retry. Retries are therefore at most 10% of requests, plus the saved tokens
+once, plus `minPerSecond` a second, whatever happens downstream. The floor
+matters at low rates: the demo server uses a floor of 5, so at 10 calls a
+second it allows 6 retries a second in an outage, 60% (5 from the floor and
+1 from the 10%). In the simulations the floor is 0. Integer milli-tokens are
+deliberate: with `float64`, ten deposits of `0.1` add up to
+`0.9999999999999999`, which is less than one, and the retry the client
+earned was denied (`TestRegression_BudgetFloatDriftDeniedTheRetryEarned`).
 
 ### Hedged requests
 
@@ -214,7 +237,11 @@ every layer (1.33 calls) and push-back, where a layer that gave up after
 its own retries answers with `X-Retry-Pushback-Ms: -1` so the layers above
 do not retry (3 calls). Push-back must come from the layer that did the
 retrying: if every layer pushes back and only the top layer retries,
-nothing retries at all (`TestChainStillMasksTransientFailures`).
+nothing retries at all
+(`TestPushbackFromALayerThatDidNotRetryStopsAllRetries`). A layer passes a
+final answer such as `400` on unchanged; as a `503` it would look transient,
+and the layers above would send it to the bottom 9 times
+(`TestRegression_LayerTurnedA400IntoARetryable503`).
 
 ## Worked examples
 
@@ -293,10 +320,11 @@ full jitter                   1000       0     2463      145 ( 7.2x)     0.24 s 
 decorrelated jitter           1000       0     1661       65 ( 3.2x)     0.40 s     1.03 s      1.17 s
 ```
 
-Without jitter all 1,000 clients come back in the same 10 ms slot every
-time, 20 get served, and after 10 attempts 820 give up. With any jitter all
-1,000 are served within 2 s. Decorrelated jitter needed the fewest retries
-here; full jitter got half the clients done soonest.
+Without jitter all clients that still wait (1,000, then 980, then 960, ...)
+come back in the same 10 ms slot every time, 20 get served, and after 10
+attempts 820 give up. With any jitter all 1,000 are served within 2 s.
+Decorrelated jitter needed the fewest retries here; full jitter got half the
+clients done soonest.
 
 ### Example 5: hedged requests (`hedged_requests.json`)
 
@@ -311,7 +339,10 @@ hedge after p99    p50  11.30  p95  38.04  p99 300.00  p99.9 367.71 ms,  1.35% e
 ```
 
 Hedging after the p95 buys a 7x better p99 for 5% more requests. Hedging
-after the p50 is better still, but sends 50% more requests.
+after the p50 is better still, but sends 50% more requests. The model draws
+every latency independently of the load, so it shows the gain but not the
+harm: on real servers that are already busy, 50% more requests make every
+answer slower.
 
 ### Example 6: a 10 s outage (`load_test_simulation.json`)
 
@@ -367,7 +398,7 @@ relying on a specific default.
 | More attempts | Survives longer blips | Multiplies load in an outage; 8 attempts made a metastable failure |
 | Jitter | Spreads synchronised clients; 7x lower peak in the herd | Some retries come almost at once (full jitter); latency is random |
 | Longer backoff cap | Less load during long outages | Users wait longer; most callers have a deadline below the cap |
-| Retry budget | Load bounded at about 1.1x whatever happens | Fewer retries during a real outage of one destination; needs per-destination state |
+| Retry budget | Load bounded at about 1.1x, after a short burst from saved tokens | Fewer retries during a real outage of one destination; needs per-destination state |
 | Retry at one layer | No amplification | Middle layers must trust that layer, and push-back must be wired through |
 | Honour `Retry-After` | Server controls the pace | A hostile or buggy server can make clients wait; capped at 30 s here |
 | Hedging | Cuts tail latency | Extra load (5% at p95); only for idempotent, cheap reads |
@@ -377,10 +408,11 @@ relying on a specific default.
 
 - Normal load 600 req/s, capacity 1,000 req/s: headroom 1.67x.
 - During an outage with `k` attempts and no budget, each request becomes
-  up to `k` attempts: with 6 attempts, up to 3,600 req/s. The simulation
-  measured 6.1x to 6.4x normal at the peak, almost the full `k`. A `503` is
-  cheaper than real work (20% here), but 6x load at 20% cost is still 1.2
-  times a whole server of work spent on saying no.
+  up to `k` attempts: with 6 attempts, about 3,600 req/s. The simulation
+  measured 6.1x to 6.4x normal at the peak: the full `k`, in seconds with a
+  few more new requests than the average 600. A `503` is cheaper than real
+  work (20% here), but 3,600 x 0.2 = 720 of the server's 1,000 units a second
+  are still spent on saying no.
 - With a 10% budget the limit is `1 + 0.1 = 1.1x` in steady state, plus the
   saved tokens: 50 clients x 5 tokens = 250 extra retries at the start of
   an outage. Measured peak: 1.54x for one second, then 1.1x.
@@ -388,7 +420,7 @@ relying on a specific default.
   budget of 10% per layer it is at most `1.1^3 = 1.33x`.
 - Hedging at the `q` quantile costs about `1 - q` extra requests: p95 costs
   5%, p50 costs 50%.
-- Memory: a budget is 64 bytes; one per destination per client process is
+- Memory: a budget is 88 bytes; one per destination per client process is
   negligible. An idempotency store needs key + answer per request kept for
   its window: 1,000 req/s x 24 h x 300 bytes = about 26 GB, which is why
   real systems keep keys for hours, not forever.
@@ -424,7 +456,10 @@ A retry budget only works if it is kept per destination. One shared budget
 for a sharded store lets a dead shard spend all the retry tokens, and the
 transient failures of the healthy shards are no longer retried. The lesson
 routes keys with a consistent-hash ring (`partition.go`, 4 shards, 64
-virtual nodes each) and keeps one budget per shard (`BudgetSet`).
+virtual nodes each) and keeps one budget per shard (`BudgetSet`). A `Policy`
+holds one budget, so the caller picks the policy of the shard before the
+call, as `internal/scenarios/advanced.go` does; `GET /call` has one
+destination and one budget.
 
 `partitioned_budgets.json`: 20,000 requests over 2,000 keys with a Zipf
 distribution; the hot key carries 16.3% of traffic and lives on `s1`, which
@@ -442,7 +477,8 @@ tries; 3 attempts; budget 10%, cap 10.
 Rebalancing: removing the dead shard from the ring moved 471 of 2,000 keys,
 all of them its own; adding a fifth shard moved 435 (about a fifth, as
 consistent hashing promises). A hot key on a dead shard is the worst case
-for a shared budget, because most of the failing traffic is in one place.
+for a shared budget: the dead shard then gets the most requests (35.79%), so
+it asks for the most retries.
 `TestRegression_DeadShardStarvedTheSharedRetryBudget` keeps this fixed.
 
 At larger scale the same idea applies to every unit of failure: one budget
@@ -455,8 +491,10 @@ doing it once. The lesson gives **at-most-once** for a `POST` without a key
 (the client does not retry, and may not know whether the order exists),
 **exactly-once in effect** for a `POST` with an `Idempotency-Key` (the
 server runs it once and replays the stored answer to every retry) and
-**linearizable single-key writes** for `PUT` with `If-Match` (a compare and
-set on a version number). From `consistency.json`:
+**linearizable single-key writes** for a conditional write (a compare and
+set on a version number, `VersionedStore.PutIf`; the example prints it as a
+`PUT` with `If-Match`, but the demo server has no such route). From
+`consistency.json`:
 
 | Client | Attempts | Orders created | Client saw |
 | --- | --- | --- | --- |
@@ -466,14 +504,24 @@ set on a version number). From `consistency.json`:
 
 Lost update by a delayed retry: A writes `x=A`, B writes `x=B`, then A's
 retry of its first write arrives. Unconditionally, the final value is `A`
-and B's write is lost. With `If-Match: 1` the retry gets `412` and the final
-value stays `B`. Reusing a key with a different body is an error (`422`),
-not a replay. The anomalies are shown in
+and B's write is lost. With `If-Match: 1` the retry is refused (`412` over
+HTTP) and the final value stays `B`. Reusing a key with a different body is
+an error (`422`), not a replay. The anomalies are shown in
 `TestAnomalyRetriedPostCreatesADuplicateOrder` and
 `TestAnomalyDelayedRetryOfPutLosesANewerWrite`; the fixes in
 `TestIdempotencyKeyMakesTheRetryExactlyOnceInEffect`,
 `TestIdempotencyStoreRunsConcurrentRetriesOnce` and
 `TestConditionalPutMakesTheRetrySafe`.
+
+"Exactly once" holds only as long as the store remembers the key. This store
+keeps a key for 24 hours after its last use and at most 100,000 keys; when it
+is full it answers `503` to a new key, because forgetting a valid one would
+let its retry create a second order. It is in memory: after a restart a
+retry with an old key creates a second order, and order ids start at 1
+again. And the demo has no login, so a key belongs to nobody: two clients
+that send the same key and body share one order. A real service keeps the key
+in the same database transaction as the order and stores it per customer; see
+[idempotency keys](../idempotency-keys/README.md).
 
 ### 3. Failure handling
 
@@ -489,25 +537,31 @@ not a replay. The anomalies are shown in
 | Server overloaded | 503 with `Retry-After` from load shedding | Wait at least `Retry-After` | `TestLoadSheddingAnswers503WithRetryAfter` |
 | Server says do not retry | `X-Retry-Pushback-Ms: -1` | Stop with `pushback` | `TestPushbackStopsTheOuterLayers` |
 | Slow replica | Try runs past p95 | Hedge, cancel the loser | `TestRegression_HedgeLoserWasNotCancelled` |
-| One shard dead | Retries by shard | Budget per shard, remove from ring | `TestRegression_DeadShardStarvedTheSharedRetryBudget` |
+| One shard dead | Error rate of each shard's servers (the client metrics here have no shard label; add one per destination) | Budget per shard, remove from ring | `TestRegression_DeadShardStarvedTheSharedRetryBudget` |
 | Backoff overflow | Negative delay | Overflow-safe shift and cap | `TestRegression_ExponentialBackoffOverflowedToANegativeDelay` |
+| Client dies in the middle of an upload | Reading the body fails | `400`, no order, the key stays free for the retry | `TestRegression_CutUploadCreatedAnOrderAndPoisonedTheKey` |
+| Client never finishes its upload | Body incomplete after 10 s | `408`, close the connection, free the place | `TestRegression_UnfinishedUploadHeldACapacitySlotForEver` |
+| The work behind a key panics | `defer` runs without a result | Release the key, so that a retry runs the work again | `TestRegression_PanicInTheWorkBlockedItsKeyForEver` |
+| A scraper of `/metrics` stops reading | Its write blocks | Build the text first, write it with no lock held | `TestRegression_StuckScraperBlockedEveryCounter` |
 
 ### 4. Observability
 
 Client metrics (`client.go`):
 
 - `retry_client_attempts_total{result}`: every attempt, by status code or
-  error kind (`200`, `503`, `connection_reset`, ...).
+  error kind (`200`, `503`, `connection_reset`, ...), counted when the
+  attempt ends, not when the call does.
 - `retry_client_retries_total{reason}`: every retry, by the failure it
   retried.
 - `retry_client_requests_total{outcome}`: finished calls, `ok` or the stop
-  reason (`max_attempts`, `deadline`, `budget_exhausted`, `pushback`,
-  `not_idempotent`, `status_500`, ...).
+  reason (`max_attempts`, `deadline`, `canceled`, `budget_exhausted`,
+  `retry_after_too_long`, `pushback`, `not_idempotent`, `status_500`, ...).
 - `retry_client_request_duration_seconds`: latency the caller saw, retries
   and backoff included (histogram; p50, p95, p99).
 - `retry_client_budget_tokens`: tokens left (gauge).
 
-Server metrics (`server.go`): `retry_server_requests_total{route,code}`,
+Server metrics (`server.go`), for `/work` and `/orders`:
+`retry_server_requests_total{route,code}`,
 `retry_server_retried_requests_total{route}` (from `X-Retry-Attempt`),
 `retry_server_side_effects_total{route}`,
 `retry_server_idempotent_replays_total{route}`,
@@ -515,19 +569,22 @@ Server metrics (`server.go`): `retry_server_requests_total{route,code}`,
 `retry_server_in_flight_requests`. Both are on `GET /metrics` in Prometheus
 text format.
 
-Logs are JSON (`log/slog`): one `attempt` line per attempt with
-`request_id`, `attempt`, `verdict`, `will_retry` and `backoff_ms`, one
-`request` line per call with the attempts, outcome and duration, and one `served` line per request on the
-server with the same `request_id`. One request id across all attempts lets
-you see a whole retry sequence with one search
-(`TestRegression_RetryChangedTheRequestIDAndLostTheBody`).
+Logs are JSON (`log/slog`): one `attempt` line when an attempt ends, with
+`request_id`, `attempt`, `result` (the same value as the metric label),
+`verdict`, `will_retry` and `backoff_ms`, one `request` line per call with
+the attempts, outcome and duration, and one `served` line per request to
+`/work` or `/orders` on the server with the same `request_id`. One request id
+across all attempts lets you see a whole retry sequence with one search
+(`TestRegression_RetryChangedTheRequestIDAndLostTheBody`). Generated ids are a
+prefix and a number that starts at 1 in every process, so give each process
+its own `IDPrefix` when several write to one log store.
 
 SLIs, SLOs and alerts:
 
 | SLI | SLO | Alert |
 | --- | --- | --- |
 | Success ratio: `requests_total{outcome="ok"}` / all requests | 99.9% over 30 days | Burn rate over 14.4x for 1 h (page) |
-| Retry ratio: `retries_total` / `requests_total` | below 5% | Above 10% for 10 min: the budget is spent (ticket) |
+| Retry ratio: `retries_total` / `requests_total` | below 5% | Above 8% for 10 min: the 10% budget is almost spent (ticket). A budget with no floor holds the ratio at 10%, so an alert "above 10%" stays quiet |
 | Budget exhaustion: `requests_total{outcome="budget_exhausted"}` | 0 in normal operation | Any for 5 min: a dependency is down (page owner of the dependency) |
 | Amplification: server requests / client requests | below 1.1 | Above 1.5 for 5 min: someone retries without a budget |
 | Caller p99 latency with retries | below 500 ms | Above for 15 min |
@@ -546,7 +603,9 @@ a `503` costs 20% of a request; the server is down from 10 s to 20 s and
 comes back with 20% capacity rising to 100% over 5 s; 60 s of new
 requests, 15 s deadline; retrying configurations use 6 attempts, base
 250 ms, cap 5 s; the budget is 10% per client. "Recovery" is the time after
-the server is back until overload `503`s stay below 1% of attempts.
+the server is back until overload `503`s stay below 1% of attempts. The
+latencies are those of all requests, the failed ones too (a request that
+gives up at once is a fast one).
 
 ```
 configuration                          requests  success  attempts  per req  peak load   recovery    p50 ms    p95 ms    p99 ms
@@ -559,16 +618,20 @@ full jitter + 10% budget                  35865   81.40%     36853    1.028     
 
 What it shows:
 
-- Every configuration without a budget pushes the server to about 6x its
-  normal load and has a lower success rate than not retrying at all: the
-  retries take the capacity of the warm-up away from new requests.
+- Every retrying configuration without a budget pushes the server to about
+  6x its normal load and has a lower success rate than not retrying at all:
+  the retries take the capacity of the warm-up away from new requests.
 - Jitter alone does not fix an outage longer than the retry window. It
-  spreads the retries out, which also makes the overload last longer (13 s
-  with full jitter, 20 s without). Immediate retries recover sooner only
-  because the clients give up sooner.
-- The budget keeps the load at 1.54x, recovers as fast as no retries, and
-  has the best success rate, because it still retries the occasional
-  failure when the server is healthy.
+  shortens the recovery from 20 s to 13 s, because its waits are half as
+  long on average and the retries of the outage end sooner, but the peak is
+  as high (6.11x and 6.15x). Immediate retries recover sooner only because
+  the clients give up sooner.
+- The budget keeps the peak at 1.54x, recovers as fast as no retries, and
+  succeeds as often: 6 more of 35,865 requests, thanks to the few retries it
+  allows in the last seconds of the outage and during the warm-up. In this
+  run no request fails while the server is healthy; where some do, as in the
+  partitioned example above, those are the failures a budget still lets the
+  client hide.
 
 The same outage with 8 attempts:
 
@@ -600,7 +663,7 @@ Plan the server for the load retries can produce, not the load users send:
 - Steady state: `normal x (1 + budget ratio)`. 600 x 1.1 = 660 req/s, below
   the 1,000 req/s capacity.
 - Outage start: add the saved tokens, `clients x cap`. 50 x 5 = 250 retries
-  in the first second; measured peak 1.54x = 924 req/s, still below
+  in the first second; measured peak 921 req/s (1.54x), still below
   capacity.
 - Warm-up: a server back at 20% capacity (200 req/s) cannot serve even the
   normal 600 req/s. No retry policy fixes that; only load shedding with
@@ -625,10 +688,15 @@ What changes at 10x and 100x:
 | `GET /health` | `{"status":"ok"}` |
 | `GET /metrics` | Prometheus text: client and server metrics above |
 | `GET /work` | A small idempotent job; subject to load shedding and injected faults |
-| `POST /orders` | Creates an order; with `Idempotency-Key` runs once and replays the answer (`Idempotent-Replayed: true`), `422` if the key is reused with another body |
-| `POST /admin/fault?mode=503&count=2` | Injects a fault: `mode` is `503`, `429`, `500`, `reset`, `slow` or `after-commit`; also `for`, `every`, `retry_after`, `pushback`, `delay`, `first_tries_only` |
+| `POST /orders` | Creates an order (the body is not parsed, only compared); with `Idempotency-Key` runs once and replays the answer (`Idempotent-Replayed: true`), `422` if the key is reused with another body. `400` for a body that is cut short or a key above 255 bytes, `408` for a body that takes over 10 s, `413` above 1 MiB |
+| `POST /admin/fault?mode=503&count=2` | Injects a fault: `mode` is an error status (`503`, `429`, `500`, any from 400 to 599), `reset`, `slow` or `after-commit`; also `for`, `every`, `retry_after`, `pushback`, `delay` (for `slow`, at most 1 minute), `first_tries_only`. Without `count`, `for` or `every` each request fails until `/admin/clear`; `400` for any other mode or a negative number |
 | `POST /admin/clear` | Removes the fault |
-| `GET /call?policy=full-jitter&attempts=4&base_ms=10&cap_ms=50` | Runs the retrying client against this server's `/work` (or `path`, `method`, `key`, `timeout_ms`) and reports every attempt |
+| `GET /call?policy=full-jitter&attempts=4&base_ms=10&cap_ms=50` | Runs the retrying client against this server's `/work` (or `path`, `method`, `key`, `timeout_ms`) and reports every attempt; `502` when the call did not succeed, `400` for `attempts` outside 1 to 100, milliseconds outside 0 to 60,000 or a `path` that leads back to `/call` |
+
+The demo has no login: whoever reaches the port can inject faults and read
+the metrics. That is why it listens on `127.0.0.1` by default; a real
+service keeps `/admin` and `/metrics` on an internal port and checks the
+caller.
 
 Example: two injected `503`s, then `GET /call`:
 
@@ -639,7 +707,7 @@ Example: two injected `503`s, then `GET /call`:
 ## How to run
 
 ```
-make test        # unit, integration and regression tests (about 5 s)
+make test        # unit, integration and regression tests (well under a minute)
 make run         # the server on http://127.0.0.1:18104
 make run-all     # every worked example, then a real smoke check on port 18104
 make load-test   # outage, metastable and herd simulations, then a real HTTP run
@@ -679,8 +747,11 @@ the server. It fails if any step fails.
 - **Simulation** (`internal/sim`): determinism, the storm and the budget,
   the metastable failure, the herd.
 
-All tests use injected clocks and seeded random sources; none asserts how
-fast this machine is.
+Most tests use injected clocks and seeded random sources, and none asserts a
+throughput. A few run on real timers with wide margins (a hedge must beat a
+replica that is 2 s slow, a hung try must be cut off within 3 s, a client
+must get two calls into a 60 ms deadline) and could fail on a badly
+overloaded machine.
 
 ## Further reading
 

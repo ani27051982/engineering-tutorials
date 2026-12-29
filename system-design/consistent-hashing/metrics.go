@@ -7,6 +7,7 @@
 package chash
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -19,7 +20,7 @@ import (
 // collector is anything the registry can write out.
 type collector interface {
 	metricName() string
-	write(w io.Writer)
+	write(w *bytes.Buffer) // memory, never a connection: it runs under a lock
 }
 
 // Registry holds metrics and writes them in Prometheus text format.
@@ -42,14 +43,20 @@ func (r *Registry) register(c collector) {
 
 // WritePrometheus writes every metric in the text exposition format
 // (https://prometheus.io/docs/instrumenting/exposition_formats/).
+//
+// The text is built in memory first. Each metric is locked only while its
+// lines are formatted, never while w is written: w is a network connection,
+// and a scraper that reads slowly must not stop requests from being counted.
 func (r *Registry) WritePrometheus(w io.Writer) {
 	r.mu.Lock()
 	items := append([]collector(nil), r.items...)
 	r.mu.Unlock()
 	sort.SliceStable(items, func(i, j int) bool { return items[i].metricName() < items[j].metricName() })
+	var buf bytes.Buffer
 	for _, c := range items {
-		c.write(w)
+		c.write(&buf)
 	}
+	_, _ = w.Write(buf.Bytes())
 }
 
 // String returns the whole exposition, handy in tests and logs.
@@ -99,6 +106,19 @@ func (c *CounterVec) Value(labelValues ...string) float64 {
 	return c.values[joinLabels(labelValues)]
 }
 
+// Retain drops every series whose label values keep rejects, for labels
+// that name things which come and go. Without it the series of a node that
+// left would be exported for the life of the process.
+func (c *CounterVec) Retain(keep func(labelValues []string) bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for k := range c.values {
+		if !keep(strings.Split(k, "\x00")) {
+			delete(c.values, k)
+		}
+	}
+}
+
 // Total returns the sum over every label combination.
 func (c *CounterVec) Total() float64 {
 	c.mu.Lock()
@@ -112,7 +132,7 @@ func (c *CounterVec) Total() float64 {
 
 func (c *CounterVec) metricName() string { return c.name }
 
-func (c *CounterVec) write(w io.Writer) {
+func (c *CounterVec) write(w *bytes.Buffer) {
 	c.mu.Lock()
 	keys := make([]string, 0, len(c.values))
 	for k := range c.values {
@@ -148,7 +168,7 @@ func JoinLabelValues(values ...string) string { return joinLabels(values) }
 
 func (g *GaugeFunc) metricName() string { return g.name }
 
-func (g *GaugeFunc) write(w io.Writer) {
+func (g *GaugeFunc) write(w *bytes.Buffer) {
 	values := g.read()
 	keys := make([]string, 0, len(values))
 	for k := range values {
@@ -244,7 +264,7 @@ func (h *Histogram) Quantile(q float64) float64 {
 
 func (h *Histogram) metricName() string { return h.name }
 
-func (h *Histogram) write(w io.Writer) {
+func (h *Histogram) write(w *bytes.Buffer) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	fmt.Fprintf(w, "# HELP %s %s\n# TYPE %s histogram\n", h.name, h.help, h.name)

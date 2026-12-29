@@ -37,3 +37,25 @@ func TestSmallWebKeepsTheRulesByHostAndBreaksThemByURL(t *testing.T) {
 		t.Fatal("URL partitioning should break the crawl delay")
 	}
 }
+
+// A page whose first request died with its node once counted as fetched: the
+// next request could get a 304 for a page nobody had, and it was counted as
+// a revisit.
+func TestPageLostWithItsNodeIsStillNew(t *testing.T) {
+	w := small()
+	w.MedianLatency = 2 * time.Second // so the crash catches first fetches in flight
+	rn := newRunner(w, Config{Name: "4 nodes", Nodes: 4, Partition: crawler.PartitionByHost, Churn: true})
+	rn.loop()
+	stored := 0
+	for _, p := range rn.pages {
+		if p.committed > 0 {
+			stored++
+		}
+	}
+	if rn.c.Stats().Requeued == 0 {
+		t.Fatal("the crash should catch a fetch in flight")
+	}
+	if rn.res.NewPages != stored {
+		t.Fatalf("%d new pages counted, %d pages stored", rn.res.NewPages, stored)
+	}
+}

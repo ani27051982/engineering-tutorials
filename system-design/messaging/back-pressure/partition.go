@@ -172,9 +172,14 @@ func AssignSticky(prev map[string][]int, partitions int, consumers []string) map
 	if len(cs) == 0 {
 		return out
 	}
+	// The shares that are one larger go to the consumers that own the most
+	// now (then by name): given by name alone, they would take a partition
+	// away from a consumer that could have kept it.
+	byOwned := append([]string(nil), cs...)
+	sort.SliceStable(byOwned, func(i, j int) bool { return len(prev[byOwned[i]]) > len(prev[byOwned[j]]) })
 	per, extra := partitions/len(cs), partitions%len(cs)
 	quota := map[string]int{}
-	for i, c := range cs {
+	for i, c := range byOwned {
 		quota[c] = per
 		if i < extra {
 			quota[c]++

@@ -15,6 +15,7 @@
 package repl
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -36,6 +37,7 @@ type ServiceConfig struct {
 	LagThreshold  time.Duration // consistency=any and session skip replicas lagging more (1 s)
 	CommitTimeout time.Duration // how long PUT waits for its commit (5 s)
 	AckTimeout    time.Duration // semisync fallback / quorum failure (1 s)
+	WALRetain     uint64        // bytes of WAL each node keeps for replicas that return (DefaultWALRetain)
 	Net           NetConfig     // link latencies (DefaultNet)
 	Logger        *slog.Logger  // one JSON line per request (discard)
 	Seed          uint64        // network jitter (1)
@@ -62,6 +64,18 @@ type Service struct {
 // CommitBuckets are upper bounds in seconds from 0.25 ms to 10 s.
 var CommitBuckets = []float64{0.00025, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10}
 
+// DefaultWALRetain is how much WAL each node of the service keeps: 4 MB, as
+// in worked example 4. Without a limit every PUT would stay in memory for
+// ever, on every node.
+const DefaultWALRetain = 4 << 20
+
+// maxApplyDelay bounds /admin/delay. Much larger numbers would overflow
+// time.Duration and turn into no delay at all.
+const maxApplyDelay = time.Hour
+
+// maxValueBytes is the largest value PUT accepts.
+const maxValueBytes = 64 << 10
+
 // NewService builds the cluster and starts running it at wall-clock time.
 func NewService(cfg ServiceConfig) *Service {
 	if cfg.Replicas <= 0 {
@@ -79,11 +93,14 @@ func NewService(cfg ServiceConfig) *Service {
 	if cfg.AckTimeout <= 0 {
 		cfg.AckTimeout = time.Second
 	}
+	if cfg.WALRetain == 0 {
+		cfg.WALRetain = DefaultWALRetain
+	}
 	if cfg.Logger == nil {
 		cfg.Logger = slog.New(slog.NewJSONHandler(io.Discard, nil))
 	}
 	c := New(Config{Replicas: StandardReplicas(cfg.Replicas), Mode: cfg.Mode, LeaseTTL: cfg.LeaseTTL,
-		AckTimeout: cfg.AckTimeout, Net: cfg.Net, Seed: cfg.Seed, Start: time.Now()})
+		AckTimeout: cfg.AckTimeout, WALRetainBytes: cfg.WALRetain, Net: cfg.Net, Seed: cfg.Seed, Start: time.Now()})
 	s := &Service{cfg: cfg, c: c, rt: &Router{LagThreshold: cfg.LagThreshold}, logger: cfg.Logger,
 		stop: make(chan struct{})}
 	s.initMetrics()
@@ -189,6 +206,8 @@ func (s *Service) initMetrics() {
 		[]string{"node"}, node(func(n NodeStatus) float64 { return float64(n.Applied) }))
 	r.NewGaugeFunc("repl_wal_retained_bytes", "WAL kept on the node for replicas that may need it.",
 		[]string{"node"}, node(func(n NodeStatus) float64 { return float64(n.Flushed - n.WALStart) }))
+	r.NewGaugeFunc("repl_accepts_writes", "1 if the node takes writes now: the primary, inside its lease. More than "+
+		"one is a split brain.", []string{"node"}, node(func(n NodeStatus) float64 { return b2f(n.Writable) }))
 	r.NewGaugeFunc("repl_node_up", "1 if the node is up, by role.", []string{"node", "role"},
 		func() map[string]float64 {
 			out := map[string]float64{}
@@ -213,12 +232,32 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("GET /kv/{key}", s.handleGet)
 	mux.HandleFunc("GET /replicas", s.handleReplicas)
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		// Into a buffer first: a scraper that reads slowly must not hold
+		// the locks that every request needs to count itself.
+		var b bytes.Buffer
+		s.reg.WritePrometheus(&b)
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
-		s.reg.WritePrometheus(w)
+		_, _ = w.Write(b.Bytes())
 	})
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, "ok\n") })
 	mux.HandleFunc("POST /admin/{action}", s.handleAdmin)
-	return mux
+	return s.recovered(mux)
+}
+
+// recovered turns a panic in a handler into a logged 500 (net/http alone
+// would close the connection without an answer).
+func (s *Service) recovered(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if p := recover(); p != nil {
+				s.logger.Error("panic", "method", r.Method, "path", r.URL.Path, "panic", fmt.Sprint(p))
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusInternalServerError)
+				_, _ = io.WriteString(w, `{"error":"internal error"}`+"\n")
+			}
+		}()
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (s *Service) requestID(r *http.Request) string {
@@ -291,9 +330,12 @@ func (s *Service) handlePut(w http.ResponseWriter, r *http.Request) {
 		fail(http.StatusBadRequest, "bad X-Session-LSN", nil)
 		return
 	}
-	value, err := io.ReadAll(io.LimitReader(r.Body, 64<<10+1))
-	if err != nil || len(value) > 64<<10 {
-		fail(http.StatusBadRequest, "value missing or larger than 64 KB", nil)
+	value, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxValueBytes))
+	if tooBig := (*http.MaxBytesError)(nil); errors.As(err, &tooBig) {
+		fail(http.StatusRequestEntityTooLarge, "value larger than 64 KB", nil)
+		return
+	} else if err != nil {
+		fail(http.StatusBadRequest, "the value was cut off", nil)
 		return
 	}
 	s.sync()
@@ -369,8 +411,12 @@ func (s *Service) handleGet(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		s.reads.Inc(cons, "error")
-		f.status = http.StatusServiceUnavailable
-		w.Header().Set("Retry-After", "1")
+		if errors.Is(err, ErrSessionAhead) {
+			f.status = http.StatusConflict // waiting does not help: the token must go
+		} else {
+			f.status = http.StatusServiceUnavailable
+			w.Header().Set("Retry-After", "1")
+		}
 		s.finish(w, start, f, map[string]any{"error": err.Error(), "reason": d.Reason})
 		return
 	}
@@ -433,8 +479,8 @@ func (s *Service) handleAdmin(w http.ResponseWriter, r *http.Request) {
 		err = s.c.Promote(node)
 	case "delay":
 		ms, perr := strconv.Atoi(r.URL.Query().Get("apply_delay_ms"))
-		if perr != nil || ms < 0 {
-			err = errors.New("apply_delay_ms must be a number of milliseconds")
+		if perr != nil || ms < 0 || int64(ms) > maxApplyDelay.Milliseconds() {
+			err = errors.New("apply_delay_ms must be a number of milliseconds, 3600000 (an hour) at most")
 		} else {
 			err = s.c.SetApplyDelay(node, time.Duration(ms)*time.Millisecond)
 		}
@@ -445,6 +491,9 @@ func (s *Service) handleAdmin(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		f.status = http.StatusBadRequest
+		if errors.Is(err, ErrLeaseHeld) || errors.Is(err, ErrBehind) {
+			f.status = http.StatusConflict
+		}
 		s.finish(w, start, f, map[string]any{"error": err.Error()})
 		return
 	}

@@ -13,7 +13,8 @@ import (
 	"time"
 )
 
-// ErrAllReplicasDown is returned when no replica of a key answered.
+// ErrAllReplicasDown is returned when no replica of a key answered. (If one
+// answered and refused the write, the client returns that error.)
 var ErrAllReplicasDown = errors.New("dcache: every replica of the key is down")
 
 // Config configures a Client.
@@ -136,7 +137,9 @@ func (c *Client) Get(key string) (string, bool, error) {
 	c.count(func(s *ClientStats) { s.Gets++ })
 	var local nearEntry
 	var haveLocal bool
+	var gen uint64
 	if c.near != nil {
+		gen = c.near.generation(key)
 		var fresh bool
 		local, fresh, haveLocal = c.near.lookup(key)
 		if haveLocal && fresh {
@@ -171,7 +174,7 @@ func (c *Client) Get(key string) (string, bool, error) {
 			return "", false, nil
 		default:
 			if c.near != nil && (haveLocal || c.near.recordRead(key)) {
-				c.near.put(key, res.Value, res.Version)
+				c.near.put(key, res.Value, res.Version, gen)
 			}
 			c.count(func(s *ClientStats) { s.Hits++ })
 			return res.Value, true, nil
@@ -207,18 +210,23 @@ func (c *Client) DeleteAt(key string, version uint64) error {
 func (c *Client) writeAll(key string, write func(NodeAPI) (bool, error)) error {
 	if c.near != nil {
 		// Drop the local copy before writing: if the write fails half way
-		// we would rather re-read than keep serving the old value.
-		c.near.remove(key)
+		// we would rather re-read than keep serving the old value. And
+		// again after it, for a read that fetched the old value meanwhile.
+		c.near.wrote(key)
+		defer c.near.wrote(key)
 	}
 	owners := c.Owners(key)
 	ok := 0
+	var refused error
 	for _, name := range owners {
 		// A stale-version answer (applied == false) still counts: the
 		// replica already holds something newer than this write.
 		if _, err := write(c.nodes[name]); err == nil {
 			ok++
-		} else {
+		} else if errors.Is(err, ErrNodeDown) {
 			c.count(func(s *ClientStats) { s.Failovers++ })
+		} else {
+			refused = err // the node is up and said no (too large, say)
 		}
 	}
 	c.count(func(s *ClientStats) {
@@ -230,8 +238,11 @@ func (c *Client) writeAll(key string, write func(NodeAPI) (bool, error)) error {
 			s.Errors++
 		}
 	})
-	if ok == 0 {
-		return fmt.Errorf("write %q: %w", key, ErrAllReplicasDown)
+	switch {
+	case ok > 0:
+		return nil
+	case refused != nil:
+		return fmt.Errorf("write %q: %w", key, refused)
 	}
-	return nil
+	return fmt.Errorf("write %q: %w", key, ErrAllReplicasDown)
 }

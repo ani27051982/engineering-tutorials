@@ -98,6 +98,20 @@ func TestPerShardLimitsProtectColdShards(t *testing.T) {
 	}
 }
 
+// Panic mode is why at most one of three nodes may be skipped. Without it
+// the weak node's traffic makes the next one shed, that one is skipped too,
+// and the fleet is left with too few nodes.
+func TestWithoutPanicModeReadinessTakesTheFleetDown(t *testing.T) {
+	run := func(maxEjected int) float64 {
+		c := Fleet(FleetRow{"round robin + readiness", RoundRobin, health(true, false)})
+		c.Health.MaxEjected = maxEjected
+		return Run(c).SuccessPct
+	}
+	if with, without := run(1), run(3); with < 95 || without > 60 {
+		t.Fatalf("success with panic mode %v%%, without %v%%", with, without)
+	}
+}
+
 func TestTablesRender(t *testing.T) {
 	r := Run(short(ls.StrategyInflight, 1.5, NaiveClient))
 	for _, s := range []string{Table([]Result{r}), ClientTable([]Result{r}), FleetTable([]Result{r}), GroupTable([]Result{r}, true)} {

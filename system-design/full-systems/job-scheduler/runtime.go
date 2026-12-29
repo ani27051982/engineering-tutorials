@@ -146,8 +146,9 @@ func (w *Worker) execute(ctx context.Context, l RunLease) {
 	case cancelled.Load():
 		_ = st.Complete(l.RunID, l.Token, OutcomeCancelled, "", took)
 	case err == nil:
-		applied, aerr := st.ApplyEffect(l.RunID, l.IdemKey, l.Attempt)
+		applied, aerr := st.ApplyEffect(l.RunID, l.Token, l.IdemKey, l.Attempt)
 		if aerr != nil {
+			log.Warn("effect not applied; the run is redelivered if it is still due", "error", aerr.Error())
 			return
 		}
 		if l.Attempt <= l.Work.CrashAttempts {

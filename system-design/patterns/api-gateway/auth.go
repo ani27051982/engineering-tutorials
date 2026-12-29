@@ -99,18 +99,22 @@ func (k *KeyRing) AddKey(kid string, secret []byte) error {
 }
 
 // Activate makes kid the signing key (rotation step 2). The previous
-// active key stays valid for verification.
+// active key stays valid for verification. It is also the way back: the old
+// key can be made active again until its grace period ends.
 func (k *KeyRing) Activate(kid string) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	nk, ok := k.keys[kid]
-	if !ok || nk.state == KeyRetired {
+	if !ok || k.stateAt(nk, k.clock()) == KeyRetired {
 		return fmt.Errorf("key %q unknown or retired", kid)
 	}
 	if old, ok := k.keys[k.active]; ok && k.active != kid {
 		old.state = KeyVerifyOnly
 	}
 	nk.state = KeyActive
+	// Going back to the previous key during its grace period: the date it
+	// was going to retire on no longer holds.
+	nk.retireAt = time.Time{}
 	k.active = kid
 	return nil
 }
@@ -213,21 +217,26 @@ func (k *KeyRing) Verify(token string) (Claims, error) {
 	if len(parts) != 3 || parts[0] == "" || parts[1] == "" || parts[2] == "" {
 		return c, ErrMalformed
 	}
+	now := k.clock()
 	k.mu.RLock()
 	ky := k.keys[parts[0]]
+	var secret []byte
+	var state KeyState
+	if ky != nil { // read both under the lock: a rotation may be changing the key
+		secret, state = ky.secret, k.stateAt(ky, now)
+	}
 	k.mu.RUnlock()
 	if ky == nil {
 		return c, ErrUnknownKey
 	}
-	now := k.clock()
-	if k.stateAt(ky, now) == KeyRetired {
+	if state == KeyRetired {
 		return c, ErrRetiredKey
 	}
 	sig, err := b64.DecodeString(parts[2])
 	if err != nil {
 		return c, ErrMalformed
 	}
-	if !hmac.Equal(sig, mac(ky.secret, parts[0]+"."+parts[1])) {
+	if !hmac.Equal(sig, mac(secret, parts[0]+"."+parts[1])) {
 		return c, ErrBadSignature
 	}
 	payload, err := b64.DecodeString(parts[1])

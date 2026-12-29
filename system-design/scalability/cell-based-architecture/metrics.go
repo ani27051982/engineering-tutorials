@@ -7,6 +7,8 @@
 package cells
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"sort"
@@ -84,7 +86,10 @@ func (r *requestStats) refresh(err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	result := "ok"
-	if err != nil {
+	switch {
+	case errors.Is(err, errNotSaved):
+		result = "not saved"
+	case err != nil:
 		result = "failed"
 	}
 	r.refreshes[label("result", result)]++
@@ -98,8 +103,16 @@ func (r *Router) Redirects() int {
 	return int(r.stats.redirects)
 }
 
-// WriteMetrics writes what this router knows.
-func (r *Router) WriteMetrics(w io.Writer) {
+// WriteMetrics writes what this router knows. The text is finished before the
+// first byte leaves: a reader that does not read must not hold the lock that
+// every request needs.
+func (r *Router) WriteMetrics(out io.Writer) {
+	var text bytes.Buffer
+	r.metrics(&text)
+	_, _ = out.Write(text.Bytes()) // the reader is gone; there is nobody to tell
+}
+
+func (r *Router) metrics(w io.Writer) {
 	open := samples{}
 	for cell, is := range r.openBreakers() {
 		open[label("cell", cell)] = 0
@@ -127,5 +140,5 @@ func (r *Router) WriteMetrics(w io.Writer) {
 	writeMetric(w, "router_breaker_open", "gauge", "1 while the router does not ask the cell.", open)
 	writeMetric(w, "router_map_version", "gauge", "Version of the map in use.", samples{"": float64(m.Version)})
 	writeMetric(w, "router_map_refused_total", "counter", "Maps that were refused as damaged, empty, old or incomplete.", samples{"": float64(m.Refused)})
-	writeMetric(w, "router_map_refreshes_total", "counter", "Times the map store was asked, by result.", s.refreshes)
+	writeMetric(w, "router_map_refreshes_total", "counter", "Times the map store was asked, by result; not saved: the new map is in use, and its copy on disk is old.", s.refreshes)
 }

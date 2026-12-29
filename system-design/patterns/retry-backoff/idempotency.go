@@ -18,10 +18,12 @@
 package retry
 
 import (
+	"container/list"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"sync"
+	"time"
 )
 
 // StoredResponse is what the server answered the first time.
@@ -36,18 +38,37 @@ type StoredResponse struct {
 // ErrKeyReused means an Idempotency-Key came back with a different body.
 var ErrKeyReused = errors.New("idempotency key reused with a different request")
 
+// ErrStoreFull means the store holds MaxKeys keys that are not expired yet.
+var ErrStoreFull = errors.New("idempotency store is full")
+
 // IdempotencyStore remembers one response per key. A real one lives in a
 // database with a TTL (Stripe keeps keys for 24 hours) and is partitioned by
-// key like any other table; this one is in memory.
+// key like any other table; this one is in memory, so a restart forgets
+// every key, and it does not know who sent a key.
 type IdempotencyStore struct {
+	// TTL is how long a key is kept after its last use, MaxKeys how many are
+	// kept at once and Now the clock. Set them before the first Do.
+	TTL     time.Duration
+	MaxKeys int
+	Now     func() time.Time
+
 	mu       sync.Mutex
-	m        map[string]StoredResponse
+	m        map[string]*list.Element // of *storedKey
+	byUse    *list.List               // least recently used first, so expired keys are at the front
 	inFlight map[string]chan struct{}
 }
 
-// NewIdempotencyStore creates an empty store.
+type storedKey struct {
+	key  string
+	resp StoredResponse
+	used time.Time
+}
+
+// NewIdempotencyStore creates an empty store for 100,000 keys, kept for 24
+// hours after their last use.
 func NewIdempotencyStore() *IdempotencyStore {
-	return &IdempotencyStore{m: map[string]StoredResponse{}, inFlight: map[string]chan struct{}{}}
+	return &IdempotencyStore{TTL: 24 * time.Hour, MaxKeys: 100_000, Now: time.Now,
+		m: map[string]*list.Element{}, byUse: list.New(), inFlight: map[string]chan struct{}{}}
 }
 
 // Fingerprint hashes a request body.
@@ -59,12 +80,22 @@ func Fingerprint(body []byte) string {
 // Do runs work once per key. A later call with the same key gets the
 // stored response (replayed = true) without running work; a concurrent
 // call waits for the first one to finish. A call with the same key and a
-// different body gets ErrKeyReused.
+// different body gets ErrKeyReused. A new key gets ErrStoreFull while the
+// store is full: dropping a key that is still valid instead would let a
+// retry with that key do the work twice.
 func (s *IdempotencyStore) Do(key string, body []byte, work func() StoredResponse) (resp StoredResponse, replayed bool, err error) {
 	fp := Fingerprint(body)
 	for {
 		s.mu.Lock()
-		if r, ok := s.m[key]; ok {
+		now := s.Now()
+		s.expire(now)
+		if e, ok := s.m[key]; ok {
+			k := e.Value.(*storedKey)
+			r := k.resp
+			if r.Fingerprint == fp {
+				k.used = now
+				s.byUse.MoveToBack(e)
+			}
 			s.mu.Unlock()
 			if r.Fingerprint != fp {
 				return StoredResponse{}, false, ErrKeyReused
@@ -76,18 +107,42 @@ func (s *IdempotencyStore) Do(key string, body []byte, work func() StoredRespons
 			<-wait
 			continue
 		}
+		if len(s.m)+len(s.inFlight) >= s.MaxKeys {
+			s.mu.Unlock()
+			return StoredResponse{}, false, ErrStoreFull
+		}
 		done := make(chan struct{})
 		s.inFlight[key] = done
 		s.mu.Unlock()
+		return s.run(key, fp, done, work), false, nil
+	}
+}
 
-		r := work()
-		r.Fingerprint = fp
+// run does the work and stores its response. If work panics, nothing is
+// stored, but the key is released all the same: otherwise every retry with
+// it would wait for ever.
+func (s *IdempotencyStore) run(key, fp string, done chan struct{}, work func() StoredResponse) (r StoredResponse) {
+	finished := false
+	defer func() {
 		s.mu.Lock()
-		s.m[key] = r
+		if finished {
+			s.m[key] = s.byUse.PushBack(&storedKey{key: key, resp: r, used: s.Now()})
+		}
 		delete(s.inFlight, key)
 		s.mu.Unlock()
 		close(done)
-		return r, false, nil
+	}()
+	r = work()
+	r.Fingerprint = fp
+	finished = true
+	return r
+}
+
+// expire drops the keys not used for TTL. The caller holds the lock.
+func (s *IdempotencyStore) expire(now time.Time) {
+	for e := s.byUse.Front(); e != nil && now.Sub(e.Value.(*storedKey).used) >= s.TTL; e = s.byUse.Front() {
+		delete(s.m, e.Value.(*storedKey).key)
+		s.byUse.Remove(e)
 	}
 }
 

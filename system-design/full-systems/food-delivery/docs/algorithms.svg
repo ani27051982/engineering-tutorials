@@ -44,13 +44,13 @@
 <polyline points="693.3,350 890,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="900,350 885.4,356.5 885.4,343.5" fill="#646e7d"/>
 <text x="60" y="415" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">pay</text>
-<text x="200" y="415" font-size="16" fill="#4b5563" xml:space="preserve">charge with key order:charge; timeouts retry with backoff (1 s .. 30 s), the same key, at most 6 tries</text>
+<text x="200" y="415" font-size="16" fill="#4b5563" xml:space="preserve">charge with key order:charge; timeouts retry after 1, 2, 4, 8, 16 s with the same key; at most 6 tries and 10 min</text>
 <text x="60" y="439" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">restaurant</text>
-<text x="200" y="439" font-size="16" fill="#4b5563" xml:space="preserve">accept within 3 min of payment, else auto-reject; reject at any time before pickup</text>
+<text x="200" y="439" font-size="16" fill="#4b5563" xml:space="preserve">accept within 3 min of payment, else auto-reject; a reject before acceptance refunds</text>
 <text x="60" y="463" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">rider</text>
 <text x="200" y="463" font-size="16" fill="#4b5563" xml:space="preserve">assigned just in time (12 min before ready); silent 90 s before pickup: reassign</text>
 <text x="60" y="487" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">compensate</text>
-<text x="200" y="487" font-size="16" fill="#4b5563" xml:space="preserve">release stock and coupon at once; refund by key (refund of a charge that never landed is a no-op)</text>
+<text x="200" y="487" font-size="16" fill="#4b5563" xml:space="preserve">release coupon and uncooked stock at once; refund by key, which also closes the key for a late charge</text>
 <text x="1150" y="333" font-size="16" fill="#4b5563" xml:space="preserve">Cancelled is terminal when no money moved (declined, cancelled before</text>
 <text x="1150" y="355" font-size="16" fill="#4b5563" xml:space="preserve">paying). Every other cancel is followed by a refund, so an order always</text>
 <text x="1150" y="377" font-size="16" fill="#4b5563" xml:space="preserve">ends delivered, refunded or cancelled with nothing charged.</text>
@@ -80,7 +80,7 @@
 <text x="40" y="857" font-size="14" fill="#1f2937" xml:space="preserve">t+0m20s D retried with the same key: payment captured, attempts 2, charges at the gateway 1</text>
 <text x="40" y="877" font-size="14" fill="#1f2937" xml:space="preserve">t+0m20s B rejected by the restaurant after payment</text>
 <text x="40" y="897" font-size="14" fill="#1f2937" xml:space="preserve">t+0m30s B refund settled: state refunded, payment refunded</text>
-<text x="40" y="917" font-size="14" fill="#1f2937" xml:space="preserve">t+0m30s A and D accepted (planned with the kitchen's learned time): expected ready at t+15m30s</text>
+<text x="40" y="917" font-size="14" fill="#1f2937" xml:space="preserve">t+0m30s A and D accepted (planned with the kitchen's declared time): expected ready at t+15m30s</text>
 <text x="40" y="937" font-size="14" fill="#1f2937" xml:space="preserve">t+3m40s A dispatched to blr-d2, 11 min before the food is ready (D batched with A: true)</text>
 <text x="40" y="957" font-size="14" fill="#1f2937" xml:space="preserve">t+15m30s A and D ready</text>
 <text x="40" y="977" font-size="14" fill="#1f2937" xml:space="preserve">t+15m40s rider blr-d2 picked up 2 order(s)</text>
@@ -128,7 +128,7 @@
 <text x="1400" y="887" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">batched total 20.96</text>
 <text x="1100" y="920" font-size="15" fill="#4b5563" xml:space="preserve">Stacking another pool: o10+o11 ready t+7m00s, o12 ready t+6m00s. Two orders</text>
 <text x="1100" y="941" font-size="15" fill="#4b5563" xml:space="preserve">share a rider only if the pickups are within 0.5 km, the drops within 2 km, they are</text>
-<text x="1100" y="962" font-size="15" fill="#4b5563" xml:space="preserve">ready within 5 min of each other and the first drop is delayed by at most 8 min.</text>
+<text x="1100" y="962" font-size="15" fill="#4b5563" xml:space="preserve">ready within 5 min of each other and neither drop is delayed by more than 8 min.</text>
 <rect x="20" y="1080" width="1040" height="350" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="38" y="1108" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Races: check-then-act against one atomic step (consistency_races.json)</text>
 <text x="40" y="1152" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">coupon, limit 3, 5 checkouts</text>

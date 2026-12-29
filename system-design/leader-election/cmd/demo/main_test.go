@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"regexp"
 	"strconv"
 	"testing"
@@ -55,5 +56,17 @@ func TestDemoElectsReplicatesAndSurvivesCrashes(t *testing.T) {
 	case <-done:
 	case <-time.After(10 * time.Second):
 		t.Fatal("run did not return after stop")
+	}
+}
+
+// Without these limits, clients that send half a request hold their
+// connections for ever.
+func TestServerLimitsHowLongAClientMayTake(t *testing.T) {
+	s := newServer(http.NotFoundHandler())
+	if s.ReadHeaderTimeout <= 0 || s.ReadTimeout <= 0 || s.IdleTimeout <= 0 {
+		t.Fatalf("a slow client is never cut off: header %v, request %v, idle %v", s.ReadHeaderTimeout, s.ReadTimeout, s.IdleTimeout)
+	}
+	if s.WriteTimeout <= s.ReadTimeout+commitTimeout {
+		t.Fatalf("WriteTimeout %v can cut off a write that is still waiting for its commit", s.WriteTimeout)
 	}
 }

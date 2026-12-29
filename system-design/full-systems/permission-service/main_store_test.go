@@ -6,6 +6,7 @@ package permission
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 )
@@ -134,5 +135,36 @@ func TestStoreFaults(t *testing.T) {
 	wantErr(t, err, ErrStoreDown)
 	if m.Calls() != 6 {
 		t.Errorf("%d calls", m.Calls())
+	}
+}
+
+// Bug: the store remembered every object that ever had a tuple, for ever.
+func TestObjectsWithoutTuplesAreForgotten(t *testing.T) {
+	m, clock := newMain(10 * time.Second)
+	old := mustWrite(t, m, adds("doc:stays#owner@user:ann", "doc:back#owner@user:ann"))
+	mustWrite(t, m, removes("doc:back#owner@user:ann"))
+	for i := 0; i < 1000; i++ {
+		s := fmt.Sprintf("doc:%d#viewer@user:bob", i)
+		mustWrite(t, m, adds(s))
+		mustWrite(t, m, removes(s))
+	}
+	clock.Advance(9 * time.Second)
+	mustWrite(t, m, adds("doc:back#owner@user:ann"))
+	since := func(object string) error {
+		o := obj(t, object)
+		return m.holds(Precondition{Unchanged: &o, Since: old})
+	}
+	wantErr(t, since("doc:7"), ErrConflict)
+	clock.Advance(9 * time.Second)
+	m.Clean()
+	if len(m.changed) != 2 || len(m.emptied) != 0 {
+		t.Errorf("%d objects remembered, two have tuples", len(m.changed))
+	}
+	// What is forgotten counts as changed: a wrong "unchanged" could overwrite
+	// somebody's removal, a wrong "changed" only costs one more look.
+	wantErr(t, since("doc:7"), ErrConflict)
+	wantErr(t, since("doc:back"), ErrConflict)
+	if err := since("doc:stays"); err != nil {
+		t.Errorf("it has not changed: %v", err)
 	}
 }

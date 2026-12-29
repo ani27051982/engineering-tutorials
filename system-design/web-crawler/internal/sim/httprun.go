@@ -80,7 +80,7 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var b strings.Builder
 	// The text differs on every page of every site, so no page is a
-	// duplicate of another (a duplicate's links would not be followed).
+	// duplicate of another.
 	fmt.Fprintf(&b, "<html><head><title>page %d</title></head><body><p>Page %d of site %d, number %d.</p>", n, n, s.id, n*7919+s.id)
 	for _, m := range []int{n + 1, n + 2, (n * 7) % s.pages, n / 2} {
 		if m < s.pages {

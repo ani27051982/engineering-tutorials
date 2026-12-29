@@ -55,28 +55,35 @@
         "detail": "index 50 from 1"
       },
       {
-        "tick": 623,
+        "tick": 627,
         "node": 1,
         "kind": "snapshot",
         "term": 1,
         "detail": "at index 100, dropped 50 entries, 40 keys"
       },
       {
-        "tick": 924,
+        "tick": 929,
         "node": 1,
         "kind": "snapshot",
         "term": 1,
         "detail": "at index 150, dropped 50 entries, 40 keys"
       },
       {
-        "tick": 1222,
+        "tick": 1235,
         "node": 1,
         "kind": "snapshot",
         "term": 1,
         "detail": "at index 200, dropped 50 entries, 40 keys"
       },
       {
-        "tick": 1408,
+        "tick": 1238,
+        "node": 5,
+        "kind": "install-snapshot",
+        "term": 1,
+        "detail": "index 200 from 1"
+      },
+      {
+        "tick": 1423,
         "node": 2,
         "kind": "install-snapshot",
         "term": 1,
@@ -91,7 +98,7 @@
       "became_leader": 1,
       "leader_changes_seen": 0,
       "snapshots_taken": 4,
-      "snapshots_sent": 74,
+      "snapshots_sent": 76,
       "entries_truncated": 0
     },
     "leader_log_entries_kept": 31,
@@ -102,7 +109,7 @@
       "term": 1,
       "voted_for": 1,
       "leader": 1,
-      "tick": 1402,
+      "tick": 1415,
       "last_log_index": 231,
       "commit_index": 231,
       "last_applied": 231,
@@ -116,7 +123,7 @@
       "term": 1,
       "voted_for": 1,
       "leader": 1,
-      "tick": 1414,
+      "tick": 1427,
       "last_log_index": 231,
       "commit_index": 231,
       "last_applied": 231,

@@ -27,6 +27,12 @@ type Placement struct {
 	nodes []string
 	down  map[string]bool
 	pins  map[string]string
+
+	// HotLoad is the load from which on a document counts as hot, whatever
+	// the average is: a good value is a fixed share of what one server can
+	// take. 0 leaves only the rule "more than an average server carries",
+	// which says less and less the fuller the servers are.
+	HotLoad float64
 }
 
 // NewPlacement creates a placement over the given nodes.
@@ -122,8 +128,12 @@ type Move struct {
 
 // Rebalance moves documents off the most loaded node to the least loaded
 // one, largest first among those that fit, until the most loaded node is
-// within slack of the average or no move helps. A hot document (more load
-// than an average node) is never moved; its neighbours move instead. Moves are applied as pins and returned.
+// within slack of the average or no move helps. A hot document (HotLoad or
+// more, or more load than an average node) is never moved, because moving it
+// pauses all its editors and just relocates the hot spot; its neighbours
+// move instead. Moves are applied as pins and returned. A pin decides where a
+// document is opened next: one that is open stays with its owner until the
+// lease ends or Cluster.Move hands it over.
 func (p *Placement) Rebalance(load map[string]float64, slack float64, maxMoves int) []Move {
 	var moves []Move
 	for len(moves) < maxMoves {
@@ -162,10 +172,13 @@ func (p *Placement) Rebalance(load map[string]float64, slack float64, maxMoves i
 		})
 		moved := false
 		for _, d := range ds {
+			l := load[d]
+			if l >= avg || (p.HotLoad > 0 && l >= p.HotLoad) {
+				continue // hot
+			}
 			// Moving d helps only if the cold node stays below the hot one's
-			// new load. A document above the per-node average is hot: moving
-			// it pauses all its editors and just relocates the hot spot.
-			if l := load[d]; l > 0 && l < gap && l < avg {
+			// old load.
+			if l > 0 && l < gap {
 				p.Pin(d, cold)
 				moves = append(moves, Move{Doc: d, From: hot, To: cold, Load: l})
 				moved = true

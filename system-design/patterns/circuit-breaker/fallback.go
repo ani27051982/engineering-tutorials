@@ -9,6 +9,8 @@ package breaker
 
 import (
 	"context"
+	"errors"
+	"net/http"
 	"sync"
 	"time"
 )
@@ -29,8 +31,9 @@ const (
 var AllSources = []Source{SourcePrimary, SourceCache, SourceDegraded, SourceDefault, SourceNone}
 
 type cacheEntry[T any] struct {
-	v  T
-	at time.Time
+	v    T
+	at   time.Time // when the dependency was asked, so the age is never understated
+	gone bool      // the dependency said "not found": there is no value
 }
 
 // StaleCache keeps the last good answer per key for fallbacks. It is not a
@@ -57,10 +60,20 @@ func NewStaleCache[T any](maxStale time.Duration, maxEntries int, clock Clock) *
 }
 
 // Put stores the latest good value for key.
-func (c *StaleCache[T]) Put(key string, v T) {
+func (c *StaleCache[T]) Put(key string, v T) { c.putAsOf(key, v, c.clock.Now()) }
+
+// putAsOf stores the answer to a question asked at asked. An answer that is
+// older than what the cache already knows (another call was asked later but
+// answered sooner) is dropped, so it can neither bring back a deleted value
+// nor overwrite a newer one.
+func (c *StaleCache[T]) putAsOf(key string, v T, asked time.Time) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if _, ok := c.m[key]; !ok {
+	if e, ok := c.m[key]; ok {
+		if e.at.After(asked) {
+			return
+		}
+	} else {
 		if len(c.m) >= c.maxEntries {
 			oldest := c.order[0]
 			c.order = c.order[1:]
@@ -68,7 +81,20 @@ func (c *StaleCache[T]) Put(key string, v T) {
 		}
 		c.order = append(c.order, key)
 	}
-	c.m[key] = cacheEntry[T]{v: v, at: c.clock.Now()}
+	c.m[key] = cacheEntry[T]{v: v, at: asked}
+}
+
+// removeAsOf forgets the value of key because the dependency, asked at
+// asked, said that it does not exist. The entry stays as a mark, so that an
+// older answer still on its way is recognised. A key that was never cached
+// leaves no mark: requests for things that do not exist must not push good
+// values out of the cache.
+func (c *StaleCache[T]) removeAsOf(key string, asked time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if e, ok := c.m[key]; ok && !e.at.After(asked) {
+		c.m[key] = cacheEntry[T]{at: asked, gone: true}
+	}
 }
 
 // Get returns the value for key and its age; ok is false when there is
@@ -77,7 +103,7 @@ func (c *StaleCache[T]) Get(key string) (v T, age time.Duration, ok bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	e, found := c.m[key]
-	if !found {
+	if !found || e.gone {
 		return v, 0, false
 	}
 	age = c.clock.Now().Sub(e.at)
@@ -87,7 +113,7 @@ func (c *StaleCache[T]) Get(key string) (v T, age time.Duration, ok bool) {
 	return e.v, age, true
 }
 
-// Len returns the number of entries.
+// Len returns the number of entries, marks for removed values included.
 func (c *StaleCache[T]) Len() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -114,18 +140,26 @@ type Answer[T any] struct {
 // Get calls primary and falls back when it fails with an eligible error.
 // An error that is not eligible (a 404 wrapped in NotAFailure, say) is
 // returned as is: replacing "this product does not exist" with a cached
-// copy of the product would be a lie.
+// copy of the product would be a lie. A 404 or 410 also removes the cached
+// value, or the next failure would bring the product back.
 func (f *Fallback[T]) Get(ctx context.Context, key string, primary func(ctx context.Context) (T, error)) (Answer[T], error) {
+	var asked time.Time
+	if f.Cache != nil {
+		asked = f.Cache.clock.Now()
+	}
 	v, err := primary(ctx)
 	if err == nil {
 		if f.Cache != nil {
-			f.Cache.Put(key, v)
+			f.Cache.putAsOf(key, v, asked)
 		}
 		return f.done(key, Answer[T]{Value: v, Source: SourcePrimary}), nil
 	}
 	eligible := f.Eligible
 	if eligible == nil {
 		eligible = func(err error) bool { return IsRejected(err) || DefaultIsFailure(err) }
+	}
+	if f.Cache != nil && saysGone(err) {
+		f.Cache.removeAsOf(key, asked)
 	}
 	if !eligible(err) {
 		return f.done(key, Answer[T]{Source: SourceNone, Err: err}), err
@@ -144,6 +178,12 @@ func (f *Fallback[T]) Get(ctx context.Context, key string, primary func(ctx cont
 		return f.done(key, Answer[T]{Value: f.Default(key), Source: SourceDefault, Err: err}), nil
 	}
 	return f.done(key, Answer[T]{Source: SourceNone, Err: err}), err
+}
+
+// saysGone reports whether err is the dependency's 404 or 410.
+func saysGone(err error) bool {
+	var se *StatusError
+	return errors.As(err, &se) && (se.Code == http.StatusNotFound || se.Code == http.StatusGone)
 }
 
 func (f *Fallback[T]) done(key string, a Answer[T]) Answer[T] {

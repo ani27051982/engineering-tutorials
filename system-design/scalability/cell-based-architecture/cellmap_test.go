@@ -12,7 +12,7 @@ import (
 )
 
 func goodMap(version uint64) Map {
-	return Map{Version: version, Cells: map[string][]string{"cell-1": {"http://a"}, "cell-2": {"http://b"}},
+	return Map{Generation: 3, Version: version, Cells: map[string][]string{"cell-1": {"http://a"}, "cell-2": {"http://b"}},
 		Customers: map[string]Entry{"acme": {"cell-1", 1}, "globex": {"cell-2", 4}}}
 }
 
@@ -33,6 +33,7 @@ func TestBadMapsAreRefused(t *testing.T) {
 		"no JSON":               []byte(ring.Sign(hexSum([]byte("[1]"))) + "\n[1]"),
 		"the same version":      change(func(m *Map) { m.Version = 5 }),
 		"an older version":      change(func(m *Map) { m.Version = 4 }),
+		"an older store":        change(func(m *Map) { m.Generation, m.Version = 2, 99 }),
 		"no customers":          change(func(m *Map) { m.Customers = nil }),
 		"no cells":              change(func(m *Map) { m.Cells = nil }),
 		"an unknown cell":       change(func(m *Map) { m.Customers["acme"] = Entry{"cell-9", 1} }),
@@ -72,6 +73,28 @@ func TestDamagedCopyOnDiskIsNotUsed(t *testing.T) {
 	}
 }
 
+// A store that starts from nothing counts its versions from 1 again. Its maps
+// are newer all the same, and what cells said about the old ones is over.
+func TestMapOfALaterStoreIsNewer(t *testing.T) {
+	ring := randomKeys("map")
+	c := NewMapCache(ring, "")
+	if err := c.Offer(sealMap(ring, goodMap(50))); err != nil {
+		t.Fatal(err)
+	}
+	c.Learn("acme", Entry{"cell-2", 7})
+	m := goodMap(1)
+	m.Generation = 4
+	if err := c.Offer(sealMap(ring, m)); err != nil {
+		t.Fatal(err)
+	}
+	if e, _, err := c.Lookup("acme"); err != nil || e != (Entry{"cell-1", 1}) {
+		t.Errorf("%+v %v", e, err)
+	}
+	if s := c.Status(); s.Generation != 4 || s.Version != 1 {
+		t.Errorf("%+v", s)
+	}
+}
+
 func TestCopyThatCannotBeWritten(t *testing.T) {
 	ring := randomKeys("map")
 	c := NewMapCache(ring, "/nowhere/r.map")
@@ -80,6 +103,10 @@ func TestCopyThatCannotBeWritten(t *testing.T) {
 	}
 	if _, _, err := c.Lookup("acme"); err != nil {
 		t.Errorf("the map in memory must work all the same: %v", err)
+	}
+	c.path = filepath.Join(t.TempDir(), "r.map") // the disk works again
+	if err := c.save(); err != nil || NewMapCache(ring, c.path).Status().Version != 5 {
+		t.Errorf("the next try: %v", err)
 	}
 	dir := t.TempDir()
 	if err := replaceFile(dir, []byte("x")); err == nil {

@@ -137,6 +137,43 @@ func TestPinningBreaksWhenThePinnedReplicaFailsButTheFloorHolds(t *testing.T) {
 	}
 }
 
+// A failover can lose writes a session has made or seen. Its token is then
+// above the new primary's LSN, and no node can keep the session's promise.
+func TestSessionReadFailsWhenAFailoverLostWhatTheSessionSaw(t *testing.T) {
+	c := newTestCluster(2, Async, nil)
+	writeBurst(c, "k", 1, 50*time.Millisecond, Async)
+	_ = c.Partition("primary")
+	s := &Session{}
+	s.Wrote(writeBurst(c, "k", 1, 50*time.Millisecond, Async)[0].LSN) // acknowledged by the cut-off primary only
+	c.RunFor(5 * time.Second)
+	rt := &Router{}
+	for _, p := range []Policy{PolicySession, PolicyLSNFloor} {
+		if r, _, err := rt.Read(c, p, s, "k0"); !errors.Is(err, ErrSessionAhead) {
+			t.Fatalf("%s: read %+v, %v for a write that is lost", p, r, err)
+		}
+	}
+	if r, _, err := rt.Read(c, PolicyLSNFloor, &Session{}, "k0"); err != nil || !r.Found {
+		t.Fatalf("a new session: %+v %v", r, err)
+	}
+	// The old primary has applied writes that are not on the timeline: until
+	// it has rewound, no read goes there and its lag is not 0.
+	_ = c.Crash("primary")
+	c.Heal()
+	_ = c.Restart("primary")
+	if st := c.Status()[0]; !st.Forked || st.LagBytes == 0 {
+		t.Fatalf("forked node: %+v", st)
+	}
+	for i := 0; i < 4; i++ {
+		if d, err := rt.Route(c, PolicyAny, nil); err != nil || d.Node == "primary" {
+			t.Fatalf("read routed to the forked node: %+v %v", d, err)
+		}
+	}
+	c.RunFor(time.Second)
+	if st := c.Status()[0]; st.Forked || st.LagBytes != 0 {
+		t.Fatalf("after the rewind: %+v", st)
+	}
+}
+
 func TestNoPrimaryDuringFailoverMeansStrongReadsFail(t *testing.T) {
 	c := lagged()
 	_ = c.Crash("primary")

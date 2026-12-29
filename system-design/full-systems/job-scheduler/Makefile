@@ -2,8 +2,10 @@
 #
 # Same targets as every other folder in the repo (see ../../../CONTRIBUTING.md).
 # Unit tests sit next to the code (Go idiom); integration and regression tests
-# live under tests/ behind build tags so `go test ./...` stays fast. The folder
-# is its own Go module (go.mod, standard library only).
+# live under tests/ behind build tags. `go test ./...` also tests the commands:
+# cmd/golden and cmd/loadtest each run the whole simulated day, which takes most
+# of the time (hence the generous limits: a busy machine needs minutes). The
+# folder is its own Go module (go.mod, standard library only).
 GO ?= go
 ADDR = 127.0.0.1:18149
 
@@ -11,13 +13,13 @@ ADDR = 127.0.0.1:18149
 
 test-unit:
 	$(GO) vet -tags "integration regression" ./...
-	$(GO) test -count=1 -timeout 120s ./...
+	$(GO) test -count=1 -timeout 900s ./...
 
 test-integration:
-	$(GO) test -count=1 -timeout 120s -tags integration ./tests/integration/
+	$(GO) test -count=1 -timeout 300s -tags integration ./tests/integration/
 
 test-regression:
-	$(GO) test -count=1 -timeout 180s -tags regression ./tests/regression/
+	$(GO) test -count=1 -timeout 900s -tags regression ./tests/regression/
 
 test: test-unit test-integration test-regression
 

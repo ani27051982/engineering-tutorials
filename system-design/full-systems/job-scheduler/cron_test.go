@@ -188,3 +188,81 @@ func TestLoadZoneRejectsUnknown(t *testing.T) {
 		t.Fatal("unknown zone accepted")
 	}
 }
+
+// bruteForce walks real time minute by minute and applies the two rules at
+// the top of cron.go literally: the slow, obvious version of Next.
+func bruteForce(s *Schedule, from, to time.Time, loc *time.Location) []time.Time {
+	matches := func(c time.Time) bool {
+		return s.matchDay(c) && s.hours&(1<<uint(c.Hour())) != 0 && s.minutes&(1<<uint(c.Minute())) != 0
+	}
+	wall := func(t time.Time) time.Time {
+		_, offset := t.In(loc).Zone()
+		return t.UTC().Add(time.Duration(offset) * time.Second)
+	}
+	start := from.Add(-26 * time.Hour)
+	shown := map[time.Time]bool{}
+	prev := wall(start)
+	var out []time.Time
+	for x := start; !x.After(to); x = x.Add(time.Minute) {
+		c := wall(x)
+		fire := matches(c) && (s.hourStar || !shown[c])
+		shown[c] = true
+		for g := prev.Add(time.Minute); g.Before(c) && !s.hourStar; g = g.Add(time.Minute) {
+			fire = fire || matches(g) // the clock skipped g: the job runs when the gap ends
+		}
+		if prev = c; fire && x.After(from) {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+func TestNextAgreesWithABruteForceWalk(t *testing.T) {
+	for _, zone := range []string{"America/New_York", "Europe/London", "Australia/Lord_Howe", "Asia/Kolkata", "Pacific/Apia"} {
+		loc := mustZone(t, zone)
+		for _, day := range []string{"2026-03-07", "2026-03-28", "2026-04-04", "2026-10-03", "2026-10-24", "2026-10-31", "2011-12-29"} {
+			from := utc(day + "T00:00:00Z")
+			to := from.Add(3 * 24 * time.Hour)
+			for _, expr := range []string{"*/7 * * * *", "30 1 * * *", "15,45 0-3 * * *", "0 0 * * *", "*/20 */2 * * *", "0 3 * * *"} {
+				s := MustParseCron(expr)
+				if got, want := fmtTimes(s.Times(from, to, loc, 10000), loc), fmtTimes(bruteForce(s, from, to, loc), loc); got != want {
+					t.Errorf("%s %q from %s:\ngot  %s\nwant %s", zone, expr, day, got, want)
+				}
+			}
+		}
+	}
+}
+
+// Near a clock change Next once tested every second of an hour or more: a
+// tick over 300 every-second jobs took seconds, longer than a lease. The
+// work is measured in allocations, so the test does not depend on the machine.
+func TestNextIsCheapAroundAClockChange(t *testing.T) {
+	ny := mustZone(t, "America/New_York")
+	s := MustParseCron("* * * * * *")
+	for _, after := range []string{"2026-06-10T12:00:00Z", "2026-03-08T06:59:58Z", "2026-03-08T12:00:00Z", "2026-11-01T05:30:00Z",
+		"2026-11-01T05:59:59Z", "2026-11-01T12:00:00Z"} {
+		at := utc(after)
+		if allocs := testing.AllocsPerRun(5, func() { s.Next(at, ny) }); allocs > 50 {
+			t.Errorf("Next(%s) made %.0f allocations", after, allocs)
+		}
+		if next := s.Next(at, ny); !next.Equal(at.Add(time.Second)) {
+			t.Errorf("Next(%s) = %v", after, next)
+		}
+	}
+}
+
+func TestALeapDayOnAGivenWeekdayFiresAgain(t *testing.T) {
+	s := MustParseCron("0 0 29 2 */7") // the weekday field starts with *: both day fields must match
+	at := utc("2026-01-01T00:00:00Z")
+	for _, want := range []string{"2032-02-29T00:00:00Z", "2060-02-29T00:00:00Z", "2088-02-29T00:00:00Z", "2128-02-29T00:00:00Z"} {
+		if at = s.Next(at, nil); !at.Equal(utc(want)) {
+			t.Fatalf("got %v, want %s", at, want)
+		}
+	}
+}
+
+func TestLoadZoneRefusesTheHostsOwnZone(t *testing.T) {
+	if _, err := LoadZone("Local"); err == nil {
+		t.Fatal(`"Local" accepted: the fire time would depend on the machine`)
+	}
+}

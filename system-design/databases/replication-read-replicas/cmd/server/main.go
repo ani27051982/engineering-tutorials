@@ -6,7 +6,7 @@
 //
 //	go run ./cmd/server                         # or: make run (127.0.0.1:18116)
 //	go run ./cmd/server -mode quorum -replicas 5
-//	go run ./cmd/server -lease 500ms -lag-threshold 100ms
+//	go run ./cmd/server -lease 500ms -lag-threshold 100ms -wal-retain 1000000
 //
 // Routes: PUT/GET /kv/{key} (mode=async|semisync|quorum on PUT,
 // consistency=strong|session|any on GET, X-Session-LSN both ways),
@@ -40,6 +40,7 @@ func main() {
 	mode := flag.String("mode", "async", "default commit mode: async, semisync or quorum")
 	lease := flag.Duration("lease", 2*time.Second, "leadership lease TTL (failover detection time)")
 	lag := flag.Duration("lag-threshold", time.Second, "consistency=any and session skip replicas lagging more")
+	retain := flag.Uint64("wal-retain", repl.DefaultWALRetain, "bytes of WAL each node keeps for replicas that return")
 	quiet := flag.Bool("quiet", false, "do not log every request")
 	flag.Parse()
 
@@ -48,17 +49,29 @@ func main() {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(2)
 	}
+	if *replicas < 1 {
+		fmt.Fprintln(os.Stderr, "server: -replicas must be at least 1")
+		os.Exit(2)
+	}
 	logOut := io.Writer(os.Stdout)
 	if *quiet {
 		logOut = io.Discard
 	}
-	svc := repl.NewService(repl.ServiceConfig{Replicas: *replicas, Mode: m, LeaseTTL: *lease, LagThreshold: *lag,
+	svc := repl.NewService(repl.ServiceConfig{Replicas: *replicas, Mode: m, LeaseTTL: *lease, LagThreshold: *lag, WALRetain: *retain,
 		Logger: slog.New(slog.NewJSONHandler(logOut, nil)), Seed: uint64(time.Now().UnixNano())})
 	defer svc.Close()
 	if err := serve(*addr, svc, *replicas, m); err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(1)
 	}
+}
+
+// newHTTPServer sets the limits a public server needs: a client that sends
+// half a request may not hold a connection for ever, and a URL (so a key)
+// has a size limit.
+func newHTTPServer(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second,
+		IdleTimeout: 90 * time.Second, MaxHeaderBytes: 16 << 10}
 }
 
 func serve(addr string, svc *repl.Service, replicas int, m repl.Mode) error {
@@ -68,7 +81,7 @@ func serve(addr string, svc *repl.Service, replicas int, m repl.Mode) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	srv := newHTTPServer(svc.Handler())
 	fmt.Printf("replicated KV on http://%s (1 primary + %d replicas, %v commits); PUT/GET /kv/{key}, GET /replicas, GET /metrics\n",
 		ln.Addr(), replicas, m)
 	errc := make(chan error, 1)

@@ -273,7 +273,7 @@ func (e *Engine) complete(c completion) {
 	}
 	switch c.outcome {
 	case js.OutcomeOK:
-		_, _ = e.Store.ApplyEffect(c.lease.RunID, c.lease.IdemKey, c.lease.Attempt)
+		_, _ = e.Store.ApplyEffect(c.lease.RunID, c.lease.Token, c.lease.IdemKey, c.lease.Attempt)
 		if c.crash {
 			e.WorkerCrash++ // no ack: the lease expires after the visibility timeout and the run is redelivered
 			return

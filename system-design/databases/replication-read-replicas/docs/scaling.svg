@@ -59,20 +59,20 @@
 <text x="930" y="234" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">primary only</text>
 <rect x="930" y="244" width="86.9" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1024.9" y="260.5" font-size="14" fill="#4b5563" xml:space="preserve">7,957 reads/s, 60,475 shed, read p99 52 ms</text>
-<text x="950" y="287" font-size="13" fill="#4b5563" xml:space="preserve">write p99 51.16 ms</text>
+<text x="950" y="287" font-size="13" fill="#dc2626" xml:space="preserve">412 writes/s, 3,236 dropped, write p99 51.16 ms</text>
 <text x="930" y="316" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 replica</text>
 <rect x="930" y="326" width="87.4" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1025.4" y="342.5" font-size="14" fill="#4b5563" xml:space="preserve">8,000 reads/s, 60,876 shed, read p99 52 ms</text>
-<text x="950" y="369" font-size="13" fill="#4b5563" xml:space="preserve">write p99 1.19 ms</text>
+<text x="950" y="369" font-size="13" fill="#4b5563" xml:space="preserve">2,025 writes/s, 0 dropped, write p99 1.19 ms</text>
 <text x="930" y="398" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 replicas</text>
 <rect x="930" y="408" width="262.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1200.2" y="424.5" font-size="14" fill="#4b5563" xml:space="preserve">24,000 reads/s, 28,876 shed, read p99 52 ms</text>
-<text x="950" y="451" font-size="13" fill="#4b5563" xml:space="preserve">write p99 1.19 ms</text>
+<text x="950" y="451" font-size="13" fill="#4b5563" xml:space="preserve">2,025 writes/s, 0 dropped, write p99 1.19 ms</text>
 <text x="930" y="480" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">7 replicas</text>
 <rect x="930" y="490" width="420" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1358" y="506.5" font-size="14" fill="#4b5563" xml:space="preserve">38,438 reads/s, 0 shed, read p99 2 ms</text>
-<text x="950" y="533" font-size="13" fill="#4b5563" xml:space="preserve">write p99 1.19 ms</text>
-<text x="930" y="565" font-size="14" fill="#4b5563" xml:space="preserve">Reads on the primary also slow its writes; replicas take the reads off it.</text>
+<text x="950" y="533" font-size="13" fill="#4b5563" xml:space="preserve">2,025 writes/s, 0 dropped, write p99 1.19 ms</text>
+<text x="930" y="565" font-size="14" fill="#4b5563" xml:space="preserve">Reads on the primary crowd out its writes too (4 of 5 are dropped); one replica takes the reads off it.</text>
 <rect x="20" y="600" width="870" height="450" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="38" y="628" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Stale reads by routing policy (routing_simulation.json)</text>
 <text x="40" y="650" font-size="15" fill="#4b5563" xml:space="preserve">Replica-1 same zone, replica-2 another zone applying 5 ms late, replica-3 another region. 100 sessions</text>
@@ -154,17 +154,17 @@
 <text x="38" y="1098" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">5. Past one primary's writes: shards of replication groups (partitioning.json)</text>
 <text x="40" y="1120" font-size="15" fill="#4b5563" xml:space="preserve">4 shards on a consistent-hash ring (64 virtual nodes each), each shard 1 primary + 2 replicas; 10,000 keys, writes and reads Zipf-distributed (s = 1.1).</text>
 <text x="40" y="1159" font-size="14" fill="#1f2937" xml:space="preserve">shard-0</text>
-<rect x="130" y="1144" width="183.7" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="321.7" y="1158.5" font-size="13" fill="#4b5563" xml:space="preserve">21% of writes, 2,485 keys</text>
+<rect x="130" y="1144" width="189.4" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="327.4" y="1158.5" font-size="13" fill="#4b5563" xml:space="preserve">22.6% of writes, 2,485 keys</text>
 <text x="40" y="1187" font-size="14" fill="#1f2937" xml:space="preserve">shard-1</text>
 <rect x="130" y="1172" width="300" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="438" y="1186.5" font-size="13" fill="#4b5563" xml:space="preserve">34.3% of writes, 2,391 keys (hot key)</text>
+<text x="438" y="1186.5" font-size="13" fill="#4b5563" xml:space="preserve">35.8% of writes, 2,391 keys (hot key)</text>
 <text x="40" y="1215" font-size="14" fill="#1f2937" xml:space="preserve">shard-2</text>
-<rect x="130" y="1200" width="115.5" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="253.5" y="1214.5" font-size="13" fill="#4b5563" xml:space="preserve">13.2% of writes, 2,149 keys</text>
+<rect x="130" y="1200" width="123.2" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="261.2" y="1214.5" font-size="13" fill="#4b5563" xml:space="preserve">14.7% of writes, 2,149 keys</text>
 <text x="40" y="1243" font-size="14" fill="#1f2937" xml:space="preserve">shard-3</text>
-<rect x="130" y="1228" width="217.8" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="355.8" y="1242.5" font-size="13" fill="#4b5563" xml:space="preserve">24.9% of writes, 2,975 keys</text>
+<rect x="130" y="1228" width="225.4" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="363.4" y="1242.5" font-size="13" fill="#4b5563" xml:space="preserve">26.9% of writes, 2,975 keys</text>
 <text x="920" y="1160" font-size="15" fill="#1f2937" xml:space="preserve">Hot key user:00000: 15.1% of all traffic, on one shard.</text>
 <text x="920" y="1190" font-size="15" fill="#1f2937" xml:space="preserve">Adding shard-4 moved 2,215 keys (22.2%), 97,460 bytes copied</text>
 <text x="920" y="1220" font-size="15" fill="#1f2937" xml:space="preserve">hash mod N would move 79.8%.</text>

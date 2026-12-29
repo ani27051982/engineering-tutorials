@@ -51,7 +51,7 @@ type BloomRow struct {
 	StoreReads   int     `json:"store_reads_per_100k_new"` // new URLs that needed the exact store
 	LostIfAlone  int     `json:"lost_if_bloom_only"`       // new URLs a Bloom-only seen test drops
 	ExactKBytes  int     `json:"exact_store_kib"`          // the same URLs as 8-byte fingerprints
-	StringsKByte int     `json:"strings_kib"`              // the same URLs as strings in a hash set
+	StringsKByte int     `json:"strings_kib"`              // the same URLs as strings (characters and 16-byte headers)
 }
 
 // BloomFilter fills filters of several sizes with 100,000 URLs, then asks
@@ -573,7 +573,10 @@ type recrawlClass struct {
 }
 
 // Recrawl compares revisit policies on 1,000 pages over 14 days with the
-// same budget of 1,000 fetches a day.
+// same budget of 1,000 fetches a day. ChangesPerVisit is set so that every
+// policy uses the whole budget: a policy that makes fewer fetches would look
+// worse only for that. steady_state is the same comparison without the noise
+// of estimated rates and of two short weeks, from the formula.
 func Recrawl() map[string]any {
 	classes := []recrawlClass{{"news", 100, 6 * time.Hour}, {"blog", 300, 3 * 24 * time.Hour}, {"static", 600, 60 * 24 * time.Hour}}
 	policies := []struct {
@@ -582,7 +585,7 @@ func Recrawl() map[string]any {
 	}{
 		{"uniform, every page daily", crawler.RecrawlPolicy{Uniform: true, Initial: 24 * time.Hour}},
 		{"proportional to change rate", crawler.RecrawlPolicy{Initial: 24 * time.Hour, Min: time.Hour,
-			Max: 14 * 24 * time.Hour, ChangesPerVisit: 0.5}},
+			Max: 14 * 24 * time.Hour, ChangesPerVisit: 0.4}},
 		{"square root of time between changes", crawler.RecrawlPolicy{Initial: 24 * time.Hour, Min: time.Hour,
 			Max: 14 * 24 * time.Hour, ChangesPerVisit: 2.2, SquareRoot: true}},
 	}
@@ -595,7 +598,72 @@ func Recrawl() map[string]any {
 		cl = append(cl, map[string]any{"class": c.name, "pages": c.count, "mean_change_every_h": c.every.Hours()})
 	}
 	return map[string]any{"days": 14, "budget_per_day": 1000, "page_kb": 60, "header_bytes": crawler.HeaderBytes,
-		"classes": cl, "policies": out}
+		"classes": cl, "policies": out, "steady_state": SteadyState(classes, 1000)}
+}
+
+// SteadyRow is a schedule in its steady state, when every change rate is known.
+type SteadyRow struct {
+	Name         string             `json:"name"`
+	VisitsPerDay map[string]float64 `json:"visits_per_page_per_day"`
+	FreshPct     float64            `json:"fresh_pct"`
+}
+
+// SteadyState gives each class of pages f visits a day, budget in all, and
+// computes the freshness: a page that changes l times a day at random and is
+// visited every 1/f days is fresh f/l x (1 - e^(-l/f)) of the time.
+func SteadyState(classes []recrawlClass, budget float64) []SteadyRow {
+	rate := func(c recrawlClass) float64 { return 24 / c.every.Hours() }
+	row := func(name string, visits func(l float64) float64) SteadyRow {
+		used, pages := 0.0, 0.0
+		for _, c := range classes {
+			used += float64(c.count) * visits(rate(c))
+			pages += float64(c.count)
+		}
+		r := SteadyRow{Name: name, VisitsPerDay: map[string]float64{}}
+		fresh := 0.0
+		for _, c := range classes {
+			l := rate(c)
+			f := visits(l) * budget / used // scaled to the budget
+			r.VisitsPerDay[c.name] = math.Round(100*f) / 100
+			fresh += float64(c.count) * f / l * (1 - math.Exp(-l/f))
+		}
+		r.FreshPct = math.Round(1000*fresh/pages) / 10
+		return r
+	}
+	return []SteadyRow{
+		row("uniform", func(float64) float64 { return 1 }),
+		row("strictly proportional to change rate", func(l float64) float64 { return l }),
+		row("square root of change rate", math.Sqrt),
+		row("optimum", optimalVisits(classes, budget)),
+	}
+}
+
+// optimalVisits finds the freshest schedule: every class gets visits until one
+// more is worth the same everywhere. The worth of a visit, the slope of the
+// freshness, is (1 - e^(-x) (1 + x)) / l with x = l/f; m is that common slope,
+// found by bisection so that the visits add up to budget.
+func optimalVisits(classes []recrawlClass, budget float64) func(l float64) float64 {
+	bisect := func(lo, hi float64, tooLow func(x float64) bool) float64 {
+		for i := 0; i < 100; i++ {
+			if mid := (lo + hi) / 2; tooLow(mid) {
+				lo = mid
+			} else {
+				hi = mid
+			}
+		}
+		return (lo + hi) / 2
+	}
+	visits := func(m, l float64) float64 {
+		return l / bisect(1e-9, 1e3, func(x float64) bool { return (1-math.Exp(-x)*(1+x))/l < m })
+	}
+	m := bisect(1e-9, 0.25, func(m float64) bool {
+		used := 0.0
+		for _, c := range classes {
+			used += float64(c.count) * visits(m, 24/c.every.Hours())
+		}
+		return used > budget
+	})
+	return func(l float64) float64 { return visits(m, l) }
 }
 
 func runRecrawl(classes []recrawlClass, name string, pol crawler.RecrawlPolicy) RecrawlPolicyResult {
@@ -689,7 +757,9 @@ func runRecrawl(classes []recrawlClass, name string, pol crawler.RecrawlPolicy) 
 	return res
 }
 
-// LoadTestSimulation runs the four load-test configs.
+// LoadTestSimulation runs the four load-test configs, and one node with more
+// slots or more back queues.
 func LoadTestSimulation() map[string]any {
-	return map[string]any{"workload": sim.WorkloadSummary(sim.DefaultWorkload()), "results": sim.RunAll()}
+	return map[string]any{"workload": sim.WorkloadSummary(sim.DefaultWorkload()), "results": sim.RunAll(),
+		"one_node": sim.OneNodeLimits()}
 }

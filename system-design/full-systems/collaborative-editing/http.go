@@ -24,22 +24,36 @@ import (
 	"log/slog"
 	"math"
 	"net/http"
+	"os"
+	"runtime/debug"
 	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
 )
 
-// MaxWait caps a long-poll.
-const MaxWait = 25 * time.Second
+const (
+	// MaxWait caps a long-poll and the life of one SSE stream (the client
+	// connects again and goes on where it stopped).
+	MaxWait = 25 * time.Second
+	// MaxBodyTime is how long a request may take to send its body. Without
+	// it, a client that sends one byte a minute holds a connection for ever.
+	MaxBodyTime = 10 * time.Second
+	// MaxNameLen is the longest document, user or client id, in bytes. They
+	// become map keys and log entries.
+	MaxNameLen = 128
+)
 
 // Server serves the API for a cluster.
 type Server struct {
-	c    *Cluster
-	m    *Metrics
-	log  *slog.Logger
-	crdt *crdtRelay
-	seq  atomic.Int64
+	c        *Cluster
+	m        *Metrics
+	log      *slog.Logger
+	crdt     *crdtRelay
+	seq      atomic.Int64
+	bodyTime time.Duration
+	stopping chan struct{}
+	stopOnce sync.Once
 }
 
 // NewServer creates the API server. The cluster must have been created
@@ -51,7 +65,8 @@ func NewServer(c *Cluster, logger *slog.Logger) *Server {
 	if logger == nil {
 		logger = slog.New(slog.NewJSONHandler(io.Discard, nil))
 	}
-	s := &Server{c: c, m: c.Metrics, log: logger, crdt: &crdtRelay{docs: map[string]*crdtLog{}}}
+	s := &Server{c: c, m: c.Metrics, log: logger, crdt: &crdtRelay{docs: map[string]*crdtLog{}},
+		bodyTime: MaxBodyTime, stopping: make(chan struct{})}
 	s.m.Reg.NewGaugeFunc("collab_docs_open", "Documents open on each document server.", []string{"node"}, func() map[string]float64 {
 		out := map[string]float64{}
 		for _, n := range c.Nodes() {
@@ -91,6 +106,35 @@ func (s *Server) Run(ctx context.Context, interval time.Duration) {
 	}
 }
 
+// Stop makes every waiting long-poll and stream answer with what it has, so
+// that http.Server.Shutdown does not have to wait for them.
+func (s *Server) Stop() { s.stopOnce.Do(func() { close(s.stopping) }) }
+
+// over reports whether a long-poll or stream should end now.
+func (s *Server) over(deadline time.Time) bool {
+	select {
+	case <-s.stopping:
+		return true
+	default:
+		return !time.Now().Before(deadline)
+	}
+}
+
+// wait blocks until changed is closed, d has passed or the server stops. It
+// returns false if the client has gone away.
+func (s *Server) wait(r *http.Request, changed <-chan struct{}, d time.Duration) bool {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-changed:
+	case <-timer.C:
+	case <-s.stopping:
+	case <-r.Context().Done():
+		return false
+	}
+	return true
+}
+
 type reqInfo struct {
 	id, doc, node, user string
 }
@@ -121,6 +165,9 @@ func (w *statusWriter) Flush() {
 		f.Flush()
 	}
 }
+
+// Unwrap lets http.ResponseController reach the connection's deadlines.
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 // Handler returns the API.
 func (s *Server) Handler() http.Handler {
@@ -186,7 +233,14 @@ func (s *Server) wrap(route string, fn http.HandlerFunc) http.Handler {
 		}
 		w.Header().Set("X-Request-Id", info.id)
 		sw := &statusWriter{ResponseWriter: w}
-		fn(sw, r.WithContext(context.WithValue(r.Context(), ctxKey{}, info)))
+		if r.ContentLength != 0 {
+			_ = http.NewResponseController(w).SetReadDeadline(start.Add(s.bodyTime))
+		}
+		if len(info.user) > MaxNameLen || len(info.doc) > MaxNameLen {
+			writeErr(sw, 400, fmt.Errorf("a document or user id may have at most %d bytes", MaxNameLen))
+		} else {
+			s.serve(sw, r.WithContext(context.WithValue(r.Context(), ctxKey{}, info)), fn)
+		}
 		if sw.code == 0 {
 			sw.code = http.StatusOK
 		}
@@ -198,6 +252,22 @@ func (s *Server) wrap(route string, fn http.HandlerFunc) http.Handler {
 			"doc", info.doc, "user", info.user, "node", info.node, "status", sw.code,
 			"duration_ms", math.Round(float64(time.Since(start).Microseconds()))/1000)
 	})
+}
+
+// serve runs a handler and turns a panic into a logged 500. (net/http would
+// close the connection without an answer.)
+func (s *Server) serve(sw *statusWriter, r *http.Request, fn http.HandlerFunc) {
+	defer func() {
+		p := recover()
+		if p == nil {
+			return
+		}
+		s.log.Error("panic", "request_id", info(r).id, "path", r.URL.Path, "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+		if sw.code == 0 {
+			writeErr(sw, 500, errors.New("internal error"))
+		}
+	}()
+	fn(sw, r)
 }
 
 func info(r *http.Request) *reqInfo { return r.Context().Value(ctxKey{}).(*reqInfo) }
@@ -212,6 +282,35 @@ func writeErr(w http.ResponseWriter, code int, err error) {
 	writeJSON(w, code, map[string]any{"error": err.Error()})
 }
 
+// decode reads a JSON body of at most limit bytes into v. A body that is too
+// long, cut short or slow is an error, never a shorter request.
+func decode(w http.ResponseWriter, r *http.Request, limit int64, v any) error {
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit))
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		if err == nil {
+			err = errors.New("more than one JSON value in the body")
+		}
+		return err
+	}
+	return nil
+}
+
+// bodyErr answers a request whose body decode refused.
+func bodyErr(w http.ResponseWriter, err error) {
+	var big *http.MaxBytesError
+	switch {
+	case errors.As(err, &big):
+		writeErr(w, 413, fmt.Errorf("the body may have at most %d bytes", big.Limit))
+	case errors.Is(err, os.ErrDeadlineExceeded):
+		writeErr(w, 408, errors.New("the body did not arrive in time"))
+	default:
+		writeErr(w, 400, err)
+	}
+}
+
 // fail maps an error to a status code.
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	var un *ErrUnavailable
@@ -220,7 +319,7 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 		secs := int(math.Ceil(un.RetryAfter.Seconds()))
 		w.Header().Set("Retry-After", strconv.Itoa(max(secs, 1)))
 		writeJSON(w, 503, map[string]any{"error": err.Error(), "retry_after_ms": un.RetryAfter.Milliseconds()})
-	case errors.Is(err, ErrNotFound):
+	case errors.Is(err, ErrNotFound), errors.Is(err, ErrNoNode):
 		writeErr(w, 404, err)
 	case errors.Is(err, ErrForbidden):
 		writeErr(w, 403, err)
@@ -228,6 +327,8 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 		writeErr(w, 410, err)
 	case errors.Is(err, ErrFuture), errors.Is(err, ErrExists):
 		writeErr(w, 409, err)
+	case errors.Is(err, ErrSeqReused):
+		writeErr(w, 422, err)
 	case errors.Is(err, ErrBadOp):
 		writeErr(w, 400, err)
 	case errors.Is(err, ErrNotOwner), errors.Is(err, ErrNodeDown), errors.Is(err, ErrFenced),
@@ -259,6 +360,23 @@ func retryable(err error) bool {
 	return errors.Is(err, ErrNotOwner) || errors.Is(err, ErrNodeDown) || errors.Is(err, ErrFenced) || errors.Is(err, ErrConflict)
 }
 
+// onOwner runs fn on the document's owner after checking the user's role. If
+// the owner changed between routing and the call, it routes once more: a
+// planned move should not show up as an error.
+func (s *Server) onOwner(r *http.Request, a Action, fn func(n *Node) error) error {
+	var err error
+	for attempt := 0; attempt < 2; attempt++ {
+		var n *Node
+		if n, err = s.owner(r, a); err != nil {
+			return err
+		}
+		if err = fn(n); err == nil || !retryable(err) {
+			return err
+		}
+	}
+	return err
+}
+
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	in := info(r)
 	if in.user == "" {
@@ -269,8 +387,8 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		Text string `json:"text"`
 	}
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
-			writeErr(w, 400, err)
+		if err := decode(w, r, 1<<20, &body); err != nil {
+			bodyErr(w, err)
 			return
 		}
 	}
@@ -282,12 +400,12 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) read(w http.ResponseWriter, r *http.Request) {
-	n, err := s.owner(r, ActRead)
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	rev, text, err := n.Read(info(r).doc)
+	var rev int
+	var text string
+	err := s.onOwner(r, ActRead, func(n *Node) (err error) {
+		rev, text, err = n.Read(info(r).doc)
+		return err
+	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -297,32 +415,35 @@ func (s *Server) read(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	in := info(r)
-	var o Outgoing
-	if err := json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&o); err != nil {
-		writeErr(w, 400, fmt.Errorf("%w: %v", ErrBadOp, err))
+	// Strangers are refused before their body is read.
+	if _, err := s.owner(r, ActRead); err != nil {
+		if errors.Is(err, ErrForbidden) {
+			s.m.Ops.Inc("forbidden")
+		}
+		s.fail(w, r, err)
 		return
 	}
-	if o.Client == "" || o.Seq <= 0 {
-		writeErr(w, 400, errors.New("client and seq > 0 are required"))
+	var o struct { // an Outgoing whose operation is held to the limits
+		Client  string      `json:"client"`
+		Seq     int         `json:"seq"`
+		BaseRev int         `json:"rev"`
+		Op      submittedOp `json:"op"`
+	}
+	if err := decode(w, r, 4<<20, &o); err != nil {
+		bodyErr(w, err)
+		return
+	}
+	if o.Client == "" || len(o.Client) > MaxNameLen || o.Seq <= 0 {
+		writeErr(w, 400, fmt.Errorf("client and seq > 0 are required (client at most %d bytes)", MaxNameLen))
 		return
 	}
 	var e Entry
 	var dup bool
-	var err error
-	for attempt := 0; attempt < 2; attempt++ {
-		var n *Node
-		// Route and check read access here; Node.Submit checks edit access
-		// itself, on every operation.
-		if n, err = s.owner(r, ActRead); err != nil {
-			if errors.Is(err, ErrForbidden) {
-				s.m.Ops.Inc("forbidden")
-			}
-			break
-		}
-		if e, dup, err = n.Submit(in.doc, in.user, o.Client, o.Seq, o.BaseRev, o.Op); err == nil || !retryable(err) {
-			break
-		}
-	}
+	err := s.onOwner(r, ActRead, func(n *Node) (err error) {
+		// Node.Submit checks edit access itself, on every operation.
+		e, dup, err = n.Submit(in.doc, in.user, o.Client, o.Seq, o.BaseRev, Op(o.Op))
+		return err
+	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -348,7 +469,7 @@ func wire(es []Entry) []wireEntry {
 
 func waitParam(r *http.Request) time.Duration {
 	ms, _ := strconv.Atoi(r.URL.Query().Get("wait_ms"))
-	return min(time.Duration(max(ms, 0))*time.Millisecond, MaxWait)
+	return time.Duration(min(max(ms, 0), int(MaxWait/time.Millisecond))) * time.Millisecond
 }
 
 // poll is the long-poll: it answers at once if there are entries after
@@ -361,6 +482,7 @@ func (s *Server) poll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	deadline := time.Now().Add(waitParam(r))
+	moved := 0
 	for {
 		n, err := s.owner(r, ActRead)
 		if err != nil {
@@ -368,31 +490,42 @@ func (s *Server) poll(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		es, rev, changed, err := n.Since(in.doc, since)
+		if err == nil {
+			// Check again after reading: an operation committed after the user
+			// lost access must not go out with an older check.
+			err = n.Authorize(in.doc, in.user, ActRead)
+		}
 		if err != nil && !retryable(err) {
 			s.fail(w, r, err)
 			return
 		}
-		if err == nil && (len(es) > 0 || !time.Now().Before(deadline)) {
+		if err == nil && (len(es) > 0 || s.over(deadline)) {
 			writeJSON(w, 200, map[string]any{"rev": rev, "ops": wire(es)})
 			return
 		}
-		if err != nil {
-			changed = nil // owner moved: route again shortly
+		if err != nil { // the owner changed under us: route again
+			if moved++; moved < 3 {
+				continue
+			}
+			if s.over(deadline) {
+				s.fail(w, r, err)
+				return
+			}
+			changed = nil // still changing: try again shortly
 		}
-		timer := time.NewTimer(min(time.Until(deadline), 250*time.Millisecond))
-		select {
-		case <-changed:
-		case <-timer.C:
-		case <-r.Context().Done():
-			timer.Stop()
+		if !s.wait(r, changed, min(time.Until(deadline), 250*time.Millisecond)) {
 			return
 		}
-		timer.Stop()
 	}
 }
 
 // events streams the ordered operations and presence batches as
 // server-sent events. Reconnect with Last-Event-ID (or since) to resume.
+//
+// The role is checked in every round, not only when the stream opens. The
+// last event says what to do next: "reconnect" (the document moved: connect
+// again), "reload" (the history from this revision on is gone: connecting
+// again would fail for ever) or "forbidden" (access was removed).
 func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	in := info(r)
 	since, err := strconv.Atoi(r.URL.Query().Get("since"))
@@ -403,12 +536,16 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, errors.New("since must be a revision >= 0"))
 		return
 	}
-	maxMs, _ := strconv.Atoi(r.URL.Query().Get("max_ms"))
 	end := time.Now().Add(MaxWait)
-	if maxMs > 0 {
+	if maxMs, _ := strconv.Atoi(r.URL.Query().Get("max_ms")); maxMs > 0 && maxMs < int(MaxWait/time.Millisecond) {
 		end = time.Now().Add(time.Duration(maxMs) * time.Millisecond)
 	}
 	n, err := s.owner(r, ActRead)
+	if err == nil {
+		// While an error status is still possible: a revision that is too old
+		// or too new gets the same 410 or 409 as a long-poll.
+		_, _, _, err = n.Since(in.doc, since)
+	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -421,11 +558,25 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 			f.Flush()
 		}
 	}
-	lastPresence := -1
-	for time.Now().Before(end) {
+	seen := 0 // presence: the first round sends everybody's current cursor
+	for first := true; first || !s.over(end); first = false {
 		es, _, changed, err := n.Since(in.doc, since)
+		cursors, seq := n.PresenceSince(in.doc, seen)
+		if err == nil {
+			// After reading, so that nothing written after the user lost access
+			// goes out with an older check.
+			err = n.Authorize(in.doc, in.user, ActRead)
+		}
 		if err != nil {
-			fmt.Fprintf(w, "event: reconnect\ndata: {\"error\":%q}\n\n", err.Error())
+			event := "reconnect"
+			switch {
+			case errors.Is(err, ErrForbidden):
+				event = "forbidden"
+			case errors.Is(err, ErrTooOld), errors.Is(err, ErrFuture):
+				event = "reload"
+			}
+			data, _ := json.Marshal(map[string]string{"error": err.Error()})
+			fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, data)
 			flush()
 			return
 		}
@@ -434,23 +585,15 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(w, "event: op\nid: %d\ndata: %s\n\n", e.Rev, data)
 			since = e.Rev
 		}
-		if batch, seq := n.PresenceBatch(in.doc); seq != lastPresence {
-			if lastPresence >= 0 && len(batch) > 0 {
-				data, _ := json.Marshal(batch)
-				fmt.Fprintf(w, "event: presence\ndata: %s\n\n", data)
-			}
-			lastPresence = seq
+		if len(cursors) > 0 {
+			data, _ := json.Marshal(cursors)
+			fmt.Fprintf(w, "event: presence\ndata: %s\n\n", data)
 		}
+		seen = seq
 		flush()
-		timer := time.NewTimer(min(time.Until(end), time.Second))
-		select {
-		case <-changed:
-		case <-timer.C:
-		case <-r.Context().Done():
-			timer.Stop()
+		if !s.wait(r, changed, min(time.Until(end), time.Second)) {
 			return
 		}
-		timer.Stop()
 	}
 }
 
@@ -461,16 +604,20 @@ func (s *Server) presence(w http.ResponseWriter, r *http.Request) {
 		Rev    int    `json:"rev"`
 		Pos    int    `json:"pos"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil || body.Client == "" {
-		writeErr(w, 400, errors.New("want {client, rev, pos}"))
+	if err := decode(w, r, 1<<16, &body); err != nil {
+		bodyErr(w, err)
 		return
 	}
-	n, err := s.owner(r, ActRead)
-	if err != nil {
-		s.fail(w, r, err)
+	if body.Client == "" || len(body.Client) > MaxNameLen {
+		writeErr(w, 400, fmt.Errorf("want {client, rev, pos}, client at most %d bytes", MaxNameLen))
 		return
 	}
-	sent, c, err := n.UpdateCursor(in.doc, in.user, body.Client, body.Rev, body.Pos)
+	var sent bool
+	var c Cursor
+	err := s.onOwner(r, ActRead, func(n *Node) (err error) {
+		sent, c, err = n.UpdateCursor(in.doc, in.user, body.Client, body.Rev, body.Pos)
+		return err
+	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -479,12 +626,12 @@ func (s *Server) presence(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) presenceRead(w http.ResponseWriter, r *http.Request) {
-	n, err := s.owner(r, ActRead)
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	cs, seq, err := n.Cursors(info(r).doc)
+	var cs []Cursor
+	var seq int
+	err := s.onOwner(r, ActRead, func(n *Node) (err error) {
+		cs, seq, err = n.Cursors(info(r).doc)
+		return err
+	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -499,16 +646,19 @@ func (s *Server) comment(w http.ResponseWriter, r *http.Request) {
 		Pos  int    `json:"pos"`
 		Text string `json:"text"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil || body.Text == "" {
+	if err := decode(w, r, 1<<16, &body); err != nil {
+		bodyErr(w, err)
+		return
+	}
+	if body.Text == "" {
 		writeErr(w, 400, errors.New("want {rev, pos, text}"))
 		return
 	}
-	n, err := s.owner(r, ActRead)
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	c, err := n.AddComment(in.doc, in.user, body.Rev, body.Pos, body.Text)
+	var c Comment
+	err := s.onOwner(r, ActRead, func(n *Node) (err error) {
+		c, err = n.AddComment(in.doc, in.user, body.Rev, body.Pos, body.Text)
+		return err
+	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -517,17 +667,16 @@ func (s *Server) comment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) comments(w http.ResponseWriter, r *http.Request) {
-	n, err := s.owner(r, ActRead)
+	var cs []Comment
+	err := s.onOwner(r, ActRead, func(n *Node) (err error) {
+		cs, err = n.Comments(info(r).doc)
+		return err
+	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	cs, err := n.Comments(info(r).doc)
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	writeJSON(w, 200, map[string]any{"comments": cs})
+	writeJSON(w, 200, map[string]any{"comments": append([]Comment{}, cs...)}) // [] when there are none, not null
 }
 
 func (s *Server) acl(w http.ResponseWriter, r *http.Request) {
@@ -536,8 +685,12 @@ func (s *Server) acl(w http.ResponseWriter, r *http.Request) {
 		User string `json:"user"`
 		Role string `json:"role"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil || body.User == "" {
-		writeErr(w, 400, errors.New("want {user, role}"))
+	if err := decode(w, r, 1<<16, &body); err != nil {
+		bodyErr(w, err)
+		return
+	}
+	if body.User == "" || len(body.User) > MaxNameLen {
+		writeErr(w, 400, fmt.Errorf("want {user, role}, user at most %d bytes", MaxNameLen))
 		return
 	}
 	role, err := ParseRole(body.Role)
@@ -545,8 +698,7 @@ func (s *Server) acl(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, err)
 		return
 	}
-	n, err := s.owner(r, ActShare)
-	if err != nil {
+	if _, err := s.owner(r, ActShare); err != nil {
 		s.fail(w, r, err)
 		return
 	}
@@ -554,7 +706,7 @@ func (s *Server) acl(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	n.InvalidateRoles(in.doc)
+	s.c.InvalidateRoles(in.doc)
 	writeJSON(w, 200, map[string]any{"user": body.User, "role": role})
 }
 
@@ -575,7 +727,7 @@ func (s *Server) history(w http.ResponseWriter, r *http.Request) {
 	}
 	kept, trimmed := s.c.Store.LogStats(in.doc)
 	writeJSON(w, 200, map[string]any{"snapshots": vs, "log_entries_kept": kept, "log_starts_after": trimmed,
-		"restorable": "any snapshot revision, or any revision after log_starts_after"})
+		"restorable": "any snapshot revision, or any revision from restorable_from on", "restorable_from": s.c.Store.RestorableFrom(in.doc)})
 }
 
 func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
@@ -585,12 +737,11 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, errors.New("rev required"))
 		return
 	}
-	n, err := s.owner(r, ActEdit)
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	e, err := n.Restore(in.doc, in.user, rev)
+	var e Entry
+	err = s.onOwner(r, ActEdit, func(n *Node) (err error) {
+		e, err = n.Restore(in.doc, in.user, rev)
+		return err
+	})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -604,37 +755,34 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 // relay edge in production).
 func (s *Server) view(w http.ResponseWriter, r *http.Request) {
 	in := info(r)
-	if err := Check(s.c.Store.RoleOf(in.doc, in.user), ActRead); err != nil {
-		if !s.c.Store.Exists(in.doc) {
-			err = ErrNotFound
-		}
-		s.fail(w, r, err)
-		return
-	}
 	since, _ := strconv.Atoi(r.URL.Query().Get("since"))
 	deadline := time.Now().Add(waitParam(r))
 	for {
+		if !s.c.Store.Exists(in.doc) {
+			s.fail(w, r, ErrNotFound)
+			return
+		}
 		v, changed := s.c.Relay.Get(in.doc)
-		if v.Rev > since || !time.Now().Before(deadline) {
+		// In every round, after reading: access may have ended while waiting.
+		if err := Check(s.c.Store.RoleOf(in.doc, in.user), ActRead); err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		if v.Rev > since || s.over(deadline) {
 			writeJSON(w, 200, map[string]any{"rev": v.Rev, "text": v.Text})
 			return
 		}
-		timer := time.NewTimer(time.Until(deadline))
-		select {
-		case <-changed:
-		case <-timer.C:
-		case <-r.Context().Done():
-			timer.Stop()
+		if !s.wait(r, changed, time.Until(deadline)) {
 			return
 		}
-		timer.Stop()
 	}
 }
 
 // crdtRelay is the CRDT path: a dumb relay that appends whatever replicas
 // send and hands it to everyone else. It never orders, transforms or
 // checks operations (that is the point of a CRDT), so it could be any pub
-// /sub or even peer-to-peer.
+// /sub or even peer-to-peer. It keeps every operation in memory for as long
+// as the process runs: no snapshot, no compaction, no limit.
 type crdtRelay struct {
 	mu   sync.Mutex
 	docs map[string]*crdtLog
@@ -663,8 +811,8 @@ func (s *Server) crdtPush(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Ops []json.RawMessage `json:"ops"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&body); err != nil {
-		writeErr(w, 400, err)
+	if err := decode(w, r, 4<<20, &body); err != nil {
+		bodyErr(w, err)
 		return
 	}
 	s.crdt.mu.Lock()
@@ -680,33 +828,32 @@ func (s *Server) crdtPush(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) crdtPull(w http.ResponseWriter, r *http.Request) {
 	in := info(r)
+	since, _ := strconv.Atoi(r.URL.Query().Get("since"))
+	deadline := time.Now().Add(waitParam(r))
 	if err := Check(s.c.Store.RoleOf(in.doc, in.user), ActRead); err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	since, _ := strconv.Atoi(r.URL.Query().Get("since"))
-	deadline := time.Now().Add(waitParam(r))
 	for {
 		s.crdt.mu.Lock()
 		l := s.crdt.get(in.doc)
-		var ops []json.RawMessage
+		ops := []json.RawMessage{} // [] when there is nothing, not null
 		if since < len(l.ops) {
 			ops = append(ops, l.ops[max(since, 0):]...)
 		}
 		next, changed := len(l.ops), l.changed
 		s.crdt.mu.Unlock()
-		if len(ops) > 0 || !time.Now().Before(deadline) {
+		// In every round, after reading: access may have ended while waiting.
+		if err := Check(s.c.Store.RoleOf(in.doc, in.user), ActRead); err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		if len(ops) > 0 || s.over(deadline) {
 			writeJSON(w, 200, map[string]any{"next": next, "ops": ops})
 			return
 		}
-		timer := time.NewTimer(time.Until(deadline))
-		select {
-		case <-changed:
-		case <-timer.C:
-		case <-r.Context().Done():
-			timer.Stop()
+		if !s.wait(r, changed, time.Until(deadline)) {
 			return
 		}
-		timer.Stop()
 	}
 }

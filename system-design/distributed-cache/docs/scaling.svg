@@ -34,7 +34,7 @@
 <text x="623.5" y="595.5" font-size="16" fill="#4b5563" xml:space="preserve">50 ms</text>
 <text x="40" y="624" font-size="15" fill="#4b5563" xml:space="preserve">errors 0, stale reads 14</text>
 <text x="40" y="659" font-size="16" fill="#4b5563" xml:space="preserve">RF 1: the crashed node's keys all miss at once and the database refuses 1,337 requests. RF 2: replicas</text>
-<text x="40" y="683" font-size="16" fill="#4b5563" xml:space="preserve">serve them; async loses the queued updates (14 stale reads), sync loses 0.</text>
+<text x="40" y="683" font-size="16" fill="#4b5563" xml:space="preserve">serve them; async loses the queued updates (14 stale reads follow), sync loses 0.</text>
 <rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Database queries per second over the run</text>
 <text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">The cache's job is to keep this line low. The dashed line is what the database can serve; above it</text>
@@ -123,8 +123,8 @@
 <text x="930" y="1127" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Old primary cut off but still running</text>
 <text x="930" y="1159" font-size="16" fill="#059669" xml:space="preserve">epoch + lease fencing: refused the write, client retried 1 time on the new primary</text>
 <text x="930" y="1189" font-size="16" fill="#dc2626" xml:space="preserve">no fencing: two primaries; the old one's flush overwrote the new primary's write</text>
-<text x="930" y="1225" font-size="16" fill="#4b5563" xml:space="preserve">The 1.5 s lease ends before the 2 s dead timeout, so the old primary stops accepting writes before</text>
-<text x="930" y="1249" font-size="16" fill="#4b5563" xml:space="preserve">anyone is promoted.</text>
+<text x="930" y="1225" font-size="16" fill="#4b5563" xml:space="preserve">The 1.5 s lease normally ends before the 2 s dead timeout; if it still runs, the coordinator waits. So the</text>
+<text x="930" y="1249" font-size="16" fill="#4b5563" xml:space="preserve">old primary stops accepting writes before anyone is promoted.</text>
 <rect x="20" y="1316" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1346" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1329" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>

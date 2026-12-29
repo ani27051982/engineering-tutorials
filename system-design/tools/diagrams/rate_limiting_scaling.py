@@ -49,9 +49,9 @@ def _path_panel(c: Canvas) -> None:
     sh = box(c, 470, 372, 870, 494, "Shard owning slot of {acme}", ["16,384 slots, CRC16(hash tag)"], "blue",
              title_size=19, line_size=16)
     c.arrow([(90, gw.y1), (90, gd.y0)])
-    c.text_c(154, 336, "1. peek ok", 17, color=QUIET)
+    c.text_c(160, 336, "1. reserved", 17, color=QUIET)
     c.arrow([(240, gd.y0), (240, gw.y1)])
-    c.text_c(335, 336, "3. allowed: commit", 17, color=QUIET)
+    c.text_c(343, 336, "3. refused: give back", 17, color=QUIET)
     c.arrow([(gd.x1, gd.cy), (sh.x0, sh.cy)], "2. call", label_size=17)
     c.arrow([(sc.cx, sc.y1), (sc.cx, sh.y0)], dash=True)
     c.text_c(sc.cx + 45, 336, "runs on", 17, color=QUIET)
@@ -121,7 +121,8 @@ def _outage_panel(c: Canvas) -> None:
         _bar(c, 930, y + 30, 360 * max(r["over_admit_pct"], 0) / 20, 24, kind,
              f"over-admit {r['over_admit_pct']:+.1f}%")
         _bar(c, 1400, y + 30, 200 * r["p99_us"] / max_p99, 24, kind, f"p99 {r['p99_us']:,} us")
-        c.text(930, y + 62, f"breaker opened {r['breaker_opens']} times, {r['short_circuits']:,} calls skipped", 15,
+        c.text(930, y + 62, f"{r['over_admit_during_the_outage_pct']:+.1f}% while it was down; breaker opened "
+                             f"{r['breaker_opens']} times, {r['short_circuits']:,} calls skipped", 15,
                color=QUIET)
 
 

@@ -27,8 +27,11 @@ congestion control), an edge rate limit with `429` and `Retry-After`, spill
 to disk with a cap, and a static against an adaptive (Vegas, gradient)
 concurrency limit at the sink. It then takes the problem across a broker
 (consumer lag, pausing partitions, a hot partition, rebalancing) and across
-tenants (a weighted fair queue). Everything runs in a deterministic
-virtual-clock simulation and in a real HTTP service with Prometheus metrics.
+tenants (a weighted fair queue). A real HTTP service with Prometheus metrics
+runs the entry policies, spill, credits, the edge limit and the concurrency
+limits. The unbounded baseline under load, AIMD and the fair queue run in a
+deterministic virtual-clock simulation beside it, and the byte windows, the
+partition buffers and assignors and the batcher only in the worked examples.
 
 There is no basic version of this pattern elsewhere in the repo; the
 closest building blocks are the [message queue](../../message-queue/)
@@ -92,13 +95,13 @@ Do not rely on it (or not on it alone) when:
 
 | Functional | Non-functional |
 |---|---|
-| Accept events over HTTP, one or a batch, with a tenant | Memory bounded under any load: the in-memory backlog never exceeds the queue capacities (entry 1,000 + 2 x 128 + in-flight writes), about 1.3 MB at 1 KiB per message |
-| Ingest, enrich and write every accepted event to a slow sink | With the Block policy, no accepted event is lost or written twice (checked on every load-test run) |
-| When the pipeline is full, push back: block the caller up to a deadline, then answer `503` with `Retry-After` and the index of the first event to resend | A caller that is told to wait is told within 200 ms (the submit wait), never left hanging |
-| Per-tenant edge rate limit: `429` with `Retry-After` in whole seconds, never 0 | One tenant over its rate does not raise the latency of the others (fairness simulation: quiet tenants p99 about 100 ms instead of 2.5 s) |
+| Accept events over HTTP, one or a batch, with a tenant | Memory bounded under any load: the in-memory backlog never exceeds the queue capacities (entry 1,000 + 2 x 128) plus the 4 messages the workers hold and the writes in flight (20, at most 200), about 1.3 MB at 1 KiB per message. One event may have 4 KiB of key and payload (else `413`), so it stays under 7 MB whatever clients send; the bodies of requests being read (at most 2 MB each) come on top |
+| Ingest, enrich and write every accepted event to a slow sink | With the Block policy, no accepted event is lost or written twice while the process runs (checked on every load-test run). A `202` means "in this process's memory", not "on disk": a crash loses what is queued |
+| When the pipeline is full, push back: block the caller up to a deadline, then answer `503` with `Retry-After` and the index of the first event to resend | A full pipeline is reported within 200 ms (the submit wait, one for the whole request), the caller is never left hanging |
+| Per-tenant edge rate limit: `429` with `Retry-After` in whole seconds, never 0 | One tenant over its rate does not raise the latency of the others, as long as the rates that tenants are allowed add up to less than the sink can write (fairness simulation with 400/s per tenant: quiet tenants p99 95 to 140 ms instead of 2.5 s) |
 | Entry policies: block, drop newest, drop oldest, sample, spill to disk with a cap | Every drop is counted by reason (`pipeline_messages_total{outcome}`) |
 | Credit-based flow control between enrich and the sink queue | A full stage never loses a message between stages (credits make the hand-off always fit) |
-| Adaptive concurrency limit at the sink (Vegas or gradient), or a static one | Goodput within 10% of the best static limit, without knowing the sink's capacity in advance |
+| Adaptive concurrency limit at the sink (Vegas or gradient), or a static one | Vegas, the default: goodput within 10% of the best static limit, without knowing the sink's capacity in advance (the gradient limit misses this by far, see the load test) |
 | `GET /metrics`: queue depth per stage, credits, current limit, outcomes, e2e latency | Deterministic tests: virtual clock, seeded random sources, sink paused rather than slept on |
 
 ## Architecture
@@ -116,9 +119,10 @@ stages joined by bounded queues ([queue.go](queue.go)):
 2. one **ingest** worker moves events into the **enrich queue** (block);
 3. two **enrich** workers enrich each event and need a **credit**
    ([credits.go](credits.go)) before they hand it to the **sink queue**;
-4. the **writer** takes one event at a time, waits for a free slot in the
+4. the **writer** takes one event at a time, returns one credit
+   (`request(1)`) for the place it leaves, waits for a free slot in the
    **concurrency limiter** ([limit.go](limit.go): static, Vegas or
-   gradient), returns one credit (`request(1)`) and writes to the **sink**
+   gradient) and writes to the **sink**
    ([sink.go](sink.go)), which has 20 slots and gets slower when more
    writes queue inside it.
 
@@ -138,13 +142,13 @@ flowchart LR
     S -.->|RTT of each write| R
 ```
 
-Back-pressure travels right to left, one hop at a time. The sink is slow,
-so writes take longer and the limiter has no free slot; the writer holds
-one event and stops taking; the sink queue fills, so no credits come back;
-the enrich workers wait for a credit and stop taking; the enrich queue
-fills, so the ingest worker blocks on it; the entry queue fills, and now
-the policy decides: Block makes the HTTP handler wait up to the submit
-wait (200 ms) and then answer `503`. Nothing between the stages is ever
+Back-pressure travels right to left, one hop at a time. The sink is slow, so
+writes take longer and the limiter has no free slot; the writer holds one
+event and stops taking; the sink queue fills, so no credits come back; the
+enrich workers wait for a credit and stop taking; the enrich queue fills, so
+the ingest worker blocks on it; the entry queue fills, and now the policy
+decides: Block makes the HTTP handler wait up to the submit wait (200 ms for
+the whole request) and then answer `503`. Nothing between the stages is ever
 dropped, because every hand-off either waits or is backed by a credit.
 
 One overloaded request, with the Block policy:
@@ -159,9 +163,10 @@ sequenceDiagram
     H->>B: take 50 tokens
     B-->>H: ok
     loop each event in order
-        H->>Q: Put (wait up to 200 ms)
+        H->>Q: Put (waits for room, 200 ms for all events together)
     end
-    Q-->>H: event 7: still full after 200 ms
+    Q-->>H: event 7: still full when the 200 ms are over
+    H->>B: give back the 44 tokens of events 7 to 50
     H-->>C: 503, Retry-After: 1, {"accepted":6,"rejected":44,"first_rejected":6}
     Note over C: resend events [6:] after 1 s,<br/>so order and exactly-once acceptance hold
 ```
@@ -200,7 +205,17 @@ plus JSON per record). It keeps one FIFO order: once anything is on disk,
 new messages go to disk too, and taking a message refills memory from the
 head of the file. Past both caps it drops the newest. Spilling buys time,
 not capacity: the burst still has to drain, and the disk cap is what keeps
-a long outage from filling the disk instead of the memory.
+a long outage from filling the disk instead of the memory. The cap counts
+unread messages, so the file also has to lose the ones already read: it is
+truncated when it is empty, and compacted when more than 1 MiB of read
+records are at least half of it (a spill that never gets quite empty would
+grow for ever otherwise). A record that cannot be written or read back is
+counted as `disk_error` and skipped, so it does not stop the ones behind it.
+
+This file extends memory, it is not a journal: every start of the process
+begins with an empty one, so what was still spilled when the process ended
+is gone. Surviving a restart would take an fsync before the `202`, a stored
+read offset and a recovery step.
 
 ### Credits: request(n)
 
@@ -254,9 +269,17 @@ halves its slots), so the limit should be measured, not configured.
   short average of the RTT with a long one; the ratio (capped at 1, with a
   tolerance of 1.5) multiplies the limit, plus a small queue allowance.
 * Both skip **app-limited** samples (when fewer than half the slots are in
-  use, a fast RTT says nothing about capacity) and update once per window
-  of writes (`WindowedLimit`), not on every write, so samples from writes
-  started under an older limit do not make it swing.
+  use, a fast RTT says nothing about capacity). The server and the
+  simulation wrap both in a `WindowedLimit`, which updates once per window
+  of writes, not on every write, so samples from writes started under an
+  older limit do not make it swing.
+* **What this Vegas cannot do:** it keeps the lowest RTT it ever saw. That is
+  right while the sink loses and regains slots, as in the load test. When
+  every single write gets slower for good, it takes the new normal for a
+  queue: with the sink's write time raised from 20 to 100 ms by
+  `/admin/sink`, 20 slots could write 200/s, but the limit fell to 7 and the
+  server wrote about 70/s (a static 20: 200/s). Netflix's VegasLimit measures
+  the minimum again from time to time; here a restart does it.
 
 ### Fairness: a weighted fair queue
 
@@ -266,6 +289,16 @@ queue per tenant and serves them by deficit round robin with weights: each
 round a tenant may send `weight` messages; a tenant whose queue empties
 loses its leftover credit (it cannot save up a burst while quiet). A noisy
 tenant then only fills and overflows its own queue.
+
+`FairQueue` runs in the simulation only. The HTTP service has one shared
+FIFO entry queue and relies on the edge limit, which isolates tenants only
+while the rates they are allowed add up to less than the sink writes: its
+default is 400 events/s per tenant for a sink of about 950/s, so one noisy
+tenant leaves room for the others, but three at once do not. With 1,000/s
+allowed, a single noisy tenant fills the shared queue and the quiet ones get
+`503` too. `X-Tenant` is also whatever the client writes: there is no login
+here, and a real service takes the tenant from the authenticated caller, or
+a noisy client simply invents a new name for each request.
 
 ### Across a broker: lag and pausing partitions
 
@@ -278,16 +311,18 @@ The backlog shows up as **consumer lag** (log end offset minus committed
 offset), which is the signal to alert and scale on. Buffers must be per
 partition: one shared buffer lets a hot partition pause the cold ones
 (head-of-line blocking). Rebalancing moves partitions between consumers;
-`AssignRange` and `AssignSticky` show how many move when one joins.
+`AssignRange` and `AssignSticky` show how many move when one joins. The
+service itself takes events over HTTP only; these parts run in example 6.
 
 ### Batching
 
 Batching trades latency for throughput: one write of n messages costs a
 fixed overhead plus a little per message, so bigger batches raise the
-writer's capacity. `Batcher` ([batch.go](batch.go)) flushes when a batch
-is full or its oldest message has waited `linger` (Kafka's `batch.size`
-and `linger.ms`). Past the point where the arrival rate fills a batch
-within the linger time, a bigger batch size changes nothing.
+writer's capacity. `Batcher` ([batch.go](batch.go)) flushes when a batch is
+full or its oldest message has waited `linger` (Kafka's `batch.size` and
+`linger.ms`). It runs in example 5; the service's writer sends one message
+per write. Past the point where the arrival rate fills a batch within the
+linger time, a bigger batch size changes nothing.
 
 ## Worked examples
 
@@ -311,22 +346,25 @@ unbounded, 1 KiB per message; the process dies once its buffers pass
 | 25 s | 12,820 | 12,820 ms | lost in the crash | 12.5 MB |
 | 30 s | 15,175 | 15,175 ms | lost in the crash | 14.8 MB |
 
-The measured wait is a little above the prediction because the queue
-keeps growing while a message waits. The queue grows by 500 msg/s, so it
-reaches 16,384 messages after 32.8 s; the simulation crashes at 32.3 s
-(Poisson arrivals run slightly ahead) and loses 16,385 messages, then
-7,523 more are refused while it restarts.
+The measured wait is the average over the messages that arrive in the second
+after the depth was read. The queue is on average about 250 messages deeper
+for them, which is why it is 200 to 260 ms above the prediction. (Messages
+behind you in a FIFO queue do not make you wait longer.) The queue grows by
+500 msg/s, so it reaches 16,384 messages after 32.8 s; the simulation
+crashes at 32.3 s (Poisson arrivals run slightly ahead) and loses 16,385
+messages, then 7,523 more are refused while it restarts.
 
 | run | delivered of 90,195 | lost | crashes | goodput 10 to 30 s | sends per message | duplicates written |
 |---|---|---|---|---|---|---|
-| unbounded | 54,963 | 23,908 | 1 (at 32.3 s) | 1,000/s | 0.92 | 0 |
-| unbounded + client retries after 2 s | 28,552 | 59,921 | 6 (first at 11.5 s) | 398/s | 1.44 | 1,348 |
+| unbounded | 54,963 | 23,908 | 1 (at 32.3 s) | 1,000/s | 1.00 | 0 |
+| unbounded + client retries after 2 s | 28,552 | 59,921 | 6 (first at 11.5 s) | 398/s | 3.27 | 1,348 |
 
 Retries turn a slow death into a fast one: a client that waits 2 s for an
 answer and sends again adds a second copy of a message that is still
 queued, the queue grows faster, the process dies at 11.5 s instead of
 32.3 s, and keeps dying. Goodput (distinct messages written) falls from
-1,000/s to 398/s while the sink is busy writing duplicates.
+1,000/s to 398/s, mostly because the process is down for more than half of
+those 20 s; the 740 duplicates written in that time cost only 37/s.
 
 ### 2. Bounded queues: blocking propagates, drops lose data (`blocking_and_drops.json`)
 
@@ -383,7 +421,7 @@ An HTTP/2-style window (1 KiB messages, 40 ms round trip, a receiver that
 processes 1,000 msg/s, `WINDOW_UPDATE` once half the window is consumed,
 10 s):
 
-| window | bound: window / RTT | measured | WINDOW_UPDATE frames |
+| window | bound: the smaller of window / RTT and the receiver's 1,000/s | measured | WINDOW_UPDATE frames |
 |---|---|---|---|
 | 16 KiB | 400 msg/s | 332.8 msg/s | 416 |
 | 32 KiB | 800 msg/s | 570.8 msg/s | 356 |
@@ -393,11 +431,11 @@ processes 1,000 msg/s, `WINDOW_UPDATE` once half the window is consumed,
 
 The bandwidth-delay product is 1,000 msg/s x 40 ms = 40 messages (40 KiB).
 Windows below it cap throughput below what the receiver can do (the update
-at half the window costs a little more); windows of about 3x the product
-reach the receiver's rate, and beyond that a bigger window only means a
-bigger buffer at the receiver. HTTP/2 starts every stream at 65,535 bytes,
-which is why long-distance gRPC streams benefit from a larger or adaptive
-window.
+at half the window costs more: 64 KiB still reaches only 888/s); a window of
+about twice the product reaches the receiver's rate, and beyond that a
+bigger window only means a bigger buffer at the receiver. HTTP/2 starts
+every stream at 65,535 bytes, which is why long-distance gRPC streams
+benefit from a larger or adaptive window.
 
 ### 4. Rate control: AIMD and the edge limit (`rate_control.json`)
 
@@ -559,9 +597,9 @@ understand it; versions and defaults change.
 | Credits (request(n)) | Explicit, no overflow at the hand-off, works across a network | A protocol to implement; the window must cover the bandwidth-delay product or it caps throughput |
 | AIMD at the producer | No explicit signal needed beyond a congestion mark; finds the capacity | Sawtooth: about 5 to 10% under capacity on average; needs a cooperative producer |
 | Edge limit with 429 | Protects the service from clients it does not control; per tenant | Pushes the backlog to clients; clients that ignore `Retry-After` multiply load; reorders retried messages |
-| Spill to disk | Absorbs bursts larger than memory without loss | Disk I/O, latency for what was spilled, a disk cap still needed; lost on a crash unless fsynced |
+| Spill to disk | Absorbs bursts larger than memory without loss | Disk I/O, latency for what was spilled, a disk cap still needed; lost on every restart unless it is built as a journal (fsync, stored offset, recovery), which this one is not |
 | Static concurrency limit | Simple, predictable | Wrong when the sink changes: too low wastes it, too high collapses it |
-| Adaptive limit (Vegas, gradient) | Follows the sink; no capacity number to configure | Overshoots a little (Vegas aims for a small queue); can drift (gradient under sustained overload); more to monitor |
+| Adaptive limit (Vegas, gradient) | Follows the sink when it loses or regains slots; no capacity number to configure | Overshoots a little (Vegas aims for a small queue); can stick (this Vegas never forgets its minimum RTT) or drift (gradient under sustained overload); more to monitor |
 | Fair queue per tenant | One tenant cannot starve the others | A queue per tenant (memory x tenants), more state, weights to manage |
 
 ## Back-of-the-envelope
@@ -578,8 +616,10 @@ For the load-test workload (sink 20 slots x 20 ms = 1,000 writes/s, base
   9.9 s). No strategy can make this shorter without dropping: the sink
   writes 1,000 a second whatever you do upstream.
 * **Buffer for a latency target:** to keep the queueing delay under 2 s at
-  1,000/s, hold at most 2,000 messages (the entry queue of the load test).
-  Everything beyond that must wait at the source or be dropped.
+  1,000/s, hold at most 2,000 messages in all queues together. The load test
+  holds 2,512 (2,000 in the entry queue, 2 x 256 between the stages) and so
+  misses that target: 2.5 s with drop newest. Everything beyond the buffer
+  must wait at the source or be dropped.
 * **Writer concurrency:** 1,000/s x 20 ms = 20 writes in flight. At 100 in
   flight, 80 queue inside the sink and each write takes 20 ms x (1 + 0.5 x
   80 / 20) = 60 ms, so throughput falls to 20 / 60 ms = 333/s (simulation:
@@ -595,7 +635,7 @@ For the load-test workload (sink 20 slots x 20 ms = 1,000 writes/s, base
   appender, a goroutine per request, an HTTP server's accept queue) and the
   back-pressure stops there; memory grows instead.
 * **Retry storm.** Clients that time out and resend while the original is
-  still queued multiply the load (example 1: 1.44 sends per message, 6
+  still queued multiply the load (example 1: 3.27 sends per message, 6
   crashes). Timeouts upstream must be longer than the queueing delay
   downstream, or the queue must be bounded so the wait is.
 * **Blocking without a deadline.** A producer that waits forever holds its
@@ -608,12 +648,20 @@ For the load-test workload (sink 20 slots x 20 ms = 1,000 writes/s, base
   queue makes everyone wait (examples 6 and the fairness simulation).
 * **Congestion collapse.** Too much concurrency at a sink that slows down
   under contention lowers throughput (static 100: goodput 277/s from 10 to 30 s instead of 837/s).
-* **Lost spill.** A spill file that is not fsynced is lost in a crash; one
-  without a cap fills the disk.
+* **Lost spill.** A spill file is not a journal: this one is emptied at
+  every start, and one that is kept still loses its last records in a crash
+  without an fsync. One without a cap fills the disk, and so does one that
+  never clears away what was read.
+* **Bounds in the wrong unit.** A queue bounded in messages bounds memory
+  only if a message is bounded in bytes, and the same goes for everything
+  kept per client-chosen name (buckets, metric series). Here: 4 KiB per
+  event, 64 bytes per tenant name, 10,000 buckets, 1,000 tenants with a
+  metric series of their own.
 * **Limits that lie.** An adaptive limit trained on a different load
-  (Vegas's minimum RTT after the sink got faster or slower; gradient's long
-  average after a long slow period) settles on the wrong value; both need
-  a floor, a ceiling and a way to forget.
+  (Vegas's minimum RTT after every write got slower for good; gradient's
+  long average after a long slow period) settles on the wrong value; both
+  need a floor, a ceiling and a way to forget. The Vegas limit here has no
+  way to forget (see [concurrency limits](#concurrency-limits-at-the-sink)).
 
 ## Going deeper: running it at scale
 
@@ -629,8 +677,9 @@ For the load-test workload (sink 20 slots x 20 ms = 1,000 writes/s, base
   three cold partitions lag 28 messages instead of 0).
 * **Hot partitions do not scale out.** A partition is consumed by one
   consumer at a time, so its lag grows by (its rate - one consumer's rate)
-  no matter how many consumers there are (+600/s in every per-partition
-  row). Salt the key, split the tenant, or give that partition a faster
+  no matter how many consumers there are: +600/s with two, and a third does
+  not lower it (+700 and +815/s, with the pause of its rebalance counted
+  in). Salt the key, split the tenant, or give that partition a faster
   consumer path.
 * **Rebalancing costs.** Adding a consumer stops consumption on the moved
   partitions: an eager range rebalance moved 3 of 8 and stopped everything
@@ -669,11 +718,20 @@ changes. Choices made in the real service:
 
 * **Block by default**, because ingestion data is worth keeping and HTTP
   clients can retry. A `503` names the first rejected event so the client
-  resends exactly the tail; acceptance stays exactly once and in order per
-  client.
+  resends exactly the tail (and gives back the tail's rate-limit tokens, so
+  it does not pay twice). Acceptance stays exactly once and in order for a
+  client that sends one batch at a time and gets every answer; one that
+  loses an answer and sends again is accepted twice.
 * **At-least-once writes.** A write that times out is retried; the fake
   sink aborts a timed-out write, a real one may have written it, so the
-  real sink must be idempotent by message id.
+  real sink must be idempotent by message id. Ids count up from a random
+  64-bit number in each process, so a restart or a second instance does not
+  use them again. They only recognise a repeated write: an event that a
+  client sends twice gets two ids and needs a key from the client.
+* **A `202` is not durable.** Accepted events are in memory (or in the spill
+  file, which is emptied at every start). Ctrl-C drains for up to 10 s, then
+  says how many are lost and exits with status 1; a crash loses all of them.
+  If that is not acceptable, put a durable log in front (as at 10x below).
 * **No per-key order across the writer.** The writer runs up to the limit
   in parallel, so two events of one key can be written out of order (the
   sink counts them in `out_of_order`). If order matters, write each
@@ -688,12 +746,16 @@ changes. Choices made in the real service:
 | Failure | How it is detected | Mitigation | Test |
 |---|---|---|---|
 | Sink slower than arrivals | `pipeline_queue_depth` rising stage by stage, `sink_inflight` at the limit | Block policy pushes back to callers; `503` + `Retry-After` | `TestFullPipelineAnswers503AndNamesTheEventsToResend` (integration), `TestBlockPipelineFillsEveryStageThenRefusesAndLosesNothing` |
-| Sink stops (paused, down) | `sink_waiting` and backlog grow, delivered stops | Everything fills, then callers get `503`; nothing accepted is lost | same tests, `make run-all` |
-| A write hangs | Write timeout (2 s) | Retry with a fresh slot; the limit shrinks on the timeout | `TestWritesThatTimeOutAreRetriedAndShrinkTheLimit` |
+| Sink stops (paused, down) | `sink_waiting` and backlog grow, delivered stops | Everything fills, then callers get `503`; nothing accepted is lost while the process runs (Ctrl-C waits 10 s for the rest) | same tests, `make run-all` |
+| A write hangs | Write timeout (2 s) | Retry; the limit shrinks on the timeout, and a retry goes ahead of new messages, or each timeout would let one more into memory | `TestWritesThatTimeOutAreRetriedAndShrinkTheLimit`, `TestRegression_TimedOutWritesDoNotLetMoreMessagesIn` |
 | Hand-off between stages overflows | Credits make it impossible | `request(n)` sized to the sink queue | `TestRegression_CreditsNeverLetEnrichOverflowTheSinkQueue` |
 | Noisy tenant | `edge_events_total{decision="limited"}` per tenant | Per-tenant token bucket, `429` + `Retry-After` | `TestNoisyTenantGets429WithRetryAfterAndOthersDoNot`, `TestFairQueueProtectsQuietTenants` (sim) |
 | Retry-After of 0 | Unit test | Round up, minimum 1 s | `TestRegression_RetryAfterIsNeverZero` |
 | Burst larger than memory | `pipeline_queue_depth{stage="spill_disk"}` | Spill to a capped file | `TestSpillPipelineUsesTheDiskThenDropsAndKeepsOrder`, `TestRegression_SpillQueueDoesNotLetNewMessagesOvertakeSpilledOnes` |
+| Spill never quite empty, file grows | `spill_disk_bytes` in `/stats` | Compact once the read part is over 1 MiB and half of the file | `TestRegression_SpillFileStaysBoundedWhenItIsNeverEmpty` |
+| Disk refuses a write, or a spilled record is damaged | `pipeline_messages_total{outcome="disk_error"}` | Count it, skip it, go on with the next | `TestSpillQueueTellsADiskErrorFromAFullDisk`, `TestRegression_DamagedSpillRecordIsSkippedAndCounted` |
+| Huge events, invented tenant names | `400` and `413` in `http_requests_total`, tenant `(other)` in `edge_events_total` | Limits on event, body and name; bounded buckets and metric series | `TestTooLargeEventsAndBodiesGet413`, `TestTenantNamesFromClientsAreBounded` |
+| Client never finishes its request, or its scrape | Open connections | 10 s to read a request; on Ctrl-C requests and pipeline have a time budget each; `/metrics` is rendered before it is sent | `TestShutdownDrainsAlthoughAClientNeverFinishes`, `TestRegression_SlowScraperDoesNotStopRequests` |
 | Drop-oldest hides losses | `pipeline_messages_total{outcome="dropped_oldest"}`, `evicted` in the answer | Counted and reported to the caller | `TestDropOldestServiceReportsEvictions`, `TestRegression_DropOldestEvictionsDoNotHangDrain` |
 | Concurrency too high, sink collapses | RTT up, goodput down | Adaptive limit | `TestStaticLimitTooHighCollapsesAndTooLowStarves` (sim) |
 | Adaptive limit grows on idle samples | Limit at its maximum with little load | Skip app-limited samples | `TestRegression_VegasIgnoresAppLimitedSamples` |
@@ -714,14 +776,15 @@ PromQL-style quantiles). `GET /metrics` exposes:
 | `pipeline_queue_capacity{stage}` | gauge | Capacity of each queue (depth / capacity is the saturation) |
 | `pipeline_credits_available` | gauge | Credits granted to the enrich stage and not used; 0 means the sink queue is full |
 | `sink_concurrency_limit` | gauge | The writer's current limit (Vegas, gradient or static) |
-| `sink_inflight`, `sink_waiting` | gauge | Writes in flight; writes queued inside the sink |
-| `pipeline_backlog` | gauge | Accepted and not yet written or evicted |
-| `pipeline_memory_bytes` | gauge | Messages held in memory x 1 KiB |
-| `pipeline_messages_total{outcome}` | counter | `accepted`, `delivered`, `dropped_newest`, `dropped_oldest`, `sampled`, `spill_full`, `rejected_full`, `rate_limited` |
-| `edge_events_total{tenant,decision}` | counter | Edge limiter decisions per tenant |
+| `sink_inflight`, `sink_waiting` | gauge | Writes in flight; those of them that are queued inside the sink |
+| `pipeline_backlog` | gauge | Accepted and not yet written or lost |
+| `pipeline_memory_bytes` | gauge | Messages held in memory x 1 KiB (an estimate: the real size, at most about 4 KiB, is not measured) |
+| `pipeline_messages_total{outcome}` | counter | `accepted`, `delivered`, `dropped_newest`, `dropped_oldest`, `sampled`, `spill_full`, `disk_error`, `rejected_full`, `rate_limited` |
+| `edge_events_total{tenant,decision}` | counter | Edge limiter decisions per tenant (the first 1,000 names, then `(other)`); events that the full pipeline refused afterwards are not counted |
 | `pipeline_write_retries` | gauge | Writes retried after a timeout |
 | `pipeline_e2e_latency_seconds` | histogram | Arrival to write |
-| `http_requests_total{route,code}`, `http_request_duration_seconds` | counter, histogram | What callers saw |
+| `http_requests_total{route,code}` | counter | Answers of `POST /events`, `GET /stats` and `POST /admin/sink` |
+| `http_request_duration_seconds` | histogram | Time to answer `POST /events` |
 
 A real scrape with the sink paused and every queue full (`-entry 50
 -stage 16`):
@@ -741,11 +804,14 @@ sink_inflight 20
 sink_waiting 20
 ```
 
-Read it right to left: the sink has 20 writes in flight and 20 more queued
-inside it, the sink queue is full (16) so there are no credits, the enrich
-and entry queues are full, and 45 events have been answered `503`.
+Read it right to left: 20 writes are in flight, and all 20 wait inside the
+sink because it is paused; the sink queue is full (16) so there are no
+credits; the enrich and entry queues are full, and 45 events have been
+answered `503`. The backlog of 106 is 50 + 16 + 16 in the queues, 4 held by
+the workers and the 20 writes. (Look within 2 s: after that the writes time
+out and the limit, and with it `sink_inflight`, goes down.)
 
-Every request writes one JSON log line with `request_id` (from
+Every `POST /events` writes one JSON log line with `request_id` (from
 `X-Request-Id` or generated as `bp-00000001`), `tenant`, `events`,
 `status`, `accepted`, `dropped`, `evicted`, `rejected` and
 `duration_ms`:
@@ -758,8 +824,8 @@ Every request writes one JSON log line with `request_id` (from
 
 | SLI | PromQL | SLO |
 |---|---|---|
-| Acceptance (503 and 429 count against it, 4xx client errors do not) | `sum(rate(pipeline_messages_total{outcome="accepted"}[5m])) / (sum(rate(pipeline_messages_total{outcome=~"accepted\|rejected_full"}[5m])))` | 99.9% over 30 days |
-| Loss | `sum(rate(pipeline_messages_total{outcome=~"dropped_.*\|sampled\|spill_full"}[5m]))` | 0 for the Block policy; a budget per policy otherwise |
+| Acceptance (`503` counts against it; `429` and other 4xx do not: the tenant is over its own limit, or the request is wrong) | `sum(rate(pipeline_messages_total{outcome="accepted"}[5m])) / (sum(rate(pipeline_messages_total{outcome=~"accepted\|rejected_full"}[5m])))` | 99.9% over 30 days |
+| Loss | `sum(rate(pipeline_messages_total{outcome=~"dropped_.*\|sampled\|spill_full\|disk_error"}[5m]))` | 0 for the Block policy; a budget per policy otherwise |
 | Freshness (end-to-end latency) | `histogram_quantile(0.99, sum by (le) (rate(pipeline_e2e_latency_seconds_bucket[5m])))` | p99 under 2 s in 99% of 5-minute windows |
 | Saturation | `max by (stage) (pipeline_queue_depth / pipeline_queue_capacity)` | under 80% outside known bursts |
 
@@ -776,8 +842,9 @@ floor or ceiling for an hour (the limit is pinned, the sink has changed);
 
 `make load-test` runs a discrete-event simulation on a virtual clock
 ([internal/sim](internal/sim/sim.go)) that drives the real `Queue`,
-`SpillQueue`, `Credits`, `AIMD`, `TokenBucket`, `FairQueue` and limits,
-then a short real HTTP run. Workload: Poisson arrivals at 500 msg/s, 3,000
+`SpillQueue`, `AIMD`, `TokenBucket`, `FairQueue` and limits (its credits are
+a counter of its own, the `Credits` type runs in the service and in example
+3), then a short real HTTP run. Workload: Poisson arrivals at 500 msg/s, 3,000
 msg/s (3x the sink) from 10 s to 15 s, none after 40 s, the run ends at
 90 s; ingest (1 worker, 0.2 ms) -> enrich (2 workers, 0.5 ms) -> writer ->
 sink (20 slots x 20 ms, each write 50% slower per slot's worth of writes
@@ -790,8 +857,8 @@ These numbers are the same on every run and are checked by
 up by clients, or in memory at a crash). Latency is measured from arrival
 at the source to the write, so time spent waiting at the source counts.
 `goodput` is distinct messages written per second from 10 s to 30 s.
-`backlog cleared` is the first time after the burst with nothing waiting
-anywhere.
+`backlog cleared` is the first time after the burst with fewer than 100
+messages left in the system.
 
 | strategy | delivered | lost | dup | reordered | goodput 10-30 s | p50 | p95 | p99 | peak memory | peak waiting at source | backlog cleared |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -817,11 +884,11 @@ What it shows:
   1.1 MB because the producer slows down before the queues fill.
 * **Retries into unbounded queues are the worst of all**: two crashes,
   10,983 lost, 8,781 duplicates, goodput down to 629/s.
-* **Dropping buys latency with data.** Drop newest and drop oldest lose
-  the same 7,538 messages (the excess over the 2,000-message buffer) and
-  keep p99 at 2.5 s (the buffer's length at 1,000/s); drop oldest keeps the
-  fresher messages, so its p95 is lower. Sampling loses a bit more and
-  keeps p99 at 1.5 s.
+* **Dropping buys latency with data.** Drop newest and drop oldest lose the
+  same 7,538 messages (the excess over the buffer: 2,000 in the entry queue
+  plus 2 x 256 between the stages) and keep p99 at 2.5 s (those 2,512
+  messages at 1,000/s); drop oldest keeps the fresher messages, so its p95
+  is lower. Sampling loses a bit more and keeps p99 at 1.5 s.
 * **Spill** loses only what overflows the disk cap (2,538) and keeps memory
   at 2.5 MB; its latency is lower than block's only because what it drops
   is the latest.
@@ -832,7 +899,7 @@ What it shows:
 **Concurrency limit** (block entry; the sink drops from 20 to 10 slots from
 25 s to 35 s, a compaction):
 
-| writer limit | limit min / avg / max | goodput 10-30 s | delivered by 90 s | p50 | p99 | reordered | backlog cleared |
+| writer limit | limit min / avg / max from 10 s to 40 s | goodput 10-30 s | delivered by 90 s | p50 | p99 | reordered | backlog cleared |
 |---|---|---|---|---|---|---|---|
 | static 5 | 5 / 5.0 / 5 | 250/s | 22495 of 32731 | 33.0 s | 69.9 s | 0 | not by 90 s |
 | static 20 | 20 / 20.0 / 20 | 837/s | 32731 of 32731 | 6204 ms | 13.2 s | 2 | 44.2 s |
@@ -875,34 +942,35 @@ queue is a FIFO again. The edge limit gets the same isolation by refusing
 the noisy tenant's excess at the door.
 
 **The real HTTP run** starts the service on 127.0.0.1 (random port) with a
-block entry of 500, 64 between stages, a Vegas limit, and a sink of 20
-slots x 5 ms that drops to 4 slots from 25% to 50% of the run. 16 clients
-post 4,000 events in batches of 10 for four tenants; the noisy tenant sends
-40% of the batches against an edge limit of 1,000 events/s per tenant.
-Clients resend the rejected tail of a `503` and the whole batch of a `429`
-after 10 ms (not the advised second, to keep the run short). It checks
-that every event was accepted, delivered and written by the sink exactly
-once, and that `/metrics` agrees with what the clients saw; it never
-checks speed. One sample run (**machine-dependent**, 4 shared cores,
-loopback):
+block entry of 500, 64 between stages, a Vegas limit, and a sink of 20 slots
+x 5 ms that drops to 4 slots from 25% to 50% of the run. 16 clients post
+4,000 events in batches of 10 for four tenants; the noisy tenant sends 40%
+of the batches against an edge limit of 1,000 events/s per tenant. The
+submit wait is 50 ms. Clients resend the rejected tail of a `503` and the
+whole batch of a `429` after 10 ms (not the advised second, to keep the run
+short). It checks that every event was accepted, delivered and written by
+the sink exactly once, and that `/metrics` agrees with what the clients saw;
+it never checks speed. One sample run (**machine-dependent**, 4 shared
+cores, loopback):
 
 | clients | events | requests | 202 | 503 (events) | 429 (events) | events/s | request p50/p95/p99 ms | e2e p50/p99 ms | peak entry | peak memory | limit min..max |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 16 | 4000 | 1626 | 400 | 461 (3990) | 765 (7609) | 1270 | 0.6 / 62.2 / 94.0 | 228 / 2431 | 500 | 658 KiB | 8..26 |
+| 16 | 4000 | 1218 | 400 | 639 (5442) | 179 (1781) | 1243 | 50.2 / 51.7 / 53.1 | 222 / 2432 | 500 | 664 KiB | 8..32 |
 
 ```
-4000 events in 3.15s; accepted 4000, delivered 4000, sink wrote 4000
+4000 events in 3.22s; accepted 4000, delivered 4000, sink wrote 4000
 OK: every event was written exactly once and the metrics add up
 ```
 
-Across 10 runs in a row on the same machine: 1,226 to 1,270 events/s,
-request p99 62 to 113 ms, 401 to 478 answers `503` and 518 to 1,675
-answers `429`, the Vegas limit between 8 and 33, and every run wrote all
-4,000 events exactly once. The entry queue reaches its 500 in every run:
-the slow phase pushes back all the way to the clients. The e2e p99 of
-about 2.4 s is the histogram bucket (1 to 2.5 s) that holds the events
-accepted just before the slowdown. `TestRealLoadRunAddsUp` runs a smaller
-version in the integration tests.
+Across 10 runs in a row on the same machine: 998 to 1,283 events/s,
+request p99 53 to 65 ms, 619 to 844 answers `503` and 96 to 196
+answers `429`, the Vegas limit between 8 and 38, and every run wrote all
+4,000 events exactly once. More than half of the requests take the whole
+submit wait of 50 ms and end in a `503`; only a few take longer than that.
+The entry queue reaches its 500 in every run: the slow phase pushes back all
+the way to the clients. The e2e p99 of about 2.4 s is the histogram bucket
+(1 to 2.5 s) that holds the events accepted just before the slowdown.
+`TestRealLoadRunAddsUp` runs a smaller version in the integration tests.
 
 ### 6. Capacity planning
 
@@ -912,10 +980,10 @@ afford, not from the memory you happen to have:
 * **Absorb a burst without loss:** buffer >= (burst rate - drain rate) x
   burst length. For 3,000/s over 1,000/s for 5 s: 10,000 messages.
 * **Keep latency bounded:** buffer <= drain rate x latency target. For
-  1,000/s and 2 s: 2,000 messages. When the first number is larger than
-  the second (as here), the difference must wait at the source (block,
-  credits, AIMD, a durable log) or be dropped on purpose. That is the
-  central decision of this lesson.
+  1,000/s and 2 s: 2,000 messages, counting every queue, not only the entry
+  queue. When the first number is larger than the second (as here), the
+  difference must wait at the source (block, credits, AIMD, a durable log)
+  or be dropped on purpose. That is the central decision of this lesson.
 * **Where the source waits:** a Kafka topic retains the backlog durably;
   size retention for the longest outage of the consumer (rate x outage:
   1,000/s for an hour is 3.6 million messages, 3.6 GB at 1 KiB). HTTP
@@ -953,11 +1021,11 @@ The service ([service.go](service.go), started by
 
 | Method and path | Answers |
 |---|---|
-| `POST /events` | Body: one event `{"tenant":"a","key":"order-1","payload":"..."}` or an array of up to 500. Header `X-Tenant` (or the first event's `tenant`), optional `X-Request-Id`. `202` with `{"request_id","accepted","dropped","evicted","rejected"}`; `503` + `Retry-After` with `first_rejected` (resend the events from that index); `429` + `Retry-After` when the tenant is over its rate; `413` when a batch is larger than the tenant's burst; `400` for a bad body |
+| `POST /events` | Body: one event `{"tenant":"a","key":"order-1","payload":"..."}` or an array of up to 500, at most 4,096 bytes of key and payload per event and 2,048,000 bytes in all. Header `X-Tenant` (or the first event's `tenant`): up to 64 letters, digits and `-_.:`, one tenant for the whole batch. Optional `X-Request-Id` under the same rule (another one is replaced). `202` with `{"request_id","accepted","dropped","evicted","rejected"}`; `503` + `Retry-After` with `first_rejected` (resend the events from that index; left out when it is 0: nothing was taken, resend all); `429` + `Retry-After` when the tenant is over its rate; `413` when an event, the body or the batch (more than the tenant's burst) is too large; `400` for a bad body, a bad tenant name or more than 500 events |
 | `GET /stats` | JSON: the pipeline snapshot (depths, credits, limiter, sink, totals) and the edge limiter's counts per tenant |
 | `GET /metrics` | Prometheus text format |
 | `GET /health` | `ok` |
-| `POST /admin/sink?slots=N&latency_ms=M&pause=true\|false` | Change the fake sink: parallelism, write time, pause or resume |
+| `POST /admin/sink?slots=N&latency_ms=M&pause=true\|false` | Change the fake sink: parallelism (from 1), write time (0.001 to 60,000 ms), pause or resume; `400` and no change if any value is wrong. There is no login on any route |
 
 Response header `X-Request-Id` on every `POST /events`.
 
@@ -965,7 +1033,7 @@ Flags: `-addr` (default `127.0.0.1:18130`), `-policy
 block|drop-newest|drop-oldest|sample|spill|unbounded`, `-limit
 vegas|gradient|static`, `-limit-n 20`, `-sink-slots 20`, `-sink-latency
 20ms`, `-contention 0.5`, `-entry 1000`, `-stage 128`, `-spill-cap 10000`,
-`-spill-dir`, `-submit-wait 200ms`, `-edge-rate 1000` (0 turns it off),
+`-spill-dir`, `-submit-wait 200ms`, `-edge-rate 400` (0 turns it off),
 `-edge-burst 500`, `-quiet`.
 
 The library:
@@ -993,21 +1061,21 @@ the standard library):
 
 ```bash
 make test       # unit, integration and regression tests (about 10 s)
-make run        # the service on http://127.0.0.1:18130 (Ctrl-C drains and stops)
+make run        # the service on http://127.0.0.1:18130 (Ctrl-C drains for up to 10 s and stops)
 make demo       # the six examples and an HTTP walkthrough that overloads the service on purpose
 make run-all    # the demo, then a smoke check of the server on 127.0.0.1:18130
 make load-test  # the simulation tables and a real HTTP run (about 5 s)
 ```
 
 `make run-all` runs the demo, builds the server with small queues
-(`-entry 50 -stage 16`, edge limit 100 events/s per tenant, burst 200),
-refuses to start if something already answers on 127.0.0.1:18130, starts
-it, waits for `GET /health`, posts one event (`202`), posts 200 events
-twice as a noisy tenant (the second gets `429`), pauses the sink, posts
-batches of 50 until the pipeline answers `503`, checks the `Retry-After`
-header, checks that `/metrics` shows the entry queue full, the rejected
-events and the concurrency limit, resumes the sink and stops the server,
-failing if any step failed.
+(`-entry 50 -stage 16`, edge limit 100 events/s per tenant, burst 200, a
+submit wait of 1 s), refuses to start if something already answers on
+127.0.0.1:18130, starts it, waits for `GET /health`, posts one event
+(`202`), posts 200 events twice as a noisy tenant (the second gets `429`),
+pauses the sink, posts batches of 50 until the pipeline answers `503`,
+checks the `Retry-After` header, checks that `/metrics` shows the entry
+queue full, the rejected events and the concurrency limit, resumes the sink
+and stops the server, failing if any step failed.
 
 With `make run` running, in another terminal:
 
@@ -1061,21 +1129,26 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 * **Unit** (`queue_test.go`, `flow_test.go`, `pipeline_test.go`,
   `metrics_test.go`, [internal/sim](internal/sim/sim_test.go)): every
   overflow policy, waiting `Put` and `Take`, spill order in memory and in a
-  real file (`t.TempDir()`), credits and windows, AIMD, the token bucket
-  and `Retry-After` rounding, per-tenant buckets, Vegas, gradient and the
-  windowed limit, the limiter, the weighted fair queue, partition pause and
+  real file (`t.TempDir()`), compaction of that file and disk errors, credits
+  and windows, AIMD, the token bucket and `Retry-After` rounding, per-tenant
+  buckets with their bound and refunds, Vegas, gradient and the windowed
+  limit, the limiter and its retries, the weighted fair queue, partition pause and
   resume, range and sticky assignment, batching and the queueing formulas,
   the sink's slots, aborts and reorder counter, and the running pipeline
   under block, drop and spill with the sink paused (so the counts do not
   depend on the machine); the simulation is deterministic and shows every
-  effect claimed above; a small real HTTP run adds up.
+  effect claimed above; a small real HTTP run adds up. The server's own
+  tests (`cmd/server`) cover its time limits and the drain at Ctrl-C.
 * **Integration** ([tests/integration](tests/integration/service_integration_test.go),
   build tag `integration`): one event and a batch, bad bodies and `413`, a
   noisy tenant getting `429` while another does not (manual clock), a full
   pipeline answering `503` with `Retry-After` and `first_rejected` and the
-  metrics showing every queue full and no credits, drop-oldest reporting
-  evictions, `/stats`, `/health` and `/admin/sink`, one JSON log line per
-  request with its id, and the real load run.
+  metrics showing every queue full and no credits, one wait for a whole
+  batch, tokens given back for refused events, limits on events, bodies,
+  tenant names and request ids, message ids after a restart, drop-oldest
+  reporting evictions, the spill file's capacity in `/metrics`, `/stats`,
+  `/health` and `/admin/sink` (which changes nothing if one value is wrong),
+  one JSON log line per `POST /events` with its id, and the real load run.
 * **Regression** ([tests/regression](tests/regression/regression_test.go),
   build tag `regression`): the six examples and three simulations compared
   with [golden/](tests/regression/golden); named bugs (several were real
@@ -1084,9 +1157,13 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   enrich stage overflowing the sink queue without credits, `Retry-After:
   0`, Vegas growing on app-limited samples, an idle tenant keeping its DRR
   credit, drop-oldest evictions hanging `Drain`, an idle writer holding a
-  slot, a missed limiter wake-up, a sticky rebalance moving too much,
-  retry jitter changing the arrivals, and in-service messages counted as
-  lost; plus `TestAnomaly_ConsistencyOfEachStrategy`, the consistency
+  slot, a missed limiter wake-up, a sticky rebalance moving too much (or
+  depending on the consumers' names), retry jitter changing the arrivals,
+  in-service messages counted as lost, timed-out writes letting more
+  messages in or missing from the memory gauge, a spill file that grew for
+  ever or stopped at a damaged record, a concurrency limit of 0, a slow
+  scraper holding up every request, and sends to a dead process not counted;
+  plus `TestAnomaly_ConsistencyOfEachStrategy`, the consistency
   table as a test.
 
 ## Further reading

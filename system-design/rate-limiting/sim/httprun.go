@@ -44,7 +44,7 @@ func HTTPRun(clients, perClient int) (HTTPResult, error) {
 	if err != nil {
 		return HTTPResult{}, err
 	}
-	srv := &http.Server{Handler: g, ReadHeaderTimeout: 5 * time.Second}
+	srv := gateway.NewServer(g)
 	go func() { _ = srv.Serve(ln) }()
 	defer srv.Close()
 	base := "http://" + ln.Addr().String()

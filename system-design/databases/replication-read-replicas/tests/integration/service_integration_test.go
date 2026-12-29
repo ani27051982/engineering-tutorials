@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -302,11 +303,12 @@ func TestBadRequestsAndAdminErrors(t *testing.T) {
 	}{
 		{"PUT", "/kv/a?mode=paxos", "v", nil, 400},
 		{"PUT", "/kv/a", "v", []string{"X-Session-LSN", "abc"}, 400},
-		{"PUT", "/kv/a", strings.Repeat("x", 64<<10+1), nil, 400},
+		{"PUT", "/kv/a", strings.Repeat("x", 64<<10+1), nil, 413},
 		{"GET", "/kv/a?consistency=linearizable", "", nil, 400},
 		{"GET", "/kv/a?consistency=session", "", []string{"X-Session-LSN", "-1"}, 400},
 		{"POST", "/admin/crash?node=nobody", "", nil, 400},
 		{"POST", "/admin/delay?node=replica-1&apply_delay_ms=soon", "", nil, 400},
+		{"POST", "/admin/delay?node=replica-1&apply_delay_ms=10000000000000", "", nil, 400}, // overflows time.Duration
 		{"POST", "/admin/explode", "", nil, 404},
 		{"DELETE", "/kv/a", "", nil, 405},
 	} {
@@ -314,7 +316,7 @@ func TestBadRequestsAndAdminErrors(t *testing.T) {
 			t.Errorf("%s %s = %d %s, want %d", c.method, c.path, a.code, a.raw, c.code)
 		}
 	}
-	if !strings.Contains(e.metrics(), `http_requests_total{route="/kv/{key}",code="400"} 5`) {
+	if !strings.Contains(e.metrics(), `http_requests_total{route="/kv/{key}",code="400"} 4`) {
 		t.Fatalf("400s not counted:\n%s", e.metrics())
 	}
 }
@@ -381,5 +383,80 @@ func TestConcurrentSessionsOverRealHTTP(t *testing.T) {
 		if r.Puts == 0 || r.Gets == 0 {
 			t.Fatalf("%v: %d puts %d gets", m, r.Puts, r.Gets)
 		}
+	}
+}
+
+// A body that ends before its Content-Length must not be stored as a
+// shorter value.
+func TestAValueThatIsCutOffIsNotStored(t *testing.T) {
+	e := newEnv(t, nil)
+	conn, err := net.Dial("tcp", strings.TrimPrefix(e.url, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	_, _ = io.WriteString(conn, "PUT /kv/cut HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nhalf")
+	_ = conn.(*net.TCPConn).CloseWrite()
+	raw, _ := io.ReadAll(conn)
+	if !strings.HasPrefix(string(raw), "HTTP/1.1 400 ") {
+		t.Fatalf("answer %q", raw)
+	}
+	if g := e.do("GET", "/kv/cut?consistency=strong", ""); g.code != 404 {
+		t.Fatalf("stored: %s", g.raw)
+	}
+}
+
+// Every node keeps a bounded piece of WAL, however much is written.
+func TestTheServiceBoundsItsWAL(t *testing.T) {
+	e := newEnv(t, nil)
+	value := strings.Repeat("x", 60_000)
+	for i := 0; i < 90; i++ { // 5.4 MB
+		if w := e.do("PUT", "/kv/one", value); w.code != 200 {
+			t.Fatal(w.raw)
+		}
+	}
+	e.eventually("every node keeps 4 MB of WAL at most", func() bool {
+		m := e.metrics()
+		for _, id := range e.svc.Cluster().Nodes() {
+			v := sim.SumMetricWhere(m, "repl_wal_retained_bytes", `node="`+id+`"`)
+			if v == 0 || v > repl.DefaultWALRetain {
+				return false
+			}
+		}
+		return true
+	})
+}
+
+// A partition: one node takes writes at a time, whatever roles say; a
+// promotion that could make a second primary is refused; and a session whose
+// write the failover lost is told so.
+func TestPartitionShowsOneWriterAndASessionLearnsItsWriteIsLost(t *testing.T) {
+	e := newEnv(t, func(cfg *repl.ServiceConfig) { cfg.LeaseTTL = 4 * time.Second })
+	e.do("PUT", "/kv/x?mode=quorum", "before")
+	e.do("POST", "/admin/partition?node=primary", "")
+	w := e.do("PUT", "/kv/x", "mine") // async: only on the cut-off primary
+	token := w.header.Get("X-Session-LSN")
+	if w.code != 200 || w.body["node"] != "primary" {
+		t.Fatalf("PUT = %d %s", w.code, w.raw)
+	}
+	if p := e.do("POST", "/admin/promote?node=replica-1", ""); p.code != 409 {
+		t.Fatalf("promoted beside a primary that may be writing: %d %s", p.code, p.raw)
+	}
+	e.eventually("a new primary takes writes", func() bool {
+		m := e.metrics()
+		if n := sim.SumMetricWhere(m, "repl_accepts_writes", ""); n > 1 {
+			t.Fatalf("%v nodes accept writes", n)
+		}
+		return sim.SumMetricWhere(m, "repl_accepts_writes", `node="replica`) == 1
+	})
+	if n := sim.SumMetricWhere(e.metrics(), "repl_node_up", `role="primary"`); n != 2 {
+		t.Fatalf("the cut-off primary keeps its role until the network heals: %v", n)
+	}
+	g := e.do("GET", "/kv/x?consistency=session", "", "X-Session-LSN", token)
+	if g.code != 409 || g.header.Get("Retry-After") != "" {
+		t.Fatalf("session read for a lost write = %d %s", g.code, g.raw)
+	}
+	if g = e.do("GET", "/kv/x?consistency=strong", ""); g.body["value"] != "before" {
+		t.Fatalf("strong read = %s", g.raw)
 	}
 }

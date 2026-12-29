@@ -36,9 +36,9 @@
   {
     "name": "local-sync-100ms",
     "requests": 265126,
-    "allowed": 139967,
+    "allowed": 139411,
     "reference_allowed": 138844,
-    "accuracy_pct": 100.8,
+    "accuracy_pct": 100.4,
     "worst_1s_pct": 129.7,
     "store_ops": 47564,
     "store_ops_per_s": 1585.5,

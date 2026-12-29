@@ -48,7 +48,18 @@ func (c *SlidingWindowCounter) Allow(key string) Decision {
 	start := now.Truncate(c.window)
 	c.keys.mu.Lock()
 	defer c.keys.mu.Unlock()
+	if c.limit < 1 { // "block this key": waiting never helps, so just say one window
+		return Decision{Limit: c.limit, RetryAfter: c.window}
+	}
 	s := c.keys.get(key)
+	// If the clock stepped back over a window edge, stay at the start of the
+	// newer window: going back would forget both counts and hand out a second
+	// full limit. behind is how long the clock needs to catch up.
+	var behind time.Duration
+	if start.Before(s.windowStart) {
+		start = s.windowStart
+		behind = start.Sub(now)
+	}
 	switch {
 	case s.windowStart.Equal(start):
 		// same window, nothing to roll
@@ -58,15 +69,17 @@ func (c *SlidingWindowCounter) Allow(key string) Decision {
 		s.previous, s.current, s.windowStart = 0, 0, start // idle for 2+ windows
 	}
 	w := int64(c.window)
-	elapsed := int64(now.Sub(start))
+	elapsed := int64(now.Sub(start) + behind) // 0 while the clock is behind
 	// Everything below is "estimate * window", in nanoseconds.
 	withThis := int64(s.previous)*(w-elapsed) + int64(s.current+1)*w
 	budget := int64(c.limit) * w
 	if withThis > budget {
-		return Decision{Limit: c.limit, RetryAfter: c.retryAfter(s, w, elapsed), Reset: c.reset(s, w, elapsed)}
+		return Decision{Limit: c.limit, RetryAfter: behind + c.retryAfter(s, w, elapsed),
+			Reset: behind + c.reset(s, w, elapsed)}
 	}
 	s.current++
-	return Decision{Allowed: true, Limit: c.limit, Remaining: int((budget - withThis) / w), Reset: c.reset(s, w, elapsed)}
+	return Decision{Allowed: true, Limit: c.limit, Remaining: int((budget - withThis) / w),
+		Reset: behind + c.reset(s, w, elapsed)}
 }
 
 // reset is how long until the estimate decays to zero: requests in the

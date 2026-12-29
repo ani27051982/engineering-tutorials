@@ -1,13 +1,15 @@
 // Command server runs one API gateway node with hierarchical rate limits on
 // 127.0.0.1:18002 (the port assigned to this lesson) until stopped.
 //
-//	go run ./cmd/server                      # or: make serve
-//	go run ./cmd/server -fail-mode closed    # reject when the store is down
+//	go run ./cmd/server -fault-injection                      # or: make serve
+//	go run ./cmd/server -fault-injection -fail-mode closed    # reject when the store is down
 //
 // Routes: GET /api/<endpoint> (headers X-Tenant, X-User, X-Request-Id),
-// GET /metrics (Prometheus text), GET /health, and POST
-// /admin/store?down=true|false to take the in-process store down and watch
-// the fail mode and the circuit breaker at work.
+// GET /metrics (Prometheus text), GET /health, and, only with
+// -fault-injection, POST /admin/store?down=true|false to take the in-process
+// store down and watch the fail mode and the circuit breaker at work. That
+// route has no login, so anyone who can call the API could turn the limits
+// off with it: it is for demos.
 //
 // With -smoke it starts, checks /health, one API call and /metrics on its
 // own address, prints OK and exits (make run-all uses this).
@@ -30,21 +32,23 @@ import (
 	"time"
 
 	ratelimit "tutorials/system-design/rate-limiting"
+	"tutorials/system-design/rate-limiting/distributed"
 	"tutorials/system-design/rate-limiting/gateway"
 )
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:18002", "listen address")
 	mode := flag.String("fail-mode", "open", "when the store is down: open, closed or local")
+	faults := flag.Bool("fault-injection", false, "demo only: serve POST /admin/store, which takes the store down")
 	smoke := flag.Bool("smoke", false, "start, check the routes once, exit")
 	flag.Parse()
-	if err := run(*addr, *mode, *smoke); err != nil {
+	if err := run(*addr, *mode, *faults, *smoke); err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(1)
 	}
 }
 
-func run(addr, modeName string, smoke bool) error {
+func run(addr, modeName string, faults, smoke bool) error {
 	mode, err := gateway.ParseFailMode(modeName)
 	if err != nil {
 		return err
@@ -53,12 +57,15 @@ func run(addr, modeName string, smoke bool) error {
 	if smoke {
 		logs = io.Discard
 	}
-	g := gateway.New(gateway.DefaultConfig(ratelimit.SystemClock{}, mode, logs))
+	cfg := gateway.DefaultConfig(ratelimit.SystemClock{}, mode, logs)
+	if !faults {
+		cfg.Net = distributed.Healthy{}
+	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: g, ReadHeaderTimeout: 5 * time.Second}
+	srv := gateway.NewServer(gateway.New(cfg))
 	go func() { _ = srv.Serve(ln) }()
 	base := "http://" + ln.Addr().String()
 	if smoke {

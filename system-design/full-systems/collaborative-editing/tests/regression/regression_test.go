@@ -21,6 +21,7 @@ import (
 
 	collab "tutorials/system-design/full-systems/collaborative-editing"
 	"tutorials/system-design/full-systems/collaborative-editing/internal/scenarios"
+	"tutorials/system-design/full-systems/collaborative-editing/internal/sim"
 )
 
 // TestGoldenFiles re-runs every scenario and simulation and compares with
@@ -82,8 +83,8 @@ func appendBang(t *testing.T, c *collab.Cluster, client string, from, to int) {
 // Bug: on an insert-insert tie at the same position each side let the
 // other's insert go first, so alice ended with "aYXbc" and bob with "aXYbc"
 // and they never reconciled. The tie must be broken the same way on both
-// sides (the op the server ordered first wins); the property test (TP1) on
-// random pairs is what catches this class of bug.
+// sides (the op the server orders later is placed in front); the property
+// test (TP1) on random pairs is what catches this class of bug.
 func TestRegression_BrokenTransformDivergesOnInsertTie(t *testing.T) {
 	a, b := collab.InsertAt(3, 1, "X"), collab.InsertAt(3, 1, "Y")
 	for _, tc := range []struct {
@@ -252,5 +253,44 @@ func TestRegression_RebaseAfterCompactionKeepsOfflineWork(t *testing.T) {
 	}
 	if !strings.Contains(o["recovery"].(string), "rebase") {
 		t.Fatalf("%+v", o)
+	}
+}
+
+// Bug: a planned move wrote a snapshot but not the comments moved up to it.
+// With a log shorter than the edits since the comment was made, the new
+// owner could not move the anchor forward and silently kept the old one.
+func TestRegression_CommentKeepsItsWordAfterAMoveWithAShortLog(t *testing.T) {
+	c, _ := cluster(t, collab.ClusterConfig{Nodes: 2, SnapshotEvery: 100, KeepLog: 50}, "The plan is good.")
+	n := owner(t, c)
+	if _, err := n.AddComment("doc", "alice", 0, 12, "why?"); err != nil {
+		t.Fatal(err)
+	}
+	for i := 1; i <= 80; i++ {
+		if _, _, err := n.Submit("doc", "alice", "a", i, i-1, collab.InsertAt(16+i, 0, ">")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	to := map[string]string{"n1": "n2", "n2": "n1"}[n.ID]
+	if err := c.Move("doc", to); err != nil {
+		t.Fatal(err)
+	}
+	cs, err := owner(t, c).Comments("doc")
+	if err != nil || len(cs) != 1 {
+		t.Fatalf("%+v, %v", cs, err)
+	}
+	if _, text, _ := owner(t, c).Read("doc"); text[cs[0].Pos:cs[0].Pos+4] != "good" {
+		t.Fatalf("the comment on \"good\" is now on %q (position %d)", text[cs[0].Pos:cs[0].Pos+4], cs[0].Pos)
+	}
+}
+
+// Bug: "hot" meant more load than an average server. On 4 and 8 well filled
+// servers the viral document was below that, so the rebalancer moved it: the
+// one move that pauses 500 people.
+func TestRegression_RebalancingNeverMovesTheViralDocument(t *testing.T) {
+	w := sim.DefaultPlacementWorkload()
+	for _, r := range sim.RunPlacementAll(w) {
+		if r.ViralMoved || r.Moves == 0 {
+			t.Errorf("%d servers: %d moves, the viral document moved: %v", r.Nodes, r.Moves, r.ViralMoved)
+		}
 	}
 }

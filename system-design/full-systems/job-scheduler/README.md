@@ -164,7 +164,8 @@ Resource-oriented JSON over HTTP; the full reference is in [API](#api).
 
 * `POST /v1/jobs` with an optional `Idempotency-Key` header (scoped by
   tenant): create a job. Replaying the key returns the same job with `200`
-  and `Idempotent-Replayed: true`.
+  and `Idempotent-Replayed: true`; the same key with a different body gets
+  `422`.
 * `GET /v1/jobs/{id}`, `POST /v1/jobs/{id}/pause`, `.../resume`,
   `DELETE /v1/jobs/{id}`: each change bumps the job's `version`.
 * `GET /v1/jobs/{id}/runs` (history, newest first), `GET /v1/runs/{id}`,
@@ -189,7 +190,7 @@ uses:
 | `leases` | `partition` | `owner`, `token` (only ever grows), `expires_at` | scheduler ownership and fencing |
 | `members` | `node` | `expires_at` | rendezvous hashing over live nodes |
 | `runs` | `run_id`, UNIQUE `(job_id, scheduled_at, step)` | state, attempt, `due_at`, `planned_at`, `fired_by`, `fence_token`, `lease_token`, `visible_at`, `first_start` | history, dispatch, redelivery |
-| `executions` | `idempotency_key = job_id@scheduled_at[#step]` | `run_id`, attempt, `applied_at` | exactly-once effects |
+| `executions` | `idempotency_key = job_id@scheduled_at[/step]` | `run_id`, attempt, `applied_at` | exactly-once effects |
 | `workflow_runs` | `workflow_run_id` | step states | DAG jobs |
 | `dead_letters` | `run_id` | reason | operators |
 
@@ -197,6 +198,14 @@ The dispatch queue (ready runs by tenant, priority and planned time) and
 the delayed heap (`due_at`) are indexes over `runs` in a SQL design
 (`runs(state, tenant_id, priority, planned_at)` and `runs(state, due_at)`),
 or a real queue at larger scale.
+
+The in-memory store keeps the last 200 runs of each job. An older run that
+has finished is forgotten together with its run key and its execution
+record: no worker lease can reach it any more. Dead runs stay, because the
+dead-letter queue shows them, and so do job definitions and their
+idempotency keys. All of it is gone after a restart. A real deployment adds
+a retention time for each of these tables (see
+[Back-of-the-envelope](#back-of-the-envelope)).
 
 ## How it works
 
@@ -209,8 +218,11 @@ becomes a bitset. The day rule follows Vixie cron: if both day fields are
 restricted, a day matches if **either** matches (`0 0 13 * FRI` is "the 13th
 or any Friday").
 
-`Next(after, zone)` walks civil (wall-clock) times in the job's zone and
-resolves each candidate to an instant. Two cases need a rule:
+`Next(after, zone)` works in civil (wall-clock) time in the job's zone.
+Between two clock changes wall time runs in step with real time, so it goes
+from one change to the next and asks each stretch for its first matching
+wall time: a job that fires every second costs the same on every day of the
+year. Where two stretches meet, two cases need a rule:
 
 * **The gap (spring forward).** In New York on 8 March 2026 the clock jumps
   from 02:00 to 03:00, so 02:30 does not exist. A job with a fixed hour
@@ -225,9 +237,12 @@ resolves each candidate to an instant. Two cases need a rule:
   01:00s on the fall-back day. An hourly job runs 23 times on the 23-hour
   day and 25 times on the 25-hour day.
 
-These are the rules cronie documents for clock changes of under three
-hours, and the ones most people expect. The zone database is embedded
-(`time/tzdata`), so results do not depend on the host.
+These are close to the rules cronie documents for clock changes of under
+three hours, and the ones most people expect. One difference: cronie also
+treats a job whose **minute** field starts with `*` as an interval job, so
+`*/15 1 * * *` runs 8 times on New York's fall-back day there and 4 times
+here. The zone database is embedded (`time/tzdata`) and the zone name
+`Local` is refused, so results do not depend on the host.
 
 ### Deep dive 2: partitions, leases and the fencing token
 
@@ -277,7 +292,9 @@ moment:
   whose heartbeats stop becomes visible again and counts as a failed
   attempt.
 * A late ack from a worker whose lease was taken over is refused
-  (`ErrStaleLease`), so it cannot overwrite the newer attempt's result.
+  (`ErrStaleLease`), so it cannot overwrite the newer attempt's result. Its
+  effect is refused too: the run may already be dead or cancelled, and the
+  API has said so.
 * Failures retry after `Backoff.Delay(n)`: base 10 s doubling to a cap,
   with **full jitter** (a uniform delay between 0 and the ceiling). Without
   jitter, 1,000 jobs that failed together retry together: the
@@ -285,12 +302,15 @@ moment:
   without jitter, 217 with equal jitter and 112 with full jitter on the
   first retry.
 * After `max_attempts` the run moves to the **dead-letter queue** with its
-  last reason; an operator can inspect it at `GET /v1/dlq`.
+  last reason; an operator can inspect it at `GET /v1/dlq`. Dead does not
+  prove that the effect never happened: the worker may have died after the
+  effect on the last attempt. Look the key up in the execution record before
+  you run such a job again, because a new job has a new key.
 * A **timeout** per job cancels the worker's context; a run cancelled
-  through the API is told at its next heartbeat.
+  through the API is told at its next heartbeat, unless it finishes first.
 
 The effect is where "exactly once" is made. Each run has an **idempotency
-key**, `job_id@scheduled_at` (plus `#step` for workflow steps), the same for
+key**, `job_id@scheduled_at` (plus `/step` for workflow steps), the same for
 every attempt and every redelivery. The worker applies its effect through
 the **execution record**: the first attempt with that key records it and
 applies the effect; any later attempt finds the record and skips it. In a
@@ -303,30 +323,53 @@ repeats the effect.
 ### Deep dive 4: misfires, herds and fairness
 
 **Misfires.** A fire time is a misfire when the scheduler gets to it more
-than a threshold (60 s) after its planned time: the scheduler was down, or
-the job's partition had no owner. The job's misfire policy decides:
+than a threshold after its planned time (60 s in the examples and the
+simulation, 5 s in the server, `-misfire-threshold`): the scheduler was
+down, or the job's partition had no owner. The job's misfire policy decides:
 
 * `fire_once_now` (default): run the **latest** missed time once and drop
   the rest. Right for "refresh the report": one fresh run is what matters.
-* `fire_all`: run every missed time (capped by `MaxCatchUp`). Right when
-  each run stands for real work, like a billing period.
-* `skip`: drop them all and wait for the next time.
+* `fire_all`: run every missed time. Right when each run stands for real
+  work, like a billing period.
+* `skip`: drop them all and wait for the next time (a one-off job has none,
+  so it never runs).
 
 A late run under the threshold is not a misfire; it simply runs late.
 
+`MaxCatchUp` (1,000) bounds how many times one job gets in one tick, not the
+catch-up: the job stays due, and the next ticks create the rest.
+
+How `fire_all` runs its missed times depends on the concurrency policy:
+
+* `forbid` (the default): one after another, oldest first. A missed time
+  that meets an active run waits in line instead of being skipped, and so
+  does every new fire time until the job is back on schedule. At most 100
+  runs of a job wait in line (`CatchUpLine`); while the line is full the
+  scheduler leaves the job alone and goes on when it is half empty, so
+  nothing is lost (unless you pause the job: resume goes on from now). Pause
+  and delete stop new fire times only: runs that already wait in line still
+  run, unless you cancel them. A job whose run takes longer than its period
+  never catches up this way: watch its lateness.
+* `allow`: all of them at once, or spread by smearing (next).
+* `replace`: each one cancels the one before, so only the newest completes.
+  Do not combine it with `fire_all`.
+
 **Smearing.** After an outage, catch-up runs would all be due at the
 moment of recovery. With a smear window, each catch-up run gets its own
-deterministic offset inside the window (a hash of the job id), so the
-recovery is a ramp, not a wall. In `misfire_and_catch_up.json` the peak
-queue after a one-hour outage drops from 3,428 to 468 runs and on-time
-runs' p99 lateness from 382 s to 82 s.
+deterministic offset inside the window (a hash of the job id and the fire
+time), so the recovery is a ramp, not a wall. High-priority jobs are never
+smeared, and of runs that go one after another only the first is. The server
+smears only when you start it with a window, for example `-smear 10m`. In
+`misfire_and_catch_up.json` the peak queue after a one-hour outage drops from
+3,428 to 468 runs and on-time runs' p99 lateness from 382 s to 82 s.
 
 **Spread windows (the midnight herd).** Many daily jobs say "00:00" only
 because someone had to pick a time. A job may declare a window (say 30
 minutes); it then runs at `planned = nominal + hash(job id, nominal) mod
-window`, the same offset every day, like Jenkins's `H` syntax. Lateness is
-measured from the planned time, so these jobs stay "on time" while the
-herd is spread over half an hour.
+window`: the same offset for the same fire on every node and every retry,
+and a different one each day (Jenkins's `H` syntax picks one fixed value per
+job). Lateness is measured from the planned time, so these jobs stay "on
+time" while the herd is spread over half an hour.
 
 **Priorities, quotas and fair queuing.** Ready runs wait in one queue per
 tenant, ordered by priority (high, normal, low), then planned time.
@@ -334,9 +377,14 @@ Between tenants the dispatcher uses **start-time fair queuing**: each
 tenant has a virtual tag, the next run comes from the tenant with the
 smallest tag, and serving it adds 1/weight. An idle tenant starts at the
 current virtual time, so it cannot bank credit, and a tenant with 25,000
-queued runs gets its share, not the whole fleet. A per-tenant quota caps
-how many of its runs may run at once. Note that priority orders runs
-**within** a tenant; it does not let one tenant jump another.
+queued runs gets its share of the workers that become free, not all of them.
+The share is counted in runs, not in worker time, and a running run is never
+stopped: a tenant whose runs are long can still hold every worker when
+nobody else is waiting, and the next tenant waits until one ends. For that
+there is a per-tenant quota (off by default, `-tenant-max-running`, applied
+by the fair queue only, not by FIFO), which caps how many of its runs may run
+at once. Note that priority orders runs **within** a tenant; it does not let
+one tenant jump another.
 
 ### Other parts
 
@@ -349,11 +397,13 @@ how many of its runs may run at once. Note that priority orders runs
   in the partition owner.
 * **Concurrency policies** (the same three as Kubernetes CronJob).
   `forbid` records the new run as `skipped` if the previous run is still
-  active; `replace` cancels the previous run; `allow` runs both.
-* **Workflows.** A job may be a DAG of steps (`TopoOrder` rejects cycles,
-  unknown and duplicate steps). The first steps start at the fire; a step
-  starts when all its dependencies succeeded; a dead step marks everything
-  downstream `upstream_failed`.
+  active (missed times of a `fire_all` job wait instead, see deep dive 4);
+  `replace` cancels the previous run, which stops at its next heartbeat, so
+  the two can overlap until then; `allow` runs both.
+* **Workflows.** A job may be a DAG of at most 100 steps (`TopoOrder`
+  rejects cycles, unknown and duplicate steps). The first steps start at the
+  fire; a step starts when all its dependencies succeeded; a dead step marks
+  everything downstream `upstream_failed`.
 * **Consistency of the job row.** Pause, resume and delete bump the job's
   `version`; a fire committed from an older copy (a read replica, a plan
   made before the pause) is refused (`stale_job`). Without that check a job
@@ -420,20 +470,21 @@ fire, then pauses for 30 s.
 Five one-off jobs due at 10:00:00, backoff 10 s doubling with full jitter,
 visibility timeout 30 s:
 
-| job | attempts | final state | effects |
+| job | attempts (start to end) | final state | effects |
 | --- | --- | --- | --- |
-| flaky (fails twice) | error 10:00:00, error 10:00:06, ok 10:00:16 | succeeded | 1 |
-| poison (always fails, max 3) | error, error, error | dead (in the DLQ) | 0 |
-| crash-before-ack | ok then crash at 10:00:02, redelivered 10:00:32, ok | succeeded | 1 |
-| too-slow (45 s, timeout 20 s, max 2) | timeout 10:00:20, timeout 10:00:47 | dead | 0 |
-| cancelled through the API at 10:00:20 | cancelled 10:00:20 | cancelled | 0 |
+| flaky (fails twice) | error 10:00:00 to 10:00:01, error 10:00:06 to 10:00:07, ok 10:00:16 to 10:00:17 | succeeded | 1 |
+| poison (always fails, max 3) | error 10:00:00 to 10:00:01, error 10:00:05 to 10:00:06, error 10:00:12 to 10:00:13 | dead (in the DLQ) | 0 |
+| crash-before-ack | ok, then the crash 10:00:00 to 10:00:02, ok 10:00:32 to 10:00:34 | succeeded | 1 |
+| too-slow (45 s, timeout 20 s, max 2) | timeout 10:00:00 to 10:00:20, timeout 10:00:27 to 10:00:47 | dead (in the DLQ) | 0 |
+| cancelled through the API at 10:00:20 | cancelled 10:00:00 to 10:00:20 | cancelled | 0 |
 
 The same crash-before-ack job **without the execution record** applies its
 effect 2 times.
 
 ### 4. Misfire policies and the catch-up storm (`misfire_and_catch_up.json`)
 
-A job every 15 minutes; the only scheduler is down from 10:07 to 11:08:
+A job every 15 minutes with concurrency `allow`; the only scheduler is down
+from 10:07 to 11:08:
 
 | policy | runs after recovery | missed times dropped |
 | --- | --- | --- |
@@ -443,6 +494,11 @@ A job every 15 minutes; the only scheduler is down from 10:07 to 11:08:
 
 A run 40 s late (the scheduler was down 11:30:00 to 11:30:40) is under the
 60 s threshold and runs as a normal late run under every policy.
+
+With the default concurrency `forbid` and runs of 5 minutes, `fire_all` runs
+the same four times one after another: 10:15 starts at 11:08, 10:30 at
+11:13, 10:45 at 11:18 and 11:00 at 11:23. The 11:15 fire joins the line
+behind them, and 11:30 starts 3 minutes late.
 
 The storm: 3,000 jobs, every scheduler down from 10:00 to 11:00, capacity
 about 600 runs a minute:
@@ -514,11 +570,11 @@ without the version check, 0 with it.
 Hedged, from public documentation; details change between versions.
 
 * **cron** (Vixie cron, cronie): the 5-field syntax and the "either day
-  field" rule come from here. Cronie's manual describes the daylight saving
-  rules this lesson uses for changes of under three hours: jobs in skipped
-  time run right after the change, jobs in repeated time do not run twice,
-  and wildcard jobs follow real time. cron itself is one machine: no
-  failover, no history, no retries.
+  field" rule come from here. Cronie's manual describes daylight saving
+  rules close to this lesson's for changes of under three hours: jobs in
+  skipped time run right after the change, jobs in repeated time do not run
+  twice, and wildcard jobs (a `*` in the hour or minute field) follow real
+  time. cron itself is one machine: no failover, no history, no retries.
 * **Quartz** (Java): triggers with misfire instructions (fire once now, do
   nothing, ignore the misfire policy) and a misfire threshold (60 s by
   default); clustering through a shared JDBC job store that uses database
@@ -538,7 +594,8 @@ Hedged, from public documentation; details change between versions.
   missed actions and jitter to spread start times; each action starts a
   durable workflow.
 * **Jenkins**: the `H` symbol in cron specs hashes the job name into the
-  range, the same idea as this lesson's spread windows.
+  range: the idea of this lesson's spread windows, with one fixed value per
+  job instead of one per fire.
 
 ## Trade-offs
 
@@ -578,9 +635,12 @@ For the simulated day: 100,000 job definitions, 382,000 due runs.
 * **Storage**: a run row of about 300 bytes is 115 MB a day of history; 30
   days is 3.4 GB. Execution records (about 100 bytes) are 38 MB a day and
   can expire once no retry can reach them (max attempts x max backoff,
-  plus a margin: a week is plenty).
-* **Failover**: lease TTL 10 s, renew every 3.3 s, so a crashed node's
-  partitions fire again within TTL plus a tick: 12 s in the simulation.
+  plus a margin: a week is plenty). The lesson's store keeps 200 runs per
+  job instead of 30 days.
+* **Failover**: lease TTL 10 s, renew every 3.3 s. A node looks for free
+  leases only when it renews, so a crashed node's partitions fire again
+  within TTL + TTL/3 plus a tick, about 14 s at worst: 12 s in the
+  simulation. The server (TTL 1 s) needs at most about 1.4 s.
 
 ## Failure modes
 
@@ -598,8 +658,14 @@ For the simulated day: 100,000 job definitions, 382,000 due runs.
 * **Herds and storms**: midnight, the top of the hour, recovery after an
   outage, retries of a mass failure. Spread windows, smearing, misfire
   policies and jittered backoff.
-* **Noisy tenant**: one tenant's burst fills the queue. WFQ and per-tenant
-  quotas.
+* **Lost catch-up**: a `fire_all` job that forbids overlap could skip its own
+  missed times. They wait in line and run one after another.
+* **Noisy tenant**: one tenant's burst fills the queue: WFQ. One tenant's
+  long runs hold the workers: the per-tenant quota.
+* **A slow client or log reader**: whoever reads `/metrics` or the logs
+  slowly must not stop the scheduler. The metrics are rendered into memory
+  before the first byte is sent, the store writes its log lines after it
+  releases its lock, and the server has read, write and idle timeouts.
 * **DST surprises**: skipped or doubled runs on clock-change days. The
   resolution rules in deep dive 1, tests on both days in two zones.
 * **Stale reads**: a fire planned from an old copy of the job (replica
@@ -655,8 +721,9 @@ For the simulated day: 100,000 job definitions, 382,000 due runs.
 | database down | every call returns `ErrUnavailable` | nodes and workers do nothing; leases expire; runs fire late after recovery under the misfire policy | `TestDatabaseDownRejectsEverything`, misfire tests |
 | clock skew on a node | (none needed) | due decisions use the database clock | `TestClockSkewFiresEarlyOnlyWithTheLocalClock`, `TestRegression_ClockSkewFiresEarly` |
 | poison job | attempts reach max | dead-letter queue | `TestRetriesWithBackoffThenDeadLetter` |
+| worker pause past its run lease | its lease token is stale | its effect and its ack are refused | `TestAWorkerThatLostItsLeaseCannotApplyTheEffect` |
 | hung job | timeout | context cancelled, attempt counted as timeout | `TestWorkerRunsRetriesAndTimesOut` |
-| one-hour scheduler outage | lateness, misfire counters | misfire policy, smearing, `MaxCatchUp` | `TestMisfirePolicies`, `TestSmearSpreadsCatchUpRuns`, `TestRegression_CatchUpFloodsTheQueue` |
+| one-hour scheduler outage | lateness, misfire counters | misfire policy, smearing, one-at-a-time catch-up under `forbid` | `TestMisfirePolicies`, `TestSmearSpreadsCatchUpRuns`, `TestRegression_CatchUpFloodsTheQueue`, `TestRegression_FireAllWithForbidRanOnlyTheOldestTime` |
 | stale replica read | commit sees a newer version | `stale_job` rejection | `TestVersionCheckRejectsAPlanForAPausedJob` |
 
 ### 4. Observability
@@ -669,21 +736,34 @@ Retries do not reset it: it measures when the tenant's work began.
 | SLI | metric | SLO (this design) |
 | --- | --- | --- |
 | lateness of ordinary runs | `run_lateness_seconds` p50, p95, p99 | p99 under 5 s, excluding a tenant's own burst over its share |
-| lateness of midnight-sharp runs | same, high priority | p99 under 60 s |
-| missed runs | expected fire times minus runs minus misfire drops (a reconciler) | 0 |
+| lateness of midnight-sharp runs | the same, for high priority (needs a priority label, see below) | p99 under 60 s |
+| missed runs | expected fire times minus runs minus misfire drops (a reconciler, see below) | 0 |
 | duplicate effects | `effects_total{result="deduplicated"}` (should be rare), audit of applied counts | 0 applied twice |
-| failure rate | `runs_finished_total{state="dead"}` / all finished | under 0.1%, per tenant |
+| failure rate | `runs_finished_total{state="dead"}` / all finished | under 0.1% |
 | failover | `partitions_owned` summed over owners | all partitions owned within 15 s |
+
+What the lesson's metrics leave out: `run_lateness_seconds` has no labels, so
+the high-priority row and "excluding a tenant's own burst" need a priority
+label and a burst flag on it; `runs_finished_total` and `dead_letter_runs`
+have no tenant, so an alert per tenant needs a bounded tenant label there.
+Only `runs_started_total` has one: the first 200 tenants get a series each
+and the rest count as `other`, because every label value is memory in the
+server and in Prometheus, and tenant names come from clients. The reconciler
+is not built either; the simulation makes the same check once, at the end of
+the day.
 
 Alerts: lateness p99 over 30 s for 5 minutes; `runs_queued` growing for 10
 minutes; the sum of `partitions_owned` below P for 30 s; any
 `scheduler_fire_rejected_total{reason="fenced"}` (a zombie happened: find
-out why the node paused); `dead_letter_runs` rising for a tenant;
+out why the node paused); `dead_letter_runs` rising;
 `stale_completions_total` rising (visibility timeout too short for some
 jobs).
 
-Every request is one JSON log line with `request_id` (from `X-Request-Id`
-or generated), `route`, `status`, `job_id` and `duration_ms`; every run
+Every API request is one JSON log line with `request_id` (from
+`X-Request-Id`, or generated if that is missing or longer than 255 bytes),
+`route`, `status`, `job_id` and `duration_ms`. `/health`, `/metrics` and
+requests that match no route are not logged; the last are not counted in
+`http_requests_total` either. Every run
 event (succeeded, failed, timed out, lease lost) logs `job_id`, `run_id`,
 `attempt` and `worker`. Job history is `GET /v1/jobs/{id}/runs`: every run
 with its state, attempt, `fired_by`, `fence_token` and `lateness_ms`.
@@ -718,13 +798,15 @@ How to read it:
   second time**. The execution record still absorbs the 66 duplicate
   effects (248 deduplicated against 182), which is why defence in depth
   matters. With fencing, the zombie's 63 commits are refused.
+* Every tenant is served in turn, and within a tenant midnight-sharp jobs
+  have high priority, which FIFO ignores: that alone takes their p99 from
+  408.5 s to 251.8 s. Windows take it from there to 49.4 s (4,000 runs at 100
+  runs a second: the rest is capacity).
 * WFQ takes the other tenants' p99 at 13:00 from 226.8 s to 3.0 s while
   one tenant enqueues 25,000 jobs. The on-time p99 stays high because the
   bulk tenant's own runs are in it (it waits behind itself, p99 262 s).
-* Windows and fire-once with smearing take the midnight-sharp p99 from
-  408.5 s to 49.4 s (4,000 runs at 100 runs a second: the rest is
-  capacity) and the on-time p99 in the hour after the outage from 118 s to
-  4 s.
+* Fire-once with smearing takes the p99 of the on-time runs in the first ten
+  minutes after the outage from 118 s to 4 s.
 * Workers are 4.5% busy on average and failover takes 12 s.
 
 **The due index** (entries examined are deterministic; the microseconds
@@ -744,9 +826,10 @@ due within 0.3 to 2 s (10% fail once, 3% "crash" after their effect, every
 20th create is replayed with the same `Idempotency-Key`) and 10 cron jobs
 fire every second for 6 s. They use `"concurrency": "allow"`: a failover
 can take just over a second, one commit then catches up two seconds of the
-same job, and `forbid` would skip the second. A third of the way through, `sched-1` is crashed
-through the admin API and restarted 1.5 s later. It checks, and fails the
-command if any check fails: every one-off job has exactly one succeeded
+same job, and `forbid` would skip the second (two seconds late is no misfire
+in this run, so no misfire policy applies). A third of the way through,
+`sched-1` is crashed through the admin API and restarted 1.5 s later. It
+checks, and fails the command if any check fails: every one-off job has exactly one succeeded
 run, every replay returned the same job, every cron second fired once with
 no gap, every effect was applied once, no run started more than 5 s late,
 and `/metrics` agrees with the client. One sample run, **machine-dependent**
@@ -789,7 +872,7 @@ Size each part for its own peak:
   3 so one crash leaves two, and P at least 16 x N.
 * **The database** for writes: about 5 per run at the peak start rate,
   plus lease renewals (P / (TTL/3) a second), plus history retention.
-* **Lease TTL** as the trade between failover time (about TTL + one tick)
+* **Lease TTL** as the trade between failover time (up to TTL + TTL/3 + a tick)
   and false failovers from GC pauses: measure the longest pause your
   runtime shows and stay well above it.
 * **Execution records** for the retry horizon: max attempts x max backoff
@@ -819,19 +902,25 @@ and the cell placement, never the fires.
 
 ## API
 
+There is no login in this lesson. The tenant is whatever the body says, job
+ids are counted up, and any caller can read, pause, cancel or delete any
+job, read the dead letters of every tenant and crash scheduler nodes. A real
+service takes the tenant from the caller's token, checks it on every id, and
+puts `/v1/admin`, `/stats` and `/metrics` on an internal port.
+
 | method and path | body or query | answer |
 | --- | --- | --- |
-| `POST /v1/jobs` | `JobRequest` (below), optional header `Idempotency-Key` | `201` with the job, or `200` and `Idempotent-Replayed: true` on a replay, `400` on validation errors |
+| `POST /v1/jobs` | `JobRequest` (below), optional header `Idempotency-Key` | `201` with the job, or `200` and `Idempotent-Replayed: true` on a replay, `400` on validation errors, `413` over 1 MiB, `422` if the key was used for a different body |
 | `GET /v1/jobs/{id}` | | the job (`next_fire`, `planned_next`, `version`, `partition`, `active_runs`) |
 | `POST /v1/jobs/{id}/pause`, `/resume` | | the job with its new version |
 | `DELETE /v1/jobs/{id}` | | the job, `deleted: true` |
-| `GET /v1/jobs/{id}/runs?limit=` | | `{"runs": [...]}`, newest first |
+| `GET /v1/jobs/{id}/runs?limit=` | `limit`: default 50, at most 200 | `{"job_id": ..., "runs": [...]}`, newest first |
 | `GET /v1/runs/{id}` | | one run |
-| `POST /v1/runs/{id}/cancel` | | `202`; a running run stops at its next heartbeat; `409` if already finished |
+| `POST /v1/runs/{id}/cancel` | | `202`; a running run stops at its next heartbeat, unless it finishes first; `409` if already finished |
 | `GET /v1/workflows/{id}` | | the workflow run and each step's state |
 | `GET /v1/dlq` | | dead-lettered runs |
-| `GET /v1/cron/next` | `expr`, `tz`, `after` (RFC 3339), `n` | the next `n` fire times in UTC and local time |
-| `GET /v1/audit` | | effects applied once and more than once, runs by state, lateness percentiles |
+| `GET /v1/cron/next` | `expr`, `tz`, `after` (RFC 3339), `n` (default 5, at most 100) | the next `n` fire times in UTC and local time |
+| `GET /v1/audit` | | effects applied once and more than once, runs by state (of the runs still kept), lateness percentiles |
 | `POST /v1/admin/nodes/{id}/crash`, `/restart` | | for the lesson: stop or restart a scheduler node |
 | `GET /health`, `GET /stats`, `GET /metrics` | | liveness, a JSON snapshot, Prometheus text |
 
@@ -842,8 +931,13 @@ one-off job with neither runs now); `priority` (`high`, `normal`, `low`),
 `misfire` (`fire_once_now`, `fire_all`, `skip`), `window_ms`, `workflow`
 (a list of `{name, depends_on, work}`) and `work` (the lesson's stand-in
 for real work: `duration_ms`, `fail_attempts`, `crash_attempts`,
-`always_fail`). Unknown fields are rejected. Defaults: priority `normal`,
-`max_attempts` 3, concurrency `forbid`, misfire `fire_once_now`.
+`always_fail`). Unknown fields are rejected. Defaults: tenant `default`,
+`time_zone` UTC, priority `normal`, `max_attempts` 3, `timeout_ms` 30000
+(a longer run is stopped), concurrency `forbid`, misfire `fire_once_now`.
+Limits: a name, tenant or step name has at most 128 bytes and no control
+characters, a workflow at most 100 steps, a window at most 24 hours, every
+other `_ms` value at most 100 years and none is negative, `run_at` lies
+between 1970 and 2200, an `Idempotency-Key` has at most 255 bytes.
 
 ## How to run
 
@@ -867,7 +961,7 @@ curl -s -X POST localhost:18149/v1/jobs -H 'Idempotency-Key: nightly-1' \
   -d '{"tenant":"acme","name":"nightly","cron":"30 2 * * *","time_zone":"America/New_York"}'
 curl -s 'localhost:18149/v1/cron/next?expr=30+2+*+*+*&tz=America/New_York&after=2026-03-07T00:00:00Z&n=3'
 
-# a job every second, then its history
+# a job every 2 seconds, then its history
 curl -s -X POST localhost:18149/v1/jobs -d '{"tenant":"acme","name":"tick","cron":"*/2 * * * * *"}'
 curl -s localhost:18149/v1/jobs/job-000002/runs
 
@@ -883,16 +977,22 @@ curl -s localhost:18149/metrics | grep -E 'run_lateness_seconds_(sum|count)|part
 ## Tests
 
 * **Unit tests** (next to the code, `go test ./...`): the cron parser and
-  every DST rule in two zones (`cron_test.go`); the three due indexes agree
-  and their costs (`dueindex_test.go`); partition spread, rendezvous
-  movement and backoff bounds (`partition_test.go`); the store's fencing,
+  every DST rule in two zones, and `Next` against a brute-force walk in five
+  (`cron_test.go`); the three due indexes agree and their costs
+  (`dueindex_test.go`); partition spread, rendezvous movement and backoff
+  bounds (`partition_test.go`); the store's fencing,
   run key, execution record, version check, idempotent create,
   validation, retries and DLQ, visibility timeout, heartbeats,
   cancellation, concurrency policies, quotas, WFQ against FIFO,
   priorities, workflows and an unavailable database (`store_test.go`);
   scheduler failover, every-fire-once across a crash, the fenced zombie,
   misfire policies, smearing, spread windows, clock skew and a slow
-  database (`scheduler_test.go`); real goroutines for retries, timeouts,
+  database (`scheduler_test.go`); the catch-up of `fire_all` jobs that forbid
+  overlap (order, the bounded line, cancels, workflows, random outages and
+  failures), one catch-up run after a long outage and the limit of runs per
+  tick (`catchup_test.go`); what the store must not do: wait for a slow
+  scraper or log reader, grow without end, accept oversized input
+  (`store_limits_test.go`); real goroutines for retries, timeouts,
   crash-after-effect, cancellation and cluster failover, and the metrics
   output (`runtime_test.go`).
 * **Integration tests** (`tests/integration`, build tag `integration`):
@@ -911,9 +1011,10 @@ curl -s localhost:18149/metrics | grep -E 'run_lateness_seconds_(sum|count)|part
   `TestRegression_ZeroPriorityMeantHigh` (priority's zero value used to
   mean high, which silently disabled smearing),
   `TestRegression_DSTSkippedAndDoubledDailyJob`,
-  `TestRegression_CatchUpFloodsTheQueue` and
+  `TestRegression_CatchUpFloodsTheQueue`,
   `TestRegression_LoadRunSurvivesASlowFailover` (the load run's every-second
-  jobs were skipped when a failover took more than a second).
+  jobs were skipped when a failover took more than a second), and
+  `TestRegression_FireAllWithForbidRanOnlyTheOldestTime`.
 
 Everything that involves time runs on an injected clock with fixed seeds,
 except the runtime and HTTP tests, which assert outcomes and never speed.

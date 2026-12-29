@@ -1,7 +1,7 @@
-// Partitioning: the shared cache (and the lease service, which is keyed the
-// same way) is split over shards by a consistent-hash ring with virtual
-// nodes, so adding a shard moves about 1/N of the keys instead of almost
-// all of them. Moved keys arrive at their new shard empty: a rebalance is a
+// Partitioning: the shared cache is split over shards by a consistent-hash
+// ring with virtual nodes, so adding a shard moves about 1/N of the keys
+// instead of almost all of them. (The lease service is keyed the same way
+// and could be split like this; here it is one map.) Moved keys arrive at their new shard empty: a rebalance is a
 // partial cache flush, and the stampede protection has to absorb it.
 //
 // Author: Animesh Kumar Dubey

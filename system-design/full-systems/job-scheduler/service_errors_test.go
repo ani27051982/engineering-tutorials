@@ -7,6 +7,7 @@ package scheduler
 
 import (
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -81,8 +82,10 @@ func TestServiceErrorPaths(t *testing.T) {
 	e.want(400, "GET", "/v1/cron/next?expr=bad", "", "error")
 	e.want(400, "GET", "/v1/cron/next?expr=0+*+*+*+*&tz=Mars/Base", "", "error")
 	e.want(400, "GET", "/v1/cron/next?expr=0+*+*+*+*&after=yesterday", "", "error")
-	if out := e.want(200, "GET", "/v1/cron/next?expr=0+*+*+*+*&n=1000", "", `"next"`); strings.Count(out, `"utc"`) != 5 {
-		t.Errorf("n out of range did not default to 5:\n%s", out)
+	for query, want := range map[string]int{"": 5, "&n=0": 5, "&n=7": 7, "&n=1000": 100} {
+		if out := e.want(200, "GET", "/v1/cron/next?expr=0+*+*+*+*"+query, "", `"next"`); strings.Count(out, `"utc"`) != want {
+			t.Errorf("%q returned %d times, want %d", query, strings.Count(out, `"utc"`), want)
+		}
 	}
 	e.want(200, "GET", "/v1/cron/next?expr=0+0+30+2+*", "", `"next": []`)
 
@@ -102,4 +105,102 @@ func TestServiceAdminNodes(t *testing.T) {
 	e.want(200, "POST", "/v1/admin/nodes/sched-1/crash", "", `"down": true`)
 	e.want(200, "POST", "/v1/admin/nodes/sched-1/restart", "", `"down": false`)
 	e.want(200, "GET", "/stats", "", "sched-1")
+}
+
+func TestBadNumbersAndBodiesAreRefused(t *testing.T) {
+	e, _ := newSvc(t, false)
+	for _, body := range []string{
+		`{"run_in_ms":10000000000000}`, // 317 years: as nanoseconds it wraps round into the past
+		`{"run_in_ms":-5}`,
+		`{"cron":"0 0 * * *","window_ms":18446744074709}`, // 584 years, wraps round to 999 ms
+		`{"timeout_ms":18446744074709}`,
+		`{"timeout_ms":-1}`,
+		`{"work":{"duration_ms":-1}}`,
+		`{"workflow":[{"name":"a","work":{"duration_ms":18446744074709}}]}`,
+		`{"max_attempts":-1}`,
+		`{"run_at":"2030-01-01T00:00:00Z","run_in_ms":5}`,
+	} {
+		e.want(400, "POST", "/v1/jobs", body, "error")
+	}
+	e.want(400, "POST", "/v1/jobs", `{"tenant":"a"} trailing garbage`, "bad JSON")
+	e.want(400, "POST", "/v1/jobs", `{"tenant":"a"}{"tenant":"b"}`, "bad JSON")
+	e.want(400, "POST", "/v1/jobs", `null`, "bad JSON")
+	e.want(413, "POST", "/v1/jobs", `{"name":"`+strings.Repeat("x", 1<<20)+`"}`, "error")
+	e.want(201, "POST", "/v1/jobs", "{\"tenant\":\"a\"}\n", "job_id")
+}
+
+func TestRunListLimit(t *testing.T) {
+	e, clock := newSvc(t, false)
+	job := mustCreate(t, e.s, JobSpec{Cron: "* * * * * *", Concurrency: ConcurrencyAllow})
+	n := NewNode(NodeConfig{ID: "a", Store: e.s})
+	for i := 0; i < 230; i++ {
+		clock.Advance(time.Second)
+		n.Tick()
+	}
+	for query, want := range map[string]int{"": 50, "?limit=0": 50, "?limit=7": 7, "?limit=200": 200, "?limit=1000": 200} {
+		out := e.want(200, "GET", "/v1/jobs/"+job.ID+"/runs"+query, "", "runs")
+		if got := strings.Count(out, `"run_id"`); got != want {
+			t.Errorf("runs%s returned %d runs, want %d", query, got, want)
+		}
+	}
+}
+
+func (e *svcEnv) post(path, body string, hdr map[string]string) (int, http.Header, string) {
+	e.t.Helper()
+	req, _ := http.NewRequest("POST", e.url+path, strings.NewReader(body))
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, resp.Header, string(b)
+}
+
+func TestIdempotencyKeyBelongsToOneRequest(t *testing.T) {
+	e, clock := newSvc(t, false)
+	key := map[string]string{"Idempotency-Key": "k1"}
+	if code, _, body := e.post("/v1/jobs", `{"tenant":"acme","name":"one","run_in_ms":5000}`, key); code != 201 {
+		t.Fatalf("create: %d %s", code, body)
+	}
+	clock.Advance(3 * time.Second) // run_in_ms now means another time, but it is the same request
+	if code, hdr, body := e.post("/v1/jobs", `{"name":"one", "tenant":"acme", "run_in_ms":5000}`, key); code != 200 || hdr.Get("Idempotent-Replayed") != "true" {
+		t.Errorf("replay: %d %s", code, body)
+	}
+	if code, _, body := e.post("/v1/jobs", `{"tenant":"acme","name":"two","run_in_ms":5000}`, key); code != 422 || !strings.Contains(body, "Idempotency-Key") {
+		t.Errorf("the same key with another job: %d %s, want 422", code, body)
+	}
+	if code, _, _ := e.post("/v1/jobs", `{"tenant":"acme"}`, map[string]string{"Idempotency-Key": strings.Repeat("k", 300)}); code != 400 {
+		t.Errorf("a key of 300 bytes: %d, want 400", code)
+	}
+}
+
+func TestALongRequestIDIsReplaced(t *testing.T) {
+	e, _ := newSvc(t, false)
+	_, hdr, _ := e.post("/v1/jobs", `{}`, map[string]string{HeaderRequestID: strings.Repeat("r", 10000)})
+	if got := hdr.Get(HeaderRequestID); !strings.HasPrefix(got, "req-") {
+		t.Errorf("a request id of 10,000 bytes was echoed (%d bytes)", len(got))
+	}
+	_, hdr, _ = e.post("/v1/jobs", `{}`, map[string]string{HeaderRequestID: "mine"})
+	if got := hdr.Get(HeaderRequestID); got != "mine" {
+		t.Errorf("request id %q, want mine", got)
+	}
+}
+
+func TestAPanicIsAnsweredAndLogged(t *testing.T) {
+	var logs strings.Builder
+	s, _ := newTestStore(StoreConfig{})
+	svc := NewService(ServiceConfig{Store: s, Logger: slog.New(slog.NewJSONHandler(&logs, nil))})
+	h := svc.handle("GET /boom", func(http.ResponseWriter, *http.Request, *reqInfo) { panic("boom") })
+	rec := httptest.NewRecorder()
+	h(rec, httptest.NewRequest("GET", "/boom", nil))
+	if rec.Code != 500 || !strings.Contains(rec.Body.String(), `"error": "internal error"`) {
+		t.Errorf("answer %d %s", rec.Code, rec.Body)
+	}
+	if !strings.Contains(logs.String(), `"panic":"boom"`) || s.Metrics().HTTPRequests.Value("GET /boom", "500") != 1 {
+		t.Errorf("not logged or not counted: %s", logs.String())
+	}
 }

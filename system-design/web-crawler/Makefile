@@ -48,7 +48,7 @@ SERVE_URL = $(SERVE_BASE)/metrics
 
 # run-all: the demo, then a smoke check of the status server: start it in
 # the background, wait up to 20 s for the demo crawl to be recorded, check
-# /healthz and that /metrics counted the 15 pages fetched with a 2xx and the
+# /healthz and that /metrics counted the 14 pages fetched with a 2xx and the
 # 16 fetch latencies, print OK, then stop it (the trap kills it however the
 # recipe ends). It refuses to start if something already answers on that
 # address, so it never checks the wrong server.
@@ -65,9 +65,9 @@ run-all:
 	i=0; while [ $$i -lt 40 ]; do \
 	  if curl -fs --max-time 2 "$(SERVE_BASE)/status" 2>/dev/null | grep -q '"crawls_finished":1'; then \
 	    curl -fs -o /dev/null --max-time 2 "$(SERVE_BASE)/healthz" || { echo "run-all: /healthz failed" >&2; exit 1; }; \
-	    curl -fs --max-time 2 "$(SERVE_URL)" | grep -q '^crawler_fetches_total{status="2xx"} 15$$' || { echo "run-all: /metrics did not count 15 pages fetched" >&2; exit 1; }; \
+	    curl -fs --max-time 2 "$(SERVE_URL)" | grep -q '^crawler_fetches_total{status="2xx"} 14$$' || { echo "run-all: /metrics did not count 14 pages fetched" >&2; exit 1; }; \
 	    curl -fs --max-time 2 "$(SERVE_URL)" | grep -q '^crawler_fetch_duration_seconds_count 16$$' || { echo "run-all: /metrics has no fetch latency histogram" >&2; exit 1; }; \
-	    echo "OK: $(SERVE_BASE) finished the demo crawl, /healthz answered and /metrics counted 15 pages fetched with a 2xx"; exit 0; \
+	    echo "OK: $(SERVE_BASE) finished the demo crawl, /healthz answered and /metrics counted 14 pages fetched with a 2xx"; exit 0; \
 	  fi; \
 	  kill -0 $$pid 2>/dev/null || { echo "run-all: the server exited before answering $(SERVE_URL)" >&2; exit 1; }; \
 	  sleep 0.5; i=$$((i+1)); \

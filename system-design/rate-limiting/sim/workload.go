@@ -124,7 +124,7 @@ func Key(tenant string) string { return "rl:{" + tenant + "}:tenant" }
 // StandardTenants is the multi-tenant mix used by most scenarios (limit
 // 1,000 req/s per tenant): one hot tenant that bursts far over its limit,
 // three medium ones that burst around it, and a tail of quiet ones. Calm
-// traffic is about 4,600 req/s in total, with bursts on top.
+// traffic is about 4,400 req/s in total, with bursts on top.
 func StandardTenants() []Tenant {
 	ts := []Tenant{
 		{Name: "hot", Rate: 1500, BurstRate: 9000, CalmMean: 2 * time.Second, BurstMean: time.Second, Users: 50},

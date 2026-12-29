@@ -137,6 +137,7 @@ func StateMachine() map[string]any {
 	clock.Advance(520 * time.Millisecond) // 1 s after opening
 	p1, _ := b.Acquire()
 	steps = append(steps, Step{AtS: secs(clock.Now().Sub(cb.Epoch)), Action: "probe 1 starts", Result: "permitted", State: b.State().String()})
+	call("probe 2", false)
 	call("third call while half-open", false)
 	late.Record(nil, 1100*time.Millisecond)
 	steps = append(steps, Step{AtS: secs(clock.Now().Sub(cb.Epoch)), Action: "answer of the slow call started while closed",
@@ -271,7 +272,7 @@ func PerEndpointVsPerHost() map[string]any {
 	base := cb.DefaultConfig("")
 	base.Clock = clock
 	g := cb.NewGroup(base, 100, 1)
-	openedAt := map[string]float64{}
+	firstRejected := map[string]float64{} // the call after the one that opened the breaker
 	failedBeforeOpen := map[string]int{}
 	for i := 0; i < 2000; i++ {
 		clock.Advance(10 * time.Millisecond) // 100 calls/s in total
@@ -282,12 +283,12 @@ func PerEndpointVsPerHost() map[string]any {
 		b := g.Get(cb.PerEndpoint.Key("inventory", "GET", route))
 		p, err := b.Acquire()
 		if err != nil {
-			if _, ok := openedAt[route]; !ok {
-				openedAt[route] = secs(clock.Now().Sub(cb.Epoch))
+			if _, ok := firstRejected[route]; !ok {
+				firstRejected[route] = secs(clock.Now().Sub(cb.Epoch))
 			}
 			continue
 		}
-		if _, ok := openedAt[route]; !ok {
+		if _, ok := firstRejected[route]; !ok {
 			failedBeforeOpen[route]++
 		}
 		p.Record(errBoom, 5*time.Millisecond)
@@ -307,7 +308,7 @@ func PerEndpointVsPerHost() map[string]any {
 		},
 		"skew": map[string]any{
 			"traffic":                  "both endpoints fail; /hot gets 95 of every 100 calls, /cold 5",
-			"first_rejection_at_s":     openedAt,
+			"first_rejection_at_s":     firstRejected,
 			"failed_calls_before_open": failedBeforeOpen,
 		},
 		"route_templates": map[string]any{

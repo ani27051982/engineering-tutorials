@@ -3,7 +3,8 @@
 // slow or gone.
 //
 //  1. a replica of this region that has applied v, with a second request to
-//     another one if the first is slow (a hedge) or fails;
+//     another one if the first is slow (a hedge) or fails. One that did not
+//     answer lately is asked last;
 //  2. if none has v yet, wait briefly for it, but only if it can make it in
 //     time;
 //  3. in the main region, the main store itself, which has every version.
@@ -18,6 +19,7 @@ package permission
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"sync"
 	"sync/atomic"
@@ -34,11 +36,30 @@ type StoreClient struct {
 	Main   *Breaker      // for the main store, used in the main region only
 	Hedge  *Hedge        // nil: never send a second request
 	turn   atomic.Uint64
+
+	mu     sync.Mutex
+	missed map[*Replica]misses // only replicas that did not answer lately
 }
+
+// misses counts the reads in a row that a replica did not answer.
+type misses struct {
+	row   int
+	until time.Time // asked last until then, if row is at least maxMisses
+}
+
+const (
+	// maxMisses is how often in a row the second request may be faster
+	// before a replica is asked last. Once or twice is ordinary bad luck.
+	maxMisses = 3
+	// skipReplica is how long it is asked last. After that, one read tries
+	// it again.
+	skipReplica = 2 * time.Second
+)
 
 // NewStoreClient creates a client for region.
 func NewStoreClient(region *Region, clock Clock, wait time.Duration, local, main *Breaker, hedge *Hedge) *StoreClient {
-	return &StoreClient{region: region, clock: clock, wait: wait, Local: local, Main: main, Hedge: hedge}
+	return &StoreClient{region: region, clock: clock, wait: wait, Local: local, Main: main, Hedge: hedge,
+		missed: map[*Replica]misses{}}
 }
 
 // waitStep is how often a waiting read looks at the replicas again.
@@ -90,15 +111,72 @@ func (c *StoreClient) Read(ctx context.Context, v Version, qs []Query) (out []Re
 }
 
 func (c *StoreClient) readReplicas(ctx context.Context, ready []*Replica, v Version, qs []Query) ([]Result, error) {
-	turn := int(c.turn.Add(1))
+	ready = c.inOrder(ready)
+	var alive [2]atomic.Bool
 	ask := func(i int) func(context.Context) ([]Result, error) {
-		r := ready[(turn+i)%len(ready)]
-		return func(ctx context.Context) ([]Result, error) { return r.Read(ctx, v, qs) }
+		return func(ctx context.Context) ([]Result, error) {
+			out, err := ready[i].Read(ctx, v, qs)
+			alive[i].Store(err == nil || errors.Is(err, ErrVersionGone))
+			return out, err
+		}
 	}
+	var out []Result
+	var err error
 	if c.Hedge == nil || len(ready) < 2 {
-		return ask(0)(ctx)
+		out, err = ask(0)(ctx)
+	} else {
+		out, err = c.Hedge.Do(ctx, ask(0), ask(1))
 	}
-	return c.Hedge.Do(ctx, ask(0), ask(1))
+	if errors.Is(err, context.Canceled) {
+		return out, err // the caller left; that says nothing about a replica
+	}
+	c.note(ready[0], alive[0].Load(), err != nil)
+	if alive[1].Load() {
+		c.note(ready[1], true, false)
+	}
+	return out, err
+}
+
+// inOrder returns the replicas in the order in which a read asks them: in
+// turn, but those that did not answer lately at the end. Without this, a
+// replica that hangs would get its share of the reads for ever, and the
+// budget for second requests covers only a few of them.
+func (c *StoreClient) inOrder(ready []*Replica) []*Replica {
+	turn, now := int(c.turn.Add(1)), c.clock.Now()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var first, last []*Replica
+	for i := range ready {
+		r := ready[(turn+i)%len(ready)]
+		if x := c.missed[r]; x.row >= maxMisses && now.Before(x.until) {
+			last = append(last, r)
+		} else {
+			first = append(first, r)
+		}
+	}
+	first = append(first, last...)
+	if x := c.missed[first[0]]; x.row >= maxMisses {
+		// This read finds out whether it is back. The others need not wait
+		// for that.
+		c.missed[first[0]] = misses{x.row, now.Add(skipReplica)}
+	}
+	return first
+}
+
+// note remembers whether a replica answered. If nobody answered, the read
+// has waited for the whole timeout, and one such miss is enough.
+func (c *StoreClient) note(r *Replica, answered, nobody bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if answered {
+		delete(c.missed, r)
+		return
+	}
+	row := c.missed[r].row + 1
+	if nobody {
+		row = maxMisses
+	}
+	c.missed[r] = misses{row, c.clock.Now().Add(skipReplica)}
 }
 
 // Head returns the newest version of the main store.

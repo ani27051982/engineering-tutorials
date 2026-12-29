@@ -6,8 +6,8 @@
 //   - no shedding: an unbounded FIFO queue, nothing is ever refused;
 //   - max in-flight: workers plus a short queue, then a fast 503;
 //   - deadlines: requests whose propagated client deadline has passed (or
-//     cannot be met given their cost) are refused at arrival and dropped
-//     from the queue before any work starts;
+//     cannot be met given their cost) are refused at arrival, and dropped
+//     from the queue at the next arrival or release, before any work starts;
 //   - CoDel-style queue management (the variant Facebook described): when
 //     the queue has not been empty for Interval, a request may wait at most
 //     Target, otherwise at most Interval;
@@ -29,6 +29,7 @@
 package shedding
 
 import (
+	"container/heap"
 	"errors"
 	"fmt"
 	"math"
@@ -45,8 +46,8 @@ type Config struct {
 	MaxQueue int
 
 	// Deadlines honours the client deadline propagated with each request: a
-	// request is refused at arrival, or dropped from the queue, as soon as
-	// now + Cost x CostUnit is past its deadline.
+	// request is refused at arrival, or dropped from the queue at the next
+	// arrival or release, once now + Cost x CostUnit is past its deadline.
 	Deadlines bool
 	// CostUnit is the expected service time of cost 1 (0: only drop
 	// requests whose deadline has already passed).
@@ -169,6 +170,7 @@ type Core struct {
 	busy      int
 	q         [numClasses]deque // without Priority only q[0] is used
 	queued    int
+	due       startHeap      // queued requests with a deadline, the most urgent on top
 	tenants   map[string]int // slots held (busy + queued) per tenant
 	lastEmpty time.Time
 	counters  Counters
@@ -239,8 +241,12 @@ func (c *Core) cannotMeet(r *Request, now time.Time) bool {
 	if r.Deadline.IsZero() {
 		return false
 	}
-	need := time.Duration(r.Cost * float64(c.cfg.CostUnit))
-	return !now.Add(need).Before(r.Deadline)
+	return !now.Before(c.lastStart(r))
+}
+
+// lastStart is the moment from which r can no longer finish in time.
+func (c *Core) lastStart(r *Request) time.Time {
+	return r.Deadline.Add(-time.Duration(r.Cost * float64(c.cfg.CostUnit)))
 }
 
 // dropReason says why a queued request must be dropped now ("" to keep it).
@@ -275,17 +281,27 @@ func (c *Core) shed(r *Request, reason Reason) {
 	c.counters.Shed[r.Class][reason]++
 }
 
-func (c *Core) dropQueued(r *Request, reason Reason) Drop {
+// unqueue does the bookkeeping for a request that left its deque.
+func (c *Core) unqueue(r *Request) {
 	r.queued = false
 	c.queued--
+	if r.heapPos > 0 {
+		heap.Remove(&c.due, r.heapPos-1)
+	}
+}
+
+func (c *Core) dropQueued(r *Request, reason Reason) Drop {
+	c.unqueue(r)
 	c.unhold(r)
 	c.shed(r, reason)
 	return Drop{Req: r, Reason: reason}
 }
 
-// sweep drops expired requests from the front (the oldest end) of every
-// queue. With LIFO the front is never served while the queue stands, so
-// without the sweep its requests would sit there until the queue emptied.
+// sweep drops every expired request. The front (the oldest end) of a queue
+// is where waits run out: with LIFO it is never served while the queue
+// stands, so without the sweep its requests would sit there until the queue
+// emptied. Deadlines can run out anywhere in the queue (a costly request or
+// an impatient client behind a patient one), so those come from a heap.
 func (c *Core) sweep(now time.Time) []Drop {
 	if !c.cfg.Deadlines && !c.cfg.CoDel {
 		return nil
@@ -303,11 +319,15 @@ func (c *Core) sweep(now time.Time) []Drop {
 			out = append(out, c.dropQueued(r, reason))
 		}
 	}
+	for len(c.due) > 0 && !now.Before(c.due[0].startBy) {
+		r := c.due[0]
+		c.q[c.qIndex(r)].remove(r)
+		out = append(out, c.dropQueued(r, ReasonDeadline))
+	}
 	return out
 }
 
 func (c *Core) start(r *Request) {
-	r.queued = false
 	c.busy++
 	c.counters.Started[r.Class]++
 }
@@ -385,6 +405,10 @@ func (c *Core) enqueue(r *Request, now time.Time) {
 	r.queued = true
 	c.q[c.qIndex(r)].pushBack(r)
 	c.queued++
+	if c.cfg.Deadlines && !r.Deadline.IsZero() {
+		r.startBy = c.lastStart(r)
+		heap.Push(&c.due, r)
+	}
 }
 
 // Release frees the worker that served r and starts the next queued
@@ -419,7 +443,7 @@ func (c *Core) dispatch(now time.Time) (next *Request, dropped []Drop) {
 			dropped = append(dropped, c.dropQueued(cand, reason))
 			continue
 		}
-		c.queued--
+		c.unqueue(cand)
 		c.start(cand)
 		next = cand
 		break
@@ -503,6 +527,30 @@ func (c *Core) Counters() Counters {
 }
 
 func ms(d time.Duration) float64 { return math.Round(float64(d)/1e3) / 1e3 }
+
+// startHeap orders queued requests by startBy (container/heap), so finding
+// the ones that can no longer finish does not need a walk over the queue.
+type startHeap []*Request
+
+func (h startHeap) Len() int           { return len(h) }
+func (h startHeap) Less(i, j int) bool { return h[i].startBy.Before(h[j].startBy) }
+func (h startHeap) Swap(i, j int) {
+	h[i], h[j] = h[j], h[i]
+	h[i].heapPos, h[j].heapPos = i+1, j+1
+}
+func (h *startHeap) Push(x any) {
+	r := x.(*Request)
+	*h = append(*h, r)
+	r.heapPos = len(*h)
+}
+func (h *startHeap) Pop() any {
+	old := *h
+	r := old[len(old)-1]
+	old[len(old)-1] = nil
+	*h = old[:len(old)-1]
+	r.heapPos = 0
+	return r
+}
 
 // deque is a slice-backed double-ended queue of requests.
 type deque struct {

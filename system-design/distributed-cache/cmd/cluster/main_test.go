@@ -39,11 +39,19 @@ func TestServeStoresAndServesAKey(t *testing.T) {
 	base := "http://" + addr
 	stop := clitest.Background(t, main, "-serve", "-no-demo", "-addr", addr)
 	clitest.WaitHTTP(t, base+"/metrics", 20*time.Second)
-	put, _ := http.NewRequest(http.MethodPut, base+"/cache/smoke?version=1&ttl_ms=60000", strings.NewReader("smoke"))
-	if resp, body := clitest.Do(t, put); resp.StatusCode/100 != 2 {
-		t.Fatalf("PUT = %d %q", resp.StatusCode, body)
+	// Node a answers a moment before the coordinator has sent it the map;
+	// until then it accepts no write.
+	for deadline := time.Now().Add(20 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+		put, _ := http.NewRequest(http.MethodPut, base+"/cache/user:0?version=1&ttl_ms=60000&epoch=1", strings.NewReader("smoke"))
+		resp, body := clitest.Do(t, put)
+		if resp.StatusCode/100 == 2 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("PUT = %d %q", resp.StatusCode, body)
+		}
 	}
-	if code, body := clitest.Get(t, base+"/cache/smoke"); code != 200 || strings.TrimSpace(body) != "smoke" {
+	if code, body := clitest.Get(t, base+"/cache/user:0"); code != 200 || strings.TrimSpace(body) != "smoke" {
 		t.Fatalf("GET = %d %q", code, body)
 	}
 	if _, metrics := clitest.Get(t, base+"/metrics"); !strings.Contains(metrics, `dcache_ops_total{op="get",result="hit"} 1`) {

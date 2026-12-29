@@ -11,11 +11,14 @@
 //	POST /session/items?item=book    add an item
 //	GET  /stream?user=alice          upgrade to a long-lived line protocol (Upgrade: sticky-echo)
 //	POST /push/{user}                write a line to that user's open connections here
-//	GET  /internal/sessions/{sid}    hand a session over (?take=1) for a migration
+//	GET  /internal/sessions/{sid}    hand a session over (?take=1, with X-Sticky-Epoch) for a migration
 //	PUT  /internal/sessions/{sid}    store a replica (ignored if not newer)
 //	POST /internal/op                run a session operation for a spilled request
 //	POST /internal/close-connections close every long-lived connection (end of a drain)
 //	GET  /health, GET /metrics
+//
+// The /internal routes trust their caller. The proxy never forwards them;
+// a real backend serves them on a private listener or asks for a secret.
 //
 // Author: Animesh Kumar Dubey
 
@@ -52,7 +55,31 @@ const (
 	HeaderMigrate     = "X-Sticky-Migrate"
 	HeaderReason      = "X-Sticky-Reason"
 	HeaderBackend     = "X-Backend"
+
+	HeaderSecondaryRun = "X-Sticky-Secondary-Run" // goes up when the secondary restarted
+	HeaderAlso         = "X-Sticky-Also"          // more nodes that may hold a copy, comma separated
+	HeaderWant         = "X-Sticky-Want"          // epoch.version last answered to the user
+	HeaderEpoch        = "X-Sticky-Epoch"         // the epoch granted to the owner
+
+	// Headers a backend answers with, for the proxy only.
+	HeaderState     = "X-Sticky-State"      // epoch.version.copy held now, or "none" if the session was not used
+	HeaderOwnerDown = "X-Sticky-Owner-Down" // a spill found this owner refusing connections
+	HeaderInstance  = "X-Sticky-Instance"   // on /health: a new value after every start
 )
+
+// stateNone in HeaderState: the backend answered without using the session.
+const stateNone = "none"
+
+// writeTimeout is how long a long-lived connection may take to accept a line.
+// A client that does not read is closed: it must not hold up a drain or the
+// messages for others.
+const writeTimeout = time.Second
+
+// maxItem is the longest item name, in bytes.
+const maxItem = 64
+
+// maxPush is the longest message POST /push/{user} takes, in bytes.
+const maxPush = 4096
 
 // UpgradeProtocol is the protocol name of the long-lived connections.
 const UpgradeProtocol = "sticky-echo"
@@ -64,6 +91,8 @@ type BackendConfig struct {
 	Replication Replication
 	AsyncDelay  time.Duration // how far async replication lags (default 50 ms)
 	CacheSize   int           // users in the LRU (default 1,000)
+	SessionTTL  time.Duration // a session nobody uses for this long is forgotten (default SessionTTL, 24 h)
+	MaxSessions int           // sessions and replicas held; beyond it no new cart starts here (default 1,000,000)
 	MissDelay   time.Duration // simulated database read on a cache miss (default 0)
 	Clock       Clock
 	Logger      *slog.Logger
@@ -82,18 +111,21 @@ type BackendMetrics struct {
 
 // Backend is one instance. Build it with NewBackend.
 type Backend struct {
-	cfg     BackendConfig
-	clock   Clock
-	store   *Store
-	cache   *LRU
-	logger  *slog.Logger
-	client  *http.Client
-	metrics *BackendMetrics
-	locks   [64]sync.Mutex // one writer per session (striped by session id)
+	cfg      BackendConfig
+	clock    Clock
+	store    *Store
+	cache    *LRU
+	logger   *slog.Logger
+	client   *http.Client
+	metrics  *BackendMetrics
+	instance string         // names this process, for HeaderInstance
+	locks    [64]sync.Mutex // one writer per session (striped by session id)
 
 	ctx    context.Context
 	cancel context.CancelFunc
 	async  sync.WaitGroup
+
+	closing sync.Mutex // no copy may start while Close waits for the last ones
 
 	connMu sync.Mutex
 	conns  map[string]*liveConn
@@ -110,10 +142,15 @@ type liveConn struct {
 func (c *liveConn) writeLine(s string) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if _, err := c.w.WriteString(s + "\n"); err != nil {
-		return err
+	_ = c.conn.SetWriteDeadline(time.Now().Add(writeTimeout))
+	_, err := c.w.WriteString(s + "\n")
+	if err == nil {
+		err = c.w.Flush()
 	}
-	return c.w.Flush()
+	if err != nil {
+		c.conn.Close() // half a line may be out: the connection is of no use any more
+	}
+	return err
 }
 
 // NewBackend builds a backend.
@@ -133,20 +170,29 @@ func NewBackend(cfg BackendConfig) *Backend {
 	}
 	client := cfg.Client
 	if client == nil {
-		client = &http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{MaxIdleConnsPerHost: 64}}
+		client = &http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{MaxIdleConnsPerHost: 64,
+			// Shorter than Timeout, so that a machine that is gone (no answer
+			// to a connection attempt) is told from one that is slow.
+			DialContext: (&net.Dialer{Timeout: time.Second}).DialContext}}
+	}
+	if cfg.SessionTTL <= 0 {
+		cfg.SessionTTL = SessionTTL
+	}
+	if cfg.MaxSessions <= 0 {
+		cfg.MaxSessions = 1_000_000
 	}
 	reg := NewRegistry()
 	m := &BackendMetrics{
 		Registry:    reg,
-		Lookups:     reg.NewCounterVec("sticky_backend_session_lookups_total", "Where the session of a request was found: local, pulled, replica, new, lost.", "source"),
+		Lookups:     reg.NewCounterVec("sticky_backend_session_lookups_total", "Where the session of a request was found: local, pulled, replica, new, lost, or unavailable (a node that may hold it did not answer).", "source"),
 		Cache:       reg.NewCounterVec("sticky_backend_cache_total", "User-data cache lookups by result.", "result"),
 		Replication: reg.NewCounterVec("sticky_backend_replication_total", "Replica copies sent to the secondary by mode and outcome.", "mode", "outcome"),
 		Requests:    reg.NewCounterVec("sticky_backend_requests_total", "Requests by route and status code.", "route", "code"),
 		Duration:    reg.NewHistogram("sticky_backend_request_duration_seconds", "Time spent in this backend.", nil),
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	b := &Backend{cfg: cfg, clock: clockOrReal(cfg.Clock), store: NewStore(), cache: NewLRU(cfg.CacheSize), logger: logger,
-		client: client, metrics: m, ctx: ctx, cancel: cancel, conns: map[string]*liveConn{}}
+	b := &Backend{cfg: cfg, clock: clockOrReal(cfg.Clock), store: NewBoundedStore(cfg.Clock, cfg.SessionTTL, cfg.MaxSessions), cache: NewLRU(cfg.CacheSize), logger: logger,
+		client: client, metrics: m, ctx: ctx, cancel: cancel, conns: map[string]*liveConn{}, instance: randomID(8)}
 	reg.NewGaugeFunc("sticky_backend_sessions", "Sessions held, owned or as a replica.", []string{"kind"}, func() map[string]float64 {
 		o, r := b.store.Counts()
 		return map[string]float64{"owned": float64(o), "replica": float64(r)}
@@ -170,7 +216,9 @@ func (b *Backend) Metrics() *BackendMetrics { return b.metrics }
 
 // Close stops async replication and closes every long-lived connection.
 func (b *Backend) Close() {
+	b.closing.Lock()
 	b.cancel()
+	b.closing.Unlock()
 	b.closeConns("")
 	b.async.Wait()
 }
@@ -187,14 +235,42 @@ type SessionView struct {
 
 // opRequest is a session operation, run locally or at the owner.
 type opRequest struct {
-	Lookup    Lookup `json:"lookup"`
-	Secondary string `json:"secondary"`
-	Item      string `json:"item,omitempty"` // empty: read
+	Lookup       Lookup `json:"lookup"`
+	Secondary    string `json:"secondary"`
+	SecondaryRun string `json:"secondary_run,omitempty"`
+	Item         string `json:"item,omitempty"` // empty: read
 }
 
 type opResult struct {
 	Session Session `json:"session"`
 	Source  Source  `json:"source"`
+	State   string  `json:"state"` // for HeaderState
+}
+
+// Reasons the owner refuses an operation. The first two are answered with 503
+// and Retry-After, and nothing was changed. After the third the write may
+// still be somewhere.
+var (
+	errUnavailable = errors.New("the session cannot be used at the moment")
+	errFull        = errors.New("this backend holds as many sessions as it can")
+	errClosing     = errors.New("this backend is closing")
+)
+
+// unavailableError is errUnavailable with the highest epoch that was found.
+// The proxy goes on from there: if its clock was set back, the epochs it
+// grants would otherwise be too low for ever.
+type unavailableError struct{ epoch uint64 }
+
+func (unavailableError) Error() string {
+	return "a backend that may hold this session does not answer, or the session has moved on; try again"
+}
+func (unavailableError) Is(target error) bool { return target == errUnavailable }
+
+func tellEpoch(w http.ResponseWriter, err error) {
+	var u unavailableError
+	if errors.As(err, &u) && u.epoch > 0 {
+		w.Header().Set(HeaderEpoch, strconv.FormatUint(u.epoch, 10))
+	}
 }
 
 // Handler returns the backend's HTTP handler.
@@ -203,7 +279,7 @@ func (b *Backend) Handler() http.Handler {
 	mux.HandleFunc("GET /session", func(w http.ResponseWriter, r *http.Request) { b.session(w, r, "") })
 	mux.HandleFunc("POST /session/items", func(w http.ResponseWriter, r *http.Request) {
 		item := r.URL.Query().Get("item")
-		if item == "" || len(item) > 64 {
+		if item == "" || len(item) > maxItem {
 			http.Error(w, "item must be 1 to 64 characters", http.StatusBadRequest)
 			return
 		}
@@ -216,7 +292,8 @@ func (b *Backend) Handler() http.Handler {
 		var s Session
 		var ok bool
 		if r.URL.Query().Get("take") == "1" {
-			s, ok = b.store.Take(sid)
+			epoch, _ := strconv.ParseUint(r.Header.Get(HeaderEpoch), 10, 64)
+			s, ok = b.store.TakeFor(sid, epoch)
 		} else {
 			s, ok = b.store.Get(sid)
 		}
@@ -233,7 +310,7 @@ func (b *Backend) Handler() http.Handler {
 			return
 		}
 		applied := b.store.ApplyReplica(s)
-		writeJSON(w, http.StatusOK, map[string]bool{"applied": applied})
+		writeJSON(w, http.StatusOK, replicaResult{Applied: applied, Held: applied || b.store.Holds(s.ID, s.Stamp())})
 	})
 	mux.HandleFunc("POST /internal/op", func(w http.ResponseWriter, r *http.Request) {
 		var op opRequest
@@ -241,19 +318,45 @@ func (b *Backend) Handler() http.Handler {
 			http.Error(w, "bad op", http.StatusBadRequest)
 			return
 		}
-		s, src := b.run(op, r.Header.Get(HeaderRequestID))
-		writeJSON(w, http.StatusOK, opResult{Session: s, Source: src})
+		if len(op.Item) > maxItem {
+			http.Error(w, "item too long", http.StatusBadRequest)
+			return
+		}
+		res, err := b.run(op, r.Header.Get(HeaderRequestID))
+		if errors.Is(err, errClosing) {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if err != nil {
+			tellEpoch(w, err)
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		writeJSON(w, http.StatusOK, res)
 	})
 	mux.HandleFunc("POST /internal/close-connections", func(w http.ResponseWriter, r *http.Request) {
 		n := b.closeConns("bye: draining")
 		writeJSON(w, http.StatusOK, map[string]int{"closed": n})
 	})
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "ok\n") })
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set(HeaderInstance, b.instance)
+		io.WriteString(w, "ok\n")
+	})
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		b.metrics.Registry.WritePrometheus(w)
 	})
-	return mux
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Unless session() says otherwise, this answer did not use the
+		// session, so the proxy must not take it as moved here.
+		w.Header().Set(HeaderState, stateNone)
+		mux.ServeHTTP(w, r)
+	})
+}
+
+type replicaResult struct {
+	Applied bool `json:"applied"`
+	Held    bool `json:"held"` // this very state is here, applied now or before
 }
 
 // lookupFrom reads the session lookup the proxy encoded in headers.
@@ -267,8 +370,14 @@ func lookupFrom(r *http.Request) (Lookup, string, string, error) {
 	if sid == "" {
 		return Lookup{}, "", "", errors.New("no session id")
 	}
-	l := Lookup{ID: sid, Existing: r.Header.Get(HeaderExisting) == "1", From: r.Header.Get(HeaderFrom),
+	l := Lookup{ID: sid, Known: r.Header.Get(HeaderExisting) == "1", From: r.Header.Get(HeaderFrom),
 		FromReplica: r.Header.Get(HeaderFromReplica), Migrate: r.Header.Get(HeaderMigrate) == "1"}
+	if also := r.Header.Get(HeaderAlso); also != "" {
+		l.Also = strings.Split(also, ",")
+	}
+	l.Want, _, _ = parseState(r.Header.Get(HeaderWant))
+	l.Existing = l.Want.Version > 0
+	l.Epoch, _ = strconv.ParseUint(r.Header.Get(HeaderEpoch), 10, 64)
 	return l, r.Header.Get(HeaderOwner), r.Header.Get(HeaderSecondary), nil
 }
 
@@ -293,20 +402,37 @@ func (b *Backend) session(w http.ResponseWriter, r *http.Request, item string) {
 	if owner == "" {
 		owner = b.cfg.ID
 	}
-	op := opRequest{Lookup: l, Secondary: secondary, Item: item}
-	var s Session
-	var src Source
+	op := opRequest{Lookup: l, Secondary: secondary, SecondaryRun: r.Header.Get(HeaderSecondaryRun), Item: item}
+	var res opResult
 	if owner == b.cfg.ID {
-		s, src = b.run(op, rid)
+		res, err = b.run(op, rid)
 	} else {
 		// A bounded-load spill: the state stays at its owner.
-		s, src, err = b.remoteOp(r.Context(), owner, op, rid)
-		if err != nil {
-			code = http.StatusBadGateway
-			http.Error(w, "owner "+owner+" unreachable: "+err.Error(), code)
-			return
-		}
+		res, err = b.remoteOp(r.Context(), owner, op, rid)
 	}
+	switch {
+	case errors.Is(err, errUnavailable) || errors.Is(err, errFull):
+		code = http.StatusServiceUnavailable
+		tellEpoch(w, err)
+		w.Header().Set("Retry-After", "1")
+		http.Error(w, err.Error(), code)
+		return
+	case err != nil:
+		if isRefused(err) {
+			w.Header().Set(HeaderOwnerDown, owner)
+		} else {
+			w.Header().Del(HeaderState) // the owner may have carried it out
+		}
+		code = http.StatusBadGateway
+		if owner == b.cfg.ID {
+			http.Error(w, err.Error(), code)
+		} else {
+			http.Error(w, "owner "+owner+" unreachable: "+err.Error(), code)
+		}
+		return
+	}
+	s, src := res.Session, res.Source
+	w.Header().Set(HeaderState, res.State)
 	cache := "miss"
 	if b.cache.Touch(l.ID) {
 		cache = "hit"
@@ -321,20 +447,66 @@ func (b *Backend) session(w http.ResponseWriter, r *http.Request, item string) {
 
 // run resolves the session here (this backend owns it), applies a write and
 // replicates it. One writer per session at a time.
-func (b *Backend) run(op opRequest, rid string) (Session, Source) {
+func (b *Backend) run(op opRequest, rid string) (opResult, error) {
 	mu := &b.locks[Hash64(op.Lookup.ID)%uint64(len(b.locks))]
 	mu.Lock()
 	defer mu.Unlock()
-	s, src := Resolve(b.store, op.Lookup, b.pull)
+	s, src := Resolve(b.store, op.Lookup, func(node, sid string) (Session, bool, error) { return b.pull(node, sid, op.Lookup.Epoch) })
 	b.metrics.Lookups.Inc(string(src))
+	if src == SourceUnavailable {
+		return opResult{}, unavailableError{s.Epoch}
+	}
+	now := b.clock.Now()
 	if op.Item != "" {
-		s.Add(op.Item, b.clock.Now())
+		if s.Version == 0 && b.store.Full() {
+			return opResult{}, errFull
+		}
+		s.Add(op.Item, now)
 		b.store.Put(s)
 	}
-	if NeedsReplica(op.Item != "", src) && op.Secondary != "" && op.Secondary != b.cfg.ID {
-		b.replicate(s, op.Secondary, rid)
+	// A copy is known by the secondary and its run: the same node after a
+	// restart is a new, empty secondary.
+	to := op.Secondary + "." + op.SecondaryRun
+	if b.cfg.Replication != ReplicateNone && op.Secondary != "" && op.Secondary != b.cfg.ID &&
+		NeedsCopy(s, op.Item != "", src, to, now, b.cfg.SessionTTL) {
+		if name, _, _ := strings.Cut(s.CopyAt, "."); name == op.Secondary && s.CopyAt != to {
+			s.CopyAt = "" // that copy went with the restart
+		}
+		if b.replicate(s, op.Secondary, to, rid) {
+			s.CopyAt, s.CopyDue = to, b.cfg.Replication == ReplicateAsync
+		} else if b.ctx.Err() != nil {
+			// This backend is closing and its memory goes with it: a write
+			// that only it has must not be acknowledged.
+			return opResult{}, errClosing
+		}
 	}
-	return s, src
+	copyAt := s.CopyHolder()
+	if b.cfg.Replication == ReplicateNone || s.Version == 0 {
+		copyAt = b.cfg.ID // no copy is wanted: there is nothing to wait for
+	}
+	return opResult{Session: s, Source: src, State: formatState(s.Stamp(), copyAt)}, nil
+}
+
+// formatState writes a session's state for a header: epoch.version.copy.
+func formatState(s Stamp, copyAt string) string {
+	return fmt.Sprintf("%d.%d.%s", s.Epoch, s.Version, copyAt)
+}
+
+// parseState reads what formatState wrote. ok is false for anything else.
+func parseState(v string) (s Stamp, copyAt string, ok bool) {
+	parts := strings.SplitN(v, ".", 3)
+	if len(parts) < 2 {
+		return Stamp{}, "", false
+	}
+	epoch, err1 := strconv.ParseUint(parts[0], 10, 64)
+	version, err2 := strconv.ParseUint(parts[1], 10, 64)
+	if err1 != nil || err2 != nil {
+		return Stamp{}, "", false
+	}
+	if len(parts) == 3 {
+		copyAt = parts[2]
+	}
+	return Stamp{epoch, version}, copyAt, true
 }
 
 func (b *Backend) peer(id string) (string, error) {
@@ -348,31 +520,59 @@ func (b *Backend) peer(id string) (string, error) {
 	return u, nil
 }
 
-// pull asks another backend to hand a session over.
-func (b *Backend) pull(node, sid string) (Session, bool, error) {
+// pull asks another backend to hand a session over. An error that wraps
+// ErrPeerUnsure means that the backend may still have it.
+func (b *Backend) pull(node, sid string, epoch uint64) (Session, bool, error) {
 	base, err := b.peer(node)
 	if err != nil {
 		return Session{}, false, err
 	}
-	resp, err := b.client.Get(base + "/internal/sessions/" + url.PathEscape(sid) + "?take=1")
+	req, err := http.NewRequest(http.MethodGet, base+"/internal/sessions/"+url.PathEscape(sid)+"?take=1", nil)
 	if err != nil {
 		return Session{}, false, err
+	}
+	req.Header.Set(HeaderEpoch, strconv.FormatUint(epoch, 10))
+	resp, err := b.client.Do(req)
+	if isRefused(err) {
+		return Session{}, false, err // nobody is there, so its memory is gone
+	}
+	if err != nil {
+		return Session{}, false, fmt.Errorf("pull from %s: %w: %w", node, ErrPeerUnsure, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
 		return Session{}, false, nil
 	}
 	if resp.StatusCode != http.StatusOK {
-		return Session{}, false, fmt.Errorf("pull from %s: %s", node, resp.Status)
+		return Session{}, false, fmt.Errorf("pull from %s: %w: %s", node, ErrPeerUnsure, resp.Status)
 	}
 	var s Session
 	if err := json.NewDecoder(resp.Body).Decode(&s); err != nil {
-		return Session{}, false, err
+		return Session{}, false, fmt.Errorf("pull from %s: %w: %w", node, ErrPeerUnsure, err)
 	}
 	return s, true, nil
 }
 
-func (b *Backend) replicate(s Session, to, rid string) {
+// startAsync counts one more copy for Close to wait for. It reports false once
+// the backend is closing.
+func (b *Backend) startAsync() bool {
+	b.closing.Lock()
+	defer b.closing.Unlock()
+	if b.ctx.Err() != nil {
+		return false
+	}
+	b.async.Add(1)
+	return true
+}
+
+// errRefusedCopy: the secondary holds something newer and did not take the copy.
+var errRefusedCopy = errors.New("the secondary holds a newer state")
+
+// replicate copies s to node to and notes the copy under the name mark. It
+// reports whether the owner may count on the copy (async: whether it is on
+// its way; if it then fails, the note is taken back and the next request
+// sends it again).
+func (b *Backend) replicate(s Session, to, mark, rid string) bool {
 	send := func() error {
 		base, err := b.peer(to)
 		if err != nil {
@@ -385,24 +585,41 @@ func (b *Backend) replicate(s Session, to, rid string) {
 		if err != nil {
 			return err
 		}
-		io.Copy(io.Discard, resp.Body)
-		resp.Body.Close()
+		defer resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {
 			return fmt.Errorf("replica to %s: %s", to, resp.Status)
 		}
+		var res replicaResult
+		if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
+			return fmt.Errorf("replica to %s: %w", to, err)
+		}
+		if !res.Held {
+			return errRefusedCopy
+		}
 		return nil
+	}
+	outcome := func(err error) string {
+		if errors.Is(err, errRefusedCopy) {
+			return "refused"
+		}
+		return "failed"
 	}
 	mode := string(b.cfg.Replication)
 	switch b.cfg.Replication {
 	case ReplicateSync:
 		if err := send(); err != nil {
-			b.metrics.Replication.Inc(mode, "failed")
+			b.metrics.Replication.Inc(mode, outcome(err))
 			b.logger.Warn("replication failed", "request_id", rid, "backend", b.cfg.ID, "to", to, "error", err.Error())
-			return
+			return false
 		}
+		b.store.Copied(s.ID, s.Stamp(), mark, b.clock.Now())
 		b.metrics.Replication.Inc(mode, "ok")
 	case ReplicateAsync:
-		b.async.Add(1)
+		if !b.startAsync() {
+			b.metrics.Replication.Inc(mode, "dropped")
+			return false
+		}
+		b.store.Copying(s.ID, s.Stamp(), mark, b.clock.Now())
 		go func() {
 			defer b.async.Done()
 			select {
@@ -412,35 +629,42 @@ func (b *Backend) replicate(s Session, to, rid string) {
 			case <-time.After(b.cfg.AsyncDelay):
 			}
 			if err := send(); err != nil {
-				b.metrics.Replication.Inc(mode, "failed")
+				b.store.Copied(s.ID, s.Stamp(), "", b.clock.Now())
+				b.metrics.Replication.Inc(mode, outcome(err))
 				return
 			}
+			b.store.Copied(s.ID, s.Stamp(), mark, b.clock.Now())
 			b.metrics.Replication.Inc(mode, "ok")
 		}()
 	}
+	return true
 }
 
-func (b *Backend) remoteOp(ctx context.Context, owner string, op opRequest, rid string) (Session, Source, error) {
+func (b *Backend) remoteOp(ctx context.Context, owner string, op opRequest, rid string) (opResult, error) {
 	base, err := b.peer(owner)
 	if err != nil {
-		return Session{}, "", err
+		return opResult{}, err
 	}
 	body, _ := json.Marshal(op)
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, base+"/internal/op", bytes.NewReader(body))
 	req.Header.Set(HeaderRequestID, rid)
 	resp, err := b.client.Do(req)
 	if err != nil {
-		return Session{}, "", err
+		return opResult{}, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusServiceUnavailable {
+		epoch, _ := strconv.ParseUint(resp.Header.Get(HeaderEpoch), 10, 64)
+		return opResult{}, unavailableError{epoch}
+	}
 	if resp.StatusCode != http.StatusOK {
-		return Session{}, "", fmt.Errorf("%s", resp.Status)
+		return opResult{}, fmt.Errorf("%s", resp.Status)
 	}
 	var res opResult
 	if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
-		return Session{}, "", err
+		return opResult{}, err
 	}
-	return res.Session, res.Source, nil
+	return res, nil
 }
 
 // stream upgrades the request to a line protocol: every line the client
@@ -452,8 +676,8 @@ func (b *Backend) stream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	user := r.URL.Query().Get("user")
-	if user == "" {
-		http.Error(w, "user is required", http.StatusBadRequest)
+	if user == "" || len(user) > 128 {
+		http.Error(w, "user must be 1 to 128 characters", http.StatusBadRequest)
 		return
 	}
 	conn, brw, err := http.NewResponseController(w).Hijack()
@@ -462,13 +686,16 @@ func (b *Backend) stream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lc := &liveConn{id: fmt.Sprintf("%s-c%d", b.cfg.ID, b.connN.Add(1)), user: user, conn: conn, w: brw.Writer}
+	// Listed before the client gets its answer, so a push or a drain right
+	// after that finds the connection. Holding lc.mu keeps them behind the 101.
 	lc.mu.Lock()
-	fmt.Fprintf(brw, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: %s\r\nConnection: Upgrade\r\nX-Backend: %s\r\n\r\n", UpgradeProtocol, b.cfg.ID)
-	brw.Flush()
-	lc.mu.Unlock()
 	b.connMu.Lock()
 	b.conns[lc.id] = lc
 	b.connMu.Unlock()
+	_ = conn.SetWriteDeadline(time.Now().Add(writeTimeout))
+	fmt.Fprintf(brw, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: %s\r\nConnection: Upgrade\r\nX-Backend: %s\r\n\r\n", UpgradeProtocol, b.cfg.ID)
+	brw.Flush()
+	lc.mu.Unlock()
 	b.logger.Info("connection open", "request_id", r.Header.Get(HeaderRequestID), "backend", b.cfg.ID, "user", user, "conn", lc.id)
 	defer func() {
 		b.connMu.Lock()
@@ -486,7 +713,11 @@ func (b *Backend) stream(w http.ResponseWriter, r *http.Request) {
 
 func (b *Backend) push(w http.ResponseWriter, r *http.Request) {
 	user := r.PathValue("user")
-	msg, _ := io.ReadAll(io.LimitReader(r.Body, 4096))
+	msg, code, err := readPush(r.Body)
+	if err != nil {
+		http.Error(w, err.Error(), code)
+		return
+	}
 	b.connMu.Lock()
 	var targets []*liveConn
 	for _, c := range b.conns {
@@ -499,13 +730,52 @@ func (b *Backend) push(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no connection for "+user+" on "+b.cfg.ID, http.StatusNotFound)
 		return
 	}
-	sent := 0
-	for _, c := range targets {
-		if c.writeLine("push: "+strings.TrimSpace(string(msg))) == nil {
-			sent++
-		}
+	sent := writeAll(targets, "push: "+msg, false)
+	writeJSON(w, http.StatusOK, pushResult{Backend: b.cfg.ID, Delivered: sent})
+}
+
+type pushResult struct {
+	Backend   string `json:"backend"`
+	Delivered int    `json:"delivered"` // connections that took the message
+}
+
+// readPush reads a pushed message. It is one line of the protocol, so a line
+// break inside it is refused: the rest would pass for a line of its own.
+func readPush(body io.Reader) (msg string, code int, err error) {
+	raw, err := io.ReadAll(io.LimitReader(body, maxPush+1))
+	if err != nil {
+		return "", http.StatusBadRequest, errors.New("cannot read the message")
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"backend": b.cfg.ID, "delivered": sent})
+	if len(raw) > maxPush {
+		return "", http.StatusRequestEntityTooLarge, fmt.Errorf("a message has at most %d bytes", maxPush)
+	}
+	msg = strings.TrimSpace(string(raw))
+	if strings.ContainsAny(msg, "\r\n") {
+		return "", http.StatusBadRequest, errors.New("a message is a single line")
+	}
+	return msg, 0, nil
+}
+
+// writeAll writes a line ("" for none) to every connection at the same time,
+// so one client that does not read delays nobody else, and returns how many
+// took it. With last it closes them afterwards.
+func writeAll(conns []*liveConn, line string, last bool) int {
+	var sent atomic.Int64
+	var wg sync.WaitGroup
+	for _, c := range conns {
+		wg.Add(1)
+		go func(c *liveConn) {
+			defer wg.Done()
+			if line != "" && c.writeLine(line) == nil {
+				sent.Add(1)
+			}
+			if last {
+				c.conn.Close()
+			}
+		}(c)
+	}
+	wg.Wait()
+	return int(sent.Load())
 }
 
 // closeConns writes a goodbye line (if any) and closes every connection.
@@ -516,12 +786,7 @@ func (b *Backend) closeConns(bye string) int {
 		all = append(all, c)
 	}
 	b.connMu.Unlock()
-	for _, c := range all {
-		if bye != "" {
-			_ = c.writeLine(bye)
-		}
-		c.conn.Close()
-	}
+	writeAll(all, bye, true)
 	return len(all)
 }
 

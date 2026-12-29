@@ -41,7 +41,7 @@ func NewMetrics() *Metrics {
 		CouponResults: r.NewCounterVec("coupon_redemptions_total", "Coupon redemption attempts by result.", "result"),
 		InvResults:    r.NewCounterVec("inventory_reservations_total", "Limited-item reservations by result.", "result"),
 		Assignments:   r.NewCounterVec("rider_assignments_total", "Rider jobs assigned, solo or stacked (two orders).", "kind"),
-		AssignLatency: r.NewHistogram("assignment_latency_seconds", "Time an order waited in the dispatch pool before a rider was assigned.", minuteBuckets),
+		AssignLatency: r.NewHistogram("assignment_latency_seconds", "Time from when an order was worth assigning to a rider being assigned: from acceptance, or for batched dispatch from 12 minutes before the food is expected.", minuteBuckets),
 		DeliveryTime:  r.NewHistogram("delivery_duration_seconds", "Time from order placed to delivered.", minuteBuckets),
 		ETAAbsError:   r.NewHistogram("eta_abs_error_seconds", "Absolute error of the delivery time promised at placement.", minuteBuckets),
 		HTTPRequests:  r.NewCounterVec("http_requests_total", "HTTP responses by route and status code.", "route", "code"),

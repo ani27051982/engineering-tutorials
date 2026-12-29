@@ -15,9 +15,11 @@ import "math"
 // A key goes to its owner on the ring as usual, unless the owner already
 // has more than Factor times the average in-flight load; then the search
 // continues clockwise to the next backend under the bound. With Factor
-// 1.25 no backend carries more than 25% above the average (plus one
-// request), whatever the key distribution, while most keys still land on
-// their usual backend and keep their cache warm.
+// 1.25 no backend is given a request that would put it more than 25% above
+// the average, rounded up to a whole request, whatever the key distribution,
+// while most keys still land on their usual backend and keep their cache
+// warm. With few requests in flight the rounding is large: the only request
+// in a pool of 4 is already 4x the average.
 //
 // The trade-off is explicit: affinity becomes "usually" instead of
 // "always". A request for a hot key may land on a second backend, which
@@ -63,7 +65,9 @@ func (h *BoundedLoadHash) Pick(key string, alive func(*Backend) bool) (*Backend,
 	if err == nil {
 		return b, nil
 	}
-	// Cannot happen with factor >= 1 (some backend is always at or below
-	// the average), but never fail a request because of the bound.
+	// Some backend is always at or below the average, so this needs counts
+	// that move while they are read (Pick and Acquire are separate steps,
+	// so requests of the same moment can also pass the bound by a few).
+	// Never fail a request because of the bound.
 	return h.ring.Pick(key, alive)
 }

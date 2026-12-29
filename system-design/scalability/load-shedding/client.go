@@ -26,13 +26,15 @@ type Client struct {
 	Base       string
 	HTTP       *http.Client
 	Tenant     string
-	Timeout    time.Duration // per attempt, also sent as X-Deadline-Ms (default 1 s)
+	Timeout    time.Duration // per attempt, also sent as X-Deadline-Ms unless ctx ends sooner (default 1 s)
 	MaxRetries int
-	Backoff    time.Duration // first retry waits about this long, doubling (default 20 ms)
-	Throttle   *Throttle     // nil: no client-side throttling
-	Budget     *RetryBudget  // nil: no retry budget
-	Sleep      func(time.Duration)
-	Seed       uint64
+	// Backoff is about how long the first retry waits, doubling (default
+	// 20 ms). It is used in place of the server's Retry-After.
+	Backoff  time.Duration
+	Throttle *Throttle    // nil: no client-side throttling
+	Budget   *RetryBudget // nil: no retry budget
+	Sleep    func(time.Duration)
+	Seed     uint64
 
 	once sync.Once
 	mu   sync.Mutex
@@ -112,6 +114,17 @@ func (c *Client) Do(ctx context.Context, method, path string, body []byte, idemK
 	}
 }
 
+// timeLeft is what this attempt may take, in milliseconds: the timeout, or
+// less when the caller's own context ends sooner. It is rounded up, because 0
+// would tell the server that the request is already too late.
+func (c *Client) timeLeft(ctx context.Context) int64 {
+	left := c.Timeout
+	if d, ok := ctx.Deadline(); ok {
+		left = min(left, time.Until(d))
+	}
+	return max(1, int64((left+time.Millisecond-1)/time.Millisecond))
+}
+
 func (c *Client) attempt(ctx context.Context, method, path string, body []byte, idemKey, requestID string, attempt int) (int, string, []byte, error) {
 	actx, cancel := context.WithTimeout(ctx, c.Timeout)
 	defer cancel()
@@ -123,7 +136,7 @@ func (c *Client) attempt(ctx context.Context, method, path string, body []byte, 
 	if err != nil {
 		return 0, "", nil, err
 	}
-	req.Header.Set(HeaderDeadline, strconv.FormatInt(c.Timeout.Milliseconds(), 10))
+	req.Header.Set(HeaderDeadline, strconv.FormatInt(c.timeLeft(ctx), 10))
 	req.Header.Set(HeaderAttempt, strconv.Itoa(attempt))
 	if c.Tenant != "" {
 		req.Header.Set(HeaderTenant, c.Tenant)

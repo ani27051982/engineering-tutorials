@@ -44,6 +44,7 @@ type Attempt struct {
 type Verdict struct {
 	Retry      bool
 	Reason     string        // a short label, also used as a metric label value
+	Cause      string        // the kind of error behind a Reason of not_idempotent ("" for an HTTP status)
 	RetryAfter time.Duration // the server asked to wait at least this long (0: no ask)
 	Pushback   bool          // the server asked not to retry at all
 }
@@ -76,7 +77,8 @@ func Classify(idempotent bool, a Attempt, now time.Time) Verdict {
 			v.Reason, v.Pushback = "pushback", true
 			return v
 		}
-		v.RetryAfter = time.Duration(ms) * time.Millisecond
+		// Clamped first: a huge value would overflow into a negative wait.
+		v.RetryAfter = time.Duration(min(ms, int64(maxDelay/time.Millisecond))) * time.Millisecond
 	}
 	if d, ok := RetryAfter(a.Header, now); ok && d > v.RetryAfter {
 		v.RetryAfter = d
@@ -105,10 +107,12 @@ func classifyError(idempotent bool, err error) Verdict {
 	switch {
 	case errors.Is(err, context.Canceled):
 		return Verdict{Reason: "canceled"}
-	case errors.Is(err, syscall.ECONNREFUSED) || isDialError(err):
-		// The connection was never made, so the request was never sent:
-		// safe to retry whatever the method.
+	// The connection was never made, so the request was never sent: safe to
+	// retry whatever the method.
+	case errors.Is(err, syscall.ECONNREFUSED):
 		return Verdict{Retry: true, Reason: "connection_refused"}
+	case isDialError(err): // a name that does not resolve, a connect timeout
+		return Verdict{Retry: true, Reason: "dial_error"}
 	case errors.Is(err, ErrPerTryTimeout):
 		return verdictIf(idempotent, "per_try_timeout")
 	case errors.Is(err, syscall.ECONNRESET) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, io.EOF) ||
@@ -126,7 +130,7 @@ func classifyError(idempotent bool, err error) Verdict {
 
 func verdictIf(idempotent bool, reason string) Verdict {
 	if !idempotent {
-		return Verdict{Reason: "not_idempotent"}
+		return Verdict{Reason: "not_idempotent", Cause: reason}
 	}
 	return Verdict{Retry: true, Reason: reason}
 }
@@ -161,7 +165,8 @@ func RetryAfter(h http.Header, now time.Time) (time.Duration, bool) {
 	if s == "" {
 		return 0, false
 	}
-	if secs, err := strconv.ParseInt(s, 10, 64); err == nil {
+	// Out of range, ParseInt returns the largest value: a very long wait.
+	if secs, err := strconv.ParseInt(s, 10, 64); err == nil || errors.Is(err, strconv.ErrRange) {
 		if secs < 0 {
 			return 0, false
 		}

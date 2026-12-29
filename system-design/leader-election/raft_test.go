@@ -248,3 +248,63 @@ func TestNetStatsCountMessages(t *testing.T) {
 		t.Fatal("ids/now")
 	}
 }
+
+// The counter behind raft_leader_changes_seen_total: losing the leader and
+// finding the same one again is no change.
+func TestLeaderChangesCountsOnlyDifferentLeaders(t *testing.T) {
+	c := newReplCluster(t, five, true, 0, 1)
+	put(t, c, "a", "1")
+	converge(t, c)
+	leader, term := elect(t, c)
+	f := leader%5 + 1
+	for i := 0; i < 5; i++ {
+		c.Partition([]int{f})
+		c.Run(60)
+		c.Heal()
+		c.Run(60)
+	}
+	if id, now, _ := c.Leader(); id != leader || now != term {
+		t.Fatalf("setup: leader %d/%d became %d/%d", leader, term, id, now)
+	}
+	if n := c.Counters(f).LeaderChanges; n != 1 {
+		t.Fatalf("node %d followed only leader %d, but counted %d changes", f, leader, n)
+	}
+	c.Crash(leader)
+	id, _ := elect(t, c)
+	c.Run(20)
+	for _, n := range five {
+		if n != leader && n != id && c.Counters(n).LeaderChanges != 2 {
+			t.Errorf("node %d: %d changes after a new leader", n, c.Counters(n).LeaderChanges)
+		}
+	}
+}
+
+func TestEventHistoryIsBoundedAndCanBeFollowed(t *testing.T) {
+	c := newTestCluster(t, 1, 0)
+	seen, total := 0, 0
+	for i := 0; i < 2*maxEvents+10; i++ {
+		c.mu.Lock()
+		c.record(1, "test", i, "")
+		c.mu.Unlock()
+		if i%1000 == 0 {
+			var evs []Event
+			evs, seen = c.EventsSince(seen)
+			for _, e := range evs {
+				if e.Term != total {
+					t.Fatalf("event %d follows event %d", e.Term, total-1)
+				}
+				total++
+			}
+		}
+	}
+	if evs, _ := c.EventsSince(seen); len(evs)+total != 2*maxEvents+10 {
+		t.Fatalf("followed %d events, then %d", total, len(evs))
+	}
+	evs := c.Events()
+	if len(evs) > maxEvents || evs[len(evs)-1].Term != 2*maxEvents+9 {
+		t.Fatalf("%d events kept, the last is %d", len(evs), evs[len(evs)-1].Term)
+	}
+	if evs, _ := c.EventsSince(1 << 40); len(evs) != 0 {
+		t.Fatalf("%d events after the end", len(evs))
+	}
+}

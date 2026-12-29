@@ -7,7 +7,9 @@ package delivery
 import (
 	"math"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 )
 
 func TestCountersGaugesAndHistogramText(t *testing.T) {
@@ -90,4 +92,35 @@ func TestPercentileNearestRank(t *testing.T) {
 	if Percentile(nil, 99) != 0 {
 		t.Fatal("empty")
 	}
+}
+
+type blockingWriter struct {
+	once             sync.Once
+	entered, release chan struct{}
+}
+
+func (w *blockingWriter) Write(b []byte) (int, error) {
+	w.once.Do(func() { close(w.entered) })
+	<-w.release
+	return len(b), nil
+}
+
+// A scraper that does not read its answer must not stop the requests that
+// count on the same metrics.
+func TestSlowScraperDoesNotBlockCounters(t *testing.T) {
+	reg := NewRegistry()
+	c := reg.NewCounterVec("c_total", "C.", "l")
+	c.Inc("a")
+	w := &blockingWriter{entered: make(chan struct{}), release: make(chan struct{})}
+	scraped, counted := make(chan struct{}), make(chan struct{})
+	go func() { reg.WritePrometheus(w); close(scraped) }()
+	<-w.entered
+	go func() { c.Inc("a"); close(counted) }()
+	select {
+	case <-counted:
+	case <-time.After(10 * time.Second):
+		t.Error("a counter waits for the scraper")
+	}
+	close(w.release)
+	<-scraped
 }

@@ -77,7 +77,7 @@
 <rect x="664" y="830" width="186" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="757" y="866.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rider index</text>
 <text x="757" y="892.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">by 5 km block,</text>
-<text x="757" y="916.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot cells moved,</text>
+<text x="757" y="916.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot cells movable,</text>
 <text x="757" y="940.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">late pings dropped</text>
 <rect x="910" y="830" width="230" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1025" y="866.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dispatch</text>
@@ -163,8 +163,8 @@
 <text x="873.1" y="1080.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Delhi: home north, standby west</text>
 <rect x="1036.2" y="1058" width="291.5" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1182" y="1080.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Pune launched as a new partition</text>
-<text x="50" y="1127" font-size="16" fill="#4b5563" xml:space="preserve">Orders, payments and stock replicate synchronously to the standby (RPO 0). Rider positions do not: after a failover they come back with the next ping (5 s), and riders get the full silence threshold again before</text>
-<text x="50" y="1150" font-size="16" fill="#4b5563" xml:space="preserve">their orders move. Search and menus read local replicas.</text>
+<text x="50" y="1127" font-size="16" fill="#4b5563" xml:space="preserve">Design: orders, payments and stock replicate synchronously to the standby (RPO 0), search and menus read local replicas. The code models the switch in one process: rider positions are lost and come back with</text>
+<text x="50" y="1150" font-size="16" fill="#4b5563" xml:space="preserve">the next ping (5 s), and the timers of riders and tablets start again.</text>
 <rect x="20" y="1200" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1230" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1213" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>

@@ -9,12 +9,14 @@ import (
 	"math/rand"
 	"net/http"
 	"net/http/httptest"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
 
 func TestBackoffWithoutJitterIsTheRetryAfterFloor(t *testing.T) {
-	b := Backoff{Base: 100 * time.Millisecond, Cap: time.Second}
+	b := Backoff{Base: 100 * time.Millisecond, Cap: time.Second, NoJitter: true}
 	if got := b.Wait(3, 2*time.Second); got != 2*time.Second {
 		t.Fatalf("Wait = %v, want the 2s floor", got)
 	}
@@ -71,7 +73,7 @@ func TestRetryingClientHonoursRetryAfter(t *testing.T) {
 		http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
 	defer srv.Close()
 	var slept []time.Duration
-	c := RetryingClient{HTTP: srv.Client(), Backoff: Backoff{Base: 10 * time.Millisecond, Cap: time.Second}, MaxAttempts: 3,
+	c := RetryingClient{HTTP: srv.Client(), Backoff: Backoff{NoJitter: true}, MaxAttempts: 3,
 		Sleep: func(d time.Duration) { slept = append(slept, d); clk.Advance(d) }, Now: clk.Now}
 	if resp, n, err := c.Get(srv.URL, nil); err != nil || resp.StatusCode != 200 || n != 1 {
 		t.Fatalf("first call: %v %d %v", resp, n, err)
@@ -82,5 +84,52 @@ func TestRetryingClientHonoursRetryAfter(t *testing.T) {
 	}
 	if len(slept) != 1 || slept[0] != 2*time.Second {
 		t.Fatalf("slept %v, want one 2s wait (the Retry-After)", slept)
+	}
+}
+
+// Seconds that do not fit in a time.Duration used to turn into a negative
+// wait: an immediate retry. Now a server can order at most one day.
+func TestHugeHeaderSecondsAreCappedNotOverflowed(t *testing.T) {
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	for _, v := range []string{"86401", "9223372036", "9223372037", "18446744075", "99999999999999999999999",
+		now.AddDate(10, 0, 0).Format(http.TimeFormat)} {
+		h := http.Header{}
+		h.Set("Retry-After", v)
+		if got := ParseRetryAfter(h, now); got != 24*time.Hour {
+			t.Errorf("Retry-After %s: wait %v, want 24h", v, got)
+		}
+	}
+	h := http.Header{}
+	h.Set("RateLimit-Remaining", "0")
+	h.Set("RateLimit-Reset", "9223372037")
+	if got := ProactiveWait(h); got != 24*time.Hour {
+		t.Errorf("RateLimit-Reset: wait %v, want 24h", got)
+	}
+	h.Set("RateLimit-Reset", "-5")
+	if got := ProactiveWait(h); got != 0 {
+		t.Errorf("negative RateLimit-Reset: wait %v", got)
+	}
+}
+
+// Leaving Rand out must give jitter, and be safe in a client that many
+// goroutines share (the race detector checks the second half).
+func TestBackoffWithoutRandStillJittersAndMayBeShared(t *testing.T) {
+	b := Backoff{Base: time.Second, Cap: 10 * time.Second}
+	var wg sync.WaitGroup
+	var different atomic.Int32
+	for g := 0; g < 8; g++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; i < 100; i++ {
+				if b.Wait(3, 0) != b.Wait(3, 0) {
+					different.Add(1)
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	if different.Load() == 0 {
+		t.Fatal("no jitter: every wait was the same")
 	}
 }

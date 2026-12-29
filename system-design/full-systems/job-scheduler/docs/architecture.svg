@@ -70,16 +70,17 @@
 <rect x="1400" y="140" width="380" height="412" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="1418" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Scheduler nodes (scheduler.go)</text>
 <rect x="1418" y="190" width="344" height="345" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1590" y="253" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sched-1 ... sched-N</text>
-<text x="1590" y="280" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each owns partitions by lease</text>
-<text x="1590" y="306" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(rendezvous hashing)</text>
-<text x="1590" y="332" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
-<text x="1590" y="358" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">every tick: renew, read due,</text>
-<text x="1590" y="384" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">plan, commit with token</text>
-<text x="1590" y="410" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
-<text x="1590" y="436" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">misfire policy, spread windows</text>
-<text x="1590" y="462" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">and smearing are decided here,</text>
-<text x="1590" y="488" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">with the database's clock</text>
+<text x="1590" y="240" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sched-1 ... sched-N</text>
+<text x="1590" y="267" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each owns partitions by lease</text>
+<text x="1590" y="293" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(rendezvous hashing)</text>
+<text x="1590" y="319" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1590" y="345" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">every TTL/3: renew leases</text>
+<text x="1590" y="371" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">every tick: read due, plan,</text>
+<text x="1590" y="397" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">commit with token</text>
+<text x="1590" y="423" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1590" y="449" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">misfire policy, spread windows</text>
+<text x="1590" y="475" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">and smearing are decided here,</text>
+<text x="1590" y="501" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">with the database's clock</text>
 <rect x="1400" y="574" width="380" height="376" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="1418" y="602" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Workers (runtime.go)</text>
 <rect x="1418" y="614" width="344" height="238" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>

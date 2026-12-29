@@ -8,6 +8,7 @@
 package gateway
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -39,15 +40,19 @@ func (r *Registry) register(c collector) {
 	r.items = append(r.items, c)
 }
 
-// WritePrometheus writes every metric in the text exposition format.
+// WritePrometheus writes every metric in the text exposition format. The
+// text is built first and written afterwards, with no lock held: a scraper
+// that reads slowly must not stop the requests that want to count something.
 func (r *Registry) WritePrometheus(w io.Writer) {
 	r.mu.Lock()
 	items := append([]collector(nil), r.items...)
 	r.mu.Unlock()
 	sort.SliceStable(items, func(i, j int) bool { return items[i].metricName() < items[j].metricName() })
+	var buf bytes.Buffer
 	for _, c := range items {
-		c.write(w)
+		c.write(&buf)
 	}
+	_, _ = w.Write(buf.Bytes())
 }
 
 // String returns the whole exposition.
@@ -126,6 +131,7 @@ func (c *CounterVec) write(w io.Writer) {
 // state), so it can never drift from the live value.
 type GaugeFunc struct {
 	name, help string
+	kind       string // gauge, or counter for a count that is kept elsewhere
 	labels     []string
 	read       func() map[string]float64
 }
@@ -133,16 +139,24 @@ type GaugeFunc struct {
 // NewGaugeFunc registers a gauge. read returns values keyed by
 // JoinLabelValues(label values...).
 func (r *Registry) NewGaugeFunc(name, help string, labels []string, read func() map[string]float64) *GaugeFunc {
-	g := &GaugeFunc{name: name, help: help, labels: labels, read: read}
+	g := &GaugeFunc{name: name, help: help, kind: "gauge", labels: labels, read: read}
 	r.register(g)
 	return g
+}
+
+// NewCounterFunc registers a counter without labels whose value is kept
+// elsewhere and read at scrape time.
+func (r *Registry) NewCounterFunc(name, help string, read func() float64) {
+	r.register(&GaugeFunc{name: name, help: help, kind: "counter", read: func() map[string]float64 {
+		return map[string]float64{"": read()}
+	}})
 }
 
 func (g *GaugeFunc) metricName() string { return g.name }
 
 func (g *GaugeFunc) write(w io.Writer) {
 	values := g.read()
-	fmt.Fprintf(w, "# HELP %s %s\n# TYPE %s gauge\n", g.name, g.help, g.name)
+	fmt.Fprintf(w, "# HELP %s %s\n# TYPE %s %s\n", g.name, g.help, g.name, g.kind)
 	for _, k := range sortedKeys(values) {
 		fmt.Fprintf(w, "%s%s %s\n", g.name, labelString(g.labels, strings.Split(k, "\x00")), formatFloat(values[k]))
 	}

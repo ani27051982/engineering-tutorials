@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 // CrashItem is an order that crashes the server which handles it, if the
@@ -237,6 +238,10 @@ func view(o Order) OrderView { return OrderView{o.ID, o.Item, o.Cents, o.Confirm
 // maxOrder is the largest body of a product call, here and at the router.
 const maxOrder = 16 << 10
 
+// maxCents is the largest amount of one order. Without a limit two orders
+// are enough to make a customer's total overflow and turn negative.
+const maxCents = 1_000_000_000_000
+
 // handler is server i: the product for the routers, and the control calls.
 func (c *Cell) handler(i int) http.Handler {
 	mux := http.NewServeMux()
@@ -292,10 +297,13 @@ func (c *Cell) create(call Call, r *http.Request, body []byte) (int, any, error)
 	}
 	key := r.Header.Get(headerClientKey)
 	switch {
-	case key == "" || len(key) > 100:
-		return 0, nil, fmt.Errorf("%w: an Idempotency-Key header of 1 to 100 characters is needed", ErrBadRequest)
-	case q.Item == "" || len(q.Item) > 100 || q.Cents <= 0:
-		return 0, nil, fmt.Errorf("%w: item and a positive number of cents are needed", ErrBadRequest)
+	case key == "" || len(key) > 100 || !utf8.ValidString(key):
+		// A header may hold any bytes, and JSON may not. A mover would carry
+		// such a key to the new cell as a different one, and no copy of this
+		// customer would ever be equal to the original.
+		return 0, nil, fmt.Errorf("%w: an Idempotency-Key header of 1 to 100 bytes of UTF-8 text is needed", ErrBadRequest)
+	case q.Item == "" || len(q.Item) > 100 || q.Cents <= 0 || q.Cents > maxCents:
+		return 0, nil, fmt.Errorf("%w: item (up to 100 bytes) and a number of cents from 1 to %d are needed", ErrBadRequest, int64(maxCents))
 	case c.cfg.Lab && q.Item == CrashItem:
 		return 0, nil, errCrash
 	case c.broken(call.Customer):
@@ -311,14 +319,14 @@ func (c *Cell) create(call Call, r *http.Request, body []byte) (int, any, error)
 	return http.StatusCreated, view(o), nil
 }
 
-func number(r *http.Request, name string, fallback, limit int64) (int64, error) {
+func number(r *http.Request, name string, fallback, least, limit int64) (int64, error) {
 	text := r.URL.Query().Get(name)
 	if text == "" {
 		return fallback, nil
 	}
 	n, err := strconv.ParseInt(text, 10, 64)
-	if err != nil || n < 0 || n > limit {
-		return 0, fmt.Errorf("%w: %s must be a number from 0 to %d", ErrBadRequest, name, limit)
+	if err != nil || n < least || n > limit {
+		return 0, fmt.Errorf("%w: %s must be a number from %d to %d", ErrBadRequest, name, least, limit)
 	}
 	return n, nil
 }
@@ -331,11 +339,11 @@ type OrderList struct {
 }
 
 func (c *Cell) list(call Call, r *http.Request, _ []byte) (int, any, error) {
-	after, err := number(r, "after", 0, 1<<40)
+	after, err := number(r, "after", 0, 0, 1<<40)
 	if err != nil {
 		return 0, nil, err
 	}
-	limit, err := number(r, "limit", 50, 500)
+	limit, err := number(r, "limit", 50, 1, 500)
 	if err != nil {
 		return 0, nil, err
 	}

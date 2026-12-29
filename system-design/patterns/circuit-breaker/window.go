@@ -154,12 +154,22 @@ func NewTimeWindow(n int, width time.Duration) *TimeWindow {
 	return w
 }
 
-func (w *TimeWindow) epochOf(t time.Time) int64 { return t.UnixNano() / int64(w.width) }
+// epochOf rounds down, also for times before 1970 (a test clock often starts
+// at the zero time), where plain integer division would round up.
+func (w *TimeWindow) epochOf(t time.Time) int64 {
+	n, width := t.UnixNano(), int64(w.width)
+	e := n / width
+	if n%width < 0 {
+		e--
+	}
+	return e
+}
 
 // current returns the bucket for now, clearing it if it last held an older epoch.
 func (w *TimeWindow) current(now time.Time) *bucket {
 	e := w.epochOf(now)
-	b := &w.buckets[int(e%int64(len(w.buckets)))]
+	n := int64(len(w.buckets))
+	b := &w.buckets[(e%n+n)%n]
 	if b.epoch != e {
 		*b = bucket{epoch: e}
 	}

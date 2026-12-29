@@ -65,6 +65,7 @@ func run(addr, method string, bound float64, n int, repl sticky.Replication, mig
 	secret := os.Getenv("STICKY_COOKIE_SECRET")
 	if secret == "" {
 		secret = "demo key: set STICKY_COOKIE_SECRET in production"
+		fmt.Fprintln(os.Stderr, "warning: STICKY_COOKIE_SECRET is not set; cookies are signed with the demo key, which is public")
 	}
 	c, err := sticky.StartCluster(sticky.ClusterConfig{Backends: n, Method: method, Bound: bound, Secret: []byte(secret),
 		Replication: repl, Migrate: migrate, IdleTimeout: 30 * time.Second, TrustForwardedFor: true,
@@ -112,7 +113,7 @@ func run(addr, method string, bound float64, n int, repl sticky.Replication, mig
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 2 * time.Minute}
 	fmt.Printf("sticky proxy on http://%s (method %s, %d backends, %s replication, migration %v); GET /admin/nodes, GET /metrics\n",
 		ln.Addr(), method, n, repl, migrate)
 	errc := make(chan error, 1)

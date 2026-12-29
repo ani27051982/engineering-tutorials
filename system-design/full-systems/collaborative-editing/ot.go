@@ -27,6 +27,7 @@
 package collab
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -57,6 +58,17 @@ type Op []Component
 // ErrBadOp is returned when an operation does not fit the text or the other
 // operation it is combined with.
 var ErrBadOp = errors.New("operation does not fit")
+
+// Limits on what a client may send. Without them one request can hurt every
+// document of a server: lengths near the largest int wrap around when they
+// are added up and slip past the length check, and an operation of a million
+// tiny components is slow to transform past every concurrent edit.
+const (
+	// MaxDocLen is the longest document, in code points.
+	MaxDocLen = 4 << 20
+	// MaxOpComponents is the most components one submitted operation may have.
+	MaxOpComponents = 10000
+)
 
 // Retain appends "keep n code points".
 func (o *Op) Retain(n int) *Op {
@@ -188,34 +200,126 @@ func (o Op) MarshalJSON() ([]byte, error) {
 	return json.Marshal(parts)
 }
 
-// UnmarshalJSON reads the wire form and normalises it.
-func (o *Op) UnmarshalJSON(data []byte) error {
-	var raw []json.RawMessage
-	if err := json.Unmarshal(data, &raw); err != nil {
+// UnmarshalJSON reads the wire form, checks its lengths against MaxDocLen and
+// normalises it. MaxOpComponents does not count here: the server splits an
+// operation when it transforms it past others, so one from the stream can have
+// more components than its author sent.
+func (o *Op) UnmarshalJSON(data []byte) error { return o.decode(data, 2*MaxDocLen+1) }
+
+// submittedOp is an operation as a client sends it, with at most
+// MaxOpComponents.
+type submittedOp Op
+
+func (o *submittedOp) UnmarshalJSON(data []byte) error {
+	return (*Op)(o).decode(data, MaxOpComponents)
+}
+
+// decode reads one component at a time, so an operation that is over a limit
+// is refused before the rest of it is decoded.
+func (o *Op) decode(data []byte, maxComponents int) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	first, err := dec.Token()
+	if err != nil {
 		return err
 	}
-	var out Op
-	for _, r := range raw {
-		var s string
-		if err := json.Unmarshal(r, &s); err == nil {
-			if s == "" {
+	if first == nil { // JSON null: the no-op on an empty document
+		*o = nil
+		return nil
+	}
+	if first != json.Delim('[') {
+		return fmt.Errorf("%w: an operation is a list of components", ErrBadOp)
+	}
+	var out opBuilder
+	base := 0
+	for count := 1; dec.More(); count++ {
+		if count > maxComponents {
+			return fmt.Errorf("%w: more than %d components", ErrBadOp, maxComponents)
+		}
+		tok, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		switch v := tok.(type) {
+		case string:
+			if v == "" {
 				return fmt.Errorf("%w: empty insert", ErrBadOp)
 			}
-			out.Insert(s)
-			continue
-		}
-		var n int
-		if err := json.Unmarshal(r, &n); err != nil || n == 0 {
-			return fmt.Errorf("%w: component %s is not a non-zero integer or a string", ErrBadOp, r)
-		}
-		if n > 0 {
-			out.Retain(n)
-		} else {
-			out.Delete(-n)
+			out.Insert(v)
+		case json.Number:
+			n, err := strconv.Atoi(v.String())
+			if err != nil || n == 0 {
+				return fmt.Errorf("%w: component %s is not a non-zero integer or a string", ErrBadOp, v)
+			}
+			if n > MaxDocLen || n < -MaxDocLen {
+				return fmt.Errorf("%w: component %d is longer than any document (%d)", ErrBadOp, n, MaxDocLen)
+			}
+			if n > 0 {
+				out.Retain(n)
+			} else {
+				n = -n
+				out.Delete(n)
+			}
+			if base += n; base > MaxDocLen {
+				return fmt.Errorf("%w: it covers more than %d code points", ErrBadOp, MaxDocLen)
+			}
+		default:
+			return fmt.Errorf("%w: component %v is not a non-zero integer or a string", ErrBadOp, tok)
 		}
 	}
-	*o = out
+	*o = out.Op()
 	return nil
+}
+
+// opBuilder collects components in canonical form, like Op's own methods,
+// but in linear time: Op.Insert copies the whole text each time it merges
+// two adjacent inserts, which an operation with thousands of them (sent by a
+// client, or left by a transform past a large delete) would turn into
+// seconds of copying.
+type opBuilder struct {
+	out Op
+	ins string // the insert waiting before the next retain
+	buf []byte // the same, once it has more than one piece
+	del int    // the delete after it
+}
+
+func (b *opBuilder) Retain(n int) *opBuilder {
+	if n > 0 {
+		b.flush()
+		b.out.Retain(n)
+	}
+	return b
+}
+
+func (b *opBuilder) Insert(s string) *opBuilder {
+	switch {
+	case b.ins == "" && len(b.buf) == 0:
+		b.ins = s
+	case len(b.buf) == 0:
+		b.buf = append(append(b.buf, b.ins...), s...)
+	default:
+		b.buf = append(b.buf, s...)
+	}
+	return b
+}
+
+func (b *opBuilder) Delete(n int) *opBuilder {
+	b.del += n
+	return b
+}
+
+func (b *opBuilder) flush() {
+	if len(b.buf) > 0 {
+		b.ins = string(b.buf)
+	}
+	b.out.Insert(b.ins).Delete(b.del)
+	b.ins, b.buf, b.del = "", b.buf[:0], 0
+}
+
+// Op returns the operation built so far.
+func (b *opBuilder) Op() Op {
+	b.flush()
+	return b.out
 }
 
 // Apply runs the operation on a text.
@@ -227,8 +331,17 @@ func Apply(doc string, op Op) (string, error) {
 // ApplyRunes runs the operation on a text held as code points and returns a
 // new slice (the input is not changed).
 func ApplyRunes(doc []rune, op Op) ([]rune, error) {
-	if op.BaseLen() != len(doc) {
-		return nil, fmt.Errorf("%w: base length %d, document length %d", ErrBadOp, op.BaseLen(), len(doc))
+	// Walk the lengths first instead of comparing their sum: a sum can wrap
+	// around and look right, and the slices below would then panic.
+	left := len(doc)
+	for _, c := range op {
+		if c.Retain < 0 || c.Delete < 0 || c.Retain > left || c.Delete > left-c.Retain {
+			return nil, fmt.Errorf("%w: it covers more than the %d code points of the document", ErrBadOp, len(doc))
+		}
+		left -= c.Retain + c.Delete
+	}
+	if left != 0 {
+		return nil, fmt.Errorf("%w: base length %d, document length %d", ErrBadOp, len(doc)-left, len(doc))
 	}
 	out := make([]rune, 0, op.TargetLen())
 	i := 0
@@ -275,7 +388,7 @@ func Compose(a, b Op) (Op, error) {
 	if a.TargetLen() != b.BaseLen() {
 		return nil, fmt.Errorf("%w: compose needs a's target length (%d) to equal b's base length (%d)", ErrBadOp, a.TargetLen(), b.BaseLen())
 	}
-	var out Op
+	var out opBuilder
 	x, y := newCursor(a), newCursor(b)
 	for x.ok || y.ok {
 		if x.ok && x.cur.isDelete() {
@@ -321,13 +434,15 @@ func Compose(a, b Op) (Op, error) {
 			y.next()
 		}
 	}
-	return out, nil
+	return out.Op(), nil
 }
 
 // Transform takes two operations a and b made concurrently on the same text
 // and returns a' (a rebased onto b) and b' (b rebased onto a). When both
 // insert at the same point, a's text goes first in both results: the tie is
-// broken the same way on every site, which is what makes TP1 hold.
+// broken the same way on every site, which is what makes TP1 hold. The server
+// and the clients all pass the operation that is ordered later as a, so its
+// text ends up in front of the text that was committed first.
 func Transform(a, b Op) (Op, Op, error) { return transform(a, b, false) }
 
 // TransformBroken is the classic divergence bug, kept for the lesson and its
@@ -340,7 +455,7 @@ func transform(a, b Op, broken bool) (Op, Op, error) {
 	if a.BaseLen() != b.BaseLen() {
 		return nil, nil, fmt.Errorf("%w: concurrent operations need the same base length (%d, %d)", ErrBadOp, a.BaseLen(), b.BaseLen())
 	}
-	var ap, bp Op
+	var ap, bp opBuilder
 	x, y := newCursor(a), newCursor(b)
 	for x.ok || y.ok {
 		if broken && x.ok && y.ok && x.cur.isInsert() && y.cur.isInsert() {
@@ -396,7 +511,7 @@ func transform(a, b Op, broken bool) (Op, Op, error) {
 			y.next()
 		}
 	}
-	return ap, bp, nil
+	return ap.Op(), bp.Op(), nil
 }
 
 // Invert returns the operation that undoes op, given the text op was

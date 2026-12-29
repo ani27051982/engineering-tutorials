@@ -65,8 +65,8 @@
     "offered": 90195,
     "p50_ms": 4613.404,
     "p99_ms": 10712.081,
-    "sends": 82672,
-    "sends_per_message": 0.917
+    "sends": 90195,
+    "sends_per_message": 1
   },
   "unbounded_timeline": [
     {
@@ -267,8 +267,8 @@
     "offered": 90195,
     "p50_ms": 2884.874,
     "p99_ms": 8846.295,
-    "sends": 129932,
-    "sends_per_message": 1.441
+    "sends": 294566,
+    "sends_per_message": 3.266
   },
   "with_retries_timeline": [
     {

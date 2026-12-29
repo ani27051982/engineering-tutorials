@@ -13,10 +13,11 @@ in front of a fake database that counts every call.
 
 The second half runs the cluster the way production caches do: nodes that
 replicate to each other (synchronously or asynchronously), a gossip failure
-detector, a coordinator that promotes replicas and fences the old primary
-with an epoch, a memory limit in bytes with memcached-style slab classes,
-warm joins, Prometheus metrics on every node, and a load test on a virtual
-clock that crashes one node and adds another.
+detector (simulated inside one process), a coordinator that promotes
+replicas and fences the old primary with an epoch and a lease, a memory
+limit in bytes with memcached-style slab classes, warm joins, Prometheus
+metrics on every node, and a load test on a virtual clock that crashes one
+node and adds another.
 
 ![Distributed-cache architecture: the application calls CacheAside, which uses the Client with its ring and near cache to reach nodes a, b (down) and c over HTTP, and falls back to SlowDB on a miss](docs/architecture.png)
 
@@ -38,13 +39,13 @@ popular keys are kept in the client process itself.
 |---|---|
 | `Get`, `Set` with TTL, `Delete` over HTTP on each node | Reads served from memory; a miss costs one database read |
 | Keys sharded over nodes with consistent hashing | Adding a node moves ~1/N of the keys (see the consistent-hashing lesson) |
-| Replication factor 2; reads fail over when a node is down | Survives any one node failing without errors |
+| Replication factor 2; reads fail over when a node is down | Reads survive any one node failing without errors; in cluster mode some writes fail until the node is replaced |
 | LRU eviction and per-entry TTL on every node | Bounded memory per node: entry count, or bytes with slab classes |
 | Near cache for hot keys with version-based revalidation | Bounded staleness of near-cache reads (`RevalidateAfter`) |
-| Cache-aside in front of the database, with hit/miss stats | Cache outage degrades to database reads, never to errors |
-| Versioned writes and tombstones | A delayed or out-of-order write never resurrects old data |
-| Cluster mode: primary/replica replication, sync or async | Sync: no acknowledged write is lost when a primary dies |
-| Failure detection and automatic failover | A crashed node is removed within ~2 s; an old primary never accepts a write after its replica is promoted |
+| Cache-aside in front of the database, with hit/miss stats | A cache outage turns reads into database reads, never into errors; an update saves the row and says that it could not invalidate |
+| Versioned writes and tombstones | A delayed or out-of-order write cannot bring old data back while the newer entry or its tombstone is held |
+| Cluster mode: primary/replica replication, sync or async | Sync: no acknowledged write is lost when one node dies |
+| Failure detection and automatic failover | A crashed node is removed after ~2 s (simulation and demo); an old primary never accepts a write after its replica is promoted |
 | A node can join warm | The database sees no spike when a node is added (367 vs 521 queries/s at the busiest second, golden load test) |
 | `GET /metrics` and a JSON log line per request on every node | Hit ratio, latency, memory, epoch and replication lag observable per node |
 
@@ -69,7 +70,8 @@ consistent-hashing lesson ([ring.go](ring.go)), writes each key to both of
 its replicas and reads from the first replica that answers. Every write
 carries a version: the store rejects a write older than what it holds, and
 a delete leaves a versioned tombstone, so late or reordered writes cannot
-bring stale data back.
+bring stale data back. That holds as long as the tombstone does: 60 s, or
+less if the LRU evicts it first.
 
 ### A read through cache-aside, with the primary down
 
@@ -127,11 +129,11 @@ node except the client. Cluster mode moves replication into the nodes
 flowchart LR
     CC[ClusterClient<br/>clusterclient.go] -->|writes: primary only<br/>PUT ...?epoch=E| P[Primary<br/>slab store]
     CC -->|reads: primary,<br/>then replicas| R[Replica]
-    P -->|POST /cluster/replicate<br/>sync: before the ack<br/>async: outbox, every 100 ms| R
-    G[Gossip detector<br/>membership.go] -->|alive / suspect / dead| CO[Coordinator<br/>coordinator.go]
+    P -->|POST /cluster/replicate<br/>sync: before the ack<br/>async: outbox, StartReplicationLoop| R
+    G[Gossip detector<br/>membership.go, simulated] -->|alive / suspect / dead| CO[Coordinator<br/>coordinator.go]
     CO -->|PUT /cluster/map<br/>epoch + lease| P
     CO -->|PUT /cluster/map| R
-    CC -->|GET /cluster/map<br/>periodically and on 412/421| P
+    CC -->|GET /cluster/map, one node after the other<br/>periodically and on 412/421| P
 ```
 
 The [Coordinator](coordinator.go) owns the cluster map: members, the
@@ -139,11 +141,20 @@ replication factor and mode, node addresses and an **epoch** that grows on
 every change. It publishes the map to every node with a **lease** (1.5 s by
 default) and renews it on each publish. A node accepts a client write only
 if it is the key's primary in its map, the write carries its epoch, and its
-lease has not run out ([replication.go](replication.go)). The
-[gossip detector](membership.go) declares a node dead when a majority of
-the live observers have not heard its heartbeat for 2 s; the coordinator
-then removes it, bumps the epoch, and the replicas of its keys become their
-primaries.
+lease has not run out ([replication.go](replication.go)). Once a node has
+a map, a write without an epoch gets `400`: it would skip all three checks
+and the replication. The [gossip detector](membership.go) declares a node
+dead when a majority of the live observers have not heard its heartbeat for
+2 s; the coordinator then removes it, bumps the epoch, and the replicas of
+its keys become their primaries.
+
+The detector is a model, not a network protocol: one `Gossip` value plays
+the heartbeats of all members in one process, on a clock the caller moves,
+and the caller tells it who is down (`SetUp`). The demo and the simulation
+run it; `make serve` runs neither the detector nor `Coordinator.Tick`, so
+there a dead node stays in the map. A real cluster sends the heartbeats
+between the nodes (a SWIM library such as HashiCorp's memberlist does) and
+calls `Tick` with the verdicts.
 
 ```mermaid
 sequenceDiagram
@@ -154,16 +165,30 @@ sequenceDiagram
     Note over A,CO: a is cut off: no lease renewals reach it
     C->>A: PUT k?epoch=1 at 1.6 s
     A-->>C: 412 lease_expired (its 1.5 s lease ran out)
+    C->>C: refresh: the map is still epoch 1
+    C->>A: retry once: 412 again, the write fails
     Note over CO: 2.0 s: gossip says a is dead
     CO->>B: PUT /cluster/map epoch 2 (b is now primary of k)
-    C->>C: refresh map (412 means "your map is old")
+    C->>A: next write, PUT k?epoch=1
+    A-->>C: 412 lease_expired
+    C->>C: refresh map (412 means "your map is old"): epoch 2
     C->>B: PUT k?epoch=2 -> 204
     Note over A: when a is reachable again it gets epoch 2,<br/>sees it was removed and empties itself
 ```
 
-The lease is shorter than the dead timeout, so the old primary has stopped
-accepting writes before anyone is promoted. That is the fencing rule: at
-no instant do two nodes both believe they are primary for a key.
+Between the end of the lease and the promotion, about half a second here,
+nobody accepts writes for a's keys. That gap is the price of the fencing
+rule: at no instant do two nodes both hold a lease for the same key.
+
+The lease is shorter than the dead timeout, so a crashed primary's lease
+has normally ended when it is declared dead. "Normally" is not enough: the
+timeout runs from the last heartbeat the *peers* heard, the lease from the
+*coordinator's* last call. So the coordinator notes when each lease it gave
+out ends. A dead member whose lease may still run is asked to give it back,
+and if it does not answer, it is removed only when the lease is over
+(`TestRegression_ReplicaWasPromotedWhileTheOldLeaseStillRan`). A node that
+joins gets no lease while a member that missed the new map may still hold
+one (`TestRegression_JoinedNodeAcceptedWritesBesideTheOldPrimary`).
 
 ## The examples
 
@@ -178,11 +203,11 @@ no instant do two nodes both believe they are primary for a key.
 | 3 | Replication factor 2 with failover reads | [client.go](client.go) | With b down all 300 keys still hit (86 reads failed over); with b and c down 201 hit and 99 fail, exactly the keys whose two replicas are b and c. Writes while b is down are partial (62 of 100); when b returns, 22 reads return its old value ([failover.json](tests/regression/golden/failover.json)). |
 | 4 | Near cache with version-based invalidation | [nearcache.go](nearcache.go) | A key read 3 times is kept in the client for 5 s, then revalidated with `If-None-Match`; client B's update is seen at the next revalidation. 100 reads of one hot key reach its owner node **4** times instead of 100 ([near_cache.json](tests/regression/golden/near_cache.json)). |
 | 5 | Cache-aside in front of a slow database | [cacheaside.go](cacheaside.go) | 2,000 skewed reads over 200 rows at 5 ms per DB call: 10.0 s in the database with no cache, 7.94 s with 5 entries per node (20.6% hits), 5.83 s with 20 (41.7%), **1.01 s** with 100 (89.9%) ([cache_aside.json](tests/regression/golden/cache_aside.json)). |
-| 6 | Cluster mode: replication, failover and fencing | [replication.go](replication.go), [coordinator.go](coordinator.go), [clusterclient.go](clusterclient.go) | A primary crashes with one invalidation still queued: with async replication the promoted replica serves version 1 while the database has version 2 (a stale read); with sync it misses and refills version 2. Cut off from the coordinator, the old primary refuses a write at 1.5 s (lease expired) and the client retries once on the promoted replica; with fencing switched off it accepts the write and its replication later overwrites the new primary's ([replication_failover.json](tests/regression/golden/replication_failover.json)). |
+| 6 | Cluster mode: replication, failover and fencing | [replication.go](replication.go), [coordinator.go](coordinator.go), [clusterclient.go](clusterclient.go) | A primary crashes with one invalidation still queued: with async replication the promoted replica serves version 1 while the database has version 2 (a stale read); with sync it misses and refills version 2. Cut off from the coordinator, the old primary refuses a write at 1.5 s (lease expired); after the promotion at 2 s a client with the old map retries once, on the promoted replica; with fencing switched off it accepts the write and its replication later overwrites the new primary's ([replication_failover.json](tests/regression/golden/replication_failover.json)). |
 
 [clock.go](clock.go) holds the injected `Clock` (a `FakeClock` in every
-test, so TTLs, revalidation and database latency take no real time) and
-the `Counter` that issues write versions.
+test that depends on time, so TTLs, revalidation and database latency take
+no real time) and the `Counter` that issues write versions.
 
 ### Usage
 
@@ -197,7 +222,7 @@ for _, name := range []string{"a", "b", "c"} {
 client, _ := dcache.NewClient(dcache.Config{
     Nodes:       apis,
     Replication: 2,
-    Versions:    dcache.NewCounter(0),
+    Versions:    dcache.NewCounter(uint64(time.Now().UnixNano())), // see below
     Near:        &dcache.NearConfig{Capacity: 1000, HotAfter: 3, RevalidateAfter: 5 * time.Second},
 })
 _ = client.Set("user:1", "Ada", time.Minute)
@@ -209,31 +234,43 @@ name, _ := aside.Get("user:2")                   // miss -> database -> fill; ne
 _ = aside.Update("user:2", "Grace Hopper")       // database first, then a versioned tombstone
 ```
 
+The `Counter` starts at the time, not at 0. After a restart a counter that
+starts at 0 issues versions the nodes have already seen, and they drop
+those writes as stale while `Set` returns no error. Several processes that
+write the same keys need one source of versions, such as the row version
+that `CacheAside` uses.
+
 Cluster mode, with a byte limit per node:
 
 ```go
+control := &http.Client{Timeout: time.Second}     // a coordinator's call must fail well within the lease
 members, addrs := map[string]dcache.Member{}, map[string]string{}
 for _, name := range []string{"a", "b", "c"} {
-    store := dcache.NewMemoryStore(dcache.MemoryConfig{MaxBytes: 64 << 20}, clock) // 64 MiB, slab classes
+    store := dcache.NewMemoryStore(dcache.MemoryConfig{MaxBytes: 64 << 20, Automove: true}, clock) // slab classes
     node := dcache.NewNodeWithStore(name, store)
     node.ConfigureCluster(dcache.ClusterNodeConfig{})
     url, _ := node.Start("")
-    members[name], addrs[name] = dcache.NewHTTPNode(url, nil), url
+    defer node.StartReplicationLoop(100 * time.Millisecond)() // sends the outbox; Async replicates only this way
+    members[name], addrs[name] = dcache.NewHTTPNode(url, control), url
 }
 coord := dcache.NewCoordinator(dcache.CoordinatorConfig{Replication: 2, Mode: dcache.Sync, Addrs: addrs}, members)
-coord.Publish()                                   // epoch 1, leases granted
+coord.Publish()                                   // epoch 1, leases granted; repeat every 500 ms to renew them
 cc, _ := dcache.NewClusterClient(dcache.ClusterClientConfig{
-    MapSource: dcache.NewHTTPNode(addrs["a"], nil).FetchMap, // GET /cluster/map on any node
-    Versions:  dcache.NewCounter(0),
+    MapSource: dcache.MapFrom(nil, addrs["a"], addrs["b"], addrs["c"]), // GET /cluster/map, one node after the other
+    Versions:  dcache.NewCounter(uint64(time.Now().UnixNano())),
 })
 _ = cc.Set("user:1", "Ada", time.Minute)          // primary, then its replica, then the ack
 aside2 := dcache.NewCacheAside(cc, db, time.Minute) // CacheAside works with either client
 ```
 
+`MapFrom` asks another node when one does not answer. A client that knows
+only one node can never learn the new map if that is the node that crashed.
+
 `make run` runs both parts over real HTTP ([cmd/cluster](cmd/cluster/main.go)):
 part 1 is the basic design with a node stopped; part 2 is cluster mode,
-where node b is stopped, gossip declares it dead, its replicas take over
-and a fourth node joins warm.
+where node b is stopped, the simulated gossip is told so and declares it
+dead after 2 s of virtual time, its replicas take over and a fourth node
+joins warm.
 
 ## API
 
@@ -243,23 +280,34 @@ HTTP API of each node ([node.go](node.go), [cluster_http.go](cluster_http.go)):
 |---|---|---|
 | `GET /cache/{key}` | `200` value, `ETag: "v<version>"` | `404` miss (absent, expired or deleted) |
 | `GET /cache/{key}` with `If-None-Match: "v<version>"` | `304 Not Modified` when unchanged, else `200` with the new value | |
-| `PUT /cache/{key}?version=N&ttl_ms=T` body = value | `204` | `400` missing version or bad TTL, `409` stale version, `413` value over 1 MiB or over the slab item limit, `507` out of memory (byte-limited store) |
-| `DELETE /cache/{key}?version=N` | `204` (leaves a tombstone) | `400` missing version, `409` stale version |
-| `PUT` or `DELETE /cache/{key}?version=N&epoch=E` (cluster mode) | `204` after replication (sync) or once queued (async) | `412` stale epoch or lease expired, `421` not the primary, `424` a replica did not acknowledge (sync) |
+| `PUT /cache/{key}?version=N&ttl_ms=T` body = value | `204` | `400` missing version, bad TTL, a body that broke off, or no epoch on a node in cluster mode; `409` stale version; `413` value over 1 MiB or over the slab item limit (the old copy is dropped); `507` out of memory (byte-limited store) |
+| `DELETE /cache/{key}?version=N` | `204` (leaves a tombstone) | `400` missing version, or no epoch on a node in cluster mode; `409` stale version |
+| `PUT` or `DELETE /cache/{key}?version=N&epoch=E` (cluster mode) | `204` after replication (sync) or once queued (async); also when the node holds something newer, and the write is dropped | `400` an epoch that is not a number, `412` stale epoch, lease expired, or fenced by a replica that knows a newer map, `421` not the primary, `424` a replica did not acknowledge (sync), `413` and `507` as above |
 | `GET /cluster/map` | `200` the node's cluster map (JSON) | |
-| `PUT /cluster/map?lease_ms=L` body = map | `204` (sent by the coordinator) | `412` older epoch than the node holds |
-| `POST /cluster/replicate` body = batch, `X-Dcache-Epoch: E` | `204` (primary to replica; applying a batch twice is harmless) | `412` the batch's epoch is older than the replica's |
-| `POST /cluster/handoff?to=NAME&limit=L` body = next map | `200` `{"sent": N}`, entries copied to the joining node | |
+| `PUT /cluster/map?lease_ms=L` body = map | `204` (sent by the coordinator) | `400` bad lease, or a map without epoch or members; `412` older epoch than the node holds; `413` over 1 MiB |
+| `POST /cluster/replicate` body = batch, `X-Dcache-Epoch: E` | `204` (primary to replica; applying a batch twice is harmless) | `412` the batch's epoch is older than the replica's; `413` or `507` the replica refused an item (the rest is applied) |
+| `POST /cluster/handoff?to=NAME&limit=L` body = next map | `200` `{"sent": N}`, entries copied to the joining node, in requests of about 1 MiB | `503` the joining node did not answer |
 | `GET /metrics` | `200` Prometheus text format | |
 | `GET /stats` | `200` hits, misses, evictions, expirations, stale writes, keys, memory | |
 | `GET /healthz` | `200 ok` | |
-| any request to a node switched down | | `503` |
+| any request but `GET /metrics` to a node switched down | | `503` |
 
-Every response carries `X-Request-Id` (the caller's, or one the node
-generates such as `a-00000042`), and a refused request carries
-`X-Dcache-Error` with the reason (`stale_epoch`, `not_primary`,
-`lease_expired`, `replica_unavailable`, `too_large`, `out_of_memory`...), so
-`HTTPNode` returns the same Go error as an in-process node.
+Every response carries `X-Request-Id` (the caller's, if it is at most 128
+printable characters, or one the node generates such as `a-00000042`). A
+write that the store or the cluster rules refuse carries `X-Dcache-Error`
+with the reason (`stale`, `stale_epoch`, `not_primary`, `lease_expired`,
+`replica_unavailable`, `too_large`, `out_of_memory`...), so `HTTPNode`
+returns the same Go error as an in-process node. A malformed request gets a
+`400` with a text only. The keys `""`, `"."` and `".."` cannot be sent over
+HTTP, because they vanish from a URL path; `HTTPNode` returns `ErrBadKey`.
+
+**There is no authentication**, and the `/cluster/` calls share the port
+with the cache. Whoever reaches a node can read and write every key, empty
+the node or lock out the coordinator with a made-up map, or have the node
+send its entries to an address of their choice (`/cluster/handoff`). Keep
+the nodes on a private network; in production also put the control calls on
+a port of their own and let only the coordinator and the peers in (mutual
+TLS or a token).
 
 Go package `dcache` (module `tutorials/system-design/distributed-cache`):
 
@@ -269,13 +317,15 @@ Go package `dcache` (module `tutorials/system-design/distributed-cache`):
 | `NewMemoryStore(MemoryConfig, clock)`, `SlabClasses()` | The same store bounded by bytes, with memcached-style slab classes and page automove ([slab.go](slab.go)). |
 | `NewNode(name, capacity, clock)`, `NewNodeWithStore(name, store)`: `Start`, `Stop`, `SetDown`, `Get`, `Set`, `Delete`, `Metrics`, `SetLogger`, `ServeHTTP` | A cache node, in process or over HTTP. |
 | `Node.ConfigureCluster`, `ApplyMap`, `ClusterSet`, `ClusterDelete`, `Replicate`, `FlushReplication`, `HandOff`, `ReplStats` | Cluster mode on a node ([replication.go](replication.go)). |
+| `Node.StartReplicationLoop(interval)` | Runs `FlushReplication` every `interval` until the function it returns is called. The caller starts it (cmd/cluster does, every 100 ms); without it an async cluster never replicates. |
 | `NewHTTPNode(baseURL, httpClient)` | Client side of a remote node; implements `NodeAPI`, `ClusterNodeAPI` and `Member` like `*Node`. |
-| `NewClient(Config)`: `Get`, `Set`, `SetAt`, `Delete`, `DeleteAt`, `Owners`, `Stats`, `Near` | Sharding, client-side replication, failover and the near cache. `ErrAllReplicasDown` when no replica answers. |
+| `NewClient(Config)`: `Get`, `Set`, `SetAt`, `Delete`, `DeleteAt`, `Owners`, `Stats`, `Near` | Sharding, client-side replication, failover and the near cache. `ErrAllReplicasDown` when no replica answers; the replica's own error (`ErrTooLarge`, `ErrOutOfMemory`) when one answered and refused. |
 | `NewCoordinator(CoordinatorConfig, members)`: `Publish`, `Tick`, `Join`, `Map`, `Events` | The control plane: map, epochs, leases, removal and warm or cold joins. |
-| `NewGossip(members, GossipConfig, now)`: `Tick`, `SetUp`, `State`, `Verdict`, `Add` | Heartbeat gossip failure detector (alive, suspect, dead). |
-| `NewClusterClient(ClusterClientConfig)`: `Get`, `Set`, `SetAt`, `Delete`, `DeleteAt`, `Refresh`, `Stats` | The client for cluster mode. |
+| `NewGossip(members, GossipConfig, now)`: `Tick`, `SetUp`, `State`, `Verdict`, `Add` | A simulated heartbeat gossip failure detector (alive, suspect, dead). |
+| `NewClusterClient(ClusterClientConfig)`: `Get`, `Set`, `SetAt`, `Delete`, `DeleteAt`, `Refresh`, `Stats` | The client for cluster mode. `Set` and `Delete` need `Versions` in the config. |
+| `MapFrom(httpClient, addrs...)` | A `MapSource` that asks one node after the other for the map. |
 | `NearConfig{Capacity, HotAfter, RevalidateAfter}` | Near-cache settings. |
-| `NewSlowDB(data, latency, sleep)`, `NewCacheAside(cache, db, ttl)`: `Get`, `Update`, `Stats` | The fake database and the cache-aside pattern (with either client). |
+| `NewSlowDB(data, latency, sleep)`, `NewCacheAside(cache, db, ttl)`: `Get`, `Update`, `Stats` | The fake database and the cache-aside pattern (with either client). `Update` returns `ErrNotInvalidated` when the row was saved but the cache could not be told. |
 | `NewRegistry`, counters, gauges and histograms in [metrics.go](metrics.go) | A small Prometheus text-format metrics module. |
 | `NewFakeClock`, `SystemClock`, `NewCounter` | Injected time and version source. |
 
@@ -287,7 +337,7 @@ Go package `dcache` (module `tutorials/system-design/distributed-cache`):
 | **Memcached's slab allocator** | Memory is split into 1 MB pages, each assigned to a slab class whose chunk size grows by a factor (1.25 by default); each class has its own LRU. Items above half a page are chained from several chunks, and the `slab_reassign` / `slab_automove` options move pages between classes when the traffic mix changes. | [slab.go](slab.go): the same classes, per-class LRU, chained large items and an automove that takes the page whose oldest item is oldest. |
 | **Facebook's memcache** (*Scaling Memcache at Facebook*, NSDI 2013) | A look-aside cache: on a miss the web server reads the database and fills the cache; on a write it updates the database and deletes the cache entry. The paper adds leases to stop stale sets and thundering herds. | [cacheaside.go](cacheaside.go): delete on write, and fills stamped with the row version so a slow reader cannot put an old row back (the problem leases solve, handled here with versions). |
 | **Redis Cluster** | Shards keys over 16,384 hash slots spread across primaries, each with replicas. Replication is asynchronous (`WAIT` makes a write wait for replicas). Nodes gossip over the cluster bus; a node is `PFAIL` after the node timeout and `FAIL` when a majority of primaries agree, and a replica is then promoted under a new configuration epoch. | Cluster mode: async or sync replication, majority-vote failure detection, epochs that make the newest map win ([replication.go](replication.go), [membership.go](membership.go)). |
-| **Cassandra**, **Consul** (SWIM) | Membership and failure detection by gossip rather than a central health checker, so detection load spreads over the cluster. | [membership.go](membership.go): heartbeats gossiped to 2 random peers per round. |
+| **Cassandra**, **Consul** (SWIM) | Membership and failure detection by gossip rather than a central health checker, so detection load spreads over the cluster. | [membership.go](membership.go): heartbeats gossiped to 2 random peers per round, simulated in one process. |
 | **Redis client-side caching**, **Hazelcast** and **Oracle Coherence** near caches | Keep a copy of hot entries in the application process; Redis (version 6+) can notify clients when a tracked key changes, and Hazelcast's and Coherence's near caches are invalidated by the cluster. | [nearcache.go](nearcache.go): a small LRU of hot keys, revalidated by version after a fixed time instead of pushed invalidations. |
 | **Amazon ElastiCache** guidance | AWS's documentation describes lazy loading (cache-aside) and write-through, and recommends a TTL on every key as a safety net against stale data. | `CacheAside` with a TTL on every fill. |
 | **HTTP caching** (`ETag`, `If-None-Match`, `304`) | Browsers and CDNs revalidate a cached response by sending its validator and get `304 Not Modified` without a body if it is unchanged. | The near cache revalidates exactly this way against the node's `ETag: "v<version>"`. |
@@ -302,7 +352,7 @@ Go package `dcache` (module `tutorials/system-design/distributed-cache`):
 | Write path (basic) | Write every replica, succeed if one stored it (W = 1) | Quorum writes (W = 2 of 2) | A cache prefers availability; a node that missed a write is corrected by TTL. |
 | Read path | Primary, fail over only if it is down (R = 1) | Read both and compare (read repair) | Asking every replica on a miss doubles the cost of every miss. |
 | Invalidation on update | Delete (tombstone at the row version) | Write the new value into the cache | Two concurrent writers can update the DB in one order and the cache in the other; deleting cannot leave a wrong value. |
-| Fencing an old primary | Epoch on every write plus a lease shorter than the dead timeout | Fencing tokens checked by the database, or STONITH | No extra round trip; relies on clocks not running wildly fast (a bounded drift is fine). |
+| Fencing an old primary | Epoch on every write plus a lease shorter than the dead timeout | Fencing tokens checked by the database, or STONITH | No extra round trip; relies on clocks not running wildly fast (a bounded drift is fine), and refuses writes for the time between lease end and promotion. |
 | Failure timeout | 2 s dead, 1 s suspect, gossip every 200 ms | 0.6 s or 5 s | 0.6 s detects in 633 ms but gives 19 false "dead" rounds at 30% packet loss; 2 s gives none at 60% loss (failure_detection.json). |
 | Joining node | Warm (copy its keys first) or cold | Always cold | Warm costs a bulk copy; cold costs a database spike. |
 | Near-cache consistency | Revalidate after `RevalidateAfter` (bounded staleness, 304s are cheap) | Server-pushed invalidations | No connection state on the server; the price is up to 5 s of staleness for other clients' writes. |
@@ -336,19 +386,38 @@ serves 20k reads/s.
 * **A node is down:** reads fail over to the other replica (`Failovers` in
   the client stats); writes succeed on the surviving replica and count as
   partial writes. In cluster mode the gossip detector removes it and its
-  replicas become primaries (see the failure table below).
+  replicas become primaries (see the failure table below); until then its
+  keys can be read and deleted, and a `Set` lands on a replica.
 * **Both replicas of a key down:** `ErrAllReplicasDown`; cache-aside treats
-  it as a miss and reads the database (`CacheErrors`), so a cache outage
-  costs latency, not errors (`TestRegression_CacheOutageFallsBackToTheDatabase`).
+  it as a miss and reads the database (`CacheErrors`), so for reads a cache
+  outage costs latency, not errors
+  (`TestRegression_CacheOutageFallsBackToTheDatabase`). An `Update` saves the
+  row but cannot invalidate, and says so with `ErrNotInvalidated`: do not
+  repeat it. The cluster client delivers the invalidation when a node
+  answers again; the basic client does not, so there the old value can be
+  served until its TTL ends.
 * **A node comes back with stale data:** in the basic design its keys can
   be served stale until their TTL ends (22 reads in the golden run). In
   cluster mode a node that was removed empties itself when it rejoins
   (`TestRestartedOldPrimaryIsFencedAndEmptied`).
+* **A node pauses for less than the dead timeout** (a long garbage
+  collection, a network blip): it is not removed, and it missed what was
+  written meanwhile. The primary queues what a replica missed and sends it
+  with its next flush. A delete that an owner missed, or a write that went
+  to a replica because the primary was away, is remembered by the client
+  that made it: it invalidates the key on that node before it uses the node
+  again (`TestRegression_PrimaryServedTheOldValueAfterAShortPause`,
+  `TestRegression_PrimaryHidAWriteThatWentToItsReplica`). Until one of
+  the two has happened, *other* clients can read the old value from that
+  node; if the client is gone by then, until the TTL.
 * **A node restarts empty:** reads of its keys miss at the primary and
   reload from the database once (the normal miss path).
 * **Reordered or delayed writes:** versions and tombstones make every node
-  keep the newest write regardless of arrival order
-  (`TestRegression_DelayedOlderWriteCannotResurrectADeletedKey`).
+  keep the newest write regardless of arrival order, as long as they hold
+  the entry or its tombstone
+  (`TestRegression_DelayedOlderWriteCannotResurrectADeletedKey`). A
+  tombstone lives 60 s and can be evicted like any other entry, so a write
+  later than that is accepted; the TTL is the safety net.
 * **Slow reader fills an old row after an update** (the classic
   cache-aside race): the update's tombstone carries the new row version, so
   the late fill is rejected (`TestRegression_SlowReaderCannotFillTheCacheWithAnOldRow`).
@@ -359,9 +428,18 @@ serves 20k reads/s.
 * **Not handled on purpose:** thundering herd on a popular miss (see
   [stampede protection](../caching-layers/stampede-protection/README.md)),
   writes that arrive during a warm hand-off (Redis Cluster's `MIGRATING`
-  and `IMPORTING` slot states solve this), and a highly available
-  coordinator (in production it is itself replicated with consensus; see
-  the leader-election lesson).
+  and `IMPORTING` slot states solve this), a second copy for the keys of a
+  removed node, a highly available coordinator, and any login (see the API
+  section).
+  * *Second copy:* after a failover nothing copies the surviving entries to
+    their new second owner. A key gets its second copy only when it is
+    written or filled again; until then the next crash can lose it, which
+    for a cache means a miss and a database read.
+  * *Coordinator:* its map and epoch are only in memory. One that restarts
+    begins at epoch 1, the nodes refuse its maps as old, the leases run out
+    and all cluster writes stop. In production the epoch is stored in, and
+    the coordinator elected by, a consensus group; see the leader-election
+    lesson.
 
 ## Going deeper: running it at scale
 
@@ -393,7 +471,12 @@ cluster itself.
   share of the reads all miss and go to the database. A **warm** join
   (`JoinOptions{Warm: true}`) first asks each current primary to copy the
   entries the new node will own, most recently used first
-  (`POST /cluster/handoff`), then publishes. In the load test the busiest
+  (`POST /cluster/handoff`), in requests of about 1 MiB, then publishes.
+  Either way each node drops the keys the new map gives to others: it gets
+  no more writes for them, so its copies would grow old unseen and be served
+  if later failures made it an owner again
+  (`TestRegression_FormerOwnerServedItsOldCopyWhenItGotTheKeyBack`). In the
+  load test the busiest
   database second after the join is **521 queries/s cold and 367 warm**
   (6,315 entries handed off), and warm stays at the steady-state level.
 * **Memory partitioning inside a node.** [slab.go](slab.go) splits memory
@@ -412,13 +495,15 @@ cluster itself.
 
   Rounding items up to their chunk wastes about 11% of memory. Two harder
   cases: when the value size shifts (100 B to 1 KB), memory that small
-  items filled cannot hold the new size. Without page automove every new
-  write is refused (`507`, 50,000 refused, 0% hits); with automove (move
+  items filled cannot hold the new size. Without page automove
+  (`MemoryConfig.Automove`, off by default; the example above and `make serve`
+  turn it on) every new write is refused (`507`, 50,000 refused, 0% hits); with automove (move
   the page whose oldest item is oldest) the hit ratio recovers to 89.4%
   after 16 page moves. **Big values** take several half-page chunks: a
   100 KiB value wastes 1%, a 700 KiB value 31.6% (it occupies 1 MiB), and
   anything over the item limit (1 page by default) is refused with `413`,
-  which also removes the old copy so a stale value is not served.
+  which also removes the old copy, on the replicas too, so a stale value is
+  not served.
 * **Hot keys.** The ring spreads keys, not load: one key at 1% of traffic
   sends 1% of all reads to one node. Defences here: the near cache (100
   reads of one key reach its owner 4 times) and reads that fail over to the
@@ -439,33 +524,36 @@ how stale a read can be, not about losing data:
 | Setting | Model | Anomaly it allows, and the test that shows it |
 |---|---|---|
 | Basic design (client writes both copies, W = 1) | Eventual, bounded by the TTL | A node that missed writes while down serves its old value when it returns (22 reads in `failover.json`). |
-| Cluster mode, **async** replication | Read-your-writes while the primary lives; eventual across a failover | **Stale read after a primary crash:** an invalidation still in the primary's outbox is lost, the promoted replica serves version 1 while the database has version 2 (`TestStaleReadAfterPrimaryCrashWithAsyncButNotSync`; 14 stale reads in the load test). |
-| Cluster mode, **sync** replication | Read-your-writes across a failover: an acknowledged write or invalidation is on every live replica | The same test shows the promoted replica misses and refills version 2; 0 stale reads in the load test. The cost: a write fails with `424` while the replica is down and before the detector removes it (`TestSyncWriteFailsWhileTheReplicaIsDownButTheDeleteStillLands`). |
-| Epoch fencing on (default) | At most one primary per key at any instant | Without it, a cut-off primary keeps accepting writes after its replica is promoted, and its replication later overwrites the new primary's value: two primaries (`TestWithoutFencingAPartitionGivesTwoPrimaries`, compared with `TestEpochFencingStopsTheOldPrimary`). |
-| Near cache | Bounded staleness (`RevalidateAfter`) | Another client's update is invisible for up to 5 s (`near_cache.json`). |
+| Cluster mode, **async** replication | Read-your-writes while the primary lives; eventual across a failover | **Stale read after a primary crash:** an invalidation still in the primary's outbox is lost, the promoted replica serves version 1 while the database has version 2 (`TestStaleReadAfterPrimaryCrashWithAsyncButNotSync`; 14 stale reads in the load test). A replica can also answer while the primary is down, with whatever it has. |
+| Cluster mode, **sync** replication | Read-your-writes across a failover for the client that wrote: an acknowledged write or delete is on every owner, or, while an owner is away, on at least one and queued or remembered for the others | The same test shows the promoted replica misses and refills version 2; 0 stale reads in the load test. The cost: a write fails with `424` while the replica is down and before the detector removes it (`TestSyncWriteFailsWhileTheReplicaIsDownButTheDeleteStillLands`). **Stale read by another client** from an owner that missed a delete or a write during a short outage, until the primary's next flush or the deleting client reaches it (`TestRegression_ReplicaThatMissedADeleteWasPromotedWithTheOldValue`). |
+| Epoch fencing on (default) | At most one node accepts writes for a key at any instant. Reads are not fenced | A cut-off old primary still answers reads, so a client that has the old map, or can reach only that node, reads old values until it gets the new map or the TTL ends. Without fencing, a cut-off primary keeps accepting writes after its replica is promoted, and its replication later overwrites the new primary's value: two primaries (`TestWithoutFencingAPartitionGivesTwoPrimaries`, compared with `TestEpochFencingStopsTheOldPrimary`). |
+| Near cache | Bounded staleness (`RevalidateAfter`) | Another client's update is invisible for up to 5 s (`near_cache.json`). The near cache does not know the TTL, so an entry can also be served up to 5 s after it ended. |
 
-All writes carry versions from the database row, so whatever order
-replication, retries and hand-offs deliver them in, a node keeps the
-newest (`TestReplicationIsIdempotentAndRejectsOldEpochs`,
-`TestRegression_HandOffResurrectedAnExpiredEntry`).
+All writes carry versions (those of `CacheAside` are the database row's), so
+whatever order replication, retries and hand-offs deliver them in, a node
+keeps the newest (`TestReplicationIsIdempotentAndRejectsOldEpochs`). The end
+of a TTL is copied as a point in time, so an entry does not live longer on
+the replica (`TestRegression_HandOffResurrectedAnExpiredEntry`), but the
+clocks of the nodes must agree (NTP): a node whose clock is a minute ahead
+drops entries a minute early and forgets tombstones at once.
 
 ### 3. Failure handling
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
-| Node crashes | Gossip: no heartbeat for 1 s = suspect, 2 s = dead, by a majority of live observers | Coordinator removes it (epoch + 1); replicas become primaries; clients refresh the map periodically (500 ms in the load test) and at once on a `412` / `421` | `TestGossipDetectsACrashSuspectThenDead`, `TestClusterFailoverOverHTTP` (integration), `TestClientRefreshesItsMapAndRetriesAfterAFailover` |
-| Primary crashes with unreplicated writes | (as above) | Sync replication; with async, bounded by the 100 ms flush interval | `TestStaleReadAfterPrimaryCrashWithAsyncButNotSync` |
-| Network partition isolates a primary | Its lease is not renewed | It refuses writes once the 1.5 s lease ends, before the 2 s dead timeout; clients retry on the promoted replica | `TestEpochFencingStopsTheOldPrimary`, `TestRegression_LeaseMustEndBeforeTheNodeIsDeclaredDead` |
+| Node crashes | Gossip: no heartbeat for 1 s = suspect, 2 s = dead, by a majority of live observers (simulated) | Coordinator removes it (epoch + 1); replicas become primaries; clients refresh the map periodically (500 ms in the load test) and at once on a `412` / `421` | `TestGossipDetectsACrashSuspectThenDead`, `TestClusterFailoverOverHTTP` (integration), `TestClientRefreshesItsMapAndRetriesAfterAFailover` |
+| Primary crashes with unreplicated writes | (as above) | Sync replication; with async, bounded by the flush interval (`StartReplicationLoop`; 100 ms in the simulation) | `TestStaleReadAfterPrimaryCrashWithAsyncButNotSync`, `TestReplicationLoopFlushesUntilStopped` |
+| Network partition isolates a primary | Its lease is not renewed | It refuses writes once the 1.5 s lease ends, normally before the 2 s dead timeout; if not, the coordinator waits for the end of the lease. Writes to its keys fail until a replica is promoted, then clients retry there | `TestEpochFencingStopsTheOldPrimary`, `TestRegression_LeaseMustEndBeforeTheNodeIsDeclaredDead`, `TestRegression_ReplicaWasPromotedWhileTheOldLeaseStillRan` |
 | Old primary comes back with old data | Its map's epoch is older; `Joined` shows it was removed | It empties itself and starts as a new member | `TestRestartedOldPrimaryIsFencedAndEmptied` (integration), `TestRejoinedNodeStartsEmpty`, `TestRegression_RejoinedNodeServedItsPrePartitionData` |
-| Packet loss makes healthy nodes look dead | False suspicions in the detector | Majority verdict and a 2 s timeout (0 false deaths at 60% loss over 10 minutes) | `TestGossipLossAndShortTimeoutsCauseFalseSuspicion`, `TestGossipNeedsAMajorityOfObservers` |
-| A replica is down (sync mode) | The replication call fails | The write fails with `424` (the cache stays consistent); deletes still land on every reachable owner | `TestSyncWriteFailsWhileTheReplicaIsDownButTheDeleteStillLands` |
-| Primary down before it is removed | Connection refused or `503` | Reads fail over; deletes go to every other owner; fills go to the replica | `TestDeleteFallsBackToTheReplicaWhenThePrimaryIsDown`, `TestRegression_FallbackInvalidationWaitedTwiceForADeadPrimary`, `TestRegression_HotKeyCouldNotBeRefilledWhileItsPrimaryWasDown` |
-| Replica unreachable for a long time (async) | Outbox grows (`dcache_replication_outbox`) | Failed batches are kept and retried; the outbox is bounded (100,000) and drops the oldest | `TestAsyncOutboxKeepsFailedBatchesAndIsBounded`, `TestRegression_FlushDroppedWritesQueuedDuringTheBatch` |
+| Packet loss makes healthy nodes look dead | False suspicions in the detector | Majority verdict and a 2 s timeout (0 false deaths at 60% loss over 10 minutes). Run at least three nodes: in a group of two the only observer decides alone | `TestGossipLossAndShortTimeoutsCauseFalseSuspicion`, `TestOneObserverWithABadLinkIsNotAMajority` |
+| A replica is down (sync mode) | The replication call fails | The write fails with `424`, stays on the primary and is queued for the replica; deletes land on every reachable owner and are queued for the other | `TestSyncWriteFailsWhileTheReplicaIsDownButTheDeleteStillLands` |
+| Primary down before it is removed | Connection refused or `503` | Reads fail over; deletes go to every other owner, and the client delivers them to the primary before it uses it again; fills go to the replica | `TestDeleteFallsBackToTheReplicaWhenThePrimaryIsDown`, `TestRegression_FallbackInvalidationWaitedTwiceForADeadPrimary`, `TestRegression_HotKeyCouldNotBeRefilledWhileItsPrimaryWasDown` |
+| Replica unreachable for a long time (async) | Outbox grows (`dcache_replication_outbox`) | What could not be sent is kept and retried, in batches of about 1 MiB. Each peer's outbox is bounded (100,000 entries and 64 MiB, on top of the store's memory) and drops the oldest; it goes when the peer is removed | `TestAsyncOutboxKeepsFailedBatchesAndIsBounded`, `TestOutboxIsBoundedInBytes`, `TestRegression_LongQueueWentOutAsOneRequest`, `TestRegression_FlushDroppedWritesQueuedDuringTheBatch` |
 | Memory full | `dcache_memory_used_bytes` near the max | Per-class LRU eviction | `TestMemoryStoreStaysWithinMaxBytesAndCountsFragmentation`, `TestMemoryStoreEvictsWithinTheItemsOwnClass` |
-| Value sizes shift (calcification) | `dcache_rejected_items_total` grows | Page automove | `TestCalcificationNeedsAutomove`, `TestRegression_CalcifiedSlabsRefusedEveryNewSize` |
-| Value too large | `413`, `dcache_rejected_items_total` | Refused, and the old copy is removed | `TestTooLargeIsRejectedAndRemovesTheOldCopy`, `TestRegression_RefusedUpdateLeftTheOldValueServed` |
+| Value sizes shift (calcification) | `dcache_rejected_items_total` grows | Page automove (`Automove: true`). Deletes work without it: a tombstone takes room in another class | `TestCalcificationNeedsAutomove`, `TestRegression_CalcifiedSlabsRefusedEveryNewSize`, `TestRegression_FullStoreCouldNotRememberADelete` |
+| Value too large | `413`, `dcache_rejected_items_total` | Refused, and the old copy is removed from every owner | `TestTooLargeIsRejectedAndRemovesTheOldCopy`, `TestRegression_RefusedUpdateLeftTheOldValueServed`, `TestRegression_RefusedUpdateStayedOnTheReplica`, `TestRegression_OversizedBodyLeftTheOldValueServed` |
 | New node joins with no data | Database queries per second after the join | Warm join (hand-off, most recently used first) | `TestWarmJoinHandsOffTheNewNodesKeys`, `TestClusterModeOverHTTP` |
-| Whole cache cluster down | Every call fails | Cache-aside reads the database | `TestRegression_CacheOutageFallsBackToTheDatabase` |
+| Whole cache cluster down | Every call fails | Cache-aside reads the database; updates are saved and return `ErrNotInvalidated` | `TestRegression_CacheOutageFallsBackToTheDatabase`, `TestRegression_UpdateDuringACacheOutageLookedLikeAFailedUpdate` |
 
 ### 4. Observability
 
@@ -477,20 +565,20 @@ at `GET /metrics`:
 
 | Metric | Type | Meaning |
 |---|---|---|
-| `dcache_ops_total{op,result}` | counter | `get` (`hit`, `miss`, `not_modified`), `set` / `delete` (`ok`, `stale`, `too_large`, `out_of_memory`), `cluster_write` (`ok`, `stale_epoch`, `not_primary`, `lease_expired`, `replica_unavailable`), `replicate` |
-| `dcache_http_requests_total{route,code}` | counter | Requests by route (`GET /cache/{key}`, `POST /cluster/replicate`...) and status |
+| `dcache_ops_total{op,result}` | counter | `get` (`hit`, `miss`, `not_modified`), `set` / `delete` (`ok`, `stale`, `too_large`, `out_of_memory`, `bad_ttl`, `epoch_required`), `cluster_write` (`ok`, `stale`, `stale_epoch`, `not_primary`, `lease_expired`, `fenced`, `replica_unavailable`, `too_large`, `out_of_memory`, `bad_ttl`), `replicate` (`ok`, `stale_epoch`, `too_large`, `out_of_memory`) |
+| `dcache_http_requests_total{route,code}` | counter | Requests by route (`GET /cache/{key}`, `POST /cluster/replicate`...) and status; every unknown path counts as `other`, so callers cannot add series |
 | `dcache_http_request_duration_seconds` | histogram | Server-side latency, 50 µs to 1 s buckets |
 | `dcache_hits_total`, `dcache_misses_total`, `dcache_evictions_total`, `dcache_expirations_total`, `dcache_rejected_items_total` | counter | Read from the store at scrape time, so they cannot drift |
 | `dcache_keys`, `dcache_memory_used_bytes`, `dcache_memory_item_bytes`, `dcache_memory_max_bytes` | gauge | Size and memory (used minus item bytes is the slab waste) |
 | `dcache_cluster_epoch` | gauge | The map epoch the node holds; nodes that disagree for long are a bug or a partition |
-| `dcache_replication_outbox`, `dcache_replication_ops_shipped_total`, `dcache_replication_ops_dropped_total` | gauge, counter | Async replication lag and loss |
-| `dcache_up` | gauge | 0 when the node is switched down |
+| `dcache_replication_outbox`, `dcache_replication_outbox_bytes`, `dcache_replication_ops_shipped_total`, `dcache_replication_ops_dropped_total` | gauge, gauge, counter, counter | Replication lag (entries and memory) and loss |
+| `dcache_up` | gauge | 0 when the node is switched down (it then answers nothing but `/metrics`) |
 
 Every request writes one JSON log line with its request id; the id comes
 from the caller's `X-Request-Id` or is generated, and is echoed back:
 
 ```json
-{"time":"2026-12-17T20:38:21.838Z","level":"INFO","msg":"request","request_id":"b-00000002","node":"b","method":"PUT","route":"PUT /cache/{key}","path":"/cache/key-199","status":204,"duration_ms":0.031}
+{"time":"2026-12-29T14:15:33.824968246Z","level":"INFO","msg":"request","request_id":"a-00000005","node":"a","method":"PUT","route":"PUT /cache/{key}","path":"/cache/user:0","status":204,"duration_ms":0.518}
 ```
 
 **SLIs and SLOs**
@@ -536,11 +624,15 @@ run and are checked by `TestGoldenFiles/load_test_simulation` and
 How to read it: the crashed node is declared dead 1,950 ms after the crash
 in every run. With **one copy**, every key on it misses at once: the
 database hits its 1,200 queries/s ceiling for two seconds and refuses 1,337
-requests, and p99 is the overloaded database. With **two copies** the
+requests, and p99 (90 ms) is the 50 ms timeout on the dead node plus a
+database at its limit (40 ms per query). With **two copies** the
 replicas answer, the database never passes 600 queries/s and there are no
 errors; p99 (50 ms) is the timeout on the dead node until the clients learn
-the new map. **Async** loses the 14 invalidations queued at the crash,
-which shows up as stale reads; **sync** loses none and pays twice the hop
+the new map. The 50 ms are a setting of the simulation; `NewHTTPNode` waits
+2 s unless you pass an `http.Client` with a shorter timeout, and on a read
+path you should. **Async** loses what was queued at the crash, 5 entries, 2
+of them invalidations, and the clients read the old values 14 times;
+**sync** loses none and pays twice the hop
 on every invalidation. A **warm** join keeps the database at its steady
 level (367 vs 521 queries/s at the busiest second after the join). No
 config evicted anything: 4 MiB per node holds this working set; the memory
@@ -578,8 +670,8 @@ A session and product cache for a large web site:
 | Writes and replication | 50k writes/s x 1.1 KB x (RF - 1) = 55 MB/s of replication traffic |
 | Database | at 95% hits it sees 75k reads/s; at 99%, 15k/s. With RF 1, a crash would add 1/16 of all reads (94k/s) to it at once: the reason for RF 2 |
 | Gossip | 16 nodes x 2 messages x 5 rounds/s = 160 messages/s of 16 entries: negligible |
-| Warm join | a new node takes ~1/17 of 122 GB = 7 GB; at 1 Gbit/s about a minute, so hand off the hottest entries first (`WarmLimit`) |
-| Metrics | ~60 series per node (including 16 histogram buckets), ~1,000 for the cluster |
+| Warm join | a new node takes ~1/17 of 122 GB = 7 GB; at 1 Gbit/s about a minute. `Join` is not built for that much: it waits for each node's copy no longer than its HTTP client's timeout and renews no lease meanwhile, so set `WarmLimit` to what fits in well under the lease (the hottest entries) and let the rest fill on demand |
+| Metrics | ~60 series per node (including the latency histogram's 16), ~1,000 for the cluster |
 
 **What changes at 10x** (15 M reads/s, ~160 nodes, 1.2 TB): one hot key
 at 1% of traffic is 150k reads/s, more than a node can serve, so hot-key
@@ -624,12 +716,14 @@ make run-all                # the demo, then a smoke check: starts the server, P
 make load-test              # the virtual-clock simulation table plus a short real HTTP run
 ```
 
-With `make serve` running, try node a:
+With `make serve` running, try node a. It is the primary of `user:0` at
+epoch 1; for a key of another node it answers `421`, and for a write
+without an epoch `400`:
 
 ```bash
-curl -i -X PUT --data Ada 'http://127.0.0.1:18008/cache/user:1?version=1&ttl_ms=60000'
-curl -i http://127.0.0.1:18008/cache/user:1
-curl -i -H 'If-None-Match: "v1"' http://127.0.0.1:18008/cache/user:1     # 304
+curl -i -X PUT --data Ada 'http://127.0.0.1:18008/cache/user:0?version=1&ttl_ms=60000&epoch=1'
+curl -i http://127.0.0.1:18008/cache/user:0
+curl -i -H 'If-None-Match: "v1"' http://127.0.0.1:18008/cache/user:0     # 304
 curl -s http://127.0.0.1:18008/cluster/map                                 # epoch, members, addresses
 curl -s http://127.0.0.1:18008/metrics | grep -E '^dcache_(ops_total|cluster_epoch|memory_used)'
 ```
@@ -657,11 +751,11 @@ make load-test          # simulation table + real HTTP run
   near-cache admission, revalidation and invalidation),
   `replication_test.go` (sync and async, the stale read after a crash,
   fencing and the split brain without it, rejoin, warm and cold joins, the
-  outbox), `membership_test.go` (suspect and dead, majority, false
+  outbox and its limits, leases that end late, missed deletes), `membership_test.go` (suspect and dead, majority, false
   suspicion under loss), `observability_test.go` and `metrics_test.go`
   (`/metrics`, request ids and log lines, cluster mode over HTTP),
-  `cacheaside_test.go`, `ring_test.go` and `clock_test.go`. Every test runs
-  on a `FakeClock`.
+  `cacheaside_test.go`, `ring_test.go` and `clock_test.go`. Every test
+  that depends on time runs on a `FakeClock`.
 * Integration ([tests/integration](tests/integration/cluster_integration_test.go),
   build tag `integration`): three nodes on OS-chosen ports, every key on its
   two replicas over HTTP, a node stopped and restarted under load, the near
@@ -690,6 +784,19 @@ make load-test          # simulation table + real HTTP run
   flush dropping writes queued during the batch, a rejoined node serving
   pre-partition data, a hand-off resurrecting an expired entry, a lease
   that outlived the dead timeout, and the load-test trade-offs themselves.
+  [cluster_regression_test.go](tests/regression/cluster_regression_test.go)
+  has the bugs of a cluster in trouble: binary values damaged on the
+  replica, a flush that panicked or lost writes when its queue changed, a
+  long queue sent as one request that was always refused, deletes and writes
+  missed by a paused owner, old copies on a former owner (left there, or
+  queued for it), a replica promoted (or a
+  node joined) while the old lease still ran, a hanging member that held
+  back the other leases, a synchronous write acknowledged without its
+  replica, deletes and refusals that left no tombstone, a node back on a new
+  address, writes without an epoch, a slow scraper that blocked the node,
+  metric series made from unknown paths, TTLs that overflowed, a near cache
+  that hid the client's own write, a cache outage that looked like a failed
+  update, and a bad address that panicked.
 
 ## Further reading
 

@@ -5,10 +5,10 @@
 //	Submit --entry queue--> ingest --enrich queue--> enrich workers
 //	   --(credits, request(n))--> sink queue --> writer (concurrency limit) --> Sink
 //
-// Back-pressure runs right to left. The writer takes a message only when
-// the limiter has a free slot; each message it takes returns one credit to
-// the enrich stage (request(1)); enrich workers wait for a credit before
-// they hand a message on, so they stop taking from the enrich queue; that
+// Back-pressure runs right to left. The writer takes one message, returns
+// one credit for it to the enrich stage (request(1)) and holds it until the
+// limiter has a free slot, taking no other; enrich workers wait for a credit
+// before they hand a message on, so they stop taking from the enrich queue; that
 // queue fills and the ingest worker blocks on it; the entry queue fills,
 // and then its policy decides: Block makes Submit wait (the HTTP handler
 // answers 503 with Retry-After when the wait runs out), the drop policies
@@ -20,7 +20,6 @@ package backpressure
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"sync"
 	"sync/atomic"
@@ -38,12 +37,13 @@ type PipelineConfig struct {
 	SpillDir      string
 	SpillCapacity int
 	EnrichWorkers int   // default 2
-	Limit         Limit // writer concurrency limit (default gradient, start 20)
+	Limit         Limit // writer concurrency limit (default Vegas in a window of 20 writes, start 20)
 	Sink          *Sink
 	WriteTimeout  time.Duration // per write (default 2 s)
 	Clock         Clock
 	// OnDelivered is called once per message written, with its end-to-end
-	// latency (from Created). OnDropped is called for every lost message.
+	// latency (from Created). OnDropped is called for every lost message
+	// (with an empty Message when a spilled one could not be read back).
 	OnDelivered func(m Message, latency time.Duration)
 	OnDropped   func(m Message, reason string)
 }
@@ -75,10 +75,8 @@ type Pipeline struct {
 	submitted atomic.Uint64
 	accepted  atomic.Uint64
 	evicted   atomic.Uint64 // accepted, then dropped by drop-oldest
+	diskLost  atomic.Uint64 // accepted, then unreadable in the spill store
 }
-
-// ErrStopped is returned by Submit after Stop.
-var ErrStopped = errors.New("pipeline stopped")
 
 // NewPipeline builds (but does not start) a pipeline.
 func NewPipeline(cfg PipelineConfig) (*Pipeline, error) {
@@ -92,7 +90,7 @@ func NewPipeline(cfg PipelineConfig) (*Pipeline, error) {
 		cfg.EnrichWorkers = 2
 	}
 	if cfg.Limit == nil {
-		cfg.Limit = NewGradientLimit(20, 200)
+		cfg.Limit = NewWindowedLimit(NewVegasLimit(20, 200), 20)
 	}
 	if cfg.Sink == nil {
 		cfg.Sink = NewSink(SinkConfig{})
@@ -115,6 +113,12 @@ func NewPipeline(cfg PipelineConfig) (*Pipeline, error) {
 			cfg.SpillCapacity = 10 * cfg.EntryCapacity
 		}
 		p.spill = NewSpillQueue(cfg.EntryCapacity, cfg.SpillCapacity, store)
+		p.spill.onLost = func(n int) {
+			for i := 0; i < n; i++ {
+				p.dropped(Message{}, "disk_error")
+			}
+			p.diskLost.Add(uint64(n))
+		}
 		p.entry = p.spill
 	default:
 		q := NewQueue[Message](QueueConfig{Name: "entry", Capacity: cfg.EntryCapacity, Policy: cfg.EntryPolicy})
@@ -182,6 +186,8 @@ func (p *Pipeline) Submit(ctx context.Context, m Message, wait time.Duration) Of
 	case AcceptedDroppedOldest:
 		p.evicted.Add(1)
 		p.dropped(evicted, "dropped_oldest")
+	case DroppedDiskError:
+		p.dropped(m, "disk_error")
 	case DroppedNewest:
 		if p.spill != nil {
 			p.dropped(m, "spill_full")
@@ -246,7 +252,7 @@ func (p *Pipeline) writer(ctx context.Context) {
 		p.busy.Add(1)
 		// Pull: the writer holds this one message until the limiter has a
 		// free slot, and takes no other, so the sink queue fills behind it.
-		inflight, err := p.acquire(ctx)
+		inflight, err := p.acquire(ctx, p.limiter.TryAcquire)
 		p.busy.Add(-1)
 		if err != nil {
 			return
@@ -259,13 +265,13 @@ func (p *Pipeline) writer(ctx context.Context) {
 	}
 }
 
-// acquire waits for a free slot in the limiter. It takes the wake-up
-// channel before trying, so a Release between the try and the wait is
-// never missed.
-func (p *Pipeline) acquire(ctx context.Context) (int, error) {
+// acquire waits until try (TryAcquire or TryReacquire) gets a slot in the
+// limiter. It takes the wake-up channel before trying, so a Release between
+// the try and the wait is never missed.
+func (p *Pipeline) acquire(ctx context.Context, try func() (int, bool)) (int, error) {
 	for {
 		wake := p.limiter.Wait()
-		if inflight, ok := p.limiter.TryAcquire(); ok {
+		if inflight, ok := try(); ok {
 			return inflight, nil
 		}
 		select {
@@ -298,13 +304,17 @@ func (p *Pipeline) write(ctx context.Context, m Message, inflight int) {
 			p.limiter.Release(inflight, rtt, true)
 			return
 		}
-		// Timed out: tell the limit (it shrinks) and try again with a
-		// fresh slot, so a retry cannot exceed the limit either.
+		// Timed out: tell the limit (it shrinks) and try again, in the
+		// same slot if the smaller limit still has room for it. If not,
+		// wait for a slot ahead of new messages: were the writer allowed
+		// to take the slot for a new message, every timeout would let one
+		// more into memory while nothing gets out.
 		p.retries.Add(1)
-		p.limiter.Release(inflight, rtt, true)
-		var err2 error
-		if inflight, err2 = p.acquire(ctx); err2 != nil {
-			return
+		var ok bool
+		if inflight, ok = p.limiter.Retry(inflight, rtt); !ok {
+			if inflight, err = p.acquire(ctx, p.limiter.TryReacquire); err != nil {
+				return
+			}
 		}
 	}
 }
@@ -343,16 +353,17 @@ type PipelineSnapshot struct {
 	Accepted       uint64       `json:"accepted"`
 	Evicted        uint64       `json:"evicted"`
 	Delivered      uint64       `json:"delivered"`
+	DiskLost       uint64       `json:"disk_lost,omitempty"` // spilled, but not readable any more
 	WriteRetries   uint64       `json:"write_retries"`
 	EntryStats     *QueueStats  `json:"entry_stats,omitempty"`
 	SpillStats     *SpillStats  `json:"spill_stats,omitempty"`
 	MemoryBytes    int64        `json:"memory_bytes"`
 }
 
-// Backlog is every message accepted but neither written nor evicted yet
+// Backlog is every message accepted but neither written nor lost yet
 // (counted from totals, so a message moving between stages is never missed).
 func (s PipelineSnapshot) Backlog() int {
-	return int(s.Accepted) - int(s.Delivered) - int(s.Evicted)
+	return int(s.Accepted) - int(s.Delivered) - int(s.Evicted) - int(s.DiskLost)
 }
 
 // Snapshot reads every stage (not atomically across stages; good enough
@@ -361,7 +372,7 @@ func (p *Pipeline) Snapshot() PipelineSnapshot {
 	// Read the outflow before the inflow: a message that moves while we
 	// read can only make the backlog look larger, never negative, and a
 	// backlog of 0 means everything accepted so far has left.
-	delivered, evicted := p.delivered.Load(), p.evicted.Load()
+	delivered, evicted, diskLost := p.delivered.Load(), p.evicted.Load(), p.diskLost.Load()
 	s := PipelineSnapshot{
 		Accepted:       p.accepted.Load(),
 		EntryCapacity:  p.cfg.EntryCapacity,
@@ -375,6 +386,7 @@ func (p *Pipeline) Snapshot() PipelineSnapshot {
 		Submitted:      p.submitted.Load(),
 		Evicted:        evicted,
 		Delivered:      delivered,
+		DiskLost:       diskLost,
 		WriteRetries:   p.retries.Load(),
 	}
 	if p.spill != nil {
@@ -390,7 +402,7 @@ func (p *Pipeline) Snapshot() PipelineSnapshot {
 		s.EntryDepth, s.EntryMemDepth = st.Depth, st.Depth
 		s.EntryStats = &st
 	}
-	inMemory := s.EntryMemDepth + s.EnrichDepth + s.SinkQueueDepth + int(s.InStageWorkers) + s.Limiter.Inflight
+	inMemory := s.EntryMemDepth + s.EnrichDepth + s.SinkQueueDepth + int(s.InStageWorkers) + s.Limiter.Inflight + s.Limiter.RetryWaiting
 	s.MemoryBytes = int64(inMemory) * MessageBytes
 	return s
 }

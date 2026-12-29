@@ -167,13 +167,13 @@
 <text x="40" y="1178" font-size="14" fill="#4b5563" xml:space="preserve">caches version 1 until its delete arrives; later a user in ap-south misses and ap-south copies from eu-west.</text>
 <text x="40" y="1205" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">no guard</text>
 <text x="270" y="1205" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 1,000 ms, read 250 ms: copy stored;</text>
-<text x="870" y="1205" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">v1 cached, wrong for 60 s</text>
+<text x="870" y="1205" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">v1 cached, wrong for 59.75 s</text>
 <text x="40" y="1233" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hold-off 2 s</text>
 <text x="270" y="1233" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 1,000 ms, read 250 ms: copy held off;</text>
 <text x="870" y="1233" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">v2 cached, right</text>
 <text x="40" y="1261" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hold-off 2 s, slow delete</text>
 <text x="270" y="1261" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 3,000 ms, read 2,500 ms: copy stored;</text>
-<text x="870" y="1261" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">v1 cached, wrong for 60 s</text>
+<text x="870" y="1261" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">v1 cached, wrong for 57.5 s</text>
 <text x="40" y="1289" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">versions, slow delete</text>
 <text x="270" y="1289" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 3,000 ms, read 2,500 ms: copy too old;</text>
 <text x="870" y="1289" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">v2 cached, right</text>

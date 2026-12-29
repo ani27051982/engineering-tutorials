@@ -39,14 +39,13 @@ type ZoneAware struct {
 }
 
 // NewZoneAware creates the strategy for a proxy running in zone local.
-// overprovision below 1 becomes 1.4 (Envoy's default).
+// overprovision below 1 becomes 1.4 (Envoy's default); a nil rng gets a
+// random seed.
 func NewZoneAware(local string, overprovision float64, rng *rand.Rand, backends ...*Backend) *ZoneAware {
 	if overprovision < 1 {
 		overprovision = 1.4
 	}
-	if rng == nil {
-		rng = rand.New(rand.NewPCG(7, 8))
-	}
+	rng = randomOr(rng)
 	z := &ZoneAware{local: local, overprovision: overprovision, rng: rng}
 	var remote []*Backend
 	for _, b := range backends {

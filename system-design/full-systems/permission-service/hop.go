@@ -1,7 +1,8 @@
 // Calls between servers. The gateway signs every call it forwards, and the
 // check and write servers accept nothing else, so nobody who reaches their
-// ports can skip the login check. The signature covers the method, the
-// path, the body, the app, the time left and a number that is used once.
+// ports can skip the login check. The signature covers the server it is
+// for, the method, the path, the body, the app, the time left and a number
+// that is used once.
 //
 // Author: Animesh Kumar Dubey
 
@@ -28,6 +29,7 @@ import (
 const (
 	HeaderRequestID = "X-Request-Id"
 	headerApp       = "X-App"
+	headerTarget    = "X-Target"    // the server that the call is for
 	headerBudget    = "X-Budget-Ms" // time left for this call
 	headerSentAt    = "X-Sent-At"
 	headerNonce     = "X-Nonce"
@@ -37,12 +39,16 @@ const (
 // maxBody is the largest request body, at the gateway and behind it.
 const maxBody = 64 << 10
 
-// hopWindow is how old a signed call may be. Within it, each nonce is
-// accepted once.
+// hopWindow is how old a signed call may be. Within it, each server accepts
+// a nonce once.
 const hopWindow = 10 * time.Second
 
 // Hop signs and verifies calls between servers.
 type Hop struct {
+	// Name is the server that this Hop verifies for. A call that was signed
+	// for another one is refused: that one's list of numbers is not here, so
+	// a recorded call would work once more on every server.
+	Name  string
 	ring  *KeyRing
 	clock Clock
 
@@ -59,8 +65,14 @@ func NewHop(ring *KeyRing, clock Clock) *Hop {
 
 func hopText(r *http.Request, body []byte) string {
 	sum := sha256.Sum256(body)
-	return strings.Join([]string{r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), r.Header.Get(headerApp),
+	return strings.Join([]string{r.Header.Get(headerTarget), r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), r.Header.Get(headerApp),
 		r.Header.Get(headerBudget), r.Header.Get(headerSentAt), r.Header.Get(headerNonce), r.Header.Get(HeaderRequestID)}, "\n")
+}
+
+// signFor is Sign for a call to the server with that name.
+func (h *Hop) signFor(name string, r *http.Request, body []byte, app string, budget time.Duration) {
+	r.Header.Set(headerTarget, name)
+	h.Sign(r, body, app, budget)
 }
 
 // Sign adds the headers for a call on behalf of app with budget left.
@@ -83,6 +95,9 @@ func (h *Hop) Verify(r *http.Request, body []byte) (app string, budget time.Dura
 	got, err := h.ring.Open(r.Header.Get(headerSignature))
 	if err != nil || !hmac.Equal([]byte(got), []byte(digest(hopText(r, body)))) {
 		return "", 0, fmt.Errorf("%w: bad signature", ErrUnsigned)
+	}
+	if r.Header.Get(headerTarget) != h.Name {
+		return "", 0, fmt.Errorf("%w: signed for another server", ErrUnsigned)
 	}
 	// Both numbers were written by Sign, or the signature would not match.
 	sent, _ := strconv.ParseInt(r.Header.Get(headerSentAt), 10, 64)
@@ -154,6 +169,22 @@ func (h *Hop) handle(clock Clock, f func(ctx context.Context, c call) (any, erro
 	}
 }
 
+// The time limits of every server here. Without them a client that has not
+// even logged in could hold a connection for ever, by sending one byte of a
+// body, or by not reading an answer.
+const (
+	readHeader = 5 * time.Second
+	readAll    = 15 * time.Second // more than the longest watch, which waits 10 s
+	writeAll   = 30 * time.Second // from the end of the header to the end of the answer
+	idleServer = 90 * time.Second
+	idleClient = 60 * time.Second // the gateway gives up a quiet connection before the server does
+)
+
+// NewHTTPServer returns a server for h with those limits.
+func NewHTTPServer(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: readHeader, ReadTimeout: readAll, WriteTimeout: writeAll, IdleTimeout: idleServer}
+}
+
 func readBody(w http.ResponseWriter, r *http.Request) ([]byte, error) {
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 	var big *http.MaxBytesError
@@ -178,8 +209,11 @@ func decode(body []byte, into any) error {
 		return err
 	case err != nil:
 		return fmt.Errorf("%w: %v", ErrBadRequest, err)
-	case d.More():
-		return fmt.Errorf("%w: more than one JSON value", ErrBadRequest)
+	}
+	// Nothing may follow. More does not see a closing bracket, so try to
+	// read on.
+	if _, err := d.Token(); err != io.EOF {
+		return fmt.Errorf("%w: something follows the JSON value", ErrBadRequest)
 	}
 	return nil
 }
@@ -192,9 +226,9 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = e.Encode(v) // the client is gone; there is nobody to tell
 }
 
-// Refusal is the body of every answer that is not a 200. It always says
-// allowed: false, so that a client that forgets to look at the status still
-// keeps the door shut.
+// Refusal is the body of every call to the API that did not end in a 200. It
+// always says allowed: false, so that a client that forgets to look at the
+// status still keeps the door shut.
 type Refusal struct {
 	Allowed   bool   `json:"allowed"`
 	Reason    string `json:"reason"`

@@ -54,8 +54,8 @@ type DispatchConfig struct {
 	StackRestaurantKm float64       `json:"stack_restaurant_km"`
 	StackDropKm       float64       `json:"stack_drop_km"`
 	StackReadyGapMin  float64       `json:"stack_ready_gap_minutes"`
-	HorizonMin        float64       `json:"horizon_minutes"` // batched: consider orders ready within this
-	MaxJobs           int           `json:"max_jobs_per_round"`
+	HorizonMin        float64       `json:"horizon_minutes"`    // batched: consider orders ready within this
+	MaxJobs           int           `json:"max_jobs_per_round"` // orders in one matrix; a round with more solves several
 }
 
 // DefaultDispatch is batched with stacking.

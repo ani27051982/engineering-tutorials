@@ -5,11 +5,13 @@
 package main
 
 import (
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -126,5 +128,87 @@ func TestStartErrors(t *testing.T) {
 	t.Setenv("PERMISSION_HOP_KEYS", "short:ab")
 	if err := run(options{quiet: true}); err == nil || strings.Contains(err.Error(), ":ab") {
 		t.Errorf("bad keys: %v", err)
+	}
+}
+
+// login starts a server and returns the docs app's login token.
+func login(t *testing.T, addr string, args ...string) (token string, stop func() string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "logins.env")
+	// Somebody may have made the file before, readable by all.
+	if err := os.WriteFile(path, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stop = clitest.Background(t, main, append([]string{"-addr", addr, "-logins", path, "-quiet"}, args...)...)
+	waitFor(t, "http://"+addr+"/health")
+	text, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info, _ := os.Stat(path); info.Mode().Perm() != 0o600 {
+		t.Errorf("the logins have mode %v", info.Mode())
+	}
+	return strings.TrimPrefix(strings.Split(string(text), "\n")[0], "DOCS="), stop
+}
+
+// Bug: with fixed token keys, a token from before a restart was accepted by
+// the new, empty store, whose versions begin at 1 again.
+func TestTokensOfTheOldStoreAreRefusedAfterARestart(t *testing.T) {
+	t.Setenv("PERMISSION_TOKEN_KEYS", "k1:"+strings.Repeat("cd", 16))
+	addr := freeAddr(t)
+	docs, stop := login(t, addr)
+	var content struct{ Token string }
+	body := post(t, "http://"+addr+"/v1/content-check", docs, `{"object":"doc:roadmap","relation":"editor","user":"user:alice"}`)
+	if err := json.Unmarshal([]byte(body), &content); err != nil || content.Token == "" {
+		t.Fatalf("%v %s", err, body)
+	}
+	stop()
+	http.DefaultClient.CloseIdleConnections()
+	addr = freeAddr(t)
+	docs, stop = login(t, addr)
+	defer stop()
+	got := post(t, "http://"+addr+"/v1/check", docs, `{"object":"doc:roadmap","relation":"viewer","user":"user:bob","token":"`+content.Token+`"}`)
+	if !strings.Contains(got, `"allowed":false,"reason":"bad_token"`) {
+		t.Errorf("%s", got)
+	}
+}
+
+// Bug: Ctrl-C waited five seconds for a watch that may take ten, then cut it
+// off and ended with an error.
+func TestCtrlCEndsWaitingWatches(t *testing.T) {
+	addr := freeAddr(t)
+	docs, stop := login(t, addr)
+	answer := make(chan string, 1)
+	go func() { answer <- post(t, "http://"+addr+"/v1/watch", docs, `{"wait_ms":10000}`) }()
+	for end := time.Now().Add(20 * time.Second); ; time.Sleep(time.Millisecond) {
+		stacks := make([]byte, 1<<20)
+		if strings.Contains(string(stacks[:runtime.Stack(stacks, true)]), "(*WriteServer).Watch(") {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("the watch has not begun")
+		}
+	}
+	if out := stop(); !strings.Contains(out, "stopped") {
+		t.Errorf("%s", out)
+	}
+	if got := <-answer; !strings.HasPrefix(got, `{"events":[],"token":"`) {
+		t.Errorf("%s", got)
+	}
+}
+
+// Bug: a connection on which nothing was sent yet, as browsers and connection
+// pools open them ahead of time, made the stop end after five seconds with an
+// error: Shutdown itself waits a little longer than that for a first request.
+func TestCtrlCWithAConnectionThatHasNotSpoken(t *testing.T) {
+	addr := freeAddr(t)
+	_, stop := login(t, addr)
+	conn, err := net.Dial("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if out := stop(); !strings.Contains(out, "stopped") {
+		t.Errorf("%s", out)
 	}
 }

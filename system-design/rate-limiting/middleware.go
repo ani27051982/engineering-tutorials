@@ -6,6 +6,7 @@
 package ratelimit
 
 import (
+	"context"
 	"math"
 	"net"
 	"net/http"
@@ -29,6 +30,11 @@ func ByIP(r *http.Request) string {
 // ByHeader keys requests by a header such as X-API-Key, falling back to
 // the client IP for requests without it, so anonymous clients are limited
 // too instead of all sharing (or all bypassing) one bucket.
+//
+// The value is taken as it is. A client that makes up a new key for every
+// request gets a new, full bucket every time, so use ByHeader only behind
+// something that has already checked the key (authentication), or put a
+// ByIP limiter in front of it.
 func ByHeader(name string) KeyFunc {
 	return func(r *http.Request) string {
 		if v := r.Header.Get(name); v != "" {
@@ -48,6 +54,10 @@ func ByHeader(name string) KeyFunc {
 // Retry-After in whole seconds (RFC 9110), rounded UP: rounding 300 ms down
 // to "0" would tell clients to retry immediately, turning the limiter into
 // a busy-loop generator.
+//
+// If the limiter queues (LeakyBucket), an admitted request waits here for
+// its Decision.Delay before next runs, and is dropped if the client leaves
+// in the meantime.
 func Middleware(l Limiter, key KeyFunc, next http.Handler) http.Handler {
 	if key == nil {
 		key = ByIP
@@ -60,6 +70,13 @@ func Middleware(l Limiter, key KeyFunc, next http.Handler) http.Handler {
 			h.Set("Retry-After", strconv.Itoa(RetryAfterSeconds(d.RetryAfter)))
 			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
 			return
+		}
+		if q, ok := l.(interface {
+			Wait(context.Context, time.Duration) error
+		}); ok && d.Delay > 0 {
+			if q.Wait(r.Context(), d.Delay) != nil {
+				return // the client is gone; its place in the queue is spent
+			}
 		}
 		next.ServeHTTP(w, r)
 	})

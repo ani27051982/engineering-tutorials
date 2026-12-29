@@ -3,7 +3,7 @@
 // shed in GET /metrics, GET /stats and GET /ready.
 //
 //	go run ./cmd/server                              # or: make run (127.0.0.1:18138)
-//	go run ./cmd/server -strategy none               # no shedding: watch it collapse
+//	go run ./cmd/server -strategy none               # no shedding: overload it and watch goodput fall
 //	go run ./cmd/server -workers 4 -shards 4 -per-shard
 //
 // Routes: POST /checkout (critical, needs an Idempotency-Key header),
@@ -68,13 +68,20 @@ func run(addr, strategy string, workers int, unit time.Duration, shards int, per
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	// Limits on the connection itself: no limiter sees a request before its
+	// headers are in. The handler puts its own time limit on the body.
+	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 2 * time.Minute,
+		MaxHeaderBytes: 16 << 10}
+	total := 0 // with one limiter per shard, more than -workers if there are more shards
+	for _, l := range svc.Shards().Limiters() {
+		total += l.Snapshot().Workers
+	}
 	queue := fmt.Sprint(cfg.MaxQueue)
 	if !cfg.Bounded() {
 		queue = "unbounded"
 	}
 	fmt.Printf("shop API on http://%s: strategy %s, %d workers, queue %s, cost unit %v, %d shard(s); GET /metrics, /stats, /ready\n",
-		ln.Addr(), strategy, workers, queue, unit, shards)
+		ln.Addr(), strategy, total, queue, unit, shards)
 	errc := make(chan error, 1)
 	go func() { errc <- srv.Serve(ln) }()
 	select {

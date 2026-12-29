@@ -79,7 +79,7 @@
 <text x="1425" y="535" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LockService</text>
 <text x="1425" y="560" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Acquire / Renew / Release</text>
 <text x="1425" y="584" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL 10 s, token += 1 per</text>
-<text x="1425" y="608" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">change of holder</text>
+<text x="1425" y="608" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">new lease</text>
 <rect x="1280" y="650" width="290" height="136" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1425" y="677" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FencedStorage</text>
 <text x="1425" y="702" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">remembers highest token</text>

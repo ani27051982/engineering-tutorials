@@ -42,12 +42,24 @@ type Main struct {
 	log     []Record // consecutive versions, the first is dropped+1
 	dropped Version  // records up to here have been trimmed
 	lastAt  time.Time
-	changed map[Object]Version // last commit that touched an object's tuples
+	changed map[Object]touched // every object that has tuples, or had some a short time ago
+	emptied []emptied          // objects that lost their last tuple, oldest first
+}
+
+// touched is what the store remembers of an object for preconditions.
+type touched struct {
+	last   Version // the last commit that changed one of its tuples
+	tuples int     // how many it has
+}
+
+type emptied struct {
+	at     Version
+	object Object
 }
 
 // NewMain creates an empty main store.
 func NewMain(schema *Schema, clock Clock, retention time.Duration) *Main {
-	return &Main{Gate: Gate{clock: clock}, schema: schema, clock: clock, retention: retention, tuples: NewTuples(), changed: map[Object]Version{}}
+	return &Main{Gate: Gate{clock: clock}, schema: schema, clock: clock, retention: retention, tuples: NewTuples(), changed: map[Object]touched{}}
 }
 
 // Write commits the changes at one new version, all or nothing, and returns
@@ -89,7 +101,18 @@ func (m *Main) Write(ctx context.Context, changes []Change, pre []Precondition) 
 	m.tuples.Apply(v, real)
 	m.log = append(m.log, Record{v, at, real})
 	for _, c := range real {
-		m.changed[c.Tuple.Object] = v
+		x := m.changed[c.Tuple.Object]
+		if x.last = v; c.Add {
+			x.tuples++
+		} else {
+			x.tuples--
+		}
+		m.changed[c.Tuple.Object] = x
+	}
+	for _, c := range real {
+		if m.changed[c.Tuple.Object].tuples == 0 {
+			m.emptied = append(m.emptied, emptied{v, c.Tuple.Object})
+		}
 	}
 	return Snapshot{v, at}, nil
 }
@@ -100,8 +123,16 @@ func (m *Main) holds(p Precondition) error {
 		return fmt.Errorf("%w: %s does not exist", ErrConflict, *p.Exists)
 	case p.Absent != nil && m.tuples.Has(*p.Absent):
 		return fmt.Errorf("%w: %s exists", ErrConflict, *p.Absent)
-	case p.Unchanged != nil && m.changed[*p.Unchanged] > p.Since.Version:
-		return fmt.Errorf("%w: %s has changed since that token", ErrConflict, *p.Unchanged)
+	case p.Unchanged != nil:
+		x, known := m.changed[*p.Unchanged]
+		if x.last > p.Since.Version {
+			return fmt.Errorf("%w: %s has changed since that token", ErrConflict, *p.Unchanged)
+		}
+		if !known && p.Since.Version < m.tuples.Horizon() {
+			// It has no tuples now. Whether it had some after that token is
+			// forgotten (see Clean), so the caller has to look again.
+			return fmt.Errorf("%w: %s may have changed since that token, which is too old to tell", ErrConflict, *p.Unchanged)
+		}
 	}
 	return nil
 }
@@ -170,7 +201,8 @@ func (m *Main) Follow(from Version, lag time.Duration) (Tail, error) {
 // Dump returns the newest version and its tuples.
 func (m *Main) Dump() (Version, []Tuple) { return m.tuples.Dump() }
 
-// Clean drops log records and old versions that are past the retention time.
+// Clean drops log records and old versions that are past the retention time,
+// and objects that have had no tuples for that long.
 func (m *Main) Clean() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -184,6 +216,14 @@ func (m *Main) Clean() {
 	}
 	m.trim(h)
 	m.tuples.Clean(h)
+	n := 0
+	for ; n < len(m.emptied) && m.emptied[n].at <= h; n++ {
+		if o := m.emptied[n].object; m.changed[o].tuples == 0 && m.changed[o].last <= h {
+			delete(m.changed, o)
+		}
+	}
+	clear(m.emptied[:n])
+	m.emptied = m.emptied[n:]
 }
 
 // TrimLog drops the log records up to version v, as if the log had been lost

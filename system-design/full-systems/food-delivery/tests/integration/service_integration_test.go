@@ -2,8 +2,8 @@
 
 // Package integration runs the food-delivery API over real localhost HTTP
 // (port 0) on a virtual clock: one order through every service, duplicate
-// POSTs, long-polling, tracking rate limits, priority shedding, error
-// codes, JSON logs with request ids and /metrics. Nothing here asserts on
+// POSTs, long-polling, tracking rate limits, priority shedding, slow and
+// oversized requests, error codes, JSON logs with request ids and /metrics. Nothing here asserts on
 // wall-clock speed. Run with
 //
 //	go test -tags integration ./tests/integration/
@@ -13,9 +13,12 @@ package integration
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -271,7 +274,15 @@ func TestTrackingIsRateLimitedPerCustomer(t *testing.T) {
 	if g.status != 429 || g.body["code"] != "rate_limited" || g.header.Get("Retry-After") == "" {
 		t.Fatalf("6th poll: %d %s", g.status, g.raw)
 	}
-	if other := e.do(t, "GET", "/v1/orders/"+id+"/track", nil, "X-Customer-Id", "someone-else"); other.status != 200 {
+	if other := e.do(t, "GET", "/v1/orders/"+id+"/track", nil, "X-Customer-Id", "someone-else"); other.status != 403 || other.body["code"] != "wrong_actor" {
+		t.Fatal("another name gives no new allowance: the order is not theirs")
+	}
+	if none := e.do(t, "GET", "/v1/orders/"+id+"/track", nil); none.status != 400 {
+		t.Fatal("a poll says which customer it is for")
+	}
+	o2 := e.do(t, "POST", "/v1/orders", map[string]any{"customer_id": "d", "restaurant_id": r.ID, "drop": fd.Offset(r.Loc, 1, 0),
+		"items": []fd.Line{{ItemID: r.Menu[0].ID, Qty: 1}}}, "Idempotency-Key", "k")
+	if g := e.do(t, "GET", "/v1/orders/"+o2.body["id"].(string)+"/track", nil, "X-Customer-Id", "d"); g.status != 200 {
 		t.Fatal("limits are per customer")
 	}
 	e.clock.Advance(time.Second)
@@ -348,6 +359,16 @@ func TestErrorCodes(t *testing.T) {
 			b["items"] = []fd.Line{{ItemID: limited.ID, Qty: 20}, {ItemID: limited.ID, Qty: 6}}
 			return b
 		}()), 409, "sold_out"},
+		{"latitude 91", e.do(t, "GET", "/v1/restaurants/search?city=blr&lat=91&lng=0", nil), 400, "bad_request"},
+		{"latitude NaN", e.do(t, "GET", "/v1/recommendations?city=blr&lat=NaN&lng=0", nil), 400, "bad_request"},
+		{"very long query", e.do(t, "GET", "/v1/restaurants/search?city=blr&lat=12.9&lng=77.6&q="+strings.Repeat("a+", 200), nil), 400, "bad_request"},
+		{"rider off the map", e.do(t, "POST", "/v1/riders/blr-d0001/location", `{"lat":999,"lng":0,"seq":9}`), 400, "bad_request"},
+		{"two JSON values", e.do(t, "POST", "/v1/quote", `{"customer_id":"c"} {"customer_id":"d"}`), 400, "bad_request"},
+		{"body over 64 KB", e.do(t, "POST", "/v1/quote", `{"customer_id":"`+strings.Repeat("c", 70000)+`"}`), 413, "body_too_large"},
+		{"very long key", place(strings.Repeat("k", 129), base()), 400, "bad_request"},
+		{"unknown path", e.do(t, "GET", "/v1/nothing", nil), 404, "not_found"},
+		{"wrong method", e.do(t, "DELETE", "/v1/orders", nil), 405, "method_not_allowed"},
+		{"price went up", place("k6", func() map[string]any { b := base(); b["expected_total_paise"] = 1; return b }()), 409, "price_changed"},
 	}
 	for _, c := range cases {
 		if c.got.status != c.status || c.got.body["code"] != c.code {
@@ -362,6 +383,40 @@ func TestErrorCodes(t *testing.T) {
 	if c := e.do(t, "POST", "/v1/orders/"+id+"/cancel", map[string]any{"customer_id": "intruder"}); c.status != 403 {
 		t.Errorf("cancel by someone else: %d", c.status)
 	}
+	expect := func(name string, got reply, status int, code string) {
+		t.Helper()
+		if got.status != status || got.body["code"] != code {
+			t.Errorf("%s: %d %s, want %d %s", name, got.status, got.raw, status, code)
+		}
+	}
+	other := base()
+	other["items"] = []fd.Line{{ItemID: r.Menu[1].ID, Qty: 3}}
+	expect("same key, other cart", place("k4", other), 422, "idempotency_key_reused")
+
+	// coupons: one with a single use, one that is once per customer
+	eng, _ := e.p.Engine("blr")
+	eng.Coupons.Add(fd.Coupon{Code: "ONE", PercentOff: 50, MaxDiscount: 1000, TotalLimit: 1})
+	eng.Coupons.Add(fd.Coupon{Code: "MINE", PercentOff: 50, MaxDiscount: 1000, TotalLimit: 9, PerCustomer: 1})
+	with := func(coupon string) map[string]any { b := base(); b["coupon"] = coupon; return b }
+	for _, c := range []string{"ONE", "MINE"} {
+		if g := place("first-"+c, with(c)); g.status != 201 {
+			t.Fatalf("first use of %s: %d %s", c, g.status, g.raw)
+		}
+	}
+	expect("coupon used up", place("k7", with("ONE")), 409, "coupon_exhausted")
+	expect("coupon used by this customer", place("k8", with("MINE")), 409, "coupon_already_used")
+	// a quote reports what the order would refuse, and still gives a price
+	for _, c := range []string{"ONE", "MINE", "FREEFOOD"} {
+		q := e.do(t, "POST", "/v1/quote", with(c))
+		if msg, _ := q.body["coupon_error"].(string); q.status != 200 || msg == "" || q.body["discount_paise"].(float64) != 0 {
+			t.Errorf("quote with %s: %d %s", c, q.status, q.raw)
+		}
+	}
+
+	e.tick(10 * time.Second) // paid
+	e.clock.Advance(3*time.Minute + time.Second)
+	expect("accept after the window", e.do(t, "POST", "/v1/restaurants/"+r.ID+"/orders/"+id+"/accept", nil), 409, "accept_timed_out")
+	expect("ready on a cancelled order", e.do(t, "POST", "/v1/restaurants/"+r.ID+"/orders/"+id+"/ready", nil), 409, "invalid_state")
 	e.p.SetRegion("south", false)
 	if d := e.do(t, "GET", "/v1/orders/"+id, nil); d.status != 503 || d.body["code"] != "region_unavailable" {
 		t.Errorf("region down: %d %s", d.status, d.raw)
@@ -369,6 +424,119 @@ func TestErrorCodes(t *testing.T) {
 	e.p.Failover("south")
 	if d := e.do(t, "GET", "/v1/orders/"+id, nil); d.status != 200 {
 		t.Errorf("after failover: %d", d.status)
+	}
+	e.clock.Set(fd.Epoch.Add(10 * time.Hour)) // 05:00
+	expect("closed", place("k9", base()), 422, "closed")
+}
+
+// newOrder places one order of customer cust and returns its id.
+func (e *env) newOrder(t *testing.T, r fd.Restaurant, cust string) string {
+	t.Helper()
+	o := e.do(t, "POST", "/v1/orders", map[string]any{"customer_id": cust, "restaurant_id": r.ID, "drop": fd.Offset(r.Loc, 1, 0),
+		"items": []fd.Line{{ItemID: r.Menu[0].ID, Qty: 1}}}, "Idempotency-Key", "k")
+	if o.status != 201 {
+		t.Fatalf("place: %d %s", o.status, o.raw)
+	}
+	return o.body["id"].(string)
+}
+
+// Customers who wait in a long-poll do no work on the node, so they must not
+// use up its slots. (With the slot kept, 9 waiting customers shut out every
+// menu read on this node of 10 slots.)
+func TestWaitingLongPollsLeaveRoomForMenus(t *testing.T) {
+	e := start(t, fd.ServiceConfig{ShedLimit: 10, TrackBurst: 100, TrackRate: 1, MaxWaiting: 12})
+	r := openRestaurant(t, e, "blr")
+	id := e.newOrder(t, r, "c")
+	done := make(chan reply, 12)
+	deadline := time.Now().Add(20 * time.Second)
+	for i := 1; i <= 12; i++ { // one after another: a poll holds a slot until it starts to wait
+		go func() {
+			done <- e.do(t, "GET", "/v1/orders/"+id+"/track?after_version=1&wait_ms=25000&customer_id=c", nil)
+		}()
+		for !strings.Contains(e.do(t, "GET", "/metrics", nil).raw, fmt.Sprintf("\nlong_polls_waiting %d\n", i)) {
+			if time.Now().After(deadline) {
+				t.Fatalf("poll %d never waited", i)
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+	for i := 0; i < 5; i++ {
+		if m := e.do(t, "GET", "/v1/restaurants/"+r.ID+"/menu", nil); m.status != 200 {
+			t.Fatalf("a menu read next to waiting customers: %d %s", m.status, m.raw)
+		}
+	}
+	// the limit of 12 is reached: the next poll is answered at once
+	if g := e.do(t, "GET", "/v1/orders/"+id+"/track?after_version=1&wait_ms=25000&customer_id=c", nil); g.status != 200 || g.body["tracking"].(map[string]any)["version"].(float64) != 1 {
+		t.Fatalf("over the limit: %d %s", g.status, g.raw)
+	}
+	e.tick(10 * time.Second) // payment captured: everybody wakes
+	for i := 0; i < 12; i++ {
+		if g := <-done; g.status != 200 || g.body["tracking"].(map[string]any)["version"].(float64) < 2 {
+			t.Fatalf("woken poll: %d %s", g.status, g.raw)
+		}
+	}
+	if n := e.svc.Shed.InFlight(); n != 0 {
+		t.Fatalf("%d slots in use after all requests ended", n)
+	}
+}
+
+// Clients that never finish their body must not use up the slots either.
+func TestUnfinishedBodiesDoNotBlockOrders(t *testing.T) {
+	e := start(t, fd.ServiceConfig{ShedLimit: 4})
+	r := openRestaurant(t, e, "blr")
+	for i := 0; i < 20; i++ {
+		c, err := net.Dial("tcp", strings.TrimPrefix(e.url, "http://"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		fmt.Fprint(c, "POST /v1/orders HTTP/1.1\r\nHost: x\r\nIdempotency-Key: k\r\nContent-Length: 100\r\n\r\n{")
+	}
+	for i := 0; i < 50; i++ {
+		e.newOrder(t, r, fmt.Sprint("c", i))
+	}
+}
+
+// Shutdown answers waiting long-polls instead of cutting them off.
+func TestShutdownAnswersWaitingLongPolls(t *testing.T) {
+	e := start(t, fd.ServiceConfig{})
+	r := openRestaurant(t, e, "blr")
+	id := e.newOrder(t, r, "c")
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := e.svc.HTTPServer()
+	go func() { _ = srv.Serve(ln) }()
+	type answer struct {
+		status int
+		err    error
+	}
+	done := make(chan answer, 1)
+	go func() {
+		resp, err := http.Get("http://" + ln.Addr().String() + "/v1/orders/" + id + "/track?after_version=1&wait_ms=25000&customer_id=c")
+		if err != nil {
+			done <- answer{err: err}
+			return
+		}
+		defer resp.Body.Close()
+		_, err = io.Copy(io.Discard, resp.Body)
+		done <- answer{resp.StatusCode, err}
+	}()
+	deadline := time.Now().Add(20 * time.Second)
+	for !strings.Contains(e.do(t, "GET", "/metrics", nil).raw, "\nlong_polls_waiting 1\n") {
+		if time.Now().After(deadline) {
+			t.Fatal("the poll never waited")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		t.Fatalf("shutdown: %v", err)
+	}
+	if a := <-done; a.err != nil || a.status != 200 {
+		t.Fatalf("the waiting poll got %d %v", a.status, a.err)
 	}
 }
 

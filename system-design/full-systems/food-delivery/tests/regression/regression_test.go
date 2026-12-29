@@ -11,7 +11,9 @@
 package regression
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -272,6 +274,7 @@ func TestRegression_FailoverWroteOffEveryBusyRider(t *testing.T) {
 		t.Fatalf("assigned: %q", g.RiderID)
 	}
 	c.e.ResetRiderIndex() // what Platform.Failover does
+	c.e.AfterOutage()
 	c.tick(10 * time.Second)
 	if g, _ := c.e.Get(o.ID); g.RiderID != "blr-d1" || c.e.Stats().RiderReassigned != 0 {
 		t.Fatal("riders get the silence threshold again after a failover")
@@ -363,5 +366,278 @@ func TestRegression_LateAcceptAfterWindowCookedACancelledOrder(t *testing.T) {
 	c.tick(10 * time.Second)
 	if g, _ := c.e.Get(o.ID); g.State != fd.Refunded {
 		t.Fatalf("state %s", g.State)
+	}
+}
+
+// Bug: near the poles a degree of longitude is almost no distance, so the box
+// around the point covered billions of cells; one search with lat=90 took all
+// the memory of the server.
+func TestRegression_SearchAtThePoleAteAllMemory(t *testing.T) {
+	for _, lat := range []float64{89.9, 90, -90} {
+		if n := len(fd.CellsWithin(fd.Point{Lat: lat}, 8)); n > 10000 {
+			t.Fatalf("latitude %v: %d cells", lat, n)
+		}
+	}
+}
+
+// Bug: while the breaker is open an order makes no attempts, so the limit of
+// six attempts was never reached. Orders waited for hours and were charged
+// when the gateway came back.
+func TestRegression_GatewayDownForHoursChargedOldOrders(t *testing.T) {
+	c := newCity(nil)
+	down := true
+	c.gw.Plan = func(string, int) fd.GatewayOutcome {
+		if down {
+			return fd.OutcomeError
+		}
+		return fd.OutcomeOK
+	}
+	for i := 0; i < 40; i++ {
+		if _, err := c.order(fmt.Sprint("c", i), "k", "", fd.Line{ItemID: "i01", Qty: 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.tick(11 * time.Minute)
+	for _, o := range c.e.Orders() {
+		if o.State != fd.Cancelled || o.Reason != "payment_unavailable" {
+			t.Fatalf("%s after 11 minutes: %s, payment %s", o.ID, o.State, o.Payment)
+		}
+	}
+	down = false
+	c.tick(20 * time.Minute)
+	for _, o := range c.e.Orders() {
+		if !o.Terminal() {
+			t.Fatalf("%s: %s, payment %s", o.ID, o.State, o.Payment)
+		}
+	}
+	if g := c.gw.Totals(); g.Captured != 0 {
+		t.Fatalf("charged for orders given up long ago: %+v", g)
+	}
+}
+
+// Bug: a refund by key was answered "no charge", the order was closed, and
+// then the slow charge landed: the customer paid for a cancelled order.
+func TestRegression_ChargeLandedAfterTheRefund(t *testing.T) {
+	gw := fd.NewFakeGateway()
+	if _, none, _, err := gw.Refund("o1:refund", "o1:charge", 50000); err != nil || !none {
+		t.Fatal("nothing to refund yet")
+	}
+	if id, _, err := gw.Charge("o1", "o1:charge", 50000); !errors.Is(err, fd.ErrDeclined) || gw.Totals().Captured != 0 {
+		t.Fatalf("the late charge went through: %q %v", id, err)
+	}
+}
+
+// Bug: every cancelled order gave its portions back, also when the food had
+// been cooked and carried away by a lost rider, so the last thali was sold a
+// second time although it no longer existed.
+func TestRegression_LostFoodWentBackOnSale(t *testing.T) {
+	c := newCity(nil)
+	c.e.SetupLimited(c.r.ID, "i04", 1)
+	c.e.RegisterRider("blr-d1", fd.Offset(c.r.Loc, 2, 0))
+	o, err := c.order("c1", "k", "", fd.Line{ItemID: "i04", Qty: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.tick(10 * time.Second)
+	_, _ = c.e.Accept(c.r.ID, o.ID, 0)
+	for i := int64(1); i <= 90; i++ {
+		_, _ = c.e.Location("blr-d1", fd.Offset(c.r.Loc, 2, 0), i)
+		c.tick(10 * time.Second)
+	}
+	_, _ = c.e.MarkReady(c.r.ID, o.ID)
+	if _, err := c.e.Pickup("blr-d1", o.ID); err != nil {
+		t.Fatal(err)
+	}
+	c.tick(11 * time.Minute) // silent
+	if g, _ := c.e.Get(o.ID); g.State != fd.Refunded || g.Reason != "rider_lost" {
+		t.Fatalf("%s %s", g.State, g.Reason)
+	}
+	if _, err := c.order("c2", "k", "", fd.Line{ItemID: "i04", Qty: 1}); !errors.Is(err, fd.ErrSoldOut) {
+		t.Fatalf("the lost portion was sold again: %v", err)
+	}
+	if initial, left, held := c.e.Inv.Totals(); left != 0 || initial != left+held {
+		t.Fatalf("portions %d, left %d, held %d", initial, left, held)
+	}
+}
+
+// Bug: a menu load that had read the old stock finished after the sold-out
+// event and put the old menu back into the cache for another 90 s.
+func TestRegression_OldLoadUndidTheSoldOutInvalidation(t *testing.T) {
+	c := fd.NewMenuCache(fd.DefaultCacheConfig())
+	now := func() time.Time { return fd.Epoch }
+	read, finish, served := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(served)
+		_, _, _ = c.GetOrLoad(context.Background(), "r", now, func() ([]byte, error) {
+			close(read)
+			<-finish
+			return []byte("1 left"), nil
+		})
+	}()
+	<-read
+	c.Invalidate("r") // the last portion was sold while the load was running
+	close(finish)
+	<-served
+	v, out, _ := c.GetOrLoad(context.Background(), "r", now, func() ([]byte, error) { return []byte("sold out"), nil })
+	if string(v) != "sold out" || out != fd.Miss {
+		t.Fatalf("after the invalidation the cache serves %q (%s)", v, out)
+	}
+}
+
+// Bug: when an order was rejected and its portion came back, the menu went on
+// saying "sold out" until the cached copy ran out.
+func TestRegression_PortionCameBackButTheMenuStayedSoldOut(t *testing.T) {
+	c := newCity(nil)
+	c.e.SetupLimited(c.r.ID, "i04", 1)
+	cache := fd.NewMenuCache(fd.DefaultCacheConfig())
+	relay := &fd.Relay{Batch: 10, Consumers: []fd.Consumer{&fd.CacheInvalidator{Cache: cache, Inbox: fd.NewInbox()}}}
+	menu := func() (string, fd.CacheOutcome) {
+		v, out, _ := cache.GetOrLoad(context.Background(), c.r.ID, c.clock.Now, func() ([]byte, error) {
+			n, _ := c.e.Inv.Left(c.r.ID, "i04")
+			return []byte(fmt.Sprint("left ", n)), nil
+		})
+		return string(v), out
+	}
+	o, _ := c.order("c1", "k", "", fd.Line{ItemID: "i04", Qty: 1})
+	relay.Run(c.e.Outbox)
+	if v, _ := menu(); v != "left 0" {
+		t.Fatal(v)
+	}
+	if _, err := c.e.Reject(c.r.ID, o.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	relay.Run(c.e.Outbox)
+	if v, out := menu(); v != "left 1" {
+		t.Fatalf("the portion is back, the menu says %q (%s)", v, out)
+	}
+}
+
+// Bug: the key alone decided what a repeat was. A second, different order
+// under a used key got the first order back, and customer "a|b" with key "c"
+// shared an entry with customer "a" and key "b|c".
+func TestRegression_ReusedKeySwallowedAnotherOrder(t *testing.T) {
+	c := newCity(nil)
+	first, err := c.order("a|b", "c", "", fd.Line{ItemID: "i01", Qty: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o, err := c.order("a", "b|c", "", fd.Line{ItemID: "i02", Qty: 1}); err != nil || o.ID == first.ID || o.CustomerID != "a" {
+		t.Fatalf("customer a got order %s of customer %q: %v", o.ID, o.CustomerID, err)
+	}
+	if o, err := c.order("a|b", "c", "", fd.Line{ItemID: "i02", Qty: 5}); err == nil {
+		t.Fatalf("another cart under a used key was answered with %s, %+v", o.ID, o.Lines)
+	}
+	if again, err := c.order("a|b", "c", "", fd.Line{ItemID: "i01", Qty: 1}); err != nil || again.ID != first.ID {
+		t.Fatalf("a true repeat still gets the first order: %v", err)
+	}
+}
+
+// Bug: a dispatch round looked at the 150 longest-waiting orders only. When
+// no rider could reach those, no other order in the city got a rider.
+func TestRegression_UnreachableOrdersBlockedDispatch(t *testing.T) {
+	c := newCity(nil)
+	cfg := c.e.Config().Dispatch
+	far := c.r
+	far.ID, far.Loc = "blr-far", fd.Offset(c.r.Loc, 12, 0)
+	cat := fd.NewCatalogue(8)
+	cat.Add(c.r)
+	cat.Add(far)
+	c.e = fd.NewEngine("Bengaluru", "blr", fd.DefaultEngineConfig(), fd.EngineDeps{Catalogue: cat, Gateway: c.gw, Clock: c.clock})
+	c.e.RegisterRider("blr-d1", c.r.Loc)
+	place := func(r fd.Restaurant, cust string) string {
+		o, _, err := c.e.PlaceOrder(fd.PlaceRequest{CustomerID: cust, RestaurantID: r.ID, Lines: []fd.Line{{ItemID: "i01", Qty: 1}}, Drop: r.Loc, IdempotencyKey: "k"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return o.ID
+	}
+	for i := 0; i < cfg.MaxJobs; i++ {
+		place(far, fmt.Sprint("c", i))
+	}
+	c.tick(10 * time.Second)
+	for _, o := range c.e.PendingForRestaurant(far.ID) {
+		_, _ = c.e.Accept(far.ID, o.ID, 0)
+	}
+	seq := int64(0)
+	run := func(d time.Duration) {
+		for x := time.Duration(0); x < d; x += 10 * time.Second {
+			seq++
+			_, _ = c.e.Location("blr-d1", c.r.Loc, seq)
+			c.tick(10 * time.Second)
+		}
+	}
+	run(5 * time.Minute)
+	near := place(c.r, "near")
+	run(10 * time.Second)
+	_, _ = c.e.Accept(c.r.ID, near, 0)
+	run(15 * time.Minute)
+	if o, _ := c.e.Get(near); o.RiderID != "blr-d1" {
+		t.Fatalf("a free rider stands at the restaurant, the order has rider %q", o.RiderID)
+	}
+}
+
+// Bug: a rider app that restarted and counted from 1 again was ignored until
+// it passed its old number, and the order was written off as lost although a
+// ping came every 10 s.
+func TestRegression_RestartedRiderAppWasIgnored(t *testing.T) {
+	c := newCity(nil)
+	c.e.RegisterRider("blr-d1", scenarios.Home)
+	_, _ = c.e.Location("blr-d1", scenarios.Home, 5000)
+	at := fd.Offset(scenarios.Home, 1, 0)
+	accepted := time.Duration(0)
+	for i := int64(1); i <= 9 && accepted == 0; i++ {
+		c.clock.Advance(10 * time.Second)
+		if ok, _ := c.e.Location("blr-d1", at, i); ok {
+			accepted = time.Duration(i) * 10 * time.Second
+		}
+	}
+	if accepted == 0 || accepted >= c.e.Config().RiderSilentBeforePickup {
+		t.Fatalf("pings of the restarted app accepted after %v", accepted)
+	}
+	if ok, _ := c.e.Location("blr-d1", at, 5); ok {
+		t.Fatal("inside the new count a late ping is still dropped")
+	}
+}
+
+// Bug: tablets cannot accept while their region is down, but the acceptance
+// window went on. The first tick after an outage of more than three minutes
+// rejected and refunded every paid order.
+func TestRegression_OutageRejectedEveryPaidOrder(t *testing.T) {
+	for _, failover := range []bool{true, false} {
+		clock := fd.NewManualClock(fd.Epoch)
+		p := fd.NewPlatform(fd.PlatformConfig{Engine: fd.DefaultEngineConfig(), Cache: fd.DefaultCacheConfig(), Clock: clock})
+		for _, c := range fd.DefaultCities() {
+			c.Restaurants, c.Riders = 40, 5
+			p.LaunchCity(c)
+		}
+		e, _ := p.Engine("blr")
+		var r fd.Restaurant
+		for _, x := range p.SortedRestaurants("blr") {
+			if x.OpenAt(fd.Epoch) {
+				r = x
+				break
+			}
+		}
+		o, _, err := e.PlaceOrder(fd.PlaceRequest{CustomerID: "c", RestaurantID: r.ID, Lines: []fd.Line{{ItemID: r.Menu[0].ID, Qty: 1}},
+			Drop: fd.Offset(r.Loc, 1, 0), IdempotencyKey: "k"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		clock.Advance(10 * time.Second)
+		p.Tick()
+		p.SetRegion("south", false)
+		clock.Advance(4 * time.Minute)
+		p.Tick()
+		if failover {
+			p.Failover("south")
+		} else {
+			p.SetRegion("south", true) // the region comes back by itself
+		}
+		clock.Advance(10 * time.Second)
+		p.Tick()
+		if _, err := e.Accept(r.ID, o.ID, 0); err != nil {
+			g, _ := e.Get(o.ID)
+			t.Fatalf("failover %v: the tablet is back 10 s later: %v (%s %s)", failover, err, g.State, g.Reason)
+		}
 	}
 }

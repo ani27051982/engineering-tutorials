@@ -237,3 +237,19 @@ func TestWritesThatTimeOutAreRetriedAndShrinkTheLimit(t *testing.T) {
 		t.Fatalf("delivered %d writes %d", s.Delivered, s.Sink.Writes)
 	}
 }
+
+// TestPipelineDefaultLimitIsVegasInAWindow: a gradient limit that moves with
+// every single write is what the guide warns about, so it is not the default.
+func TestPipelineDefaultLimitIsVegasInAWindow(t *testing.T) {
+	p, err := NewPipeline(PipelineConfig{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w, ok := p.limiter.limit.(*WindowedLimit)
+	if !ok {
+		t.Fatalf("default limit %T, want a WindowedLimit", p.limiter.limit)
+	}
+	if _, ok := w.Inner.(*VegasLimit); !ok || w.Current() != 20 {
+		t.Fatalf("default limit %T starting at %d, want Vegas at 20", w.Inner, w.Current())
+	}
+}

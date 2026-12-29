@@ -12,6 +12,7 @@ package retry
 import (
 	"context"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -46,9 +47,20 @@ func callLayer(ctx context.Context, layers []Layer, i int, bottom func() Attempt
 	if res.StopReason == StopOK {
 		return Attempt{Status: http.StatusOK}
 	}
+	if finalAnswer(res) {
+		return Attempt{Status: res.Last.Status}
+	}
 	h := http.Header{}
 	if l.Pushback {
 		h.Set(PushbackHeader, "-1")
 	}
 	return Attempt{Status: http.StatusServiceUnavailable, Header: h}
+}
+
+// finalAnswer reports whether a call ended with an answer that no retry
+// changes (400, 404, 500...). A layer passes it on unchanged: turned into a
+// 503 it would look transient, and every layer above would retry it.
+func finalAnswer(res Result) bool {
+	v := res.Verdicts[len(res.Verdicts)-1]
+	return !v.Retry && strings.HasPrefix(v.Reason, "status_")
 }

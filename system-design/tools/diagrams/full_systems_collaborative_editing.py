@@ -59,7 +59,7 @@ def architecture() -> Canvas:
                                               "never each op"], "green", title_size=20, line_size=17)
     ed = box(c, 40, 410, 310, 660, "Editor (OT client)", ["applies own edit at once", "1 op in flight, rest buffered",
                                                           "transforms remote ops", "undo stack per user",
-                                                          "cursor: 100 ms throttle"], "blue", title_size=20, line_size=17)
+                                                          "new client id per session"], "blue", title_size=20, line_size=17)
     cr = box(c, 40, 830, 310, 1060, "Editor (CRDT mode)", ["RGA replica, unique IDs", "no central order needed",
                                                           "works peer to peer"], "teal", title_size=20, line_size=17)
 
@@ -69,18 +69,18 @@ def architecture() -> Canvas:
              title_size=20, line_size=17)
 
     gw = box(c, 490, 420, 740, 1080, "API / router", ["X-User, X-Request-Id", "", "routes an op by", "document id:",
-                                                      "lease holder, else", "rendezvous hash", "+ pins (rebalance)", "",
+                                                      "lease holder, else", "rendezvous hash", "+ pins (admin move)", "",
                                                       "relays CRDT ops", "without ordering them", "",
                                                       "503 + Retry-After", "during failover", "", "JSON log per request"],
              "amber", title_size=20, line_size=17)
     zone(c, 840, 390, 1290, 1080, "Document servers (node.go, document.go)", "blue", size=17)
     n1 = box(c, 865, 435, 1265, 720, "n1: owns 'welcome' (lease epoch 3)",
-             ["role check on EVERY op", "(viewer, commenter, editor)", "dedupe (client, seq),", "transform past newer revisions",
-              "append to the log, THEN acknowledge", "broadcast batch every 50 ms", "(ops + cursors)",
+             ["role check on EVERY op", "(viewer, commenter, editor)", "dedupe (user, client, seq),", "transform past newer revisions",
+              "append to the log, THEN acknowledge", "send each op to the editors at commit,", "a cursor at most once per 100 ms",
               "snapshot every N revs, compact the log"], "blue", title_size=18, line_size=17)
     n2 = box(c, 865, 785, 1265, 905, "n2", ["owns other docs", "takes over 'welcome'", "when its lease expires"], "blue",
              title_size=20, line_size=17)
-    n3 = box(c, 865, 940, 1265, 1060, "n3", ["owns other docs", "hot doc: alone here", "after rebalancing"], "blue",
+    n3 = box(c, 865, 940, 1265, 1060, "n3", ["owns other docs", "any document can be", "moved here (admin)"], "blue",
              title_size=20, line_size=17)
 
     zone(c, 1410, 130, 1780, 1080, "Durable state (store.go, lease.go)", "purple", size=17)
@@ -334,7 +334,7 @@ def _viral_panel(c: Canvas) -> None:
         lost = f", {r['lost_acked_ops']} lost" if r["lost_acked_ops"] else ", 0 lost"
         c.text(1460, y + 2, f"{r['error_rate_pct']:.1f}% 503{lost}", 15, color=PAL["red"][0] if bad else QUIET)
         if cfg["crash_at_s"]:
-            c.text(40, y + 28, f"failover {r['failover_ms']:.0f} ms, {r['resends_deduplicated']} resends deduplicated",
+            c.text(40, y + 28, f"failover {r['failover_ms']:.0f} ms, resends deduplicated: {r['resends_deduplicated']}",
                    13, color=QUIET)
     _para(c, 40, y + 62, "Bars for round trip and messages are on a log scale. Batching per 50 ms tick removes the "
                          "per-op fan-out; the relay takes the 10,000 viewers off the owner; acking before the log write "

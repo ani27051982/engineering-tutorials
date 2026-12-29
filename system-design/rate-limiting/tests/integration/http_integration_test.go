@@ -55,6 +55,7 @@ func allLimiters(clk ratelimit.Clock) map[string]ratelimit.Limiter {
 		"sliding-window-counter": ratelimit.NewSlidingWindowCounter(3, time.Second, clk),
 		"token-bucket":           ratelimit.NewTokenBucket(3, 3, clk),
 		"leaky-bucket":           ratelimit.NewLeakyBucket(3, 3, clk),
+		"gcra":                   ratelimit.NewGCRA(3, 3, clk),
 	}
 }
 

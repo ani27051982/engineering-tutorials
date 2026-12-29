@@ -115,7 +115,7 @@
     "stats": {
       "fetched": 16,
       "robots_fetched": 1,
-      "seen_again": 5,
+      "seen_again": 7,
       "duplicates": 2,
       "near_duplicates": 1,
       "errors": 0,
@@ -157,7 +157,7 @@
     "stats": {
       "fetched": 20,
       "robots_fetched": 1,
-      "seen_again": 5,
+      "seen_again": 7,
       "duplicates": 2,
       "near_duplicates": 1,
       "errors": 0,

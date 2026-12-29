@@ -216,13 +216,14 @@ def _credit_panel(c: Canvas) -> None:
     y += 36
     for r in g["window"]:
         c.text(40, y + 2, f"{r['window_kib']} KiB", 15)
-        _bar(c, 140, y, 0.42 * r["bound_window_over_rtt_per_s"], 14, "gray", "", 14)
+        _bar(c, 140, y, 0.42 * r["bound_per_s"], 14, "gray", "", 14)
         _bar(c, 140, y + 16, 0.42 * r["measured_per_s"], 14, "purple", "", 14)
-        c.text(600, y + 6, f"{r['measured_per_s']:.0f}/s of a {r['bound_window_over_rtt_per_s']:.0f}/s bound", 15,
+        c.text(600, y + 6, f"{r['measured_per_s']:.0f}/s of a {r['bound_per_s']:.0f}/s bound", 15,
                color=QUIET)
         y += 44
-    _para(c, 40, y + 4, f"Bandwidth-delay product: 1,000 msg/s x 40 ms = {g['bdp_for_1000_per_s']:.0f} messages. A window "
-                        "below it caps throughput (grey: window / RTT); above it only adds buffer.", 830, 15, step=21)
+    _para(c, 40, y + 4, f"Bandwidth-delay product: 1,000 msg/s x 40 ms = {g['bdp_for_1000_per_s']:.0f} messages. Grey: the "
+                        "smaller of window / RTT and the receiver's rate. Updates come at half a window, so it takes about "
+                        "twice the product to reach that rate; more only adds buffer.", 830, 15, step=21)
 
 
 def _aimd_panel(c: Canvas) -> None:
@@ -366,7 +367,7 @@ def _broker_panel(c: Canvas) -> None:
 
 def scaling() -> Canvas:
     c = Canvas(1320, "Back-pressure at scale: strategies, limits, tenants, partitions",
-               "Virtual-clock simulations that drive the real queues, credits, limiters and fair queue; numbers read "
+               "Virtual-clock simulations that drive the real queues, limiters and fair queue; numbers read "
                "from messaging/back-pressure/tests/regression/golden/.")
     _load_panel(c)
     _limit_panel(c)

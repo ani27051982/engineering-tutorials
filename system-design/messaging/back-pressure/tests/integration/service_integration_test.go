@@ -61,7 +61,7 @@ func newEnv(t *testing.T, mutate func(*bp.ServiceConfig)) *env {
 	cfg := bp.ServiceConfig{
 		Pipeline: bp.PipelineConfig{EntryPolicy: bp.Block, EntryCapacity: 8, StageCapacity: 4,
 			Limit: &bp.StaticLimit{N: 2}, Sink: e.sink, WriteTimeout: time.Minute},
-		EdgeRate: 100, EdgeBurst: 50, SubmitWait: 100 * time.Millisecond,
+		EdgeRate: 100, EdgeBurst: 50, SubmitWait: 500 * time.Millisecond,
 		Clock: e.clock, Logger: slog.New(slog.NewJSONHandler(e.logs, nil)),
 	}
 	if mutate != nil {
@@ -313,6 +313,186 @@ func TestEveryRequestIsLoggedAsJSONWithItsRequestID(t *testing.T) {
 	if len(lines) != 2 || lines[0]["request_id"] != "trace-1" || lines[0]["status"] != float64(202) ||
 		lines[1]["request_id"] != "bp-00000001" || lines[1]["status"] != float64(413) {
 		t.Fatalf("%v", lines)
+	}
+}
+
+// raw posts body as it is and returns the status and the decoded answer.
+func (e *env) raw(t *testing.T, tenant, reqID, body string) answer {
+	t.Helper()
+	req, _ := http.NewRequest(http.MethodPost, e.url+"/events", strings.NewReader(body))
+	if tenant != "" {
+		req.Header.Set("X-Tenant", tenant)
+	}
+	if reqID != "" {
+		req.Header.Set("X-Request-Id", reqID)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	a := answer{code: resp.StatusCode, requestID: resp.Header.Get("X-Request-Id")}
+	data, _ := io.ReadAll(resp.Body)
+	if err := json.Unmarshal(data, &a.body); err != nil {
+		t.Fatalf("answer is not JSON: %q", data)
+	}
+	return a
+}
+
+// Bug: any tenant name was kept for ever, whatever its length and
+// characters, with a token bucket and metric series of its own.
+func TestTenantNamesFromClientsAreBounded(t *testing.T) {
+	e := newEnv(t, nil)
+	for _, name := range []string{strings.Repeat("x", 65), "\xff\xfe", "two words", `a"b`, "(other)"} {
+		if a := e.raw(t, name, "", `{"key":"k"}`); a.code != http.StatusBadRequest || a.body.Error == "" {
+			t.Errorf("tenant %.20q: %+v, want 400", name, a)
+		}
+	}
+	if a := e.raw(t, "", "", `{"tenant":"two words","key":"k"}`); a.code != http.StatusBadRequest {
+		t.Errorf("a bad tenant in the body: %+v", a)
+	}
+	for i := 0; i < 1100; i++ {
+		if a := e.raw(t, fmt.Sprintf("t%d", i), "", `{"key":"k"}`); a.code != http.StatusAccepted {
+			t.Fatalf("tenant %d: %+v", i, a)
+		}
+	}
+	m := e.metrics(t)
+	if n := strings.Count(m, "\nedge_events_total{"); n != 1001 {
+		t.Errorf("%d series of edge_events_total, want 1,000 tenants and (other)", n)
+	}
+	if got := sim.SumMetricWhere(m, "edge_events_total", `tenant="(other)"`); got != 100 {
+		t.Errorf("%v events under (other), want 100", got)
+	}
+}
+
+// Bug: an event could be as large as the whole body, so queues bounded in
+// messages were not bounded in bytes; and a body over the limit was cut off
+// and then called bad JSON.
+func TestTooLargeEventsAndBodiesGet413(t *testing.T) {
+	e := newEnv(t, func(c *bp.ServiceConfig) { c.MaxBatch = 10 })
+	event := func(payload int) string { return `{"key":"k","payload":"` + strings.Repeat("x", payload) + `"}` }
+	if a := e.raw(t, "a", "", event(bp.MaxEventBytes-1)); a.code != http.StatusAccepted {
+		t.Errorf("an event of exactly the limit: %+v", a)
+	}
+	a := e.raw(t, "a", "", "["+event(1)+","+event(bp.MaxEventBytes)+"]")
+	if a.code != http.StatusRequestEntityTooLarge || a.body.Accepted != 0 || !strings.Contains(a.body.Error, "event 1 too large") {
+		t.Errorf("an event one byte over the limit: %+v", a)
+	}
+	a = e.raw(t, "a", "", "["+strings.Repeat(event(4000)+",", 10)+event(4000)+"]")
+	if a.code != http.StatusRequestEntityTooLarge || !strings.Contains(a.body.Error, "body too large") {
+		t.Errorf("a body over 10 x 4,096 bytes: %+v", a)
+	}
+	e.drain(t)
+	if w := e.sink.Stats().Writes; w != 1 {
+		t.Errorf("%d events written, want 1", w)
+	}
+}
+
+// Bug: every event of a batch had a wait of its own, so a batch could keep
+// its caller hanging for as many waits as it had events.
+func TestOneRequestHasOneWaitForAllItsEvents(t *testing.T) {
+	e := newEnv(t, func(c *bp.ServiceConfig) {
+		c.SubmitWait = 200 * time.Millisecond
+		c.Pipeline.Limit = &bp.StaticLimit{N: 1}
+	})
+	e.sink.SetBase(20 * time.Millisecond)
+	// 21 events fit; the other 29 would need 580 ms, with room every 20 ms.
+	a := e.post(t, "a", "", keys("k", 50)...)
+	if a.code != http.StatusServiceUnavailable || a.body.Rejected == 0 || a.body.Accepted != a.body.FirstRejected {
+		t.Fatalf("%+v, want 503 after one wait", a)
+	}
+	e.drain(t)
+}
+
+// Bug: the events a full pipeline refused had been paid for with the
+// tenant's tokens, so the resend that the 503 asks for got a 429.
+func TestRejectedEventsGetTheirTokensBack(t *testing.T) {
+	e := newEnv(t, nil) // burst 50, and the clock stands still
+	e.sink.Pause()
+	if a := e.post(t, "a", "", keys("k", 30)...); a.code != http.StatusServiceUnavailable || a.body.Accepted != 22 {
+		t.Fatalf("%+v", a)
+	}
+	e.sink.Resume()
+	e.drain(t)
+	if a := e.post(t, "a", "", keys("k", 28)...); a.code != http.StatusAccepted {
+		t.Fatalf("22 of 50 tokens are used, 28 more events: %+v", a)
+	}
+	if a := e.post(t, "a", "", "one-more"); a.code != http.StatusTooManyRequests {
+		t.Fatalf("the bucket is empty now: %+v", a)
+	}
+	if got := sim.SumMetricWhere(e.metrics(t), "edge_events_total", `decision="allowed"`); got != 50 {
+		t.Fatalf("%v events allowed, want 50", got)
+	}
+}
+
+// Bug: message ids counted from 1 in every process, so a sink that drops
+// repeated ids would drop the first events after a restart.
+func TestMessageIDsDoNotRepeatAfterARestart(t *testing.T) {
+	seen := map[uint64]bool{}
+	var mu sync.Mutex
+	for process := 0; process < 2; process++ {
+		e := newEnv(t, func(c *bp.ServiceConfig) {
+			c.Pipeline.OnDelivered = func(m bp.Message, _ time.Duration) {
+				mu.Lock()
+				defer mu.Unlock()
+				if seen[m.ID] {
+					t.Errorf("message id %d was used before", m.ID)
+				}
+				seen[m.ID] = true
+			}
+		})
+		e.post(t, "a", "", keys("k", 5)...)
+		e.drain(t)
+	}
+}
+
+func TestSpillServiceShowsItsDiskCapacity(t *testing.T) {
+	dir := t.TempDir()
+	e := newEnv(t, func(c *bp.ServiceConfig) {
+		c.Pipeline.Spill, c.Pipeline.SpillDir, c.Pipeline.SpillCapacity = true, dir, 5
+		c.EdgeRate = 0
+	})
+	e.sink.Pause()
+	// The stages behind the entry pull while we post, so post until they and
+	// the memory and the disk behind them are full.
+	depth := 0.0
+	for i := 0; i < 500 && depth != 5; i++ {
+		e.post(t, "a", "", keys("k", 10)...)
+		depth = sim.SumMetricWhere(e.metrics(t), "pipeline_queue_depth", `stage="spill_disk"`)
+	}
+	if got := sim.SumMetricWhere(e.metrics(t), "pipeline_queue_capacity", `stage="spill_disk"`); got != 5 || depth != 5 {
+		t.Errorf("spill_disk: depth %v, capacity %v, want 5 and 5", depth, got)
+	}
+}
+
+// Bug: values the sink ignores were answered with 200, and a request with
+// one good and one bad value was answered 400 but changed half.
+func TestAdminSinkChecksEveryValueBeforeItChangesAny(t *testing.T) {
+	e := newEnv(t, nil)
+	before := e.sink.Stats()
+	for _, q := range []string{"latency_ms=NaN", "latency_ms=Inf", "latency_ms=1e300", "latency_ms=1e-9", "pause=maybe",
+		"slots=3&latency_ms=-1", "slots=3&pause=yes", "slots=99999999999999999999"} {
+		resp, err := http.Post(e.url+"/admin/sink?"+q, "", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusBadRequest {
+			t.Errorf("%s: %d, want 400", q, resp.StatusCode)
+		}
+		if got := e.sink.Stats(); got != before {
+			t.Errorf("%s changed the sink: %+v", q, got)
+		}
+	}
+	if got := sim.SumMetricWhere(e.metrics(t), "http_requests_total", `route="/admin/sink",code="400"`); got != 8 {
+		t.Errorf("%v refused changes counted, want 8", got)
+	}
+}
+
+func TestLongRequestIDsAreReplaced(t *testing.T) {
+	e := newEnv(t, nil)
+	if a := e.raw(t, "a", strings.Repeat("r", 65), `{"key":"k"}`); a.requestID != "bp-00000001" || a.body.RequestID != a.requestID {
+		t.Fatalf("%+v", a)
 	}
 }
 

@@ -11,6 +11,8 @@ package dcache
 import (
 	"errors"
 	"fmt"
+	"net/http"
+	"sort"
 	"sync"
 	"time"
 )
@@ -35,18 +37,23 @@ type Cache interface {
 // ClusterClientConfig configures a ClusterClient.
 type ClusterClientConfig struct {
 	// MapSource returns the current cluster map: the coordinator in
-	// process, or GET /cluster/map on any reachable node. Required.
+	// process, or MapFrom, which asks the nodes over HTTP. Required.
 	MapSource func() (ClusterMap, error)
 	// Nodes reaches members in process. Members not listed are reached
 	// over HTTP at the address in the map.
 	Nodes map[string]ClusterNodeAPI
+	// HTTPClient is used to reach members over HTTP (default: 2 s
+	// timeout). Until a crashed node is removed, a read that goes to it
+	// first waits this long before it fails over.
+	HTTPClient *http.Client
 	// RefreshEvery is how often the client re-reads the map on its own
 	// (default 1 s). Errors that mean "your map is old" force a refresh at
 	// once, so this mainly bounds how long reads keep going to a member
 	// that was removed.
 	RefreshEvery time.Duration
 	// Versions issues versions for Set and Delete (SetAt and DeleteAt
-	// take the caller's, typically the database row version).
+	// take the caller's, typically the database row version). Set and
+	// Delete fail without it.
 	Versions interface{ Next() uint64 }
 	Clock    Clock
 }
@@ -72,7 +79,13 @@ type ClusterClientStats struct {
 	// FallbackFills counts sets written to a replica because the primary
 	// did not answer.
 	FallbackFills int `json:"fallback_fills"`
+	// MissedInvalidations is how many keys must still be invalidated on an
+	// owner that did not answer when they were deleted or written.
+	MissedInvalidations int `json:"missed_invalidations"`
 }
+
+// maxMissed bounds how many missed invalidations a client remembers.
+const maxMissed = 10_000
 
 // ClusterClient is the client of the cluster mode. Safe for concurrent use.
 type ClusterClient struct {
@@ -83,6 +96,10 @@ type ClusterClient struct {
 	lastRefresh time.Time
 	httpNodes   map[string]*HTTPNode
 	stats       ClusterClientStats
+	// missed holds, per node and key, the version of a write the node did
+	// not take. The client delivers it as a delete before it uses the node
+	// again, so it never reads a value there that it had replaced.
+	missed map[string]map[string]uint64
 }
 
 // NewClusterClient loads the first map and returns the client.
@@ -116,10 +133,72 @@ func (c *ClusterClient) Refresh() error {
 		return nil // keep routing with the map we have
 	}
 	if c.route == nil || m.Epoch > c.route.m.Epoch {
+		for name := range c.missed {
+			// A node that was removed, or removed and added again, has
+			// emptied itself: there is nothing left to invalidate.
+			if joined, ok := m.Joined[name]; !ok || joined > c.route.m.Epoch {
+				c.stats.MissedInvalidations -= len(c.missed[name])
+				delete(c.missed, name)
+			}
+		}
 		c.route = newRouting(m)
 		c.stats.Refreshes++
 	}
 	return nil
+}
+
+// remember notes that the node name did not take the write of key at
+// version. It returns false when the client already remembers too many.
+func (c *ClusterClient) remember(name, key string, version uint64) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	old, had := c.missed[name][key]
+	if !had {
+		if c.stats.MissedInvalidations >= maxMissed {
+			return false
+		}
+		c.stats.MissedInvalidations++
+	}
+	if c.missed == nil {
+		c.missed = map[string]map[string]uint64{}
+	}
+	if c.missed[name] == nil {
+		c.missed[name] = map[string]uint64{}
+	}
+	c.missed[name][key] = max(old, version)
+	return true
+}
+
+// deliverMissed has the node name forget what it missed newer writes of.
+func (c *ClusterClient) deliverMissed(n Replicator, name string, epoch uint64) error {
+	c.mu.Lock()
+	var ops []ReplOp
+	for key, version := range c.missed[name] {
+		ops = append(ops, ReplOp{Key: key, Entry: c.tombstone(version)})
+	}
+	c.mu.Unlock()
+	sort.Slice(ops, func(i, j int) bool { return ops[i].Key < ops[j].Key })
+	for len(ops) > 0 {
+		k := firstBatch(ops)
+		if err := n.Replicate(epoch, ops[:k]); err != nil && !IsRefusal(err) {
+			return err
+		}
+		c.mu.Lock()
+		for _, op := range ops[:k] {
+			// Keep it if a newer delete was missed meanwhile.
+			if v, ok := c.missed[name][op.Key]; ok && v <= op.Entry.Version {
+				delete(c.missed[name], op.Key)
+				c.stats.MissedInvalidations--
+			}
+		}
+		c.mu.Unlock()
+		ops = ops[k:]
+	}
+	return nil
+}
+
+func (c *ClusterClient) tombstone(version uint64) Entry {
+	return Entry{Version: version, Deleted: true, ExpiresAt: c.cfg.Clock.Now().Add(DefaultTombstoneTTL)}
 }
 
 func (c *ClusterClient) current() *routing {
@@ -173,21 +252,28 @@ func (c *ClusterClient) node(r *routing, name string) ClusterNodeAPI {
 	if n, ok := c.cfg.Nodes[name]; ok {
 		return n
 	}
-	if h, ok := c.httpNodes[name]; ok {
-		return h
-	}
-	addr := r.m.Addrs[name]
-	if addr == "" {
+	if r.m.Addrs[name] == "" {
 		return nil
 	}
-	h := NewHTTPNode(addr, nil)
-	c.httpNodes[name] = h
-	return h
+	return httpNodeAt(c.httpNodes, name, r.m.Addrs[name], c.cfg.HTTPClient)
+}
+
+// read asks one owner for key, after delivering what it missed.
+func (c *ClusterClient) read(n ClusterNodeAPI, name, key string, epoch uint64) (GetResult, error) {
+	if err := c.deliverMissed(n, name, epoch); err != nil {
+		if staleMap(err) {
+			_ = c.Refresh() // the next read can use this node again
+		}
+		return GetResult{}, err
+	}
+	return n.Get(key, 0)
 }
 
 // Get reads key from its primary, failing over to the next owner when a
 // node does not answer. A read from a replica can be stale under async
 // replication: that is the price of reading while the primary is down.
+// Reads are not fenced: a node that was replaced but does not know it yet
+// answers whoever still routes to it.
 func (c *ClusterClient) Get(key string) (string, bool, error) {
 	c.count(func(s *ClusterClientStats) { s.Gets++ })
 	r := c.current()
@@ -196,7 +282,7 @@ func (c *ClusterClient) Get(key string) (string, bool, error) {
 		if n == nil {
 			continue
 		}
-		res, err := n.Get(key, 0)
+		res, err := c.read(n, name, key, r.m.Epoch)
 		if err != nil {
 			c.count(func(s *ClusterClientStats) { s.Failovers++ })
 			continue
@@ -221,7 +307,7 @@ func (c *ClusterClient) GetEntry(key string) (GetResult, error) {
 		if n == nil {
 			continue
 		}
-		res, err := n.Get(key, 0)
+		res, err := c.read(n, name, key, r.m.Epoch)
 		if err != nil {
 			c.count(func(s *ClusterClientStats) { s.Failovers++ })
 			continue
@@ -264,7 +350,7 @@ func (c *ClusterClient) toPrimary(key string, write func(ClusterNodeAPI, uint64)
 		n := c.node(r, owners[0])
 		if n == nil {
 			err = fmt.Errorf("%w: no route to %s", ErrNodeDown, owners[0])
-		} else {
+		} else if err = c.deliverMissed(n, owners[0], r.m.Epoch); err == nil {
 			err = write(n, r.m.Epoch)
 		}
 		if err == nil || !staleMap(err) {
@@ -284,12 +370,14 @@ func (c *ClusterClient) toPrimary(key string, write func(ClusterNodeAPI, uint64)
 // invalidated while its primary is down cannot be cached again until the
 // failure detector removes the primary: every read of it fails over to
 // the replica, misses, and goes to the database. The fill is versioned,
-// so putting it on a replica can never overwrite anything newer.
+// so putting it on a replica can never overwrite anything newer. An owner
+// that did not get it may hold an older value, so the client treats it like
+// one that missed a delete (see DeleteAt).
 func (c *ClusterClient) SetAt(key, value string, version uint64, ttl time.Duration) error {
 	err := c.toPrimary(key, func(n ClusterNodeAPI, epoch uint64) error {
 		return n.ClusterSet(key, value, version, ttl, epoch)
 	})
-	if err == nil || !errors.Is(err, ErrNodeDown) {
+	if err == nil || !errors.Is(err, ErrNodeDown) || ttl < 0 {
 		return err
 	}
 	r := c.current()
@@ -297,18 +385,29 @@ func (c *ClusterClient) SetAt(key, value string, version uint64, ttl time.Durati
 	if ttl > 0 {
 		e.ExpiresAt = c.cfg.Clock.Now().Add(ttl)
 	}
-	owners := r.owners(key)
-	for _, name := range owners[min(1, len(owners)):] {
-		if n := c.node(r, name); n != nil && n.Replicate(r.m.Epoch, []ReplOp{{Key: key, Entry: e}}) == nil {
-			c.count(func(s *ClusterClientStats) { s.FallbackFills++ })
-			return nil
+	op := []ReplOp{{Key: key, Entry: e}}
+	reached, forgotten := 0, 0
+	for i, name := range r.owners(key) {
+		if n := c.node(r, name); i > 0 && n != nil && n.Replicate(r.m.Epoch, op) == nil {
+			reached++
+		} else if !c.remember(name, key, version) {
+			forgotten++
 		}
 	}
-	return err
+	if reached == 0 || forgotten > 0 {
+		return err
+	}
+	c.count(func(s *ClusterClientStats) { s.FallbackFills++ })
+	return nil
 }
+
+var errNoVersions = errors.New("dcache: Set and Delete need ClusterClientConfig.Versions")
 
 // Set writes value with a version from ClusterClientConfig.Versions.
 func (c *ClusterClient) Set(key, value string, ttl time.Duration) error {
+	if c.cfg.Versions == nil {
+		return errNoVersions
+	}
 	return c.SetAt(key, value, c.cfg.Versions.Next(), ttl)
 }
 
@@ -317,6 +416,11 @@ func (c *ClusterClient) Set(key, value string, ttl time.Duration) error {
 // is sent straight to every owner that answers: deletes are versioned, so
 // applying one anywhere is always safe, while a missed invalidation would
 // leave an old value to be served when a replica is promoted.
+//
+// It succeeds when one owner took the tombstone. The client remembers the
+// owners that did not, and delivers it before it uses them again. Other
+// clients can read the old value from such an owner until then, and until
+// the value's TTL if this client is gone by that time.
 func (c *ClusterClient) DeleteAt(key string, version uint64) error {
 	err := c.toPrimary(key, func(n ClusterNodeAPI, epoch uint64) error {
 		return n.ClusterDelete(key, version, epoch)
@@ -326,22 +430,27 @@ func (c *ClusterClient) DeleteAt(key string, version uint64) error {
 	}
 	c.count(func(s *ClusterClientStats) { s.FallbackInvalidations++ })
 	r := c.current()
-	op := []ReplOp{{Key: key, Entry: Entry{Version: version, Deleted: true,
-		ExpiresAt: c.cfg.Clock.Now().Add(DefaultTombstoneTTL)}}}
-	reached := 0
+	op := []ReplOp{{Key: key, Entry: c.tombstone(version)}}
+	reached, forgotten := 0, 0
 	for i, name := range r.owners(key) {
-		if i == 0 && errors.Is(err, ErrNodeDown) {
-			continue // the primary just failed to answer; do not wait for it twice
-		}
-		if n := c.node(r, name); n != nil && n.Replicate(r.m.Epoch, op) == nil {
+		// If the primary just failed to answer, do not wait for it twice.
+		skip := i == 0 && errors.Is(err, ErrNodeDown)
+		if n := c.node(r, name); !skip && n != nil && n.Replicate(r.m.Epoch, op) == nil {
 			reached++
+		} else if !c.remember(name, key, version) {
+			forgotten++
 		}
 	}
-	if reached == 0 {
+	if reached == 0 || forgotten > 0 {
 		return err
 	}
 	return nil
 }
 
 // Delete invalidates key with a version from ClusterClientConfig.Versions.
-func (c *ClusterClient) Delete(key string) error { return c.DeleteAt(key, c.cfg.Versions.Next()) }
+func (c *ClusterClient) Delete(key string) error {
+	if c.cfg.Versions == nil {
+		return errNoVersions
+	}
+	return c.DeleteAt(key, c.cfg.Versions.Next())
+}

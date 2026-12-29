@@ -43,6 +43,9 @@ func (l *SlidingWindowLog) Allow(key string) Decision {
 		i++
 	}
 	s.times = s.times[i:]
+	if l.limit < 1 { // "block this key": there is no entry to wait for
+		return Decision{Limit: l.limit, RetryAfter: l.window}
+	}
 	if len(s.times) >= l.limit {
 		// The oldest entry leaving the window frees the next slot.
 		// Rejected requests are deliberately NOT logged: logging them would

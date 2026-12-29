@@ -41,7 +41,7 @@ type Page struct {
 func ParseHTML(body []byte) Page {
 	s := string(body)
 	var p Page
-	var text strings.Builder
+	var text, title strings.Builder
 	inTitle := false
 	for i := 0; i < len(s); {
 		lt := strings.IndexByte(s[i:], '<')
@@ -51,7 +51,7 @@ func ParseHTML(body []byte) Page {
 		}
 		chunk := s[i : i+lt]
 		if inTitle {
-			p.Title += chunk // the title is metadata, not page text
+			title.WriteString(chunk) // the title is metadata, not page text
 		} else {
 			text.WriteString(chunk)
 		}
@@ -87,12 +87,7 @@ func ParseHTML(body []byte) Page {
 		case closing:
 		case name == "script" || name == "style":
 			// Raw text: skip to the matching end tag without parsing.
-			end := strings.Index(strings.ToLower(s[i:]), "</"+name)
-			if end < 0 {
-				i = len(s)
-			} else {
-				i += end
-			}
+			i = endTag(s, i, name)
 		case name == "a":
 			href, ok := attrs["href"]
 			if ok && !hasToken(attrs["rel"], "nofollow") {
@@ -108,9 +103,27 @@ func ParseHTML(body []byte) Page {
 			}
 		}
 	}
-	p.Title = strings.Join(strings.Fields(html.UnescapeString(p.Title)), " ")
+	p.Title = strings.Join(strings.Fields(html.UnescapeString(title.String())), " ")
 	p.Text = strings.Join(strings.Fields(html.UnescapeString(text.String())), " ")
 	return p
+}
+
+// endTag returns the position of the next "</name" (in any case) at or after
+// i, or len(s). It compares in place: lower-casing the rest of the page for
+// every <script> would make parsing quadratic in the page size, and would
+// shift positions, because lower-casing can change the length of a text.
+func endTag(s string, i int, name string) int {
+	for {
+		lt := strings.Index(s[i:], "</")
+		if lt < 0 {
+			return len(s)
+		}
+		i += lt
+		if after := i + 2; after+len(name) <= len(s) && strings.EqualFold(s[after:after+len(name)], name) {
+			return i
+		}
+		i += 2
+	}
 }
 
 // readTag reads the tag that starts at s[i] == '<'. It returns the lower-case

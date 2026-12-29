@@ -9,7 +9,9 @@ import (
 	"context"
 	"errors"
 	"io"
+	"math/rand/v2"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -216,5 +218,64 @@ func TestFileStoreRoundTripsMessages(t *testing.T) {
 	}
 	if _, err := fs.Pop(); !errors.Is(err, io.EOF) {
 		t.Fatalf("empty store: %v", err)
+	}
+}
+
+// failingStore is a disk that refuses every write.
+type failingStore struct{ *MemStore }
+
+func (failingStore) Append(Message) error { return errors.New("no space left on device") }
+
+func TestSpillQueueTellsADiskErrorFromAFullDisk(t *testing.T) {
+	q := NewSpillQueue(1, 10, failingStore{NewMemStore()})
+	q.Offer(Message{ID: 1})
+	if r, _ := q.Offer(Message{ID: 2}); r != DroppedDiskError || r.Admitted() {
+		t.Fatal(r)
+	}
+	if s := q.Stats(); s.DiskErrors != 1 || s.DroppedNewest != 0 || s.Accepted != 1 {
+		t.Fatalf("stats %+v", s)
+	}
+}
+
+// TestFileStoreCompactsWithoutLosingAnything mixes appends and reads of
+// records of many sizes, so that the file is compacted at many depths.
+func TestFileStoreCompactsWithoutLosingAnything(t *testing.T) {
+	fs, err := NewFileStore(t.TempDir(), "spill.log")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fs.Close()
+	rng := rand.New(rand.NewPCG(1, 2))
+	payload := strings.Repeat("p", 9000)
+	appended, popped := uint64(0), uint64(0)
+	unread, unreadBytes := deque[int64]{}, int64(0)
+	compactions := 0
+	for i := 0; i < 4000; i++ {
+		if fs.Len() == 0 || rng.IntN(100) < 52 {
+			before := fs.Bytes()
+			appended++
+			if err := fs.Append(Message{ID: appended, Payload: payload[:rng.IntN(len(payload))]}); err != nil {
+				t.Fatal(err)
+			}
+			unread.pushBack(fs.Bytes() - before)
+			unreadBytes += fs.Bytes() - before
+		} else {
+			before := fs.Bytes()
+			m, err := fs.Pop()
+			popped++
+			if err != nil || m.ID != popped {
+				t.Fatalf("got message %d %v, want %d", m.ID, err, popped)
+			}
+			unreadBytes -= unread.popFront()
+			if fs.Len() > 0 && fs.Bytes() < before {
+				compactions++
+			}
+		}
+		if fs.Bytes() > 2*unreadBytes+compactAfter+int64(len(payload)+500) {
+			t.Fatalf("file of %d bytes for %d unread", fs.Bytes(), unreadBytes)
+		}
+	}
+	if compactions == 0 {
+		t.Fatal("the file was never compacted")
 	}
 }

@@ -32,10 +32,14 @@
 package scheduler
 
 import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -49,6 +53,7 @@ var (
 	ErrNotFound       = errors.New("not found")
 	ErrStaleLease     = errors.New("run lease is stale (expired, or the run moved on)")
 	ErrNotCancellable = errors.New("run already finished")
+	ErrKeyReused      = errors.New("this Idempotency-Key was already used for a different job")
 )
 
 // StoreConfig configures the store.
@@ -57,12 +62,13 @@ type StoreConfig struct {
 	Partitions       int                // default 16
 	Fairness         string             // FairWFQ (default) or FairFIFO
 	TenantWeights    map[string]float64 // default weight 1
-	TenantMaxRunning int                // per-tenant cap on running runs (0: none)
+	TenantMaxRunning int                // per-tenant cap on running runs (0: none; WFQ only, FIFO ignores it)
 	Visibility       time.Duration      // run lease (visibility timeout), default 30 s
 	Backoff          Backoff            // retry delays, default DefaultBackoff
 	Seed             uint64             // retry jitter
 	ReplicaLag       time.Duration      // how far behind ReplicaGetJob reads are
 	DropFinished     bool               // forget finished runs (the simulation's memory saver)
+	CatchUpLine      int                // fire_all with forbid: runs of one job that may wait behind the active one, default 100
 	NewIndex         func() DueIndex    // default: minute buckets
 	Metrics          *Metrics
 	Logger           *slog.Logger
@@ -95,11 +101,26 @@ type jobVersionAt struct {
 	view JobView
 }
 
+type createKey struct {
+	jobID       string
+	fingerprint [sha256.Size]byte // of the request, so the key cannot stand for another job
+}
+
 type effectRecord struct {
 	RunID   string
 	Attempt int
 	At      time.Time
 }
+
+type effectTotals struct{ keys, once, applied int }
+
+// History limits. A finished run is forgotten, with its run key and its
+// execution record, when it leaves its job's history: no lease and no plan
+// can reach it any more. Dead runs stay for the dead-letter queue.
+const (
+	maxHistory      = 200 // runs kept per job
+	maxTenantLabels = 200 // tenants with their own series in /metrics
+)
 
 // Store is the in-memory database.
 type Store struct {
@@ -112,7 +133,7 @@ type Store struct {
 	down    bool
 
 	jobs       map[string]*Job
-	createKeys map[string]string // tenant + Idempotency-Key -> job id
+	createKeys map[string]createKey // by tenant + Idempotency-Key
 	history    map[string][]jobVersionAt
 	index      []DueIndex
 	leases     []leaseRow
@@ -130,6 +151,10 @@ type Store struct {
 	effectCount map[string]int
 	dlq         []string
 	workflows   map[string]*WorkflowRun
+	waiting     int             // runs in state scheduled or retry_wait (the heap also holds cancelled ones)
+	labelled    map[string]bool // tenants with a metric series of their own
+	forgotten   effectTotals    // effects of runs that left the history
+	finished    [][]any         // log lines of finished runs, written once the lock is free
 
 	jobSeq, runSeq, wfSeq, seq, leaseSeq uint64
 }
@@ -145,6 +170,9 @@ func NewStore(cfg StoreConfig) *Store {
 	if cfg.Backoff.Base <= 0 {
 		cfg.Backoff = DefaultBackoff
 	}
+	if cfg.CatchUpLine <= 0 {
+		cfg.CatchUpLine = 100
+	}
 	if cfg.NewIndex == nil {
 		cfg.NewIndex = func() DueIndex { return NewBucketIndex(time.Minute) }
 	}
@@ -157,12 +185,13 @@ func NewStore(cfg StoreConfig) *Store {
 	s := &Store{
 		cfg: cfg, clock: clockOrReal(cfg.Clock), rnd: rand.New(rand.NewPCG(cfg.Seed, 0x5c4ed)),
 		metrics: cfg.Metrics, log: cfg.Logger,
-		jobs: map[string]*Job{}, createKeys: map[string]string{}, history: map[string][]jobVersionAt{},
+		jobs: map[string]*Job{}, createKeys: map[string]createKey{}, history: map[string][]jobVersionAt{},
 		leases: make([]leaseRow, cfg.Partitions), members: map[string]time.Time{},
 		runs: map[string]*Run{}, runKeys: map[string]string{}, jobRuns: map[string][]string{},
 		delayed: newPQ(delayedLess), ready: newFairQueue(cfg.Fairness, cfg.TenantWeights),
 		inflight: newPQ(inflightLess), tenantRun: map[string]int{},
 		effects: map[string]effectRecord{}, effectCount: map[string]int{}, workflows: map[string]*WorkflowRun{},
+		labelled: map[string]bool{},
 	}
 	for p := 0; p < cfg.Partitions; p++ {
 		s.index = append(s.index, cfg.NewIndex())
@@ -173,7 +202,7 @@ func NewStore(cfg StoreConfig) *Store {
 	reg := s.metrics.Registry
 	reg.NewGaugeFunc("runs_queued", "Runs that are due and waiting for a worker.", nil,
 		one(func() float64 { q, _, _ := s.Depths(); return float64(q) }))
-	reg.NewGaugeFunc("runs_delayed", "Runs waiting for their due time (spread window, smear or retry backoff).", nil,
+	reg.NewGaugeFunc("runs_delayed", "Runs waiting for their due time (spread window, smear or retry backoff) or behind a catch-up run.", nil,
 		one(func() float64 { _, d, _ := s.Depths(); return float64(d) }))
 	reg.NewGaugeFunc("runs_running", "Runs leased by a worker.", nil,
 		one(func() float64 { _, _, r := s.Depths(); return float64(r) }))
@@ -181,9 +210,14 @@ func NewStore(cfg StoreConfig) *Store {
 		one(func() float64 { s.mu.Lock(); defer s.mu.Unlock(); return float64(len(s.dlq)) }))
 	reg.NewGaugeFunc("partitions_owned", "Partitions held under an unexpired lease, by owner.", []string{"owner"},
 		func() map[string]float64 {
+			s.mu.Lock()
+			defer s.mu.Unlock()
 			out := map[string]float64{}
-			for owner, n := range s.Stats().OwnedByNode {
-				out[JoinLabelValues(owner)] = float64(n)
+			now := s.clock.Now()
+			for _, l := range s.leases {
+				if l.Owner != "" && now.Before(l.Expires) {
+					out[JoinLabelValues(l.Owner)]++
+				}
 			}
 			return out
 		})
@@ -216,7 +250,12 @@ func (s *Store) begin(op string) (time.Time, error) {
 }
 
 func (s *Store) end(op string) {
+	lines := s.finished
+	s.finished = nil
 	s.mu.Unlock()
+	for _, args := range lines { // outside the lock: a log nobody reads must not stop the store
+		s.log.Info("run finished", args...)
+	}
 	if s.cfg.AfterCall != nil {
 		s.cfg.AfterCall(op)
 	}
@@ -228,7 +267,7 @@ func (s *Store) end(op string) {
 
 func (s *Store) viewOf(j *Job) JobView {
 	v := JobView{ID: j.ID, Spec: j.Spec, Kind: j.Spec.Kind(), Partition: j.Partition, Version: j.Version,
-		Paused: j.Paused, Deleted: j.Deleted, NextFire: j.NextFire, LastFire: j.LastFire, ActiveRuns: len(j.active),
+		Paused: j.Paused, Deleted: j.Deleted, NextFire: j.NextFire, LastFire: j.LastFire, ActiveRuns: len(j.active) + len(j.line),
 		schedule: j.schedule, loc: j.loc}
 	if !j.NextFire.IsZero() {
 		v.PlannedNext = PlannedAt(j.ID, j.NextFire, j.Spec.Window)
@@ -238,7 +277,7 @@ func (s *Store) viewOf(j *Job) JobView {
 
 func (s *Store) reindex(j *Job) {
 	idx := s.index[j.Partition]
-	if j.Paused || j.Deleted || j.NextFire.IsZero() {
+	if j.Paused || j.Deleted || j.held || j.NextFire.IsZero() {
 		idx.Remove(j.ID)
 		return
 	}
@@ -257,8 +296,24 @@ func (s *Store) remember(j *Job, now time.Time) {
 }
 
 // CreateJob stores a new job. A repeated idemKey for the same tenant
-// returns the first job (created = false) instead of creating a second.
+// returns the first job (created = false) instead of creating a second; the
+// same key with a different job is refused with ErrKeyReused.
 func (s *Store) CreateJob(spec JobSpec, idemKey string) (JobView, bool, error) {
+	return s.CreateJobFrom(spec, idemKey, spec)
+}
+
+// CreateJobFrom is CreateJob for a spec computed from a request: replays are
+// recognised by the request as the client sent it, because the spec of
+// "run in 5 s" is a different time on every replay.
+func (s *Store) CreateJobFrom(spec JobSpec, idemKey string, request any) (JobView, bool, error) {
+	var fingerprint [sha256.Size]byte
+	if idemKey != "" {
+		body, err := json.Marshal(request)
+		if err != nil {
+			return JobView{}, false, err
+		}
+		fingerprint = sha256.Sum256(body)
+	}
 	spec.Defaults()
 	sched, loc, err := spec.Validate()
 	if err != nil {
@@ -270,8 +325,11 @@ func (s *Store) CreateJob(spec JobSpec, idemKey string) (JobView, bool, error) {
 	}
 	defer s.end("create_job")
 	if idemKey != "" {
-		if id, ok := s.createKeys[spec.Tenant+"\x00"+idemKey]; ok {
-			return s.viewOf(s.jobs[id]), false, nil
+		if first, ok := s.createKeys[spec.Tenant+"\x00"+idemKey]; ok {
+			if first.fingerprint != fingerprint {
+				return JobView{}, false, ErrKeyReused
+			}
+			return s.viewOf(s.jobs[first.jobID]), false, nil
 		}
 	}
 	s.jobSeq++
@@ -287,7 +345,7 @@ func (s *Store) CreateJob(spec JobSpec, idemKey string) (JobView, bool, error) {
 	}
 	s.jobs[id] = j
 	if idemKey != "" {
-		s.createKeys[spec.Tenant+"\x00"+idemKey] = id
+		s.createKeys[spec.Tenant+"\x00"+idemKey] = createKey{jobID: id, fingerprint: fingerprint}
 	}
 	s.reindex(j)
 	s.remember(j, now)
@@ -357,15 +415,26 @@ func (s *Store) PauseJob(id string) (JobView, error) {
 
 // ResumeJob lets a paused job fire again. A cron job continues from now
 // (fire times missed while paused are not misfires: the owner paused it);
-// a one-off job whose time passed fires now.
+// a one-off job whose time passed fires now, unless its misfire policy is
+// skip. What was missed is decided by the planned time: a fire whose spread
+// offset still lies ahead was not.
 func (s *Store) ResumeJob(id string) (JobView, error) {
 	return s.changeJob(id, "resume_job", func(j *Job, now time.Time) {
 		if !j.Paused {
 			return
 		}
 		j.Paused = false
-		if j.schedule != nil && !j.NextFire.IsZero() && j.NextFire.Before(now) {
-			j.NextFire = j.schedule.Next(now, j.loc)
+		missed := func() bool {
+			return !j.NextFire.IsZero() && PlannedAt(j.ID, j.NextFire, j.Spec.Window).Before(now)
+		}
+		if j.schedule == nil || !missed() {
+			return
+		}
+		if from := now.Add(-j.Spec.Window); j.NextFire.Before(from) {
+			j.NextFire = j.schedule.Next(from, j.loc) // anything earlier was planned before now
+		}
+		for missed() {
+			j.NextFire = j.schedule.Next(j.NextFire, j.loc)
 		}
 	})
 }
@@ -421,6 +490,9 @@ func (s *Store) GetWorkflow(id string) (WorkflowRun, error) {
 	cp.Steps = map[string]*StepRun{}
 	for k, v := range wf.Steps {
 		st := *v
+		if r := s.runs[st.RunID]; r != nil {
+			st.State = r.State // running or retry_wait is known to the run only
+		}
 		cp.Steps[k] = &st
 	}
 	return cp, nil
@@ -595,6 +667,7 @@ type FireResult struct {
 	Duplicates     int
 	SkippedOverlap int
 	Replaced       int
+	Left           int // missed times not created yet: the job's line of waiting runs is full
 }
 
 // CommitFire records a fire in one transaction: check the fencing token
@@ -628,13 +701,8 @@ func (s *Store) CommitFire(plan FirePlan) (FireResult, error) {
 		s.reindex(j)
 		return res, nil
 	}
-	if plan.Skipped > 0 {
-		s.metrics.MisfiredTimes.Add(float64(plan.Skipped), plan.Policy, "skipped")
-	}
-	if fired := plan.Misfired - plan.Skipped; fired > 0 {
-		s.metrics.MisfiredTimes.Add(float64(fired), plan.Policy, "fired")
-	}
-	for _, pr := range plan.Runs {
+	fired := len(plan.Runs)
+	for i, pr := range plan.Runs {
 		key := RunKey(j.ID, pr.ScheduledAt, "")
 		if !s.cfg.BugNoRunKey {
 			if _, dup := s.runKeys[key]; dup {
@@ -644,9 +712,13 @@ func (s *Store) CommitFire(plan FirePlan) (FireResult, error) {
 			}
 		}
 		// Concurrency policy: is an earlier run of this job still active?
+		wait := false
 		if len(j.active) > 0 {
 			switch j.Spec.Concurrency {
 			case ConcurrencyForbid:
+				if wait = j.waitsInLine(pr); wait {
+					break
+				}
 				r := s.newRun(j, pr, plan, "", "")
 				r.State, r.Reason, r.FinishedAt = RunSkipped, "previous run still active (concurrency forbid)", now
 				s.runKeys[key] = r.ID
@@ -663,27 +735,97 @@ func (s *Store) CommitFire(plan FirePlan) (FireResult, error) {
 				s.metrics.Fires.Inc("replaced")
 			}
 		}
+		if wait && len(j.line) >= s.cfg.CatchUpLine {
+			// The line is full: the job stays due from this time on, and the
+			// scheduler sees it again when the line is half empty.
+			for _, left := range plan.Runs[i:] {
+				if left.CatchUp {
+					res.Left++
+				}
+			}
+			plan.Next, fired, j.held = pr.ScheduledAt, i, true
+			break
+		}
+		if wait || (j.behind && j.oneByOne()) {
+			// Only the first missed run of a catch-up is smeared: its offset has
+			// spread the job already, and one offset per run would hold it back.
+			pr.DueAt = pr.PlannedAt
+		}
+		f := fire{pr: pr, node: plan.Node, token: plan.Token}
 		if len(j.Spec.Workflow) > 0 {
-			wf := s.startWorkflow(j, pr, plan, now)
-			s.runKeys[key] = wf.ID
-			res.Created = append(res.Created, wf.ID)
+			wf := s.newWorkflow(j, pr)
+			f.id = wf.ID
 		} else {
 			r := s.newRun(j, pr, plan, "", "")
-			s.runKeys[key] = r.ID
-			j.active[r.ID] = true
 			s.track(r)
-			s.enqueue(r, now)
-			res.Created = append(res.Created, r.ID)
+			f.id = r.ID
+		}
+		s.runKeys[key] = f.id
+		res.Created = append(res.Created, f.id)
+		if wait {
+			if r := s.runs[f.id]; r != nil {
+				s.setState(r, RunScheduled)
+			}
+			j.line, j.behind = append(j.line, f), true
+		} else {
+			j.behind = pr.CatchUp
+			s.start(j, f, now)
 		}
 		s.metrics.Fires.Inc("created")
 	}
-	if len(plan.Runs) > 0 {
-		j.LastFire = plan.Runs[len(plan.Runs)-1].ScheduledAt
+	if plan.Skipped > 0 {
+		s.metrics.MisfiredTimes.Add(float64(plan.Skipped), plan.Policy, "skipped")
+	}
+	if n := plan.Misfired - plan.Skipped - res.Left; n > 0 {
+		s.metrics.MisfiredTimes.Add(float64(n), plan.Policy, "fired")
+	}
+	if fired > 0 {
+		j.LastFire = plan.Runs[fired-1].ScheduledAt
 	}
 	j.NextFire = plan.Next
 	s.reindex(j)
 	s.remember(j, now)
 	return res, nil
+}
+
+// waitsInLine says whether a fire that meets an active run waits for it
+// instead of being skipped (concurrency forbid): fire_all promises every
+// missed time, so missed times run one after another, and new times join
+// them until the job is back on schedule.
+func (j *Job) waitsInLine(pr PlannedRun) bool { return j.oneByOne() && (pr.CatchUp || j.behind) }
+
+func (j *Job) oneByOne() bool {
+	return j.Spec.Misfire == MisfireFireAll && j.Spec.Concurrency == ConcurrencyForbid
+}
+
+// start makes a fire the job's active run and queues it (a workflow: its
+// first steps).
+func (s *Store) start(j *Job, f fire, now time.Time) {
+	j.active[f.id] = true
+	if wf := s.workflows[f.id]; wf != nil {
+		s.startWorkflow(j, wf, f, now)
+	} else {
+		s.enqueue(s.runs[f.id], now)
+	}
+}
+
+// ended takes a finished run (or workflow run) off the job and starts the
+// next one in line.
+func (s *Store) ended(j *Job, id string, now time.Time) {
+	if j.active[id] {
+		delete(j.active, id)
+	} else if len(j.line) > 0 { // cancelled while it waited
+		j.line = slices.DeleteFunc(j.line, func(f fire) bool { return f.id == id })
+	}
+	if len(j.active) == 0 && len(j.line) > 0 {
+		next := j.line[0]
+		j.line = j.line[1:]
+		s.start(j, next, now)
+	}
+	if j.held && len(j.line) <= s.cfg.CatchUpLine/2 {
+		j.held = false
+		s.reindex(j)
+	}
 }
 
 func sortedKeys(m map[string]bool) []string {
@@ -710,25 +852,71 @@ func (s *Store) newRun(j *Job, pr PlannedRun, plan FirePlan, wfID, step string) 
 
 func (s *Store) track(r *Run) {
 	s.runs[r.ID] = r
+	if wf := s.workflows[r.WorkflowRun]; wf != nil {
+		wf.rows++
+	}
 	if s.cfg.DropFinished {
 		return // the simulation keeps no per-job history
 	}
 	ids := append(s.jobRuns[r.JobID], r.ID)
-	if len(ids) > 200 {
-		ids = ids[len(ids)-200:]
+	if len(ids) > maxHistory {
+		if old := s.runs[ids[0]]; old != nil {
+			old.evicted = true
+			s.forget(old)
+		}
+		ids = ids[1:]
 	}
 	s.jobRuns[r.JobID] = ids
 }
 
+// forget removes a finished run that left its job's history, together with
+// its run key, its execution record and, with its last step, its workflow
+// run. Until it is finished it stays; so does a dead run (dead-letter queue).
+// A run can get here twice: the step it starts when it ends may push it out.
+func (s *Store) forget(r *Run) {
+	if !r.evicted || !Terminal(r.State) || r.State == RunDead || s.runs[r.ID] == nil {
+		return
+	}
+	key := r.IdemKey()
+	delete(s.runs, r.ID)
+	delete(s.runKeys, key)
+	delete(s.effects, key)
+	if n := s.effectCount[key]; n > 0 {
+		s.forgotten.keys++
+		s.forgotten.applied += n
+		if n == 1 {
+			s.forgotten.once++
+		}
+		delete(s.effectCount, key)
+	}
+	if wf := s.workflows[r.WorkflowRun]; wf != nil {
+		if wf.rows--; wf.rows == 0 && Terminal(wf.State) {
+			delete(s.workflows, wf.ID)
+			delete(s.runKeys, RunKey(wf.JobID, wf.ScheduledAt, ""))
+		}
+	}
+}
+
+// setState moves a run to a state and keeps the count of waiting runs right
+// (the delayed heap drops a cancelled run only when its time comes).
+func (s *Store) setState(r *Run, state string) {
+	waits := func(st string) bool { return st == RunScheduled || st == RunRetryWait }
+	if waits(r.State) {
+		s.waiting--
+	}
+	if waits(state) {
+		s.waiting++
+	}
+	r.State = state
+}
+
 func (s *Store) enqueue(r *Run, now time.Time) {
 	if r.DueAt.After(now) {
-		if r.State != RunRetryWait {
-			r.State = RunScheduled
-		}
+		s.setState(r, RunScheduled)
 		s.delayed.push(r)
 		return
 	}
-	r.State = RunQueued
+	s.setState(r, RunQueued)
 	s.ready.push(r)
 }
 
@@ -769,42 +957,34 @@ func (s *Store) cancelRun(r *Run, reason string, now time.Time) {
 // Workflows
 // ---------------------------------------------------------------------------
 
-func (s *Store) startWorkflow(j *Job, pr PlannedRun, plan FirePlan, now time.Time) *WorkflowRun {
+func (s *Store) newWorkflow(j *Job, pr PlannedRun) *WorkflowRun {
 	order, _ := TopoOrder(j.Spec.Workflow)
 	s.wfSeq++
-	wf := &WorkflowRun{ID: fmt.Sprintf("wf-%06d", s.wfSeq), JobID: j.ID, ScheduledAt: pr.ScheduledAt, State: "running",
+	wf := &WorkflowRun{ID: fmt.Sprintf("wf-%06d", s.wfSeq), JobID: j.ID, ScheduledAt: pr.ScheduledAt, State: RunScheduled,
 		Steps: map[string]*StepRun{}, Order: order}
 	for _, st := range j.Spec.Workflow {
-		wf.Steps[st.Name] = &StepRun{Name: st.Name, DependsOn: st.DependsOn, State: "waiting"}
+		wf.Steps[st.Name] = &StepRun{Name: st.Name, DependsOn: st.DependsOn, State: "waiting", work: st.Work}
 	}
 	s.workflows[wf.ID] = wf
-	j.active[wf.ID] = true
-	for _, name := range order {
-		if len(wf.Steps[name].DependsOn) == 0 {
-			s.startStep(j, wf, name, pr, plan, now)
-		}
-	}
 	return wf
 }
 
+func (s *Store) startWorkflow(j *Job, wf *WorkflowRun, f fire, now time.Time) {
+	wf.State = "running"
+	for _, name := range wf.Order {
+		if len(wf.Steps[name].DependsOn) == 0 {
+			s.startStep(j, wf, name, f.pr, FirePlan{Node: f.node, Token: f.token}, now)
+		}
+	}
+}
+
 func (s *Store) startStep(j *Job, wf *WorkflowRun, name string, pr PlannedRun, plan FirePlan, now time.Time) {
-	var work WorkSpec
-	for _, st := range j.Spec.Workflow {
-		if st.Name == name {
-			work = st.Work
-		}
-	}
-	r := s.newRun(j, pr, plan, wf.ID, name)
-	r.Work = work
 	st := wf.Steps[name]
+	r := s.newRun(j, pr, plan, wf.ID, name)
+	r.Work = st.work
 	st.RunID = r.ID
-	started := 0
-	for _, o := range wf.Steps {
-		if o.RunID != "" {
-			started++
-		}
-	}
-	st.Started = started
+	wf.started++
+	st.Started = wf.started
 	s.runKeys[r.IdemKey()] = r.ID
 	s.track(r)
 	s.enqueue(r, now)
@@ -865,19 +1045,23 @@ func (s *Store) maybeFinishWorkflow(wf *WorkflowRun, now time.Time) {
 	if wf.State != "running" {
 		return
 	}
-	all := true
+	count := map[string]int{}
 	for _, st := range wf.Steps {
-		if st.State == "waiting" || !Terminal(st.State) {
+		if !Terminal(st.State) { // waiting, queued or running
 			return
 		}
-		all = all && st.State == RunSucceeded
+		count[st.State]++
 	}
-	wf.State = "failed"
-	if all {
-		wf.State = "succeeded"
+	switch {
+	case count[RunSucceeded] == len(wf.Steps):
+		wf.State = RunSucceeded
+	case count[RunDead] == 0: // nothing failed: somebody cancelled a step
+		wf.State = RunCancelled
+	default:
+		wf.State = WorkflowFailed
 	}
 	if j := s.jobs[wf.JobID]; j != nil {
-		delete(j.active, wf.ID)
+		s.ended(j, wf.ID, now)
 	}
 }
 
@@ -910,7 +1094,7 @@ func (s *Store) promote(now time.Time) {
 	for s.delayed.Len() > 0 && !s.delayed.peek().DueAt.After(now) {
 		r := s.delayed.pop()
 		if r.State == RunScheduled || r.State == RunRetryWait {
-			r.State = RunQueued
+			s.setState(r, RunQueued)
 			s.ready.push(r)
 		}
 	}
@@ -956,9 +1140,21 @@ func (s *Store) LeaseRun(worker string) (RunLease, bool, error) {
 		r.FirstStart = now
 		l.Lateness = r.Lateness()
 		s.metrics.Lateness.Observe(l.Lateness.Seconds())
-		s.metrics.RunsStarted.Inc(r.Tenant)
+		s.metrics.RunsStarted.Inc(s.tenantLabel(r.Tenant))
 	}
 	return l, true, nil
+}
+
+// tenantLabel is the tenant's name in /metrics. Tenant names come from
+// clients, so only the first maxTenantLabels get a series of their own.
+func (s *Store) tenantLabel(tenant string) string {
+	if !s.labelled[tenant] {
+		if len(s.labelled) >= maxTenantLabels {
+			return "other"
+		}
+		s.labelled[tenant] = true
+	}
+	return tenant
 }
 
 // Heartbeat extends a run lease. cancel is true when the run was cancelled
@@ -980,14 +1176,20 @@ func (s *Store) Heartbeat(runID string, token uint64) (cancel bool, err error) {
 
 // ApplyEffect performs a run's side effect through the execution record:
 // the first attempt with a given idempotency key applies it, every later
-// one (a redelivery after a crash, a zombie worker) finds the record and
-// does nothing. It returns whether the effect was applied now.
-func (s *Store) ApplyEffect(runID, key string, attempt int) (bool, error) {
+// one (a redelivery after a crash) finds the record and does nothing. It
+// returns whether the effect was applied now. A worker that lost its run
+// lease (a zombie) gets ErrStaleLease: its run may be dead or cancelled, and
+// the API has already said so.
+func (s *Store) ApplyEffect(runID string, token uint64, key string, attempt int) (bool, error) {
 	now, err := s.begin("apply_effect")
 	if err != nil {
 		return false, err
 	}
 	defer s.end("apply_effect")
+	if r := s.runs[runID]; r == nil || r.State != RunRunning || r.leaseToken != token {
+		s.metrics.Effects.Inc("refused")
+		return false, ErrStaleLease
+	}
 	if !s.cfg.BugNoExecutionRecord {
 		if _, done := s.effects[key]; done {
 			s.metrics.Effects.Inc("deduplicated")
@@ -1030,11 +1232,7 @@ func (s *Store) Complete(runID string, token uint64, outcome, detail string, too
 		s.finish(r, RunSucceeded, "", now)
 	case OutcomeCancelled:
 		s.release(r)
-		reason := r.Reason
-		if reason == "" {
-			reason = "cancelled"
-		}
-		s.finish(r, RunCancelled, reason, now)
+		s.finish(r, RunCancelled, r.Reason, now) // the reason the cancel request gave
 	default:
 		reason := outcome
 		if detail != "" {
@@ -1055,16 +1253,16 @@ func (s *Store) release(r *Run) {
 // jittered backoff, or dead-letter it after MaxAttempts.
 func (s *Store) failAttempt(r *Run, reason string, now time.Time) {
 	s.release(r)
-	r.Reason = reason
 	switch {
 	case r.cancelRequested:
-		s.finish(r, RunCancelled, "cancelled", now)
+		s.finish(r, RunCancelled, r.Reason, now)
 	case r.Attempt >= r.MaxAttempts:
 		s.dlq = append(s.dlq, r.ID)
 		s.finish(r, RunDead, reason, now)
 	default:
 		s.metrics.Retries.Inc()
-		r.State = RunRetryWait
+		s.setState(r, RunRetryWait)
+		r.Reason = reason
 		r.DueAt = now.Add(s.cfg.Backoff.Delay(r.Attempt, s.rnd))
 		s.seq++
 		r.seq = s.seq
@@ -1073,21 +1271,22 @@ func (s *Store) failAttempt(r *Run, reason string, now time.Time) {
 }
 
 func (s *Store) finish(r *Run, state, reason string, now time.Time) {
-	r.State, r.FinishedAt = state, now
-	if reason != "" {
-		r.Reason = reason
-	}
+	s.setState(r, state)
+	r.FinishedAt, r.Reason = now, reason
 	s.metrics.RunsFinished.Inc(state)
 	if r.WorkflowRun != "" {
 		s.stepFinished(r, now)
 	} else if j := s.jobs[r.JobID]; j != nil {
-		delete(j.active, r.ID)
+		s.ended(j, r.ID, now)
 	}
-	s.log.Info("run finished", "job_id", r.JobID, "run_id", r.ID, "state", state, "attempt", r.Attempt,
-		"scheduled_at", r.ScheduledAt, "reason", r.Reason)
+	if s.log.Enabled(context.Background(), slog.LevelInfo) {
+		s.finished = append(s.finished, []any{"job_id", r.JobID, "run_id", r.ID, "state", state, "attempt", r.Attempt,
+			"scheduled_at", r.ScheduledAt, "reason", r.Reason})
+	}
 	if s.cfg.DropFinished && r.WorkflowRun == "" && state != RunDead {
 		delete(s.runs, r.ID)
 	}
+	s.forget(r)
 }
 
 // CancelRun cancels a run: at once if it is waiting, at the worker's next
@@ -1124,8 +1323,22 @@ func (s *Store) DeadLetters() []Run {
 	return out
 }
 
+// EffectAudit counts the idempotency keys whose effect was applied, and
+// those applied exactly once and more than once, over every run so far.
+func (s *Store) EffectAudit() (keys, once, twice int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	keys, once = s.forgotten.keys+len(s.effectCount), s.forgotten.once
+	for _, c := range s.effectCount {
+		if c == 1 {
+			once++
+		}
+	}
+	return keys, once, keys - once
+}
+
 // EffectCounts returns how many times each idempotency key's effect was
-// applied (exactly-once means every value is 1).
+// applied (exactly-once means every value is 1), for the runs still kept.
 func (s *Store) EffectCounts() map[string]int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -1140,7 +1353,7 @@ func (s *Store) EffectCounts() map[string]int {
 type Stats struct {
 	Jobs         int            `json:"jobs"`
 	Runs         int            `json:"runs_created"`
-	RunsByState  map[string]int `json:"runs_by_state"`
+	RunsByState  map[string]int `json:"runs_by_state"` // of the runs still kept
 	Queued       int            `json:"queued"`
 	Delayed      int            `json:"delayed"`
 	Running      int            `json:"running"`
@@ -1159,8 +1372,8 @@ func (s *Store) Stats() Stats {
 	defer s.mu.Unlock()
 	now := s.clock.Now()
 	st := Stats{Jobs: len(s.jobs), Runs: int(s.runSeq), RunsByState: map[string]int{}, Queued: s.ready.size,
-		Delayed: s.delayed.Len(), Running: s.running, QueuedTenant: s.ready.depth(), DeadLetters: len(s.dlq),
-		Workflows: len(s.workflows), OwnedByNode: map[string]int{}}
+		Delayed: s.waiting, Running: s.running, QueuedTenant: s.ready.depth(), DeadLetters: len(s.dlq),
+		Workflows: int(s.wfSeq), Effects: s.forgotten.applied, OwnedByNode: map[string]int{}}
 	for _, r := range s.runs {
 		st.RunsByState[r.State]++
 	}
@@ -1187,7 +1400,7 @@ func (s *Store) Stats() Stats {
 func (s *Store) Depths() (queued, delayed, running int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.ready.size, s.delayed.Len(), s.running
+	return s.ready.size, s.waiting, s.running
 }
 
 // IndexExamined sums the due-index cost counters of every partition.

@@ -69,9 +69,12 @@ type CentralGCRA struct {
 	CacheDenials bool
 	ClientTime   bool
 
-	mu     sync.Mutex
-	denied map[string]time.Time
+	mu      sync.Mutex
+	denied  map[string]denial
+	sweepAt int // clean denied when it reaches this size
 }
+
+type denial struct{ until, reset time.Time }
 
 // Name implements Strategy.
 func (c *CentralGCRA) Name() string { return "central-gcra" }
@@ -80,23 +83,42 @@ func (c *CentralGCRA) Name() string { return "central-gcra" }
 func (c *CentralGCRA) Decide(key string, now time.Time) Result {
 	if c.CacheDenials {
 		c.mu.Lock()
-		until, ok := c.denied[key]
+		no, ok := c.denied[key]
 		c.mu.Unlock()
-		if ok && now.Before(until) {
-			wait := until.Sub(now)
-			return Result{Decision: ratelimit.Decision{Limit: c.Policy.Burst, RetryAfter: wait, Reset: wait}, Outcome: LocalOnly}
+		if ok && now.Before(no.until) {
+			return Result{Decision: ratelimit.Decision{Limit: c.Policy.Burst, RetryAfter: no.until.Sub(now),
+				Reset: no.reset.Sub(now)}, Outcome: LocalOnly}
 		}
 	}
 	r := c.decide(key, now)
 	if c.CacheDenials && r.Outcome == FromStore && !r.Decision.Allowed {
-		c.mu.Lock()
-		if c.denied == nil {
-			c.denied = map[string]time.Time{}
-		}
-		c.denied[key] = now.Add(r.Decision.RetryAfter)
-		c.mu.Unlock()
+		c.remember(key, denial{now.Add(r.Decision.RetryAfter), now.Add(r.Decision.Reset)}, now)
 	}
 	return r
+}
+
+// minSweep is the size below which the per-key maps of a node are not
+// cleaned.
+const minSweep = 1024
+
+// remember stores a refusal. When the map has doubled since the last time it
+// first drops the refusals that are over, so it holds about as many keys as
+// are being refused now, not every key ever refused.
+func (c *CentralGCRA) remember(key string, no denial, now time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.denied == nil {
+		c.denied, c.sweepAt = map[string]denial{}, minSweep
+	}
+	if len(c.denied) >= c.sweepAt {
+		for k, d := range c.denied {
+			if !now.Before(d.until) {
+				delete(c.denied, k)
+			}
+		}
+		c.sweepAt = max(minSweep, 2*len(c.denied))
+	}
+	c.denied[key] = no
 }
 
 func (c *CentralGCRA) decide(key string, now time.Time) Result {
@@ -133,7 +155,7 @@ type syncState struct {
 	credit time.Duration // tokens * Period this node believes it may spend
 	last   time.Time
 	used   int       // tokens spent since the last successful sync
-	since  time.Time // when that spending started (the last sync)
+	since  time.Time // when that spending started
 	seen   time.Time // the last request for this key on this node
 }
 
@@ -151,6 +173,14 @@ func (l *LocalSync) scaled(d time.Duration) time.Duration {
 	}
 	v := float64(d) * l.Share
 	return time.Duration(v)
+}
+
+// overShare is the opposite of scaled: how long this node needs to earn d.
+func (l *LocalSync) overShare(d time.Duration) time.Duration {
+	if l.Share <= 0 || l.Share >= 1 {
+		return d
+	}
+	return time.Duration(math.Ceil(float64(d) / l.Share))
 }
 
 // Decide implements Strategy.
@@ -173,27 +203,41 @@ func (l *LocalSync) Decide(key string, now time.Time) Result {
 	s.seen = now
 	p := l.Policy.Period
 	if s.credit < p {
-		wait := p - s.credit
-		if l.Share > 0 && l.Share < 1 {
-			wait = time.Duration(math.Ceil(float64(wait) / l.Share))
-		}
-		return Result{Decision: ratelimit.Decision{Limit: l.Policy.Burst, RetryAfter: wait}, Outcome: LocalOnly}
+		return Result{Decision: ratelimit.Decision{Limit: l.Policy.Burst, RetryAfter: l.overShare(p - s.credit),
+			Reset: l.overShare(full - s.credit)}, Outcome: LocalOnly}
+	}
+	if s.used == 0 {
+		// Not the last sync: that may be long ago, and the store would then
+		// count refill from a time when the bucket was already full.
+		s.since = now
 	}
 	s.credit -= p
 	s.used++
-	return Result{Decision: ratelimit.Decision{Allowed: true, Limit: l.Policy.Burst, Remaining: int(s.credit / p)}, Outcome: LocalOnly}
+	return Result{Decision: ratelimit.Decision{Allowed: true, Limit: l.Policy.Burst, Remaining: int(s.credit / p),
+		Reset: l.overShare(full - s.credit)}, Outcome: LocalOnly}
 }
 
 // Sync implements Syncer: one store call per key this node spent tokens
 // on, or saw a request for, in the last activeSyncs intervals. A failed
 // sync keeps the spent count for the next attempt and the node carries on
-// with its local view (it degrades to a local limiter).
+// with its local view (it degrades to a local limiter). If that sync did run
+// on the store and only its answer was late, the store charges those tokens
+// twice: the fleet is then stricter than it should be until the refill has
+// made up for it.
+//
+// A key that has gone quiet and whose local bucket is full again is dropped:
+// a new entry would start in the same state.
+//
+// Run Sync from one goroutine per node.
 func (l *LocalSync) Sync(now time.Time) {
+	full := l.scaled(time.Duration(l.Policy.Burst) * l.Policy.Period)
 	l.mu.Lock()
 	keys := make([]string, 0, len(l.keys))
 	for k, s := range l.keys {
 		if s.used > 0 || now.Sub(s.seen) <= activeSyncs*l.Interval {
 			keys = append(keys, k)
+		} else if s.credit+l.scaled(now.Sub(s.last)) >= full {
+			delete(l.keys, k)
 		}
 	}
 	l.mu.Unlock()
@@ -213,8 +257,19 @@ func (l *LocalSync) Sync(now time.Time) {
 		}
 		l.mu.Lock()
 		s := l.keys[k]
-		s.used -= used // requests decided during the call stay counted
-		s.credit, s.last, s.since = l.scaled(level), now, now
+		// Requests decided during the call stay counted, and the level does
+		// not know about them yet, so they come off the new credit too.
+		s.used -= used
+		credit := l.scaled(level) - time.Duration(s.used)*l.Policy.Period
+		if l.Share <= 0 || l.Share >= 1 {
+			// The others can only have spent more, so the answer can lower
+			// this node's credit but never raise it. A raise would be refill
+			// that a full bucket wasted: the store charges everything from
+			// since and cannot know when the bucket was full in between.
+			credit = min(credit, s.credit+max(0, now.Sub(s.last)))
+		}
+		s.credit = credit
+		s.last, s.since = now, now
 		l.mu.Unlock()
 	}
 }
@@ -234,8 +289,9 @@ type Hybrid struct {
 	Approx   *LocalSync
 	HotAbove float64
 
-	mu    sync.Mutex
-	rates map[string]*rateWindow
+	mu      sync.Mutex
+	rates   map[string]*rateWindow
+	sweepAt int // clean rates when it reaches this size
 }
 
 type rateWindow struct {
@@ -260,10 +316,18 @@ func (h *Hybrid) Hot(key string) bool {
 func (h *Hybrid) Decide(key string, now time.Time) Result {
 	h.mu.Lock()
 	if h.rates == nil {
-		h.rates = map[string]*rateWindow{}
+		h.rates, h.sweepAt = map[string]*rateWindow{}, minSweep
 	}
 	w := h.rates[key]
 	if w == nil {
+		if len(h.rates) >= h.sweepAt {
+			for k, old := range h.rates {
+				if now.Sub(old.start) >= 2*time.Second { // decides like a new entry
+					delete(h.rates, k)
+				}
+			}
+			h.sweepAt = max(minSweep, 2*len(h.rates))
+		}
 		w = &rateWindow{start: now.Truncate(time.Second)}
 		h.rates[key] = w
 	}

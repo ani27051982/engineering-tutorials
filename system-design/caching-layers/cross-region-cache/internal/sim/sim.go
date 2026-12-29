@@ -41,7 +41,7 @@ type Config struct {
 	Duration     time.Duration
 	Regions      []string // of the regions that are not the main one
 	ReadsPerSec  float64  // per region
-	WritesPerSec float64  // in all; a third of them comes from the main region
+	WritesPerSec float64  // in all, spread evenly over the main region and Regions
 	Keys, Users  int      // users per region
 	TTL          time.Duration
 	StaleLimit   time.Duration

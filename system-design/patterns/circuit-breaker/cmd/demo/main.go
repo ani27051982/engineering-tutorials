@@ -121,7 +121,7 @@ func partitioning() {
 		fmt.Printf("    %-12s %d breaker(s): /search %s; /profile %s\n", scope, len(s["breakers"].([]any)), counts(calls["/search"]), counts(calls["/profile"]))
 	}
 	sk := g["skew"].(map[string]any)
-	fmt.Printf("   skew (%s):\n    breaker opened at (s): %s; failed calls before it opened: %s\n", sk["traffic"], counts(sk["first_rejection_at_s"]), counts(sk["failed_calls_before_open"]))
+	fmt.Printf("   skew (%s):\n    first rejected call at (s): %s; failed calls before the breaker opened: %s\n", sk["traffic"], counts(sk["first_rejection_at_s"]), counts(sk["failed_calls_before_open"]))
 	rt := g["route_templates"].(map[string]any)
 	fmt.Printf("   %s: %v breakers keyed by raw path, %v keyed by route %s\n", rt["paths"], rt["breakers_keyed_by_raw_path"], rt["breakers_keyed_by_route"], rt["route"])
 }

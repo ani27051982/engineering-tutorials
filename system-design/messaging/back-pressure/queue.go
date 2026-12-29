@@ -72,10 +72,13 @@ const (
 	// Sampled: the queue is past its watermark and this item was not the
 	// one in SampleEvery that is kept; it is lost.
 	Sampled
+	// DroppedDiskError: a SpillQueue could not write the item to disk; it
+	// is lost.
+	DroppedDiskError
 )
 
 var offerNames = map[OfferResult]string{Accepted: "accepted", Full: "full", DroppedNewest: "dropped_newest",
-	AcceptedDroppedOldest: "accepted_dropped_oldest", Sampled: "sampled"}
+	AcceptedDroppedOldest: "accepted_dropped_oldest", Sampled: "sampled", DroppedDiskError: "dropped_disk_error"}
 
 func (r OfferResult) String() string { return offerNames[r] }
 

@@ -12,10 +12,14 @@ package retry
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"os"
+	"path"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,9 +27,20 @@ import (
 	"time"
 )
 
+// Limits on what a client may send. Without them one client can take all the
+// memory or hold a place in the server for as long as it likes.
+const (
+	maxBodyBytes       = 1 << 20          // a larger body gets 413
+	defaultBodyTimeout = 10 * time.Second // a body still incomplete after this gets 408
+	maxKeyBytes        = 255              // a longer Idempotency-Key gets 400
+	maxCallAttempts    = 100              // GET /call: attempts
+	maxCallMs          = 60_000           // GET /call: base_ms, cap_ms, timeout_ms
+	maxSlowDelay       = time.Minute      // POST /admin/fault: delay
+)
+
 // ServerMetrics are the server-side metrics behind GET /metrics.
 type ServerMetrics struct {
-	// Requests counts every request the server answered, by route and code
+	// Requests counts the requests to /work and /orders, by route and code
 	// (a reset connection is recorded as code "reset").
 	Requests *CounterVec
 	// RetriedRequests counts requests whose X-Retry-Attempt is above 1: the
@@ -43,7 +58,7 @@ type ServerMetrics struct {
 // in-flight requests read from inFlight at scrape time.
 func NewServerMetrics(r *Registry, inFlight func() int64) *ServerMetrics {
 	m := &ServerMetrics{
-		Requests:        r.NewCounterVec("retry_server_requests_total", "Requests answered by the server, by route and code.", "route", "code"),
+		Requests:        r.NewCounterVec("retry_server_requests_total", "Requests to /work and /orders, by route and code.", "route", "code"),
 		RetriedRequests: r.NewCounterVec("retry_server_retried_requests_total", "Requests that were retries (X-Retry-Attempt above 1), by route.", "route"),
 		SideEffects:     r.NewCounterVec("retry_server_side_effects_total", "Side effects performed (orders created), by route.", "route"),
 		Replays:         r.NewCounterVec("retry_server_idempotent_replays_total", "Retries answered from the idempotency store, by route.", "route"),
@@ -59,8 +74,8 @@ func NewServerMetrics(r *Registry, inFlight func() int64) *ServerMetrics {
 
 // Fault describes injected failures for /work and /orders.
 type Fault struct {
-	// Mode: "503", "429", "500", "reset" (close the connection without an
-	// answer), "slow" (wait Delay, then answer 200) or "after-commit" (do
+	// Mode: an error status ("503", "429", "500"...), "reset" (close the
+	// connection without an answer), "slow" (wait Delay, then answer 200) or "after-commit" (do
 	// the work, then answer 503: the reply is lost, the effect is not).
 	Mode string
 	// Which requests fail: the next Count requests, requests during For
@@ -89,6 +104,9 @@ type ServerConfig struct {
 	Registry *Registry    // nil: a new one
 	Logger   *slog.Logger // nil: no logs
 	Now      func() time.Time
+	// BodyTimeout is how long a request body may take to arrive (0: 10 s).
+	// An unfinished upload holds one of the Capacity places until then.
+	BodyTimeout time.Duration
 	// Front, when set, serves GET /call: a retrying client that calls
 	// FrontTarget (normally this server's own address).
 	Front       *Client
@@ -121,7 +139,11 @@ func NewServer(cfg ServerConfig) *Server {
 	if cfg.Now == nil {
 		cfg.Now = time.Now
 	}
+	if cfg.BodyTimeout <= 0 {
+		cfg.BodyTimeout = defaultBodyTimeout
+	}
 	s := &Server{cfg: cfg, Registry: cfg.Registry, idem: NewIdempotencyStore()}
+	s.idem.Now = cfg.Now
 	s.Metrics = NewServerMetrics(cfg.Registry, s.inFlight.Load)
 	return s
 }
@@ -203,18 +225,46 @@ func (s *Server) Handler() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]any{"fault": nil})
 	})
 	mux.HandleFunc("GET /call", s.call)
-	return mux
+	return s.guard(mux)
+}
+
+// guard bounds the time a request body may take to arrive and turns a panic
+// in a handler into a logged 500 instead of a closed connection. The limit
+// is set here and not with http.Server.ReadTimeout, so that it holds in
+// every server that this handler runs in, those of the tests included.
+func (s *Server) guard(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.ContentLength != 0 {
+			_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(s.cfg.BodyTimeout))
+		}
+		sw := &statusWriter{ResponseWriter: w}
+		defer func() {
+			p := recover()
+			if p == nil {
+				return
+			}
+			if p == http.ErrAbortHandler || sw.wrote {
+				panic(p) // too late for an answer: net/http closes the connection
+			}
+			if s.cfg.Logger != nil {
+				s.cfg.Logger.Error("panic", "request_id", r.Header.Get(RequestIDHeader), "method", r.Method, "path", r.URL.Path, "panic", fmt.Sprint(p))
+			}
+			writeJSON(sw, http.StatusInternalServerError, map[string]any{"error": "internal error"})
+		}()
+		next.ServeHTTP(sw, r)
+	})
 }
 
 // statusWriter remembers the status code (a local per request, never
 // shared state).
 type statusWriter struct {
 	http.ResponseWriter
-	code int
+	code  int
+	wrote bool
 }
 
 func (w *statusWriter) WriteHeader(code int) {
-	w.code = code
+	w.code, w.wrote = code, true
 	w.ResponseWriter.WriteHeader(code)
 }
 
@@ -254,8 +304,10 @@ func (s *Server) instrument(route string, h func(w *statusWriter, r *http.Reques
 func (s *Server) fail(w *statusWriter, r *http.Request, f *Fault) bool {
 	switch f.Mode {
 	case "slow":
+		t := time.NewTimer(f.Delay)
+		defer t.Stop()
 		select {
-		case <-time.After(f.Delay):
+		case <-t.C:
 		case <-r.Context().Done():
 		}
 		return false
@@ -263,16 +315,14 @@ func (s *Server) fail(w *statusWriter, r *http.Request, f *Fault) bool {
 		return false
 	case "reset":
 		w.code = 0
-		if hj, ok := w.ResponseWriter.(http.Hijacker); ok {
-			if conn, _, err := hj.Hijack(); err == nil {
-				conn.Close()
-				return true
-			}
+		if conn, _, err := http.NewResponseController(w).Hijack(); err == nil {
+			conn.Close()
+			return true
 		}
 		panic(http.ErrAbortHandler) // closes the connection without a reply
 	}
 	code, err := strconv.Atoi(f.Mode)
-	if err != nil || code < 400 {
+	if err != nil || code < 400 || code > 599 {
 		code = http.StatusServiceUnavailable
 	}
 	if f.RetryAfter > 0 {
@@ -295,7 +345,15 @@ func (s *Server) work(w *statusWriter, r *http.Request) {
 // createOrder is the non-idempotent operation: every run creates an
 // order. With an Idempotency-Key, a retry gets the first answer back.
 func (s *Server) createOrder(w *statusWriter, r *http.Request) {
-	body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	body, ok := readBody(w, r)
+	if !ok {
+		return
+	}
+	key := r.Header.Get(IdempotencyKeyHeader)
+	if len(key) > maxKeyBytes {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": fmt.Sprintf("Idempotency-Key is longer than %d bytes", maxKeyBytes)})
+		return
+	}
 	f := s.activeFault(r)
 	if f != nil && s.fail(w, r, f) {
 		return
@@ -306,10 +364,17 @@ func (s *Server) createOrder(w *statusWriter, r *http.Request) {
 		return StoredResponse{Status: http.StatusCreated, Body: fmt.Sprintf(`{"order_id":%d}`, id)}
 	}
 	var resp StoredResponse
-	if key := r.Header.Get(IdempotencyKeyHeader); key != "" {
+	if key != "" {
 		var replayed bool
 		var err error
 		resp, replayed, err = s.idem.Do(key, body, doWork)
+		if errors.Is(err, ErrStoreFull) {
+			// Nothing was done. Keys leave the store after hours, so the wait
+			// is one that most callers do not have.
+			w.Header().Set("Retry-After", "60")
+			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": err.Error()})
+			return
+		}
 		if err != nil {
 			writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
 			return
@@ -331,6 +396,41 @@ func (s *Server) createOrder(w *statusWriter, r *http.Request) {
 	_, _ = io.WriteString(w, resp.Body+"\n")
 }
 
+// readBody reads the whole request body, or answers with an error and
+// reports false. A body that was cut short must never be handled as if it
+// were the whole one: the order would be wrong, and the client's retry with
+// the same key would be refused as "a different request".
+func readBody(w *statusWriter, r *http.Request) ([]byte, bool) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBodyBytes))
+	if err == nil {
+		// Complete: lift guard's deadline before the work starts.
+		_ = http.NewResponseController(w).SetReadDeadline(time.Time{})
+		return body, true
+	}
+	code, msg := http.StatusBadRequest, "the request body is incomplete"
+	var tooLarge *http.MaxBytesError
+	switch {
+	case errors.As(err, &tooLarge):
+		code, msg = http.StatusRequestEntityTooLarge, fmt.Sprintf("the request body is larger than %d bytes", maxBodyBytes)
+	case errors.Is(err, os.ErrDeadlineExceeded):
+		code, msg = http.StatusRequestTimeout, "the request body took too long"
+	}
+	w.Header().Set("Connection", "close") // the rest of the body is still in the connection
+	writeJSON(w, code, map[string]any{"error": msg})
+	return nil, false
+}
+
+// validMode reports whether POST /admin/fault accepts a mode: an error
+// status from 400 to 599, reset, slow or after-commit.
+func validMode(mode string) bool {
+	switch mode {
+	case "reset", "slow", "after-commit":
+		return true
+	}
+	code, err := strconv.Atoi(mode)
+	return err == nil && len(mode) == 3 && code >= 400 && code <= 599
+}
+
 // adminFault installs a fault from query parameters:
 // mode, count, for (a Go duration), every, retry_after, pushback, delay,
 // first_tries_only.
@@ -344,7 +444,9 @@ func (s *Server) adminFault(w http.ResponseWriter, r *http.Request) {
 	atoi := func(name string) int {
 		if v := q.Get(name); v != "" && err == nil {
 			var n int
-			n, err = strconv.Atoi(v)
+			if n, err = strconv.Atoi(v); err == nil && n < 0 {
+				err = fmt.Errorf("%s must not be negative", name)
+			}
 			return n
 		}
 		return 0
@@ -352,7 +454,9 @@ func (s *Server) adminFault(w http.ResponseWriter, r *http.Request) {
 	dur := func(name string) time.Duration {
 		if v := q.Get(name); v != "" && err == nil {
 			var d time.Duration
-			d, err = time.ParseDuration(v)
+			if d, err = time.ParseDuration(v); err == nil && d < 0 {
+				err = fmt.Errorf("%s must not be negative", name)
+			}
 			return d
 		}
 		return 0
@@ -361,6 +465,13 @@ func (s *Server) adminFault(w http.ResponseWriter, r *http.Request) {
 	f.For, f.Delay = dur("for"), dur("delay")
 	f.Pushback = q.Get("pushback") == "1" || q.Get("pushback") == "true"
 	f.FirstTriesOnly = q.Get("first_tries_only") == "1" || q.Get("first_tries_only") == "true"
+	switch {
+	case err != nil:
+	case !validMode(f.Mode):
+		err = errors.New("mode must be a status from 400 to 599, reset, slow or after-commit")
+	case f.Delay > maxSlowDelay:
+		err = fmt.Errorf("delay must be at most %v", maxSlowDelay)
+	}
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 		return
@@ -378,17 +489,29 @@ func (s *Server) call(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	num := func(name string, def int) int {
-		if n, err := strconv.Atoi(q.Get(name)); err == nil && n >= 0 {
-			return n
+	var bad error
+	num := func(name string, def, lo, hi int) int {
+		v := q.Get(name)
+		if v == "" {
+			return def
 		}
-		return def
+		n, err := strconv.Atoi(v)
+		if (err != nil || n < lo || n > hi) && bad == nil {
+			bad = fmt.Errorf("%s must be a number from %d to %d", name, lo, hi)
+		}
+		return n
+	}
+	attempts, timeout := num("attempts", 4, 1, maxCallAttempts), num("timeout_ms", 5000, 0, maxCallMs)
+	baseMs, capMs := num("base_ms", 50, 0, maxCallMs), num("cap_ms", 1000, 0, maxCallMs)
+	if bad != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": bad.Error()})
+		return
 	}
 	name := q.Get("policy")
 	if name == "" {
 		name = "full-jitter"
 	}
-	b, ok := BackoffByName(name, time.Duration(num("base_ms", 50))*time.Millisecond, time.Duration(num("cap_ms", 1000))*time.Millisecond)
+	b, ok := BackoffByName(name, time.Duration(baseMs)*time.Millisecond, time.Duration(capMs)*time.Millisecond)
 	if !ok {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "unknown policy " + name})
 		return
@@ -398,12 +521,15 @@ func (s *Server) call(w http.ResponseWriter, r *http.Request) {
 		base = &Policy{}
 	}
 	p := *base
-	p.Backoff, p.MaxAttempts = b, num("attempts", 4)
-	path := q.Get("path")
-	if path == "" {
-		path = "/work"
+	p.Backoff, p.MaxAttempts = b, attempts
+	s.targetMu.RLock()
+	target := s.cfg.FrontTarget
+	s.targetMu.RUnlock()
+	to := q.Get("path")
+	if to == "" {
+		to = "/work"
 	}
-	if !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "/call") {
+	if !strings.HasPrefix(to, "/") || reachesCall(target+to) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "path must start with / and not be /call"})
 		return
 	}
@@ -418,16 +544,13 @@ func (s *Server) call(w http.ResponseWriter, r *http.Request) {
 	if id := r.Header.Get(RequestIDHeader); id != "" {
 		h.Set(RequestIDHeader, id)
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), time.Duration(num("timeout_ms", 5000))*time.Millisecond)
+	ctx, cancel := context.WithTimeout(r.Context(), time.Duration(timeout)*time.Millisecond)
 	defer cancel()
-	s.targetMu.RLock()
-	target := s.cfg.FrontTarget
-	s.targetMu.RUnlock()
 	var body []byte
 	if method != http.MethodGet && method != http.MethodHead {
 		body = []byte(`{"item":"book"}`)
 	}
-	resp, err := s.cfg.Front.Do(ctx, &p, method, target+path, body, h)
+	resp, err := s.cfg.Front.Do(ctx, &p, method, target+to, body, h)
 	delays := make([]float64, len(resp.Result.Delays))
 	for i, d := range resp.Result.Delays {
 		delays[i] = float64(d.Microseconds()) / 1000
@@ -452,9 +575,17 @@ func (s *Server) call(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, code, out)
 }
 
+// reachesCall reports whether a URL leads to GET /call again, in any
+// spelling: //call, /x/../call and /%63all all do.
+func reachesCall(target string) bool {
+	u, err := url.Parse(target)
+	return err != nil || path.Clean("/"+u.Path) == "/call"
+}
+
 // LayerHandler is one service in a call chain: it handles a request by
-// calling next with its own retrying client. When it gives up it answers
-// 503, and with pushback it adds X-Retry-Pushback-Ms: -1 so the layers
+// calling next with its own retrying client. An answer that no retry changes
+// (a 400, a 404, a 500) is passed on as it is. When the layer gives up on a
+// transient failure it answers 503, and with pushback it adds X-Retry-Pushback-Ms: -1 so the layers
 // above do not retry what it already retried (the Google SRE book's
 // "overloaded; don't retry" answer).
 func LayerHandler(c *Client, next string, pushback bool) http.Handler {
@@ -464,6 +595,11 @@ func LayerHandler(c *Client, next string, pushback bool) http.Handler {
 		resp, err := c.Do(r.Context(), nil, http.MethodGet, next, nil, h)
 		if err == nil && resp.Status < 400 {
 			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(resp.Body)
+			return
+		}
+		if finalAnswer(resp.Result) {
+			w.WriteHeader(resp.Status)
 			_, _ = w.Write(resp.Body)
 			return
 		}

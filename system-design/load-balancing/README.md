@@ -37,10 +37,10 @@ that turn a small overload into a large one.
 | Forward HTTP requests to one of N backends | Adds well under 1 ms per request (sample real run below: p50 0.65 ms through the proxy on loopback) |
 | Pluggable selection strategy | Safe under heavy concurrency (all strategies lock-protected) |
 | Respect backend weights, ramp new backends up slowly (slow start) | Deterministic for tests (seeded randomness, injected clock, virtual-clock simulation) |
-| Optional affinity (same key, same backend), with a load bound for hot keys | Only ~1/N keys move when the pool changes (consistent hashing); no backend above 1.25x the average load (bounded load) |
-| Stop sending to a failing backend (passive, outlier and active checks) and retry it later | A crashed backend costs users at most 5 failed tries (consecutive 5xx), hidden by retries |
-| Retry idempotent requests on another backend, with a per-try timeout | Retries add at most 20% load (retry budget), however bad the outage |
-| Remove a backend without failing its in-flight requests (draining) | Never eject more than a set share of the pool (max ejection percent) |
+| Optional affinity (same key, same backend), with a load bound for hot keys | Only ~1/N keys move when the pool changes (consistent hashing); no request is assigned above 1.25x the average load, rounded up to a whole request (bounded load) |
+| Stop sending to a failing backend (passive, outlier and active checks) and retry it later | A crashed backend is ejected after 5 failed tries in a row (plus those in flight at that moment); retries hide them for idempotent requests while the retry budget lasts |
+| Retry idempotent requests on another backend, with a per-try timeout | Retries add at most 20% load plus a small floor per second (retry budget), however bad the outage |
+| Remove a backend without failing its in-flight requests (draining) | Outlier detection never ejects more than a set share of the pool, except that one backend may always go (max ejection percent) |
 | Prefer the local zone, spill over when it is unhealthy | Expose `GET /metrics` (Prometheus) and one JSON log line per request with a request id |
 
 ## Architecture
@@ -75,7 +75,7 @@ flowchart LR
     Pick --> Try[try with per-try timeout]
     Try -->|2xx-4xx| Resp[response to client]
     Try -->|5xx / error / timeout| Rec[record: metrics,<br/>outlier, passive health]
-    Rec --> Q{idempotent?<br/>attempts left?<br/>budget left?}
+    Rec --> Q{502, 503, 504 or no answer?<br/>idempotent?<br/>attempts left?<br/>budget left?}
     Q -->|yes| Pick
     Q -->|no| Resp
     subgraph alive[alive predicate]
@@ -127,14 +127,14 @@ sequenceDiagram
     Note over P: the 503 is dropped before any byte reaches the client
     P->>A: try 2 (a backend not tried yet)
     A-->>P: 200
-    P-->>C: 200, X-Attempts: 2, X-Request-Id: lb-00000042
+    P-->>C: 200, X-Attempts: 2, X-Request-Id: lb-7f3a9c1e-00000042
 ```
 
 ## The examples
 
 ![Worked examples: smooth weighted round robin for weights 5, 1, 1; consistent-hash ring with keys walking clockwise; least connections versus power of two choices](docs/algorithms.png)
 
-*Worked examples computed with the same rules as the code: the smooth weighted round robin table, a consistent-hash ring (4 of the 160 virtual nodes per backend) and least connections versus power of two choices.*
+*Worked examples computed with the same rules as the code: the smooth weighted round robin table, a consistent-hash ring drawn with only 4 of the 160 virtual nodes per backend (so on the real ring a key can have another owner) and least connections versus power of two choices.*
 
 | # | Example | Source | Pick it when |
 |---|---|---|---|
@@ -152,13 +152,13 @@ The shared types (`Backend`, `Strategy`, `ErrNoBackend`) are in
 
 | Building block | Source | What it adds |
 |---|---|---|
-| Outlier detection (Envoy-style) | [outlier.go](outlier.go) | Ejects after 5 consecutive failures, or when a backend's success rate is below mean - 1.9 stdev of its peers, or when its failure percentage passes a threshold. Ejection time = 30 s x times ejected (capped); never more than `MaxEjectionPercent` of the pool out. |
-| Active health checks | [active_health.go](active_health.go) | Probes `/healthz` every interval with +/-20% jitter (first probe at a random point), unhealthy after 3 failures in a row, healthy after 2 successes. |
-| Dynamic pool | [pool.go](pool.go) | Slow start (weight ramps from 10% to 100%), connection draining (no new work, in-flight finishes, forced after a timeout), versioned updates that ignore stale configurations. |
+| Outlier detection (Envoy-style) | [outlier.go](outlier.go) | Ejects after 5 consecutive failures, or when a backend's success rate is below mean - 1.9 stdev of its peers, or when its failure percentage passes a threshold. Ejection time = 30 s x times ejected (capped); never more than `MaxEjectionPercent` of the pool out by these checks, but always at least one (with 10%, 1 of 3 may go). |
+| Active health checks | [active_health.go](active_health.go) | Probes `/healthz` every interval with +/-20% jitter (first probe at a random point), unhealthy after 3 failures in a row, healthy after 2 successes. Due probes run at the same time, so hung backends do not delay the check of the others; redirects are not followed. |
+| Dynamic pool | [pool.go](pool.go) | Slow start (weight ramps from 10% to 100%), connection draining (no new work, in-flight finishes, forced after a timeout), versioned updates that ignore stale configurations. A backend is recognised by its `*Backend` pointer: a control-plane client must pass the same value for the same address again. Give every backend that `Reap` returns to `Proxy.RemoveBackend`, or it stays in the metrics and in the ejection cap for ever. |
 | Weighted least request | [leastrequest.go](leastrequest.go) | Envoy's `LEAST_REQUEST`: sample k backends from the pool, keep the best `weight x slowStart / (active + 1)`. |
 | Zone-aware routing | [zone.go](zone.go) | Keeps `min(1, healthyFraction x 1.4)` of traffic in the local zone and spills the rest to other zones. |
-| Retries | [retry.go](retry.go), [proxy.go](proxy.go) | Retry budget (20% of requests plus a floor per second), per-try timeouts, full-jitter backoff, only idempotent requests (or an `Idempotency-Key`), body buffered for replay. |
-| Bounded-load hashing | [bounded.go](bounded.go) | Consistent hashing that skips a backend above 1.25x the average in-flight load: affinity for most keys, no melted backend for a hot key. |
+| Retries | [retry.go](retry.go), [proxy.go](proxy.go) | Retry budget (20% of requests plus a floor per second), per-try timeouts (up to the response headers, not counting time spent waiting for the client's body), full-jitter backoff, only idempotent requests (or an `Idempotency-Key`), body buffered for replay. Retried are connection errors, per-try timeouts and 502, 503, 504; a 500 goes to the client at once, because it is usually a bug that the next backend has too (`RetryOn` changes that). |
+| Bounded-load hashing | [bounded.go](bounded.go) | Consistent hashing that skips a backend whose in-flight load has reached 1.25x the average (rounded up): affinity for most keys, no melted backend for a hot key. |
 | Metrics and logs | [metrics.go](metrics.go), [proxy.go](proxy.go) | Counters, scrape-time gauges and a latency histogram with p50/p95/p99, `GET /metrics` in Prometheus text format, one `log/slog` JSON line per request with its request id. |
 | Simulation and load test | [internal/sim](internal/sim/sim.go), [cmd/loadtest](cmd/loadtest/main.go) | Discrete-event simulation on a virtual clock that drives the real strategies, outlier detector and retry budget; plus a short real HTTP run. |
 
@@ -172,32 +172,45 @@ proxy, _ := lb.NewProxy(lb.ProxyConfig{
     Backends: []*lb.Backend{a, b},
     Health:   lb.NewPassiveHealth(3, 30*time.Second, nil), // eject after 3 failures for 30 s
 })
-http.ListenAndServe(":8000", proxy)
+srv := &http.Server{Addr: ":8000", Handler: proxy, // never without timeouts on a public port
+    ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 75 * time.Second}
+log.Fatal(srv.ListenAndServe())
 ```
 
-The production-shaped configuration (this is what [cmd/server](cmd/server/main.go) runs):
+The production-shaped configuration (a shorter version of what
+[cmd/server](cmd/server/main.go) runs, which also sets its own ejection
+thresholds, backoff, probe timeout and transport):
 
 ```go
 backends := []*lb.Backend{a, b, c}
+active := lb.NewActiveHealth(lb.ActiveHealthConfig{Interval: 2 * time.Second, Jitter: 0.2},
+    lb.HTTPProbe(nil, "/healthz"), nil, nil, backends...)
+go active.Run(ctx, 100*time.Millisecond, nil) // without this nothing is probed
 proxy, _ := lb.NewProxy(lb.ProxyConfig{
-    Strategy: lb.NewPowerOfTwoChoices(nil, backends...),
+    Strategy: lb.NewPowerOfTwoChoices(nil, backends...), // nil: a random seed for every proxy
     Backends: backends,
     Outlier:  lb.NewOutlierDetector(lb.DefaultOutlierConfig(), nil, backends...),
-    Active:   lb.NewActiveHealth(lb.ActiveHealthConfig{Interval: 2 * time.Second, Jitter: 0.2},
-        lb.HTTPProbe(nil, "/healthz"), nil, nil, backends...), // run it: go active.Run(ctx, 100*time.Millisecond, nil)
+    Active:   active,
     Retry: &lb.RetryPolicy{MaxAttempts: 3, PerTryTimeout: 300 * time.Millisecond,
         Budget: lb.NewRetryBudget(0.2, 5, 20, nil)},
     Metrics: lb.NewProxyMetrics(),
     Logger:  slog.New(slog.NewJSONHandler(os.Stdout, nil)),
 })
-http.ListenAndServe("127.0.0.1:18001", proxy.Handler()) // GET /metrics is served locally
+srv := &http.Server{Addr: "127.0.0.1:18001", Handler: proxy.Handler(), // GET /metrics is served locally
+    ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 75 * time.Second}
+log.Fatal(srv.ListenAndServe())
 ```
+
+A client that pauses for more than 30 s in the middle of its request body
+gets 408 (`ProxyConfig.BodyTimeout`). Whoever can reach `proxy.Handler()` can
+read `/metrics`: on a public port serve `proxy` itself, and
+`proxy.MetricsHandler()` on an internal one.
 
 ## Real-world examples
 
 | System | What it does | Same idea in this folder |
 |---|---|---|
-| **NGINX** `upstream` with `weight=` | NGINX's weighted round robin is the "smooth" variant: every pick adds each server's weight to its current value, takes the largest and subtracts the total, so a heavy server's turns are spread out. | [weighted.go](weighted.go) is that algorithm line for line, including the `a a b a c a a` order for weights 5, 1, 1. |
+| **NGINX** `upstream` with `weight=` | NGINX's weighted round robin is the "smooth" variant: every pick adds each server's weight to its current value, takes the largest and subtracts the total, so a heavy server's turns are spread out. | [weighted.go](weighted.go) is the core of that algorithm, including the `a a b a c a a` order for weights 5, 1, 1. (NGINX also lowers the effective weight of a server that fails and raises it again step by step.) |
 | **NGINX** `max_fails` / `fail_timeout`, **Envoy** outlier detection | NGINX marks an upstream server unavailable for `fail_timeout` after `max_fails` failed attempts; Envoy's outlier detection ejects a host after consecutive 5xx responses, or when its success rate is a statistical outlier, for a base ejection time multiplied by the number of ejections, and caps ejections with `max_ejection_percent`. | [health.go](health.go) is the NGINX idea; [outlier.go](outlier.go) is the Envoy one, with the same default numbers (5 in a row, 10 s interval, 30 s base ejection, 1.9 stdev, 5 minimum hosts, 100 requests minimum volume). |
 | **HAProxy** `balance leastconn` | Sends each new connection to the server with the fewest active connections; HAProxy's documentation recommends it for long-lived sessions such as databases and LDAP. | [leastconn.go](leastconn.go) keeps an active count per backend (`Acquire` / `Release` in [proxy.go](proxy.go)) and picks the minimum. |
 | **Envoy** `LEAST_REQUEST`, slow start | Envoy's least-request balancer uses power of two choices by default: it samples two hosts at random and picks the one with fewer active requests. Its slow-start mode scales a new host's weight by `(time / window)^(1 / aggression)` with a minimum weight percent. | [p2c.go](p2c.go) and [leastrequest.go](leastrequest.go); [pool.go](pool.go) has the same slow-start formula. |
@@ -216,16 +229,18 @@ http.ListenAndServe("127.0.0.1:18001", proxy.Handler()) // GET /metrics is serve
 | Least connections | O(N) | yes (exact) | no | Needs a shared, accurate count; many balancers herd onto the same "least" backend; a fast-failing backend looks idle and gets most traffic |
 | Consistent hash | O(log V) | no | yes | Hot keys overload one backend; keys on a changed node lose affinity |
 | Bounded-load hash | O(log V + N) | yes | mostly | Hot-key overflow lands on a cold backend (cache miss, possibly a stale cache) |
-| Power of two choices | O(1) | yes (sampled) | no | Slightly worse than perfect least-connections with one balancer |
-| Weighted least request (k samples) | O(k) | yes | no | Larger k herds more; k = 2 is the usual sweet spot |
+| Power of two choices | O(1)* | yes (sampled) | no | Slightly worse than perfect least-connections with one balancer |
+| Weighted least request (k samples) | O(k)* | yes | no | Larger k herds more; k = 2 is the usual sweet spot |
 
-V = N × replicas virtual nodes (160 per backend here).
+V = N × replicas virtual nodes (160 per backend here). * While most of the
+pool is alive: a sample that hits an ejected backend is drawn again, and after
+8 misses the code scans all N backends to find the survivors.
 
 | Health checking | Pros | Cons |
 |---|---|---|
 | Passive (this lesson's basic proxy) | Free, sees exactly what users see | Users absorb the first MaxFails failures |
-| Outlier detection (success rate) | Catches a backend that is only worse than its peers (fails 30%) | Needs volume (100 requests per interval) and at least 5 hosts; useless when everything fails |
-| Active (periodic `/healthz`) | Finds dead backends before users do, can hold a backend out until ready | Extra traffic (proxies x backends / interval); `/healthz` can be green while real requests fail |
+| Outlier detection (success rate) | Catches a backend that is only worse than its peers (fails 30%) | Needs volume (100 requests per interval) and at least 5 hosts; useless when everything fails. Purely relative: when all peers are at 100%, one error in 1,000 requests ejects a healthy backend for 30 s (the load test below shows the cost). Failure percentage has an absolute bar and does not do that |
+| Active (periodic `/healthz`) | Finds dead backends before users do, can hold a backend out until ready | Extra traffic (proxies x backends / interval); `/healthz` can be green while real requests fail; no ejection cap here, so a `/healthz` that checks a shared dependency takes the whole pool out when that fails |
 
 ### L4 versus L7
 
@@ -234,7 +249,7 @@ V = N × replicas virtual nodes (160 per backend here).
 | Unit of balancing | Connection (5-tuple) | Request |
 | Sees | IPs and ports only | Method, path, headers, status codes |
 | Per-request cost | Very low; can be kernel bypass or ECMP in routers, millions of packets/s per core | TLS termination and HTTP parsing, about 10-30k small requests/s per core |
-| Health and retries | Connection-level only | Per-request retries, outlier detection on 5xx, per-try timeouts |
+| Health and retries | Health checks by TCP or HTTP probe; no per-request retries | Per-request retries, outlier detection on 5xx, per-try timeouts |
 | Long-lived connections (HTTP/2, gRPC) | All requests on one connection stick to one backend: load skews | Balances each request (each HTTP/2 stream) |
 | Affinity | Client IP / connection hash | Any key: user id, cookie, header |
 | Typical role | Front tier spreading traffic over many L7 proxies | Behind the L4 tier, next to the services (or as a sidecar) |
@@ -266,12 +281,14 @@ random picks. Neither fixes the errors: that needs outlier ejection.
   a few comparisons), so the network and TLS dominate.
 * Consistent hashing: adding a 5th backend to 4 moves about 1/5 of keys.
   The regression golden file records the real number: **1,916 of 10,000
-  keys (19%)** with the ring versus **8,000 (80%)** with `hash % N`.
+  keys (19%)** with the ring versus **8,009 (80%)** with `hash % N`.
 * Ejection: with `MaxFails = 3` and 1,000 req/s spread over 10 backends,
   a dead backend costs users about 3 failed requests and is out of rotation
   within ~30 ms.
 * Retry budget: at 20%, a 100,000 req/s service can send at most 120,000
-  req/s to its backends during an outage. Without a budget and with 3
+  req/s to its backends during an outage, plus the floor of 5 retries per
+  second per proxy. (On a quiet service the floor is the larger part: at 5
+  req/s it doubles the load.) Without a budget and with 3
   attempts it can send 300,000, and with 3 layers of services each retrying
   3 times a single user request can become 27 backend requests.
 
@@ -279,14 +296,24 @@ random picks. Neither fixes the errors: that needs outlier ejection.
 
 * **Backend down:** transport error → 502, counted as a failure, ejected
   after `MaxFails` consecutive failures, readmitted on probation after the
-  cooldown. With a retry policy the client never sees the 502.
+  cooldown. With a retry policy an idempotent request is tried on another
+  backend, and the client sees the 502 only when the retry budget or the
+  attempts are used up.
 * **Backend returning 5xx:** counted as a failure (4xx is not: that is the
-  client's fault).
+  client's fault). An answer that breaks off in the middle counts as a failure
+  too, although its headers said 200; it cannot be retried any more.
+* **Client leaves or stops sending:** never counted against the backend, or a
+  few impatient clients could eject healthy servers. The request is recorded
+  as 499 (client left before the answer), 408 or 400 (body not finished).
 * **All backends ejected:** 503 Service Unavailable instead of hammering a
   dead pool. Outlier detection avoids getting there with `MaxEjectionPercent`.
+  Passive and active health checks have no such cap, so keep shared
+  dependencies out of `/healthz`: if the database makes every `/healthz` fail,
+  even pages that do not need it get 503. (Envoy's panic threshold, which
+  ignores health when most of the pool looks dead, is not built here.)
 * **Flapping backend:** probation means one failure after readmission
-  ejects it again immediately; the outlier detector doubles the ejection
-  time on every repeat.
+  ejects it again immediately; the outlier detector adds another 30 s to
+  the ejection time on every repeat (30, 60, 90 s, up to a cap).
 * **Thundering return:** smooth WRR resets a dead backend's credit, so it
   does not get a burst when it comes back; slow start does the same for a
   new backend.
@@ -340,7 +367,7 @@ state and it decides which copy of a backend's state a user sees:
 
 | State | Model chosen | Why | Anomaly the alternative allows, and the test |
 |---|---|---|---|
-| Backend health | **Eventual, per proxy.** Each proxy runs its own outlier detection and probes; two proxies may disagree for up to one interval. | Coordinating health across hundreds of proxies would put a consensus round on the request path. Disagreement is harmless: a proxy that still uses a bad backend retries elsewhere. | Not an anomaly to prevent, but a cost to budget: at most `Consecutive5xx` failed tries per proxy per ejection. `TestOutlierEjectsCrashedBackendAndMetricsShowIt` counts exactly 5. |
+| Backend health | **Eventual, per proxy.** Each proxy runs its own outlier detection and probes; two proxies may disagree for as long as an ejection lasts, or longer when one of them sees too little traffic to judge. | Coordinating health across hundreds of proxies would put a consensus round on the request path. Disagreement is harmless: a proxy that still uses a bad backend retries elsewhere. | Not an anomaly to prevent, but a cost to budget: `Consecutive5xx` failed tries per proxy per ejection, plus the tries already in flight when the last one fails. `TestOutlierEjectsCrashedBackendAndMetricsShowIt` sends one request at a time and counts exactly 5. |
 | Pool membership | **Monotonic (versioned).** An update with a version at or below the current one is ignored. | Service discovery updates can arrive late or out of order. | Without versions, a delayed old update brings a decommissioned backend back: `TestApplyIgnoresStaleVersions`, `TestRegression_StaleConfigUpdateResurrectedRemovedBackend`. |
 | Which backend's cache a user reads | **Read-your-writes through affinity** (consistent hash on the user id), when backends keep per-instance caches or sessions. | Cheapest way to make a user see their own write without a shared cache. | With round robin or P2C the read lands on another backend whose cache is older: a stale read. `TestStaleReadWithoutAffinity` shows it; `TestReadYourWritesWithConsistentHash` shows affinity fixing it. Bounded loads and pool changes weaken this to "usually", so do not use affinity as a correctness mechanism for money. |
 
@@ -349,10 +376,12 @@ state and it decides which copy of a backend's state a user sees:
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Backend crashes (connection refused) | Transport error, counted as a failure | Outlier ejection after 5 in a row, retry on another backend | `TestOutlierEjectsCrashedBackendAndMetricsShowIt` (integration), `TestConnectionErrorIsRetried` |
-| Slow or hung backend | Per-try timeout fires (504 recorded) | Retry on another backend; least-request routing sends it little traffic | `TestPerTryTimeoutRetriesOnAFastBackend`, `TestPerTryTimeoutOnLastAttemptGives504` |
+| Slow or hung backend | Per-try timeout fires (504 recorded) | Retry on another backend; least-request routing sends it little traffic. Only up to the response headers: a backend that stalls in the middle of a body is not covered | `TestPerTryTimeoutRetriesOnAFastBackend`, `TestPerTryTimeoutOnLastAttemptGives504` |
+| Backend dies in the middle of an answer | The body ends early | Counted as a failure, connection to the client cut so that it notices; no retry, because part of the answer is out | `TestRegression_BackendDyingMidBodyCountsAsAFailure` |
+| Client leaves, gives up or uploads slowly | `r.Context()` ends; the body stops arriving | Not the backend's failure (499, 408, 400); the per-try timeout pauses while the proxy waits for the client; the active count is released | `TestRegression_ImpatientClientsDoNotEjectHealthyBackends`, `TestRegression_ClientLeavingMidDownloadReleasesTheBackend`, `TestRegression_SlowUploadIsNotChargedToTheBackend`, `TestBodyTimeoutEndsUnfinishedUploadsOnly` (integration) |
 | Backend fails fast (looks idle) | Consecutive 5xx, failure percentage | Ejection with growing ejection time | `TestRegression_FastFailingBackendBlackHole`, `TestOutlierConsecutive5xxEjectsAndEjectionTimeGrows` |
 | Backend fails 30% (never 5 in a row) | Success rate below mean - 1.9 stdev | Success-rate ejection (needs 5 hosts); failure percentage for small pools | `TestOutlierSuccessRateEjectsTheWorstOfFive`, `TestOutlierSuccessRateCannotEjectInAPoolOfFour` |
-| Shared dependency down (every backend fails) | Every host failing | `MaxEjectionPercent` keeps capacity in rotation | `TestRegression_OutlierDetectionNeverEjectsTheWholePool`, `TestOutlierMaxEjectionPercentKeepsCapacity` |
+| Shared dependency down (every backend fails) | Every host failing | `MaxEjectionPercent` keeps capacity in rotation (outlier detection only; a failing `/healthz` still takes a backend out) | `TestRegression_OutlierDetectionNeverEjectsTheWholePool`, `TestOutlierMaxEjectionPercentKeepsCapacity` |
 | Retry storm during overload | `lb_retries_total{outcome="budget_exhausted"}` | Retry budget (20% plus a small floor per second) | `TestRegression_RetryBudgetStopsRetryStorm`, `TestRetryBudgetExhaustedReturnsTheFailure` |
 | Duplicate side effect on retry | Method is not idempotent and no `Idempotency-Key` | No retry | `TestRegression_PostWithoutIdempotencyKeyIsNeverRetried`, `TestPostIsNotRetriedUnlessIdempotencyKey` |
 | Dead backend before any user hits it | Active probe fails 3 times in a row | Taken out of rotation; back after 2 good probes | `TestActiveHealthChecksOverHTTP`, `TestActiveHealthThresholds` |
@@ -372,8 +401,8 @@ whose `Quantile` uses the same interpolation as PromQL's
 
 | Metric | Type | Meaning |
 |---|---|---|
-| `lb_upstream_requests_total{backend,code}` | counter | Every try, by backend and status (transport error = 502, per-try timeout = 504) |
-| `lb_responses_total{code}` | counter | What clients received |
+| `lb_upstream_requests_total{backend,code}` | counter | Every try, by backend and status (transport error = 502, per-try timeout = 504, client left before the answer = 499) |
+| `lb_responses_total{code}` | counter | What clients received (499: the client was gone) |
 | `lb_request_duration_seconds` | histogram | Client-visible latency, retries included |
 | `lb_retries_total{outcome}` | counter | `retried` or `budget_exhausted` |
 | `lb_ejections_total{backend,reason}` | counter | `consecutive_5xx`, `success_rate`, `failure_percentage`, `passive` |
@@ -385,11 +414,14 @@ backends and 14 buckets that would be 7,000 series per proxy. Per-backend
 latency belongs in the backends' own metrics.
 
 Every request writes one JSON log line, and the same `X-Request-Id` (taken
-from the client or generated as `lb-00000042`) goes to the backend and back
-to the client, so one id finds the request in every hop's logs:
+from the client, up to 128 characters, or generated as
+`lb-7f3a9c1e-00000042`: a random part per process, then a counter) goes to
+the backend and back to the client, so one id finds the request in every
+hop's logs. The proxy's own answers, such as 503, carry it too, and a request
+whose answer broke off has `"aborted":true` in its line:
 
 ```json
-{"time":"2026-12-17T10:00:00Z","level":"INFO","msg":"request","request_id":"lb-00000042","method":"GET","path":"/orders","backend":"fast-2","status":200,"attempts":2,"duration_ms":5.8}
+{"time":"2026-12-17T10:00:00Z","level":"INFO","msg":"request","request_id":"lb-7f3a9c1e-00000042","method":"GET","path":"/orders","backend":"fast-2","status":200,"attempts":2,"duration_ms":5.8}
 ```
 
 **SLIs and SLOs**
@@ -425,32 +457,47 @@ checked by `TestGoldenFiles/load_test_simulation`:
 | Round robin | 20,938 | 22.50% | 540.9 | 17.7 | 1,000.0 | 1,000.0 | 0 |
 | Least connections | 20,930 | 16.68% | 581.3 | 10.8 | 64.0 | 182.2 | 0 |
 | P2C | 20,878 | 10.78% | 620.9 | 13.2 | 70.3 | 262.6 | 0 |
-| P2C + outlier ejection | 20,990 | **0.61%** | **695.4** | 20.7 | 165.6 | 447.6 | 9 |
+| P2C + outlier ejection | 20,955 | **0.36%** | **696.0** | 18.3 | 79.7 | 354.6 | 6 |
+| P2C + ejection + success rate | 20,834 | 2.83% | 674.8 | 27.4 | 281.4 | 1,000.0 | 14 |
 
 How to read it: round robin feeds the slow backend about 6x its capacity, so its
 queue only grows and every request there times out (p95 and p99 are the
 1 s timeout). Least connections and P2C route around the slow backend but
 over-send to the flaky one, because failing in 2 ms makes it look idle. With
-ejection the errors almost vanish and goodput reaches the offered load. Its
-p99 is higher because the 2 ms failures no longer hide load: while the
-flaky backend is out, the four normal backends serve about 85% of their
-capacity. That is the honest
-latency of this pool, and the fix for it is capacity, not a strategy.
+ejection (5 failures in a row, or half of an interval's requests) the errors
+almost vanish and goodput reaches the offered load. Its p99 is higher than
+P2C's alone because the 2 ms failures no longer hide load: while the flaky
+backend is out, the four normal backends serve about 85% of their capacity.
+That is the honest latency of this pool, and the fix for it is capacity, not a
+strategy.
+
+The last row is a warning. It adds the success-rate check, with Envoy's 1.9
+standard deviations, and things get worse: 4 of its 14 ejections hit the
+normal backends n3 and n4. A normal backend fails 1 request in 1,000 and gets
+about 150 per interval, so in most intervals the normal backends have no error
+at all, and the one that has a single error is a "statistical outlier". Taking
+it out for 2 s or more while the flaky backend is out too leaves the others
+above their capacity, queues grow and requests time out. Before you switch the check
+on, look at how many errors your healthy backends make per interval; where that
+is often zero, use failure percentage. `TestSuccessRateCheckEjectsHealthyBackends`
+pins this comparison.
 
 The retry comparison (round robin, at most 3 attempts, `retry_storm_simulation.json`):
 
 | Configuration | Errors | Goodput/s | p99 ms | Tries per request | Retries denied |
 |---|---|---|---|---|---|
 | 1 of 5 dead, no retries | 20.05% | 395.2 | 89.5 | 1.000 | 0 |
-| 1 of 5 dead, 3 attempts, no budget | 0.00% | 492.9 | 95.9 | 1.233 | 0 |
-| 1 of 5 dead, 3 attempts, 20% budget | 1.97% | 484.4 | 94.0 | 1.210 | 195 |
+| 1 of 5 dead, 3 attempts, no budget | 0.07% | 494.0 | 95.1 | 1.232 | 0 |
+| 1 of 5 dead, 3 attempts, 20% budget | 1.87% | 483.9 | 94.6 | 1.210 | 178 |
 | 1.4x overload, no retries | 27.49% | 795.9 | 170.9 | 1.000 | 0 |
-| 1.4x overload, 3 attempts, no budget | 25.72% | 809.1 | 175.6 | **1.949** | 0 |
-| 1.4x overload, 3 attempts, 20% budget | 26.89% | 798.8 | 171.6 | **1.203** | 5,656 |
+| 1.4x overload, 3 attempts, no budget | 25.88% | 803.8 | 178.5 | **1.958** | 0 |
+| 1.4x overload, 3 attempts, 20% budget | 24.69% | 814.2 | 170.0 | **1.203** | 5,100 |
 
-Retries fix a dead backend almost for free. Under overload they almost
+Retries fix a dead backend almost for free; the 0.07% left are 500s, which the
+simulation, like the proxy, does not retry. Under overload they almost
 double the load on backends that are failing because of load, and buy
-nothing: goodput is capped by capacity either way. The budget keeps the
+nothing: goodput is capped by capacity either way (the three rows are within
+about 2% of each other). The budget keeps the
 first benefit and removes the second harm.
 
 The second part is a short real HTTP run: the proxy (P2C, outlier detection,
@@ -474,7 +521,7 @@ A large consumer API behind an L7 proxy fleet:
 |---|---|
 | Average load | 200,000 req/s |
 | Peak factor | 3x (evening peak, launches) → 600,000 req/s |
-| Per proxy core | ~15,000 small HTTP requests/s with TLS (midpoint of 10-30k) |
+| Per proxy core | ~15,000 small HTTP requests/s with TLS (towards the low end of 10-30k) |
 | Per proxy instance | 8 cores at 50% target utilisation → ~60,000 req/s |
 | Proxy instances | 600,000 / 60,000 = 10 at peak; any two of three zones must carry the peak, so 5 per zone (15) plus one spare per zone → **about 18** |
 | Bandwidth at peak | 1 KB request + 4 KB response = 5 KB x 600,000 = 3 GB/s ≈ **24 Gbit/s** in total, ~1.3 Gbit/s per instance |
@@ -503,7 +550,7 @@ edge, and metrics are aggregated per subset rather than per backend.
 
 ## How to run
 
-`make run` runs [cmd/demo](cmd/demo/main.go): each strategy picking among three backends, then the reverse proxy forwarding real requests to httptest backends on 127.0.0.1 and ejecting a failing one, then the advanced proxy (retries with a budget hiding a failing backend, outlier ejection, `/metrics`), the slow-start ramp and zone spill-over, one line per step; it finishes in under a second. `make serve` runs [cmd/server](cmd/server/main.go), the full proxy on **127.0.0.1:18001** with four demo backends (fast-1, fast-2, slow and flaky, which fails 10 s out of every 30 s). `make run-all` runs the demo and then a smoke check of the server: it starts it, waits for `GET /metrics` on port 18001, sends `GET /hello` through it, checks that `/metrics` counted it, and stops it. Commands run from this folder:
+`make run` runs [cmd/demo](cmd/demo/main.go): each strategy picking among three backends, then the reverse proxy forwarding real requests to httptest backends on 127.0.0.1 and ejecting a failing one, then the advanced proxy (retries with a budget hiding a failing backend, outlier ejection, `/metrics`), the slow-start ramp and zone spill-over, one line per step; it finishes in under a second. `make serve` runs [cmd/server](cmd/server/main.go), the proxy with P2C, outlier detection, active health checks, retries, metrics and logs on **127.0.0.1:18001** (its backends are fixed, so no slow start, draining of backends, weights, zones or bounded load) with four demo backends (fast-1, fast-2, slow and flaky, which fails 10 s out of every 30 s). `make run-all` runs the demo and then a smoke check of the server: it starts it, waits for `GET /metrics` on port 18001, sends `GET /hello` through it, checks that `/metrics` counted it, and stops it. Commands run from this folder:
 
 ```bash
 make run        # go run ./cmd/demo (finishes on its own)
@@ -552,7 +599,8 @@ make load-test          # simulation + real HTTP run (also checked by the regres
   ([advanced](tests/integration/advanced_integration_test.go)) per-try
   timeouts with a retry, draining an in-flight request, active health
   checks over HTTP, outlier ejection of a crashed backend checked through
-  `GET /metrics`, and the real-HTTP load run.
+  `GET /metrics`, unfinished uploads ending with 408, an upgraded connection
+  (WebSocket style) and the real-HTTP load run.
 * Regression ([tests/regression](tests/regression/regression_test.go),
   build tag `regression`): the scripts in
   [internal/scenarios](internal/scenarios/scenarios.go) are run and
@@ -566,4 +614,13 @@ make load-test          # simulation + real HTTP run (also checked by the regres
   attempt leaking into the response, float drift in the retry budget, a
   stale config resurrecting a backend, ejecting the whole pool, the ejection
   multiplier forgiven at expiry, synchronised health checks, the
-  fast-failing-backend black hole and the retry storm.
+  fast-failing-backend black hole and the retry storm; and
+  ([proxy](tests/regression/proxy_regression_test.go)) a client that leaves
+  during a download or gives up, an answer that breaks off, the per-try
+  timeout cutting a good answer or charging a slow or broken upload to the
+  backend, paths with `//` redirected instead of forwarded, proxies that share
+  one "random" seed, a hung probe delaying the others, 103 Early Hints
+  recorded as the answer, repeated, missing and oversized request ids, a
+  health check that follows redirects, two backends with one name, a stuck
+  `/metrics` reader blocking every request, and sampling strategies that scan
+  the whole pool.

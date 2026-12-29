@@ -152,3 +152,37 @@ func TestRegression_SlidingCounterRetryAfterIsHonest(t *testing.T) {
 		t.Fatalf("rejected again after waiting the advertised %v", d.RetryAfter)
 	}
 }
+
+// Bug: the fixed window and the sliding counter started a fresh window
+// whenever the window differed from the stored one, also when the clock had
+// stepped back over the edge. Every step then handed out a full limit: 5 at
+// first, 5 after the step back, 5 more when the clock was back.
+func TestRegression_WindowsDoNotMintWhenTheClockStepsBack(t *testing.T) {
+	clk := ratelimit.NewFakeClock(t0.Add(100 * time.Millisecond))
+	for name, l := range map[string]ratelimit.Limiter{
+		"fixed window":    ratelimit.NewFixedWindow(5, time.Second, clk),
+		"sliding counter": ratelimit.NewSlidingWindowCounter(5, time.Second, clk),
+		"sliding log":     ratelimit.NewSlidingWindowLog(5, time.Second, clk),
+	} {
+		allowed := 0
+		for _, step := range []time.Duration{0, -200 * time.Millisecond, 200 * time.Millisecond} {
+			clk.Advance(step)
+			for i := 0; i < 10; i++ {
+				if l.Allow("k").Allowed {
+					allowed++
+				}
+			}
+		}
+		if allowed != 5 {
+			t.Errorf("%s allowed %d while no time passed, want 5", name, allowed)
+		}
+		// And the advertised wait counts from the clock as it stands now.
+		clk.Advance(-200 * time.Millisecond)
+		d := l.Allow("k")
+		clk.Advance(d.RetryAfter)
+		if d.Allowed || !l.Allow("k").Allowed {
+			t.Errorf("%s: refused again after waiting the advertised %v", name, d.RetryAfter)
+		}
+		clk.Advance(200*time.Millisecond - d.RetryAfter)
+	}
+}

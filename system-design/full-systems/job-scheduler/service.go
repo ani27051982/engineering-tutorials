@@ -1,6 +1,7 @@
 // The HTTP API of the scheduler (README "API design"). Every request gets a
 // request id (X-Request-Id, generated if missing, echoed back) and one JSON
-// log line with the route, status, latency and the job id it touched.
+// log line with the route, status, latency and the job id it touched (not
+// /health, /metrics and paths that match no route).
 //
 //	POST   /v1/jobs                  create a cron, one-off or workflow job (Idempotency-Key header)
 //	GET    /v1/jobs/{id}             the definition and its next fire time
@@ -25,6 +26,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"sort"
@@ -96,6 +98,31 @@ type JobRequest struct {
 	WindowMs    int64         `json:"window_ms,omitempty"`
 	Work        WorkRequest   `json:"work"`
 	Workflow    []StepRequest `json:"workflow,omitempty"`
+}
+
+// maxMs is 100 years in milliseconds: far more than any job needs, and far
+// less than the 292 years where time.Duration wraps round.
+const maxMs = 100 * 365 * 24 * 3600 * 1000
+
+// check refuses numbers that make no sense before they are converted.
+func (r JobRequest) check() error {
+	ms := map[string]int64{"run_in_ms": r.RunInMs, "timeout_ms": r.TimeoutMs, "window_ms": r.WindowMs,
+		"work.duration_ms": r.Work.DurationMs}
+	for _, st := range r.Workflow {
+		ms["work.duration_ms of step "+st.Name] = st.Work.DurationMs
+	}
+	for field, v := range ms {
+		if v < 0 || v > maxMs {
+			return fmt.Errorf("%s must be between 0 and %d (100 years)", field, int64(maxMs))
+		}
+	}
+	if r.MaxAttempts < 0 {
+		return errors.New("max_attempts must not be negative")
+	}
+	if r.RunAt != nil && r.RunInMs > 0 {
+		return errors.New("give run_at or run_in_ms, not both")
+	}
+	return nil
 }
 
 // Spec converts the request into a JobSpec (now resolves run_in_ms).
@@ -197,10 +224,13 @@ func runResponse(r Run) RunResponse {
 	return out
 }
 
+// maxHeader bounds the request id and the idempotency key a client sends.
+const maxHeader = 255
+
 type reqInfo struct {
 	id    string
 	jobID string
-	code  int
+	code  int // 0 until the status is written
 }
 
 type statusWriter struct {
@@ -215,28 +245,46 @@ func (w *statusWriter) WriteHeader(code int) {
 
 type handlerFunc func(w http.ResponseWriter, r *http.Request, info *reqInfo)
 
+// handle wraps a route with the request id, the metrics, the log line and an
+// answer for a handler that panics.
+func (s *Service) handle(pattern string, h handlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		info := &reqInfo{id: r.Header.Get(HeaderRequestID)}
+		if info.id == "" || len(info.id) > maxHeader { // it is echoed and logged, so it is bounded
+			info.id = fmt.Sprintf("req-%06d", s.reqSeq.Add(1))
+		}
+		w.Header().Set(HeaderRequestID, info.id)
+		sw := &statusWriter{ResponseWriter: w, info: info}
+		func() {
+			defer func() {
+				if p := recover(); p != nil {
+					s.log.Error("handler panicked", "request_id", info.id, "route", pattern, "panic", fmt.Sprint(p))
+					if info.code == 0 {
+						writeErr(sw, http.StatusInternalServerError, errors.New("internal error"))
+					}
+				}
+			}()
+			h(sw, r, info)
+		}()
+		if info.code == 0 { // the handler wrote a body and no status
+			info.code = http.StatusOK
+		}
+		took := time.Since(start)
+		s.metrics.HTTPRequests.Inc(pattern, strconv.Itoa(info.code))
+		s.metrics.HTTPLatency.Observe(took.Seconds())
+		if pattern == "GET /metrics" || pattern == "GET /health" {
+			return
+		}
+		s.log.Info("request", "request_id", info.id, "route", pattern, "path", r.URL.Path, "status", info.code,
+			"job_id", info.jobID, "duration_ms", float64(took.Microseconds())/1000)
+	}
+}
+
 // Handler returns the HTTP handler.
 func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
-	route := func(pattern string, h handlerFunc) {
-		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
-			start := time.Now()
-			info := &reqInfo{id: r.Header.Get(HeaderRequestID), code: http.StatusOK}
-			if info.id == "" {
-				info.id = fmt.Sprintf("req-%06d", s.reqSeq.Add(1))
-			}
-			w.Header().Set(HeaderRequestID, info.id)
-			h(&statusWriter{ResponseWriter: w, info: info}, r, info)
-			took := time.Since(start)
-			s.metrics.HTTPRequests.Inc(pattern, strconv.Itoa(info.code))
-			s.metrics.HTTPLatency.Observe(took.Seconds())
-			if pattern == "GET /metrics" || pattern == "GET /health" {
-				return
-			}
-			s.log.Info("request", "request_id", info.id, "route", pattern, "path", r.URL.Path, "status", info.code,
-				"job_id", info.jobID, "duration_ms", float64(took.Microseconds())/1000)
-		})
-	}
+	route := func(pattern string, h handlerFunc) { mux.HandleFunc(pattern, s.handle(pattern, h)) }
 	route("POST /v1/jobs", s.createJob)
 	route("GET /v1/jobs/{id}", s.getJob)
 	route("POST /v1/jobs/{id}/pause", s.changeJob(s.store.PauseJob))
@@ -281,20 +329,49 @@ func storeErr(w http.ResponseWriter, err error) {
 		writeErr(w, http.StatusServiceUnavailable, err)
 	case errors.Is(err, ErrNotCancellable):
 		writeErr(w, http.StatusConflict, err)
+	case errors.Is(err, ErrKeyReused):
+		writeErr(w, http.StatusUnprocessableEntity, err)
 	default:
 		writeErr(w, http.StatusBadRequest, err)
 	}
 }
 
-func (s *Service) createJob(w http.ResponseWriter, r *http.Request, info *reqInfo) {
-	var req JobRequest
+// readJob decodes the body: one JSON object of at most 1 MiB, nothing after it.
+func readJob(w http.ResponseWriter, r *http.Request) (JobRequest, error) {
+	var req *JobRequest
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, fmt.Errorf("bad JSON: %w", err))
+		return JobRequest{}, fmt.Errorf("bad JSON: %w", err)
+	}
+	if req == nil {
+		return JobRequest{}, errors.New("bad JSON: null is not a job")
+	}
+	switch _, err := dec.Token(); {
+	case err == nil:
+		return JobRequest{}, errors.New("bad JSON: text after the job")
+	case err != io.EOF:
+		return JobRequest{}, fmt.Errorf("bad JSON: %w", err)
+	}
+	return *req, req.check()
+}
+
+func (s *Service) createJob(w http.ResponseWriter, r *http.Request, info *reqInfo) {
+	req, err := readJob(w, r)
+	if err != nil {
+		code := http.StatusBadRequest
+		if tooLarge := new(http.MaxBytesError); errors.As(err, &tooLarge) {
+			code = http.StatusRequestEntityTooLarge
+		}
+		writeErr(w, code, err)
 		return
 	}
-	v, created, err := s.store.CreateJob(req.Spec(s.store.Now()), r.Header.Get("Idempotency-Key"))
+	key := r.Header.Get("Idempotency-Key")
+	if len(key) > maxHeader {
+		writeErr(w, http.StatusBadRequest, fmt.Errorf("Idempotency-Key is longer than %d bytes", maxHeader))
+		return
+	}
+	v, created, err := s.store.CreateJobFrom(req.Spec(s.store.Now()), key, req)
 	if err != nil {
 		storeErr(w, err)
 		return
@@ -331,13 +408,19 @@ func (s *Service) changeJob(fn func(string) (JobView, error)) handlerFunc {
 	}
 }
 
+// countParam reads a count from the query: def if it is missing or not a
+// positive number, and never more than most.
+func countParam(r *http.Request, name string, def, most int) int {
+	n, _ := strconv.Atoi(r.URL.Query().Get(name))
+	if n <= 0 {
+		return def
+	}
+	return min(n, most)
+}
+
 func (s *Service) jobRuns(w http.ResponseWriter, r *http.Request, info *reqInfo) {
 	info.jobID = r.PathValue("id")
-	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-	if limit <= 0 || limit > 200 {
-		limit = 50
-	}
-	runs, err := s.store.JobRuns(info.jobID, limit)
+	runs, err := s.store.JobRuns(info.jobID, countParam(r, "limit", 50, maxHistory))
 	if err != nil {
 		storeErr(w, err)
 		return
@@ -406,10 +489,7 @@ func (s *Service) cronNext(w http.ResponseWriter, r *http.Request, _ *reqInfo) {
 			return
 		}
 	}
-	n, _ := strconv.Atoi(q.Get("n"))
-	if n <= 0 || n > 100 {
-		n = 5
-	}
+	n := countParam(r, "n", 5, 100)
 	type fire struct {
 		UTC   string `json:"utc"`
 		Local string `json:"local"`
@@ -441,14 +521,7 @@ type Audit struct {
 
 func (s *Service) audit(w http.ResponseWriter, _ *http.Request, _ *reqInfo) {
 	a := Audit{}
-	for _, c := range s.store.EffectCounts() {
-		a.EffectKeys++
-		if c == 1 {
-			a.AppliedOnce++
-		} else {
-			a.AppliedTwice++
-		}
-	}
+	a.EffectKeys, a.AppliedOnce, a.AppliedTwice = s.store.EffectAudit()
 	st := s.store.Stats()
 	a.RunsByState, a.DeadLetters = st.RunsByState, st.DeadLetters
 	h := s.metrics.Lateness

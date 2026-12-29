@@ -95,9 +95,8 @@ type Config struct {
 	// between the producer and the pipeline.
 	CreditRTT time.Duration
 
-	// AIMD: every AIMDInterval the producer's rate grows by AIMDStep, or
-	// halves when the entry queue is past AIMDMark of its capacity.
-	AIMDInterval        time.Duration
+	// AIMD: every 100 ms (see tick) the producer's rate grows by AIMDStep,
+	// or halves when the entry queue is past AIMDMark of its capacity.
 	AIMDStart, AIMDStep float64
 	AIMDMin, AIMDMax    float64
 	AIMDMark            float64
@@ -130,7 +129,8 @@ type Config struct {
 // 3,000 msg/s (three times the sink's 1,000 msg/s) from 10 s to 15 s, then
 // 500 msg/s again until 40 s. The sink does 20 writes at a time, 20 ms
 // each, slower when writes queue inside it. Entry buffer 2,000 (2 s at the
-// sink's rate), 256 between stages, writer limit 20. 16 MiB of memory.
+// sink's rate), 256 between stages (0.5 s more for the two queues), writer
+// limit 20. 16 MiB of memory.
 func Overload(name string, s Strategy) Config {
 	return Config{
 		Name: name, Strategy: s,
@@ -143,8 +143,8 @@ func Overload(name string, s Strategy) Config {
 		Limit:    func() bp.Limit { return &bp.StaticLimit{N: 20} },
 		MemLimit: 16 << 20, RestartAfter: 5 * time.Second,
 		AckTimeout: 2 * time.Second, MaxSends: 4,
-		CreditRTT:    20 * time.Millisecond,
-		AIMDInterval: 100 * time.Millisecond, AIMDStart: 1000, AIMDStep: 50, AIMDMin: 50, AIMDMax: 2000, AIMDMark: 0.25,
+		CreditRTT: 20 * time.Millisecond,
+		AIMDStart: 1000, AIMDStep: 50, AIMDMin: 50, AIMDMax: 2000, AIMDMark: 0.25,
 		EdgeRate: 1000, EdgeBurst: 500, EdgeJitter: time.Second, EdgeRetryDelay: 50 * time.Millisecond, EdgeMaxAttempts: 6,
 		SpillCap:    5000,
 		TenantCap:   500,
@@ -503,11 +503,11 @@ func (e *engine) drop(reason string) { e.res.DropEvents[reason]++ }
 // offer hands m to the entry queue and reports whether it got in (Full
 // leaves it with the caller).
 func (e *engine) offer(m msg) bp.OfferResult {
+	e.res.Sends++ // also when nobody is there to take it: the client did send it
 	if e.down {
 		e.drop("refused_while_down")
 		return bp.DroppedNewest
 	}
-	e.res.Sends++
 	res, _ := e.entry.offer(m)
 	switch res {
 	case bp.AcceptedDroppedOldest:

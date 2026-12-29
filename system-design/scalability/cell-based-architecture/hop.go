@@ -154,8 +154,9 @@ func decode(body []byte, into any) error {
 	if err := d.Decode(into); err != nil {
 		return fmt.Errorf("%w: %v", ErrBadRequest, err)
 	}
-	if d.More() {
-		return fmt.Errorf("%w: more than one JSON value", ErrBadRequest)
+	// Not d.More(): it says no when a stray bracket follows.
+	if _, err := d.Token(); err != io.EOF {
+		return fmt.Errorf("%w: something follows the JSON object", ErrBadRequest)
 	}
 	return nil
 }

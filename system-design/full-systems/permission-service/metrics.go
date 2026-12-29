@@ -7,6 +7,7 @@
 package permission
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"sort"
@@ -88,8 +89,16 @@ func (r *requestStats) write(w io.Writer) {
 	fmt.Fprintf(w, "%s_sum %g\n%s_count %g\n", name, r.seconds, name, r.buckets[len(latencyBounds)])
 }
 
-// WriteMetrics writes everything the cluster can tell about itself.
+// WriteMetrics writes everything the cluster can tell about itself. The text
+// is complete before the first byte goes to w: w may be a client that does
+// not read, and the counters' lock is one that every request needs.
 func (c *Cluster) WriteMetrics(w io.Writer) {
+	var b bytes.Buffer
+	c.metrics(&b)
+	_, _ = w.Write(b.Bytes()) // the client is gone; there is nobody to tell
+}
+
+func (c *Cluster) metrics(w io.Writer) {
 	c.gateway.stats.write(w)
 	writeMetric(w, "gateway_failovers_total", "counter", "Calls that went to the next check server on the ring.",
 		samples{"": float64(c.gateway.failovers.Load())})

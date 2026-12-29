@@ -83,7 +83,7 @@ func SessionsOfflineUndo() map[string]any {
 	immediate, batched, batches := 0, 0, 0
 	for ms := 0; ms < 1000; ms += 10 {
 		for e := 0; e < 20; e++ {
-			if p.Update(fmt.Sprintf("e%02d", e), "u", ms, at) {
+			if p.Update(fmt.Sprintf("e%02d", e), fmt.Sprintf("u%02d", e), ms, at) {
 				immediate++
 			}
 		}

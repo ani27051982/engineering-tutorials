@@ -18,13 +18,16 @@ type FailMode int
 const (
 	// FailOpen admits the request: availability first. Right for most
 	// product APIs, where a limiter outage must not become a site outage.
-	// The cost is that nothing is limited while the store is gone.
+	// The cost is that no limit kept in the store holds while it is gone;
+	// only a node's own global level still does.
 	FailOpen FailMode = iota
 	// FailClosed rejects the request: protection first. Right for limits
 	// that guard money or abuse (OTP sends, login attempts, paid quotas).
 	FailClosed
-	// FailLocal falls back to a local limiter (the global limit split over
-	// the nodes): limited, but approximately, with no store at all.
+	// FailLocal falls back to a local limiter: limited, but approximately,
+	// with no store at all. How well depends on that limiter: the
+	// simulation gives each node 1/N of the limit, while a node that keeps
+	// the full limit makes the fleet N times too generous.
 	FailLocal
 )
 
@@ -71,8 +74,10 @@ type Guard struct {
 
 // Try runs op at node time now and reports whether the store answered in
 // time. The op executes on the store if the store is reachable, even when
-// the reply arrives after the timeout: a timed-out INCR still counted,
-// which is why a slow store makes a limiter slightly stricter, never looser.
+// the reply arrives after the timeout: a timed-out INCR still counted. With
+// fail closed a slow store therefore makes the limiter slightly stricter.
+// With fail open it makes it slightly looser: a "no" that comes too late is
+// ignored and the request is let in.
 func (g *Guard) Try(now time.Time, op func(Backend) (ratelimit.Decision, error)) (ratelimit.Decision, time.Duration, Outcome, bool) {
 	if g.Breaker != nil && !g.Breaker.Allow(now) {
 		g.Stats.ShortCircuits.Add(1)

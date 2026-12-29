@@ -66,6 +66,7 @@ type Pool struct {
 	cfg     PoolConfig
 	now     Clock
 	members []*poolMember
+	index   map[*Backend]*poolMember // the same members, for O(1) lookups on every pick
 	version uint64
 }
 
@@ -84,20 +85,18 @@ func NewPool(cfg PoolConfig, now Clock, initial ...*Backend) *Pool {
 	if cfg.DrainTimeout <= 0 {
 		cfg.DrainTimeout = 30 * time.Second
 	}
-	p := &Pool{cfg: cfg, now: now}
+	p := &Pool{cfg: cfg, now: now, index: map[*Backend]*poolMember{}}
 	for _, b := range initial {
-		p.members = append(p.members, &poolMember{b: b})
+		p.insert(&poolMember{b: b})
 	}
 	return p
 }
 
-func (p *Pool) find(b *Backend) *poolMember {
-	for _, m := range p.members {
-		if m.b == b {
-			return m
-		}
+func (p *Pool) insert(m *poolMember) {
+	if p.index[m.b] == nil {
+		p.members = append(p.members, m)
+		p.index[m.b] = m
 	}
-	return nil
 }
 
 // Add puts b in the pool, in slow start. Adding a draining backend brings
@@ -109,13 +108,13 @@ func (p *Pool) Add(b *Backend) {
 }
 
 func (p *Pool) addLocked(b *Backend) {
-	if m := p.find(b); m != nil {
+	if m := p.index[b]; m != nil {
 		if m.state == memberDraining {
 			m.state, m.addedAt, m.drainDeadline = memberActive, p.now(), time.Time{}
 		}
 		return
 	}
-	p.members = append(p.members, &poolMember{b: b, addedAt: p.now()})
+	p.insert(&poolMember{b: b, addedAt: p.now()})
 }
 
 // Remove starts draining b. It returns false if b is not an active member.
@@ -126,7 +125,7 @@ func (p *Pool) Remove(b *Backend) bool {
 }
 
 func (p *Pool) removeLocked(b *Backend) bool {
-	m := p.find(b)
+	m := p.index[b]
 	if m == nil || m.state == memberDraining {
 		return false
 	}
@@ -152,8 +151,27 @@ func (p *Pool) Backends() []*Backend {
 func (p *Pool) Admits(b *Backend) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	m := p.find(b)
+	m := p.index[b]
 	return m != nil && m.state == memberActive
+}
+
+// size is the number of members, draining ones included.
+func (p *Pool) size() int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return len(p.members)
+}
+
+// memberAt returns member i and its effective weight. ok is false when it is
+// draining, or gone because the pool shrank since the caller asked for size.
+func (p *Pool) memberAt(i int) (b *Backend, weight float64, ok bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if i >= len(p.members) || p.members[i].state != memberActive {
+		return nil, 0, false
+	}
+	m := p.members[i]
+	return m.b, float64(m.b.Weight) * p.slowStart(m), true
 }
 
 // SlowStartFactor returns the share (0..1] of its weight b gets now:
@@ -161,7 +179,11 @@ func (p *Pool) Admits(b *Backend) bool {
 func (p *Pool) SlowStartFactor(b *Backend) float64 {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	m := p.find(b)
+	return p.slowStart(p.index[b])
+}
+
+// slowStart is SlowStartFactor for a member. Caller holds the lock.
+func (p *Pool) slowStart(m *poolMember) float64 {
 	if m == nil || m.addedAt.IsZero() || p.cfg.SlowStart <= 0 {
 		return 1
 	}
@@ -179,7 +201,8 @@ func (p *Pool) EffectiveWeight(b *Backend) float64 {
 }
 
 // Reap removes draining backends that have no requests in flight or whose
-// drain timeout has passed, and reports them.
+// drain timeout has passed, and reports them. Behind a Proxy, pass each of
+// them to Proxy.RemoveBackend, or the proxy keeps them for ever.
 func (p *Pool) Reap() []Drained {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -189,12 +212,9 @@ func (p *Pool) Reap() []Drained {
 	for _, m := range p.members {
 		if m.state == memberDraining {
 			active := m.b.Active()
-			if active == 0 {
-				out = append(out, Drained{Backend: m.b})
-				continue
-			}
-			if !now.Before(m.drainDeadline) {
+			if active == 0 || !now.Before(m.drainDeadline) {
 				out = append(out, Drained{Backend: m.b, Forced: active})
+				delete(p.index, m.b)
 				continue
 			}
 		}
@@ -217,7 +237,11 @@ func (p *Pool) Version() uint64 {
 // returns false. Without that check a delayed, older update that still
 // lists a removed backend would silently bring it back.
 //
-// New backends are added in slow start, missing ones start draining.
+// New backends are added in slow start, missing ones start draining. A
+// backend is recognised by its pointer, not by its name: a client that
+// decodes updates must keep the *Backend it made for each address and pass
+// the same one again. A fresh value for an address already in the pool is a
+// new backend, so the old one drains and the new one starts cold.
 func (p *Pool) Apply(version uint64, desired []*Backend) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()

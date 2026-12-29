@@ -7,6 +7,7 @@
 package lb
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -42,14 +43,20 @@ func (r *Registry) register(c collector) {
 
 // WritePrometheus writes every metric in the text exposition format
 // (https://prometheus.io/docs/instrumenting/exposition_formats/).
+//
+// The text is built in memory first. Writing to w while a counter's lock is
+// held would let one client that asks for /metrics and does not read the
+// answer block every request that wants to count itself.
 func (r *Registry) WritePrometheus(w io.Writer) {
 	r.mu.Lock()
 	items := append([]collector(nil), r.items...)
 	r.mu.Unlock()
 	sort.SliceStable(items, func(i, j int) bool { return items[i].metricName() < items[j].metricName() })
+	var buf bytes.Buffer
 	for _, c := range items {
-		c.write(w)
+		c.write(&buf)
 	}
+	_, _ = w.Write(buf.Bytes())
 }
 
 // String returns the whole exposition, handy in tests and logs.
@@ -97,6 +104,18 @@ func (c *CounterVec) Value(labelValues ...string) float64 {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.values[joinLabels(labelValues)]
+}
+
+// Forget drops every series whose first label has the given value, such as
+// all counters of a backend that has left the pool.
+func (c *CounterVec) Forget(first string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for k := range c.values {
+		if v, _, _ := strings.Cut(k, "\x00"); v == first {
+			delete(c.values, k)
+		}
+	}
 }
 
 // Total returns the sum over every label combination.

@@ -51,7 +51,7 @@
   quorum with us-1, eu-1, eu-2 (2 acks: one must cross the ocean): commit p50 74.71 ms
 
 == 6. Partitioning: 4 shards of 1 primary + 2 replicas
-  shards: [{"shard":"shard-0","keys":2485,"write_share_pct":21,"read_share_per_replica_pct":10.5},{"shard":"shard-1","keys":2391,"write_share_pct":34.3,"read_share_per_replica_pct":17.1},{"shard":"shard-2","keys":2149,"write_share_pct":13.2,"read_share_per_replica_pct":6.6},{"shard":"shard-3","keys":2975,"write_share_pct":24.9,"read_share_per_replica_pct":12.4}]
+  shards: [{"shard":"shard-0","keys":2485,"write_share_pct":22.6,"read_share_per_replica_pct":11.3},{"shard":"shard-1","keys":2391,"write_share_pct":35.8,"read_share_per_replica_pct":17.9},{"shard":"shard-2","keys":2149,"write_share_pct":14.7,"read_share_per_replica_pct":7.3},{"shard":"shard-3","keys":2975,"write_share_pct":26.9,"read_share_per_replica_pct":13.4}]
   hot key user:00000 (15.1% of traffic) on shard-1; adding shard-4 moved 2215 keys (22.2%), hash mod N would move 79.8%
 
 == HTTP walkthrough (real time, 127.0.0.1, random port)

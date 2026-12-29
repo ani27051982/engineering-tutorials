@@ -37,6 +37,19 @@ func TestSeedCrawlFollowsLinksUpToTheDepth(t *testing.T) {
 	}
 }
 
+// -depth was once ignored without a word when the demo site was crawled.
+func TestDemoHonoursTheDepthFlag(t *testing.T) {
+	for _, args := range [][]string{{"-demo", "-depth", "0"}, {"-demo"}} {
+		var res crawler.Result
+		if err := json.Unmarshal([]byte(clitest.Run(t, main, args...)), &res); err != nil {
+			t.Fatal(err)
+		}
+		if want := map[int]int{3: 1, 1: 16}[len(args)]; len(res.Pages) != want {
+			t.Errorf("%v fetched %d pages, want %d", args, len(res.Pages), want)
+		}
+	}
+}
+
 // TestServeRecordsTheCrawl is the run-all smoke check without os.Exit:
 // the demo crawl with metrics, then /status, /healthz and /metrics.
 func TestServeRecordsTheCrawl(t *testing.T) {
@@ -61,8 +74,8 @@ func TestServeRecordsTheCrawl(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	if _, metrics := clitest.Get(t, base+"/metrics"); !strings.Contains(metrics, "crawler_fetches_total{status=\"2xx\"} 15\n") {
-		t.Errorf("/metrics did not count 15 pages:\n%s", metrics)
+	if _, metrics := clitest.Get(t, base+"/metrics"); !strings.Contains(metrics, "crawler_fetches_total{status=\"2xx\"} 14\n") {
+		t.Errorf("/metrics did not count 14 pages:\n%s", metrics)
 	}
 	cancel()
 	if c := <-code; c != 0 {

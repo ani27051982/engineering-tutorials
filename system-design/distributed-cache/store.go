@@ -27,6 +27,10 @@ type Entry struct {
 	Deleted bool
 }
 
+// ErrBadTTL is returned for a negative TTL. Taking it as "no expiry" would
+// keep for ever what the caller computed to be over already.
+var ErrBadTTL = errors.New("dcache: negative TTL")
+
 // StoreStats counts what a store did.
 type StoreStats struct {
 	Hits        int `json:"hits"`
@@ -35,6 +39,9 @@ type StoreStats struct {
 	Expirations int `json:"expirations"`
 	StaleWrites int `json:"stale_writes"`
 	Keys        int `json:"keys"`
+
+	// Rejected counts writes refused as too large or out of memory.
+	Rejected int `json:"rejected,omitempty"`
 
 	// The fields below are only set by a memory-bounded store
 	// (NewMemoryStore); omitempty keeps the entry-count store's JSON as
@@ -51,8 +58,6 @@ type StoreStats struct {
 	PagesAssigned int64 `json:"pages_assigned,omitempty"`
 	// PageMoves counts pages reassigned between classes (Automove).
 	PageMoves int `json:"page_moves,omitempty"`
-	// Rejected counts writes refused as too large or out of memory.
-	Rejected int `json:"rejected,omitempty"`
 }
 
 // entryTable is where a Store keeps its entries: an entry-count LRU
@@ -156,8 +161,9 @@ func (s *Store) Set(key, value string, version uint64, ttl time.Duration) bool {
 	return s.write(key, Entry{Value: value, Version: version}, ttl) == nil
 }
 
-// Put is Set with the reason for a refusal: ErrStaleVersion, ErrTooLarge
-// or ErrOutOfMemory (the last two only from a memory-bounded store).
+// Put is Set with the reason for a refusal: ErrStaleVersion, ErrBadTTL,
+// ErrTooLarge or ErrOutOfMemory (the last two only from a memory-bounded
+// store). After one of the last two the key holds nothing: see putLocked.
 func (s *Store) Put(key, value string, version uint64, ttl time.Duration) error {
 	return s.write(key, Entry{Value: value, Version: version}, ttl)
 }
@@ -172,17 +178,24 @@ func (s *Store) Delete(key string, version uint64, tombstoneTTL time.Duration) b
 // Apply stores an entry exactly as given (value or tombstone, with its
 // absolute expiry), subject to the same version check. Replication and
 // rebalancing use it to copy entries between nodes without resetting
-// their TTLs.
+// their TTLs. An entry whose life is over is not stored, but it still
+// replaces an older copy: that one must not be served any longer.
 func (s *Store) Apply(key string, e Entry) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if !e.ExpiresAt.IsZero() && !s.clock.Now().Before(e.ExpiresAt) {
-		return nil // already expired: nothing to copy
+	if s.expired(e) {
+		if old, ok := s.lookup(key, false); ok && old.Version <= e.Version {
+			s.data.remove(key)
+		}
+		return nil
 	}
 	return s.putLocked(key, e)
 }
 
 func (s *Store) write(key string, e Entry, ttl time.Duration) error {
+	if ttl < 0 {
+		return ErrBadTTL
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if ttl > 0 {
@@ -191,14 +204,62 @@ func (s *Store) write(key string, e Entry, ttl time.Duration) error {
 	return s.putLocked(key, e)
 }
 
+// putLocked stores e if the key holds nothing newer. A refused item (too
+// large, no memory for its size) takes the older copy with it, so a stale
+// value is not served; a tombstone at the refused version stays in its
+// place, so that an even older write arriving late is not served either.
 func (s *Store) putLocked(key string, e Entry) error {
-	if old, ok := s.lookup(key, false); ok && old.Version > e.Version {
+	old, had := s.lookup(key, false)
+	if had && old.Version > e.Version {
 		s.stats.StaleWrites++
 		return ErrStaleVersion
 	}
 	n, err := s.data.put(key, e)
 	s.stats.Evictions += n
+	if had && !e.Deleted && IsRefusal(err) {
+		s.buryLocked(key, e.Version)
+	}
 	return err
+}
+
+func (s *Store) buryLocked(key string, version uint64) {
+	n, _ := s.data.put(key, Entry{Version: version, Deleted: true, ExpiresAt: s.clock.Now().Add(DefaultTombstoneTTL)})
+	s.stats.Evictions += n
+}
+
+// refuse turns a write away before it is stored, with the same effect on
+// the older copy as a refusal by the table. It returns reason, or
+// ErrStaleVersion if the key holds something newer.
+func (s *Store) refuse(key string, version uint64, reason error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	old, had := s.lookup(key, false)
+	if had && old.Version > version {
+		s.stats.StaleWrites++
+		return ErrStaleVersion
+	}
+	if had {
+		s.buryLocked(key, version)
+	}
+	s.stats.Rejected++
+	return reason
+}
+
+// keepOnly drops every key that keep does not want.
+func (s *Store) keepOnly(keep func(key string) bool) {
+	// Ask keep without the lock, so reads go on while it works through
+	// a large store.
+	var drop []string
+	for _, k := range s.Keys() {
+		if !keep(k) {
+			drop = append(drop, k)
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, k := range drop {
+		s.data.remove(k)
+	}
 }
 
 // Snapshot returns the live entries (tombstones included), most recently

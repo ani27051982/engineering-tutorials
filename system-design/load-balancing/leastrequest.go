@@ -31,49 +31,99 @@ type LeastRequest struct {
 }
 
 // NewLeastRequest creates the strategy. choices below 2 becomes 2; a nil
-// rng gets a fixed seed.
+// rng gets a random seed.
 func NewLeastRequest(pool *Pool, choices int, rng *rand.Rand) *LeastRequest {
 	if choices < 2 {
 		choices = 2
 	}
-	if rng == nil {
-		rng = rand.New(rand.NewPCG(5, 6))
-	}
-	return &LeastRequest{pool: pool, choices: choices, rng: rng}
+	return &LeastRequest{pool: pool, choices: choices, rng: randomOr(rng)}
 }
 
 // Name implements Strategy.
 func (l *LeastRequest) Name() string { return "least-request" }
 
 // Pick implements Strategy. Draining backends are never chosen.
+//
+// It draws members at random until it has k that may get traffic, so it
+// looks at k backends and not at the whole pool while most are alive.
 func (l *LeastRequest) Pick(_ string, alive func(*Backend) bool) (*Backend, error) {
-	var cands []*Backend
-	for _, b := range l.pool.Backends() {
-		if l.pool.Admits(b) && isAlive(alive, b) {
-			cands = append(cands, b)
+	n := l.pool.size()
+	draw := sampler{n: n}
+	var best *Backend
+	bestScore, found := -1.0, 0
+	consider := func(i int) {
+		b, weight, ok := l.pool.memberAt(i)
+		if !ok || !isAlive(alive, b) {
+			return
 		}
-	}
-	if len(cands) == 0 {
-		return nil, ErrNoBackend
-	}
-	k := l.choices
-	if k > len(cands) {
-		k = len(cands)
-	}
-	l.mu.Lock()
-	// Partial Fisher-Yates: the first k entries become a uniform sample of
-	// k distinct candidates.
-	for i := 0; i < k; i++ {
-		j := i + l.rng.IntN(len(cands)-i)
-		cands[i], cands[j] = cands[j], cands[i]
-	}
-	l.mu.Unlock()
-	best, bestScore := cands[0], -1.0
-	for _, b := range cands[:k] {
-		score := l.pool.EffectiveWeight(b) / float64(b.Active()+1)
-		if score > bestScore {
+		found++
+		if score := weight / float64(b.Active()+1); score > bestScore {
 			best, bestScore = b, score
 		}
 	}
+	for draw.drawn < n && found < l.choices && draw.drawn-found < maxMisses {
+		l.mu.Lock() // *rand.Rand is not safe for concurrent use
+		i := draw.next(l.rng)
+		l.mu.Unlock()
+		consider(i)
+	}
+	if best != nil && (found >= l.choices || draw.drawn >= n) {
+		return best, nil
+	}
+	return l.scan(alive)
+}
+
+// scan is the slow path when most of the pool is out: list the members that
+// may get traffic, then sample k of them.
+func (l *LeastRequest) scan(alive func(*Backend) bool) (*Backend, error) {
+	type candidate struct {
+		b      *Backend
+		weight float64
+	}
+	var cands []candidate
+	for i, n := 0, l.pool.size(); i < n; i++ {
+		if b, weight, ok := l.pool.memberAt(i); ok && isAlive(alive, b) {
+			cands = append(cands, candidate{b, weight})
+		}
+	}
+	var best *Backend
+	bestScore := -1.0
+	draw := sampler{n: len(cands)}
+	for draw.drawn < min(l.choices, len(cands)) {
+		l.mu.Lock()
+		c := cands[draw.next(l.rng)]
+		l.mu.Unlock()
+		if score := c.weight / float64(c.b.Active()+1); score > bestScore {
+			best, bestScore = c.b, score
+		}
+	}
+	if best == nil {
+		return nil, ErrNoBackend
+	}
 	return best, nil
+}
+
+// sampler draws distinct indexes from 0..n-1, uniformly. It is a
+// Fisher-Yates shuffle that remembers only the entries it has moved, so
+// drawing k of n costs nothing that grows with n.
+type sampler struct {
+	n, drawn int
+	moved    [][2]int // position, value now stored there
+}
+
+func (s *sampler) at(pos int) int {
+	for i := len(s.moved) - 1; i >= 0; i-- {
+		if s.moved[i][0] == pos {
+			return s.moved[i][1]
+		}
+	}
+	return pos
+}
+
+func (s *sampler) next(rng *rand.Rand) int {
+	j := s.drawn + rng.IntN(s.n-s.drawn)
+	picked := s.at(j)
+	s.moved = append(s.moved, [2]int{j, s.at(s.drawn)})
+	s.drawn++
+	return picked
 }

@@ -53,7 +53,8 @@ func (h *PageHistory) Observe(now time.Time, changed bool) {
 // With no change seen yet the formula says 0, which would send the page
 // straight to the longest interval after one quiet visit. Instead it
 // assumes half a change over the time watched, so the interval grows step
-// by step (about doubling per quiet visit) as the evidence piles up.
+// by step as the evidence piles up: by a factor of 1 + 2 x ChangesPerVisit
+// per quiet visit, so it triples at the default 1 and doubles at 0.5.
 func (h *PageHistory) ChangeRate() (perSecond float64, ok bool) {
 	if h.Visits == 0 || h.Observed <= 0 {
 		return 0, false
@@ -85,11 +86,12 @@ type RecrawlPolicy struct {
 	// SquareRoot makes the interval grow with the square root of the
 	// time between changes instead of in proportion to it:
 	// ChangesPerVisit x sqrt(T x 1h) for a page that changes every T.
-	// Cho and Garcia-Molina showed that visiting in proportion to the
-	// change rate loses freshness (even to a uniform schedule) because it
-	// pours fetches into pages that change faster than they can be kept
-	// fresh. The optimum visits fast changers a little more often and slow
-	// ones a little less, roughly what a square root does.
+	// Cho and Garcia-Molina showed that visiting in strict proportion to
+	// the change rate is less fresh than even a uniform schedule with the
+	// same number of fetches, because it pours them into pages that change
+	// faster than they can be kept fresh. The optimum visits fast changers
+	// more often than slow ones, but by less than their change rates differ,
+	// which is roughly what a square root does.
 	SquareRoot bool
 }
 

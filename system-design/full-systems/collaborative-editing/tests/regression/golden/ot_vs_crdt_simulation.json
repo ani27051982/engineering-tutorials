@@ -38,7 +38,7 @@
         "p95_ms": 9,
         "p99_ms": 9
       },
-      "crdt_upload_bytes_per_keystroke": 92.36,
+      "crdt_upload_bytes_per_keystroke": 73.36,
       "crdt_final_chars": 1496,
       "crdt_footprint": {
         "visible_chars": 1496,
@@ -100,7 +100,7 @@
         "p95_ms": 97,
         "p99_ms": 97
       },
-      "crdt_upload_bytes_per_keystroke": 91.89,
+      "crdt_upload_bytes_per_keystroke": 72.89,
       "crdt_final_chars": 2225,
       "crdt_footprint": {
         "visible_chars": 2225,
@@ -162,7 +162,7 @@
         "p95_ms": 383,
         "p99_ms": 386
       },
-      "crdt_upload_bytes_per_keystroke": 92.88,
+      "crdt_upload_bytes_per_keystroke": 73.88,
       "crdt_final_chars": 3974,
       "crdt_footprint": {
         "visible_chars": 3974,

@@ -14,15 +14,20 @@ import (
 	"time"
 )
 
-// Probe checks one backend and returns nil if it is healthy.
+// Probe checks one backend and returns nil if it is healthy. It must be safe
+// for concurrent use: Tick runs the probes that are due at the same time.
 type Probe func(ctx context.Context, b *Backend) error
 
 // HTTPProbe returns a Probe that GETs path (for example "/healthz") on the
-// backend's URL and treats any 2xx as healthy.
+// backend's URL and treats any 2xx as healthy. It does not follow redirects:
+// a /healthz that answers 302 to a login page says nothing good about the
+// backend, even if the login page itself is a 200.
 func HTTPProbe(client *http.Client, path string) Probe {
 	if client == nil {
 		client = http.DefaultClient
 	}
+	noRedirect := *client
+	noRedirect.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return func(ctx context.Context, b *Backend) error {
 		if b.URL == nil {
 			return errors.New("lb: backend has no URL")
@@ -33,7 +38,7 @@ func HTTPProbe(client *http.Client, path string) Probe {
 		if err != nil {
 			return err
 		}
-		resp, err := client.Do(req)
+		resp, err := noRedirect.Do(req)
 		if err != nil {
 			return err
 		}
@@ -101,7 +106,8 @@ type activeState struct {
 // NewActiveHealth creates the checker. Every backend starts healthy (pass
 // a fresh backend through slow start to protect it while it warms up). The
 // first probe of each backend is placed at a random point inside the first
-// interval, which spreads probes even when all proxies start together.
+// interval, which spreads probes even when all proxies start together. A nil
+// rng gets a random seed, so that every proxy draws different points.
 func NewActiveHealth(cfg ActiveHealthConfig, probe Probe, now Clock, rng *rand.Rand, backends ...*Backend) *ActiveHealth {
 	if cfg.Interval <= 0 {
 		cfg.Interval = 5 * time.Second
@@ -124,10 +130,7 @@ func NewActiveHealth(cfg ActiveHealthConfig, probe Probe, now Clock, rng *rand.R
 	if now == nil {
 		now = time.Now
 	}
-	if rng == nil {
-		rng = rand.New(rand.NewPCG(3, 4))
-	}
-	a := &ActiveHealth{cfg: cfg, now: now, rng: rng, probe: probe, state: map[*Backend]*activeState{}}
+	a := &ActiveHealth{cfg: cfg, now: now, rng: randomOr(rng), probe: probe, state: map[*Backend]*activeState{}}
 	for _, b := range backends {
 		a.Add(b)
 	}
@@ -191,8 +194,11 @@ func (a *ActiveHealth) nextInterval() time.Duration {
 }
 
 // Tick probes every backend that is due and returns the state changes.
-// Probes run one after another; a real deployment with hundreds of
-// backends would run them concurrently, which changes nothing here.
+// The probes run at the same time, so a backend that hangs until the probe
+// timeout holds up a Tick by one timeout at most, however many hang; run one
+// after another, ten hung backends would delay the check of the eleventh by
+// ten timeouts, in the very outage it is there for. The results are applied
+// in the order of the backends, which keeps Tick deterministic.
 func (a *ActiveHealth) Tick(ctx context.Context) []Transition {
 	a.mu.Lock()
 	now := a.now()
@@ -208,12 +214,22 @@ func (a *ActiveHealth) Tick(ctx context.Context) []Transition {
 	}
 	a.mu.Unlock()
 
+	healthy := make([]bool, len(due))
+	var wg sync.WaitGroup
+	for i, b := range due {
+		wg.Add(1)
+		go func(i int, b *Backend) {
+			defer wg.Done()
+			pctx, cancel := context.WithTimeout(ctx, a.cfg.Timeout)
+			defer cancel()
+			healthy[i] = a.probe(pctx, b) == nil
+		}(i, b)
+	}
+	wg.Wait()
+
 	var out []Transition
-	for _, b := range due {
-		pctx, cancel := context.WithTimeout(ctx, a.cfg.Timeout)
-		err := a.probe(pctx, b)
-		cancel()
-		if t, changed := a.report(b, err == nil, now); changed {
+	for i, b := range due {
+		if t, changed := a.report(b, healthy[i], now); changed {
 			out = append(out, t)
 		}
 	}

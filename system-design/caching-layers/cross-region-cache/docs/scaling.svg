@@ -290,13 +290,13 @@
 <text x="1550" y="1439" font-size="14" fill="#4b5563" xml:space="preserve">10k, 300</text>
 <text x="1680" y="1439" font-size="14" fill="#4b5563" xml:space="preserve">100k, 3,000</text>
 <text x="1090" y="1469" font-size="15" fill="#1f2937" xml:space="preserve">markers alive</text>
-<text x="1430" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">12</text>
-<text x="1550" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">119</text>
-<text x="1680" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">1,190</text>
+<text x="1430" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">11</text>
+<text x="1550" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">110</text>
+<text x="1680" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">1,095</text>
 <text x="1090" y="1498" font-size="15" fill="#1f2937" xml:space="preserve">marker memory</text>
-<text x="1430" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">2.4 kB</text>
-<text x="1550" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">23.8 kB</text>
-<text x="1680" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">238 kB</text>
+<text x="1430" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">2.2 kB</text>
+<text x="1550" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">21.9 kB</text>
+<text x="1680" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">219 kB</text>
 <text x="1090" y="1527" font-size="15" fill="#1f2937" xml:space="preserve">stream</text>
 <text x="1430" y="1526" font-size="14" fill="#4b5563" xml:space="preserve">0.12 Mbit/s</text>
 <text x="1550" y="1526" font-size="14" fill="#4b5563" xml:space="preserve">1.2 Mbit/s</text>

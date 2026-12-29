@@ -91,7 +91,7 @@ def architecture() -> Canvas:
     a = box(c, 1095, 364, 1305, 454, "LeaseNode A", ["paused (GC), token 1"], "amber", title_size=20, line_size=16)
     b = box(c, 1545, 364, 1755, 454, "LeaseNode B", ["holds lease, token 2"], "green", title_size=20, line_size=16)
     ls = box(c, 1280, 506, 1570, 622, "LockService", ["Acquire / Renew / Release", "TTL 10 s, token += 1 per",
-                                                     "change of holder"], "teal", title_size=20, line_size=16)
+                                                     "new lease"], "teal", title_size=20, line_size=16)
     fs = box(c, 1280, 650, 1570, 786, "FencedStorage", ["remembers highest token", "token 2 write: accepted",
                                                        "token 1 write: rejected", "(UnfencedStorage accepts both)"],
              "teal", title_size=20, line_size=16)
@@ -218,7 +218,7 @@ def algorithms() -> Canvas:
         y += 46
     twice = sum(r["terms_with_two_leaders"] for r in ml["rows"])
     paragraph(c, 920, y + 8, f"Terms with two leaders across all {len(ml['rows']) * ml['rows'][0]['seeds']} "
-              f"lossy runs: {twice}. Loss delays elections; one vote per term keeps them safe.", 840)
+              f"runs: {twice}. Loss delays elections; one vote per term keeps them safe.", 840)
 
     # 3. Lease + fencing timeline ---------------------------------------------------
     lf = golden(PATTERN, "lease_fencing.json")
@@ -296,8 +296,8 @@ def algorithms() -> Canvas:
         b = chip(c, x, y, f"node {node}", "red", 16, h=30)
         x = b.x1 + 12
     y += 52
-    y = paragraph(c, 1220, y, "A stale Raft leader can still believe it leads at an old term, but every "
-                  "node it talks to has a higher term and refuses it. Bully has nothing to compare.", 540)
+    y = paragraph(c, 1220, y, "A stale Raft leader can still believe it leads, but without a majority it "
+                  "commits nothing, and after the heal the higher term deposes it. Bully has nothing to compare.", 540)
     terms = sorted(w["leaders_by_term"], key=int)
     paragraph(c, 1220, y + 4, f"With CheckQuorum, terms {', '.join(terms[:-1])} and {terms[-1]} each had exactly "
               "one leader across split and heal.", 540)

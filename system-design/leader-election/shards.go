@@ -158,8 +158,12 @@ func (m *MultiRaft) PlanByCount() []int {
 	counts := m.LeaderCounts()
 	g := len(m.groups)
 	k := len(m.nodes)
+	// With g not divisible by k, some nodes lead one group more than others.
+	// Those are the nodes that lead most now, so that they need not move it.
+	byCount := append([]int(nil), m.nodes...)
+	sort.SliceStable(byCount, func(a, b int) bool { return counts[byCount[a]] > counts[byCount[b]] })
 	target := map[int]int{}
-	for i, n := range m.nodes {
+	for i, n := range byCount {
 		target[n] = g / k
 		if i < g%k {
 			target[n]++

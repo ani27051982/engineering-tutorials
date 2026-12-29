@@ -179,19 +179,25 @@ func TestRegression_TooDeepURLCanStillBeReachedByShorterPath(t *testing.T) {
 }
 
 // Bug: a redirect target was not added to the seen set, so a page that
-// redirected to /new was followed by a second fetch of /new from a link.
+// redirected to /new was followed by a second fetch of /new from a link. The
+// other way round, /about was fetched again when /old-about led to it.
 func TestRegression_RedirectTargetIsNotFetchedAgain(t *testing.T) {
 	f := site(map[string]map[string]string{"s.test": {
-		"/":             `<a href="/old">old</a><a href="/other">other</a>`,
-		"redirect /old": "/new",
-		"/new":          `<p>new</p>`,
-		"/other":        `<a href="/new">new</a>`,
+		"/":               `<a href="/old">old</a><a href="/other">other</a><a href="/again">again</a>`,
+		"redirect /old":   "/new",
+		"redirect /again": "/other",
+		"/new":            `<p>new</p>`,
+		"/other":          `<a href="/new">new</a>`,
 	}})
+	rec := recorded(f)
 	res := run(t, f, crawler.Config{Seeds: []string{"http://s.test/"}, MaxDepth: 3})
-	for _, u := range fetched(res) {
-		if u == "http://s.test/new" {
-			t.Fatalf("fetched /new again after reaching it through /old: %v", fetched(res))
+	for _, page := range []string{"/new", "/other"} {
+		if n := strings.Count(strings.Join(rec.log, " ")+" ", "s.test"+page+" "); n != 1 {
+			t.Fatalf("%s was requested %d times: %v", page, n, rec.log)
 		}
+	}
+	if p := res.Pages[3]; p.URL != "http://s.test/again" || p.DuplicateOf != "http://s.test/other" {
+		t.Fatalf("%+v", p)
 	}
 }
 

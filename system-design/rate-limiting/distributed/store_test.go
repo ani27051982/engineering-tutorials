@@ -5,6 +5,7 @@
 package distributed
 
 import (
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -116,5 +117,60 @@ func TestClientTimestampIsUsedOnlyWhenSent(t *testing.T) {
 	}
 	if d, _ := s.IncrWindow("k", 2, time.Second, &ahead); !d.Allowed {
 		t.Fatal("client time should have opened a new window (the skew anomaly)")
+	}
+}
+
+// Every user or address ever seen used to stay in the store for good.
+func TestIdleGCRAKeysExpire(t *testing.T) {
+	clk := ratelimit.NewFakeClock(t0)
+	s := NewStore(clk)
+	ask := func(key string) ratelimit.Decision {
+		d, _, _ := s.GCRA([]Cell{{Key: key, Policy: perSecond(2)}}, 1, nil)
+		return d
+	}
+	for i := 0; i < 10000; i++ {
+		ask("rl:{acme}:user:" + strconv.Itoa(i))
+	}
+	clk.Advance(time.Hour)
+	for i := 0; i < 20000; i++ { // enough commands for the next sweep
+		ask("rl:{acme}:busy")
+	}
+	if s.Keys() != 1 {
+		t.Fatalf("%d keys kept an hour after their last use, want only the busy one", s.Keys())
+	}
+	// A key in debt survives a sweep, or it would get a fresh burst.
+	debt := Cell{Key: "debt", Policy: perSecond(1)}
+	s.SyncBucket(debt, 60, clk.Now(), nil) // a minute of debt
+	clk.Advance(30 * time.Second)
+	for i := 0; i < 20000; i++ {
+		ask("rl:{acme}:busy")
+	}
+	if d, _, _ := s.GCRA([]Cell{debt}, 1, nil); d.Allowed {
+		t.Fatal("the sweep dropped a key that was still in debt")
+	}
+}
+
+// The headers must describe the limit that said no. The tenant has one
+// request left here, so its remaining 0 after this one tied with the user's 0.
+func TestARefusalReportsTheLimitThatRefused(t *testing.T) {
+	s := NewStore(ratelimit.NewFakeClock(t0))
+	tenant := Cell{Key: "rl:{a}:tenant", Policy: perSecond(3)}
+	user := Cell{Key: "rl:{a}:user:1", Policy: perSecond(2)}
+	s.GCRA([]Cell{tenant, user}, 1, nil)
+	s.GCRA([]Cell{tenant, user}, 1, nil)
+	if d, idx, _ := s.GCRA([]Cell{tenant, user}, 1, nil); d.Allowed || idx != 1 || d.Limit != 2 || d.Remaining != 0 {
+		t.Fatalf("refused by cell %d: %+v, want the user's limit of 2", idx, d)
+	}
+}
+
+// Two tokens spent early in an interval are long earned back when the sync
+// arrives. The level it reports is then a full bucket, not more than that:
+// the node takes it over as credit.
+func TestSyncNeverReportsMoreThanAFullBucket(t *testing.T) {
+	clk := ratelimit.NewFakeClock(t0)
+	s := NewStore(clk)
+	clk.Advance(time.Second)
+	if level, _ := s.SyncBucket(Cell{Key: "k", Policy: perSecond(10)}, 2, t0, nil); level != time.Second {
+		t.Fatalf("level %v, want the full bucket of 10 tokens = 1s", level)
 	}
 }

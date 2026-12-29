@@ -1,9 +1,9 @@
 // Backoff policies: how long to wait before retry number n.
 //
-// Six policies, from the naive to the ones AWS, gRPC and Google SRE
-// recommend: fixed, exponential, capped exponential, full jitter, equal
-// jitter and decorrelated jitter (Marc Brooker, "Exponential Backoff And
-// Jitter", AWS Architecture Blog, 2015). Jitter takes its randomness from an
+// Seven policies, from the naive to the ones AWS, gRPC and Google SRE
+// recommend: immediate, fixed, exponential, capped exponential, full jitter,
+// equal jitter and decorrelated jitter (Marc Brooker, "Exponential Backoff
+// And Jitter", AWS Architecture Blog, 2015). Jitter takes its randomness from an
 // injected source so tests and simulations are deterministic.
 //
 // Author: Animesh Kumar Dubey
@@ -52,9 +52,9 @@ type Backoff interface {
 const maxDelay = time.Duration(math.MaxInt64 / 4)
 
 // expo returns min(cap, base * mult^(n-1)) without overflow. cap <= 0 means
-// no cap (maxDelay).
+// no cap (maxDelay); a cap above maxDelay, such as math.MaxInt64, too.
 func expo(base time.Duration, mult float64, n int, cap time.Duration) time.Duration {
-	if cap <= 0 {
+	if cap <= 0 || cap > maxDelay {
 		cap = maxDelay
 	}
 	if n < 1 || base <= 0 {

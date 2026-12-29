@@ -24,20 +24,28 @@ var ErrUnknownNode = errors.New("chash: node has no load to release")
 // hash-balance-factor).
 //
 // Plain consistent hashing gives no guarantee for one node: an unlucky arc,
-// or one hot key, can send it many times its share. Bounded load caps every
-// node at
+// or one hot key, can send it many times its share. Bounded load assigns no
+// request to a node that already holds
 //
 //	capacity = ceil(factor * (load + 1) / nodes)
 //
 // where load is the total in-flight work. A request starts at its key's
 // owner as usual, but if that node is full it walks clockwise to the next
 // distinct node with room. Keys still prefer the same node (so caches stay
-// warm), and no node ever exceeds factor times the average. Because
-// capacity * nodes >= factor * (load + 1) > load, some node always has room.
+// warm). Because capacity * nodes >= factor * (load + 1) > load, some node
+// always has room.
 //
-// A factor such as 1.25 keeps every node within 25% of the average; lower
-// values balance better but send more requests away from their preferred
-// node (and so away from its warm cache).
+// The cap is checked when work is assigned, never afterwards. While work
+// only arrives, no node goes above ceil(factor * average). When work
+// finishes elsewhere the average falls, and a node that still holds its old
+// work can then sit far above it until that work is done; it gets nothing
+// new meanwhile. With less work than nodes the rounding up dominates: one
+// request on four nodes is already four times the average.
+//
+// A lower factor balances better but sends more requests away from their
+// preferred node (and so away from its warm cache). Every node has the same
+// cap: weights on the ring are ignored, so on a weighted ring a big node is
+// held to the same load as a small one.
 //
 // BoundedLoad is safe for concurrent use.
 type BoundedLoad struct {
@@ -55,6 +63,14 @@ func NewBoundedLoad(ring *Ring, factor float64) (*BoundedLoad, error) {
 		return nil, ErrBadFactor
 	}
 	return &BoundedLoad{ring: ring, permille: p, load: map[string]int{}}, nil
+}
+
+// InFlight returns the total work not yet released, including work on nodes
+// that have left the ring since.
+func (b *BoundedLoad) InFlight() int {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.total
 }
 
 // Capacity returns the current per-node cap for the next request.

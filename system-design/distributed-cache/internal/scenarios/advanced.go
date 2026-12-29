@@ -277,6 +277,7 @@ func ReplicationFailover() map[string]any {
 		_ = cl.DeleteAt(k, 2) // the row is updated to v2; invalidate
 		outboxAtCrash := rc.nodes["a"].ReplStats().Outbox
 		rc.nodes["a"].SetDown(true)
+		rc.clk.Advance(2 * time.Second) // the dead timeout; a's lease ended before
 		rc.coord.Tick(func(n string) dcache.MemberState {
 			if n == "a" {
 				return dcache.Dead

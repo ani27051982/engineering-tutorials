@@ -96,18 +96,50 @@ func TestGoldenDistributedFrontierLosesAndRepeatsNothing(t *testing.T) {
 }
 
 func TestGoldenRecrawlSquareRootBeatsUniformAtTheSameBudget(t *testing.T) {
-	ps := list(load(t, "recrawl"), "policies")
+	g := load(t, "recrawl")
+	ps := list(g, "policies")
 	uniform, proportional, sqrt := ps[0], ps[1], ps[2]
+	// The comparison is only fair if every policy makes the same number of
+	// fetches: the 13 days after the first, 1,000 a day.
+	for _, p := range ps {
+		if n := num(p, "fetches"); n > 13*1000 || n < 0.99*13*1000 {
+			t.Fatalf("%v made %v fetches, want the whole budget of 13,000 within 1%%", p.(map[string]any)["name"], n)
+		}
+		if num(p, "saved_pct") < 40 {
+			t.Fatalf("%v: conditional GET saved too little", p)
+		}
+	}
 	if num(sqrt, "fresh_pct") <= num(uniform, "fresh_pct") || num(sqrt, "fresh_pct") <= num(proportional, "fresh_pct") {
 		t.Fatal("the square-root policy should be the freshest")
 	}
-	if num(proportional, "fresh_pct") > num(uniform, "fresh_pct")+1 {
-		t.Fatal("proportional should not beat uniform by much (Cho and Garcia-Molina)")
+	// In the long run, with every change rate known (Cho and Garcia-Molina).
+	st := list(g, "steady_state")
+	fresh := func(i int) float64 { return num(st[i], "fresh_pct") }
+	if !(fresh(1) < fresh(0) && fresh(0) < fresh(2) && fresh(2) <= fresh(3)) {
+		t.Fatalf("want strictly proportional < uniform < square root <= optimum, got %v", st)
 	}
-	for _, p := range ps {
-		if num(p, "fetches") > 14*1000 || num(p, "saved_pct") < 40 {
-			t.Fatalf("%v: over budget or conditional GET saved too little", p)
+	for _, s := range st {
+		v := s.(map[string]any)["visits_per_page_per_day"]
+		if used := 100*num(v, "news") + 300*num(v, "blog") + 600*num(v, "static"); used < 990 || used > 1010 {
+			t.Fatalf("%v spends %v visits a day, want the budget of 1,000", s, used)
 		}
+	}
+}
+
+// What limits one node: with 4 times the fetch slots it is no faster, with
+// more back queues (hosts it works on at once) it is, until the slots are full.
+func TestGoldenOneNodeIsLimitedByItsBackQueues(t *testing.T) {
+	g := load(t, "load_test_simulation")
+	one := list(g, "one_node")
+	base, moreSlots, moreQueues := one[0], one[1], one[2]
+	if num(base, "pages_per_s") != num(list(g, "results")[0], "pages_per_s") {
+		t.Fatal("the first row should be the 1 node run of the load test")
+	}
+	if num(base, "busy_slots") > 0.75*num(base, "slots") || num(moreSlots, "pages_per_s") > 1.05*num(base, "pages_per_s") {
+		t.Fatalf("the slots should not be the limit: %v %v", base, moreSlots)
+	}
+	if num(moreQueues, "pages_per_s") < 1.3*num(base, "pages_per_s") || num(moreQueues, "busy_slots") < 0.95*num(moreQueues, "slots") {
+		t.Fatalf("more back queues should fill the slots: %v", moreQueues)
 	}
 }
 

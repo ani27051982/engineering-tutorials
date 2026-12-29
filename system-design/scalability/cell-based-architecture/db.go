@@ -65,11 +65,13 @@ func (t Token) after(u Token) bool {
 	return t.Step > u.Step
 }
 
-// Owner is the cell's row about a customer.
+// Owner is the cell's row about a customer. A copy that is being filled in a
+// cell where the customer has been before keeps the old forwarding address:
+// until the switch it is as true as it was.
 type Owner struct {
 	State   State  `json:"state"`
 	Epoch   uint64 `json:"epoch"`             // of the map entry that this state belongs to
-	To      string `json:"to,omitempty"`      // Moved: the cell that has it now
+	To      string `json:"to,omitempty"`      // Moved, and Staging after it: the cell that has it now
 	Applied uint64 `json:"applied,omitempty"` // Staging: how far the source's log has been copied
 	Token   Token  `json:"token"`             // newest mover's command
 }
@@ -244,7 +246,10 @@ func (db *DB) Trim(keep int) {
 	for _, r := range db.log[:n] {
 		tenantIn(db.base, r.Customer).apply(r)
 	}
-	db.log = append([]Record(nil), db.log[n:]...)
+	// Cut, not copied: this runs after every few orders with the lock held,
+	// and the log is long. append moves it to a new place now and then.
+	clear(db.log[:n])
+	db.log = db.log[n:]
 	db.trimmed += uint64(n)
 }
 
@@ -275,7 +280,7 @@ func (db *DB) serve(c Call) (*tenant, error) {
 		// The customer left and came back. The router is right about the cell
 		// by accident; it gets the new epoch like any router with an old map.
 		return nil, &movedError{"", o.Epoch}
-	case o.State == Moved && o.Epoch > c.Epoch:
+	case (o.State == Moved || o.State == Staging) && o.Epoch > c.Epoch:
 		return nil, &movedError{o.To, o.Epoch}
 	default:
 		// Fenced, or the map is ahead of this cell: it has yet to be opened.
@@ -428,7 +433,7 @@ func (db *DB) Stage(tok Token, customer string, from uint64) error {
 			return ErrState
 		}
 		db.commit(Record{Customer: customer, Kind: Wipe})
-		*o = Owner{State: Staging, Applied: from}
+		*o = Owner{State: Staging, Epoch: o.Epoch, To: o.To, Applied: from}
 		return nil
 	})
 }
@@ -521,7 +526,11 @@ func (db *DB) Drop(tok Token, customer string) error {
 		}
 		db.commit(Record{Customer: customer, Kind: Wipe})
 		if o.State == Staging {
-			*o = Owner{}
+			back := Owner{Epoch: o.Epoch, To: o.To}
+			if o.To != "" {
+				back.State = Moved // it was a forwarding address before, and is one again
+			}
+			*o = back
 		}
 		return nil
 	})

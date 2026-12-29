@@ -7,7 +7,6 @@
 package chash
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -33,7 +32,13 @@ type MisdirectedResponse struct {
 // "I know nothing", which is checked like any old version) and answer 421
 // with a MisdirectedResponse when the node does not own the key at the
 // current version (or, for a write, whenever the version is not current),
-// 503 when the node is down.
+// 503 when the node is down, and for a PUT 400 for a bad body and 413 for
+// one over 64 KiB.
+//
+// The node trusts the caller: there is no login, and the sequence number
+// must come from the cluster (Cluster.NextSeq). A made-up huge one would win
+// over every later write, so in production only the smart clients inside
+// the network may reach this port.
 func NewShardHandler(c *Cluster, node string) http.Handler {
 	mux := http.NewServeMux()
 	version := func(r *http.Request) uint64 {
@@ -68,8 +73,8 @@ func NewShardHandler(c *Cluster, node string) http.Handler {
 	mux.HandleFunc("PUT /kv/{key}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set(RingVersionHeader, strconv.FormatUint(c.Membership().View().Version, 10))
 		var it Item
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&it); err != nil || it.Seq == 0 {
-			writeError(w, http.StatusBadRequest, `body must be {"value": "...", "seq": N} with N > 0`)
+		if status := decodeBody(w, r, 1<<16, &it); status != 0 || it.Seq == 0 {
+			writeBodyError(w, status, `body must be {"value": "...", "seq": N} with N > 0`)
 			return
 		}
 		if err := c.ServePut(node, version(r), r.PathValue("key"), it); err != nil {

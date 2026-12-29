@@ -117,6 +117,9 @@ func TestStatusServerServesMetricsAndStatus(t *testing.T) {
 	if err := json.Unmarshal(r.Body.Bytes(), &st); err != nil || st.Finished != 1 || st.Last.Fetched != 7 {
 		t.Fatalf("status %s %v", r.Body.String(), err)
 	}
+	if id := get("/healthz", strings.Repeat("x", 5000)).Header().Get("X-Request-Id"); len(id) != 16 {
+		t.Fatalf("a 5,000 character request id was kept: %d characters", len(id))
+	}
 	if get("/healthz").Code != 200 || get("/nope").Code != 404 {
 		t.Fatal("healthz or 404")
 	}

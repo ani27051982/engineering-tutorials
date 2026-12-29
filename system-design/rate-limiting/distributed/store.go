@@ -64,6 +64,7 @@ type Store struct {
 }
 
 type counterCell struct {
+	key      string // the caller's key, without the window: it decides the slot
 	count    int
 	expireAt time.Time
 }
@@ -94,20 +95,34 @@ func (s *Store) now(clientNow *time.Time) time.Time {
 	return s.clock.Now()
 }
 
-// begin counts one command and occasionally drops expired window counters,
-// like Redis' active expiry cycle, so memory stays bounded by live windows.
+// tatGrace is how long a GCRA key is kept after its TAT has passed. A plain
+// GCRA key could go at once, since a TAT in the past decides exactly like a
+// missing one. The rest is for a sync whose spending began a little earlier
+// (SyncBucket's since) and for demo callers that send an older timestamp.
+const tatGrace = 10 * time.Second
+
+// begin counts one command and occasionally drops expired window counters
+// and idle GCRA keys, like Redis' active expiry cycle, so memory stays
+// bounded by the keys in use. The next sweep comes after at least as many
+// commands as there are keys left, so sweeping costs O(1) per command on
+// average.
 func (s *Store) begin() {
 	s.ops++
 	if s.ops < s.sweepAt {
 		return
 	}
-	s.sweepAt = s.ops + 4096
 	now := s.clock.Now()
 	for k, c := range s.counters {
 		if !now.Before(c.expireAt) {
 			delete(s.counters, k)
 		}
 	}
+	for k, tat := range s.tats {
+		if tat.Add(tatGrace).Before(now) {
+			delete(s.tats, k)
+		}
+	}
+	s.sweepAt = s.ops + max(4096, int64(len(s.counters)+len(s.tats)))
 }
 
 // IncrWindow implements Backend. The window index is part of the key
@@ -123,7 +138,7 @@ func (s *Store) IncrWindow(key string, limit int, window time.Duration, clientNo
 	full := key + ":" + strconv.FormatInt(start.UnixNano()/int64(window), 10)
 	c, ok := s.counters[full]
 	if !ok || !s.clock.Now().Before(c.expireAt) {
-		c = &counterCell{expireAt: s.clock.Now().Add(2 * window)}
+		c = &counterCell{key: key, expireAt: s.clock.Now().Add(2 * window)}
 		s.counters[full] = c
 	}
 	reset := start.Add(window).Sub(now)
@@ -162,7 +177,8 @@ func (s *Store) GCRA(cells []Cell, cost int, clientNow *time.Time) (ratelimit.De
 }
 
 // merge folds one cell's decision into the overall answer: the tightest
-// limit wins (fewest remaining, longest wait).
+// limit wins (fewest remaining, longest wait), and a cell that refuses beats
+// one that allows, so the headers describe a limit that said no.
 func merge(acc, d ratelimit.Decision, first bool) ratelimit.Decision {
 	if first {
 		return d
@@ -170,10 +186,10 @@ func merge(acc, d ratelimit.Decision, first bool) ratelimit.Decision {
 	if !d.Allowed && (acc.Allowed || d.RetryAfter > acc.RetryAfter) {
 		acc.RetryAfter = d.RetryAfter
 	}
-	acc.Allowed = acc.Allowed && d.Allowed
-	if d.Remaining < acc.Remaining {
+	if d.Remaining < acc.Remaining || acc.Allowed && !d.Allowed {
 		acc.Remaining, acc.Limit = d.Remaining, d.Limit
 	}
+	acc.Allowed = acc.Allowed && d.Allowed
 	acc.Reset = max(acc.Reset, d.Reset)
 	return acc
 }
@@ -201,7 +217,8 @@ func (s *Store) SyncBucket(c Cell, used int, since time.Time, clientNow *time.Ti
 	}
 	tat = tat.Add(time.Duration(used) * c.Policy.Period)
 	s.tats[c.Key] = tat
-	return time.Duration(c.Policy.Burst)*c.Policy.Period - tat.Sub(now), nil
+	full := time.Duration(c.Policy.Burst) * c.Policy.Period
+	return min(full, full-tat.Sub(now)), nil // a bucket never holds more than the burst
 }
 
 // Get and Set are plain commands, used only to show why the check and the
@@ -221,8 +238,9 @@ func (s *Store) Set(key string, v int) {
 	s.kv[key] = v
 }
 
-// snapshot and restore copy the GCRA state of selected keys; Cluster uses
-// them to migrate slots between shards (Redis MIGRATE).
+// take removes and returns the GCRA and counter state of the keys that match,
+// and put stores it again; Cluster uses them to migrate slots between shards
+// (Redis MIGRATE).
 func (s *Store) take(match func(string) bool) (map[string]time.Time, map[string]*counterCell) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -234,7 +252,7 @@ func (s *Store) take(match func(string) bool) (map[string]time.Time, map[string]
 		}
 	}
 	for k, v := range s.counters {
-		if match(k) {
+		if match(v.key) { // not k: the window in it would change the slot
 			counters[k] = v
 			delete(s.counters, k)
 		}

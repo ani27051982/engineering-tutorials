@@ -1,7 +1,7 @@
 {
   "keys": 10000,
   "moved_consistent_hash": 1916,
-  "moved_hash_mod_n": 8000,
+  "moved_hash_mod_n": 8009,
   "owners_after_adding_e": [
     "c",
     "c",

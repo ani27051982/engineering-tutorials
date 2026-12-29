@@ -10,7 +10,7 @@
 <text x="140" y="253" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Session-LSN token</text>
 <rect x="350" y="140" width="580" height="134" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="640" y="188" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service (service.go)</text>
-<text x="640" y="214" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, one JSON log line per request</text>
+<text x="640" y="214" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id and a JSON log line for /kv, /replicas and /admin</text>
 <text x="640" y="240" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics, GET /replicas, POST /admin/*</text>
 <rect x="470" y="324" width="460" height="162" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="700" y="360" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Router (router.go)</text>
@@ -47,17 +47,17 @@
 <text x="302.5" y="737" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">for every waiting write</text>
 <text x="302.5" y="763" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">async: ack now; semisync: 1 replica ack;</text>
 <text x="302.5" y="789" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">quorum: (n+1)/2 replica acks</text>
-<text x="302.5" y="815" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">refuses writes past its lease (fenced)</text>
+<text x="302.5" y="815" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">past its lease: takes and acknowledges nothing</text>
 <rect x="660" y="645" width="245" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="782.5" y="677" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Engine (in memory)</text>
 <text x="782.5" y="702" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">key -&gt; value, LSN, epoch</text>
 <text x="782.5" y="726" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">serves the reads</text>
 <rect x="660" y="770" width="245" height="105" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="782.5" y="804.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">WAL</text>
-<text x="782.5" y="829.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">4 MB kept in the example,</text>
+<text x="782.5" y="829.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">4 MB kept per node,</text>
 <text x="782.5" y="853.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">or a slot per replica</text>
 <rect x="1060" y="810" width="655" height="160" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="1078" y="838" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">eu-west-1 (35 ms one way): cascading</text>
+<text x="1078" y="838" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">eu-west-1, 35 ms one way (only in example 5)</text>
 <rect x="1085" y="855" width="260" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1215" y="884.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">eu-1 (relay)</text>
 <text x="1215" y="909.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">streams from primary,</text>
@@ -69,7 +69,7 @@
 <rect x="20" y="1035" width="1760" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="900" y="1071" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Coordinator (failover.go)</text>
 <text x="900" y="1097" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease 2 s, renewed by the primary every 667 ms; the primary stops writing 200 ms early</text>
-<text x="900" y="1123" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease lost: promote the reachable replica with most WAL, epoch + 1</text>
+<text x="900" y="1123" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease lost: if enough members answer, promote the one with the newest epoch, then the most WAL; epoch + 1</text>
 <polyline points="260,207 340,207" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="350,207 335.4,213.5 335.4,200.5" fill="#646e7d"/>
 <text x="305" y="194.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>

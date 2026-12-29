@@ -15,9 +15,12 @@ import (
 	"io"
 	"log/slog"
 	"math"
+	"math/rand/v2"
 	"net/http"
 	"net/url"
+	"runtime/debug"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"time"
 )
@@ -33,7 +36,8 @@ type ServiceConfig struct {
 	DownstreamURL string
 	// Scope splits breakers per endpoint (default) or per host.
 	Scope Scope
-	// Breaker is the base breaker config (Name and OnEvent are set per key).
+	// Breaker is the base breaker config (Name is set per key, Clock is taken
+	// from below). WindowSize 0 means DefaultConfig as a whole.
 	Breaker Config
 	// Retry is the retry policy; nil means one attempt.
 	Retry *RetryPolicy
@@ -41,15 +45,17 @@ type ServiceConfig struct {
 	Timeout time.Duration
 	// CacheMaxStale bounds how old a cached fallback may be (default 5 min).
 	CacheMaxStale time.Duration
-	// Clock drives the breakers, the cache and the budget (default wall clock).
+	// Clock drives the breakers and the cache (default wall clock). The retry
+	// budget keeps the clock it was built with: pass it the same one.
 	Clock Clock
 	// Client calls the dependency (default: a client with a tuned transport).
 	Client *http.Client
-	// Logger gets one JSON line per request and one per breaker transition.
+	// Logger gets one JSON line per product request and one per breaker transition.
 	Logger *slog.Logger
 	// MaxBreakers caps the breaker group (default 1,000).
 	MaxBreakers int
-	// Seed seeds the jitter of the breakers' open durations.
+	// Seed seeds the jitter of the breakers' open durations. 0 draws a random
+	// seed, so that instances built from the same config do not probe in lockstep.
 	Seed uint64
 	// Sleep waits between retries (default: real sleep).
 	Sleep func(ctx context.Context, d time.Duration) error
@@ -75,7 +81,7 @@ func (m *ServiceMetrics) Inflight() int64 { return m.inflight.Load() }
 // Service is the HTTP service. Build it with NewService.
 type Service struct {
 	cfg     ServiceConfig
-	base    *url.URL
+	base    string // without a trailing slash: paths start with one
 	host    string
 	group   *Group
 	caller  *Caller
@@ -115,10 +121,17 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 	}
 	cfg.Breaker.Clock = clock
 
+	if _, err := New(cfg.Breaker); err != nil {
+		return nil, err // now, and not as a panic on the first request
+	}
+	if cfg.Seed == 0 {
+		cfg.Seed = rand.Uint64()
+	}
+
 	reg := NewRegistry()
 	m := &ServiceMetrics{
 		Registry:    reg,
-		Calls:       reg.NewCounterVec("circuit_breaker_calls_total", "Calls seen by each breaker: success, failure, rejected, or late (result from an earlier state, ignored).", "breaker", "outcome"),
+		Calls:       reg.NewCounterVec("circuit_breaker_calls_total", "Calls seen by each breaker: success, failure, rejected, canceled (the caller gave up: no outcome), or late (result from an earlier state, ignored).", "breaker", "outcome"),
 		Slow:        reg.NewCounterVec("circuit_breaker_slow_calls_total", "Permitted calls slower than the slow-call threshold.", "breaker"),
 		Transitions: reg.NewCounterVec("circuit_breaker_transitions_total", "Breaker state changes.", "breaker", "from", "to"),
 		Fallbacks:   reg.NewCounterVec("fallback_responses_total", "Answers by route and source (primary, cache, degraded, default, none).", "route", "source"),
@@ -127,7 +140,7 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 		Duration:    reg.NewHistogram("http_request_duration_seconds", "Latency seen by callers of this service, fallbacks included.", nil),
 		Attempts:    reg.NewHistogram("downstream_attempt_duration_seconds", "Latency of each attempt to the dependency.", nil),
 	}
-	s := &Service{cfg: cfg, base: u, host: u.Host, client: client, logger: logger, metrics: m}
+	s := &Service{cfg: cfg, base: strings.TrimRight(u.String(), "/"), host: u.Host, client: client, logger: logger, metrics: m}
 
 	bc := cfg.Breaker
 	userHook := bc.OnEvent
@@ -235,7 +248,7 @@ func (s *Service) Handler() http.Handler {
 func (s *Service) call(ctx context.Context, route, path string, out any) (Result, error) {
 	key := s.cfg.Scope.Key(s.host, http.MethodGet, route)
 	return s.caller.Do(ctx, key, func(actx context.Context) error {
-		req, err := http.NewRequestWithContext(actx, http.MethodGet, s.base.String()+path, nil)
+		req, err := http.NewRequestWithContext(actx, http.MethodGet, s.base+path, nil)
 		if err != nil {
 			return NotAFailure(err)
 		}
@@ -244,11 +257,11 @@ func (s *Service) call(ctx context.Context, route, path string, out any) (Result
 		}
 		s.metrics.inflight.Add(1)
 		start := time.Now()
-		resp, err := s.client.Do(req)
 		defer func() {
 			s.metrics.inflight.Add(-1)
 			s.metrics.Attempts.Observe(time.Since(start).Seconds())
 		}()
+		resp, err := s.client.Do(req)
 		if err != nil {
 			return err
 		}
@@ -272,26 +285,66 @@ func (s *Service) call(ctx context.Context, route, path string, out any) (Result
 
 type requestIDKey struct{}
 
+// maxIDBytes bounds what a client may put into a sku, a user or a request id:
+// these are cache keys and log fields, and a request line may be 1 MB long.
+const maxIDBytes = 128
+
+// statusClientClosed is counted when the client left before the answer (the
+// code nginx uses). It is not a 5xx: nobody received an error.
+const statusClientClosed = 499
+
+// validID refuses ids that are too long, and "." and "..": those would become
+// a path such as /price/.., which servers and proxies clean to another route.
+func validID(id string) bool {
+	return len(id) <= maxIDBytes && id != "." && id != ".."
+}
+
 // serve is generic over the answer type, so it is a function, not a method.
 func serve[T any](s *Service, w http.ResponseWriter, r *http.Request, route string, fb *Fallback[T], key, tmpl, path string) {
 	start := time.Now()
 	id := r.Header.Get("X-Request-Id")
-	if id == "" {
+	if id == "" || len(id) > maxIDBytes {
 		id = fmt.Sprintf("cb-%08d", s.reqSeq.Add(1))
 	}
-	ctx := context.WithValue(r.Context(), requestIDKey{}, id)
+	w.Header().Set("X-Request-Id", id)
+	code := http.StatusOK
 	var res Result
-	ans, err := fb.Get(ctx, key, func(ctx context.Context) (T, error) {
+	var ans Answer[T]
+	defer func() {
+		if p := recover(); p != nil {
+			// Without this the client would get a closed connection and the
+			// metrics nothing. The breaker has already counted the failure.
+			code = http.StatusInternalServerError
+			s.logger.Error("panic in a request", "request_id", id, "route", route, "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+			http.Error(w, "internal error", code)
+		}
+		d := time.Since(start)
+		s.metrics.Requests.Inc(route, strconv.Itoa(code))
+		s.metrics.Duration.Observe(d.Seconds())
+		s.logger.Info("request", "request_id", id, "route", route, "id", key[:min(len(key), maxIDBytes)], "status", code, "source", string(ans.Source),
+			"attempts", res.Attempts, "breaker_state", res.State.String(), "duration_ms", float64(d.Microseconds())/1000)
+	}()
+	if !validID(key) {
+		code = http.StatusBadRequest
+		http.Error(w, fmt.Sprintf("bad id: at most %d bytes, and not . or ..", maxIDBytes), code)
+		return
+	}
+	ctx := context.WithValue(r.Context(), requestIDKey{}, id)
+	var err error
+	ans, err = fb.Get(ctx, key, func(ctx context.Context) (T, error) {
 		var v T
 		var cerr error
 		res, cerr = s.call(ctx, tmpl, path, &v)
 		return v, cerr
 	})
-	w.Header().Set("X-Request-Id", id)
+	if r.Context().Err() != nil {
+		code = statusClientClosed
+		w.WriteHeader(code)
+		return
+	}
 	w.Header().Set("X-Fallback", string(ans.Source))
 	w.Header().Set("X-Breaker-State", res.State.String())
 	w.Header().Set("X-Attempts", strconv.Itoa(res.Attempts))
-	code := http.StatusOK
 	if err != nil {
 		var se *StatusError
 		var rej *RejectedError
@@ -300,24 +353,21 @@ func serve[T any](s *Service, w http.ResponseWriter, r *http.Request, route stri
 			code = se.Code
 		case errors.As(err, &rej):
 			code = http.StatusServiceUnavailable
-			w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(rej.RetryAfter.Seconds()))))
+			// At least 1: while half-open the wait is unknown, and 0 would
+			// invite every rejected client back at once.
+			w.Header().Set("Retry-After", strconv.Itoa(max(1, int(math.Ceil(rej.RetryAfter.Seconds())))))
 		case errors.Is(err, context.DeadlineExceeded):
 			code = http.StatusGatewayTimeout
 		default:
 			code = http.StatusBadGateway
 		}
 		http.Error(w, err.Error(), code)
-	} else {
-		w.Header().Set("Content-Type", "application/json")
-		body := map[string]any{"source": ans.Source, "value": ans.Value}
-		if ans.Source == SourceCache {
-			body["stale_seconds"] = math.Round(ans.Age.Seconds()*1000) / 1000
-		}
-		_ = json.NewEncoder(w).Encode(body)
+		return
 	}
-	d := time.Since(start)
-	s.metrics.Requests.Inc(route, strconv.Itoa(code))
-	s.metrics.Duration.Observe(d.Seconds())
-	s.logger.Info("request", "request_id", id, "route", route, "id", key, "status", code, "source", string(ans.Source),
-		"attempts", res.Attempts, "breaker_state", res.State.String(), "duration_ms", float64(d.Microseconds())/1000)
+	w.Header().Set("Content-Type", "application/json")
+	body := map[string]any{"source": ans.Source, "value": ans.Value}
+	if ans.Source == SourceCache {
+		body["stale_seconds"] = math.Round(ans.Age.Seconds()*1000) / 1000
+	}
+	_ = json.NewEncoder(w).Encode(body)
 }

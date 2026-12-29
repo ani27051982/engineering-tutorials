@@ -43,23 +43,23 @@
     },
     {
       "name": "proportional to change rate",
-      "fetches": 12184,
+      "fetches": 12970,
       "fetches_by_class": {
-        "blog": 2689,
-        "news": 7015,
-        "static": 2480
+        "blog": 3198,
+        "news": 7171,
+        "static": 2601
       },
-      "fresh_pct": 87.4,
+      "fresh_pct": 88.5,
       "fresh_pct_by_class": {
-        "blog": 74,
-        "news": 68.2,
+        "blog": 77.7,
+        "news": 68.1,
         "static": 97.3
       },
-      "changes_seen": 4630,
-      "not_modified": 7554,
-      "mb_with_conditional_get": 281.5,
-      "mb_without": 734.7,
-      "saved_pct": 61.7
+      "changes_seen": 4691,
+      "not_modified": 8279,
+      "mb_with_conditional_get": 285.4,
+      "mb_without": 782.1,
+      "saved_pct": 63.5
     },
     {
       "name": "square root of time between changes",
@@ -80,6 +80,44 @@
       "mb_with_conditional_get": 244.1,
       "mb_without": 782.5,
       "saved_pct": 68.8
+    }
+  ],
+  "steady_state": [
+    {
+      "name": "uniform",
+      "visits_per_page_per_day": {
+        "blog": 1,
+        "news": 1,
+        "static": 1
+      },
+      "fresh_pct": 87.5
+    },
+    {
+      "name": "strictly proportional to change rate",
+      "visits_per_page_per_day": {
+        "blog": 0.65,
+        "news": 7.84,
+        "static": 0.03
+      },
+      "fresh_pct": 78.3
+    },
+    {
+      "name": "square root of change rate",
+      "visits_per_page_per_day": {
+        "blog": 1.28,
+        "news": 4.44,
+        "static": 0.29
+      },
+      "fresh_pct": 91.3
+    },
+    {
+      "name": "optimum",
+      "visits_per_page_per_day": {
+        "blog": 1.41,
+        "news": 3.76,
+        "static": 0.34
+      },
+      "fresh_pct": 91.4
     }
   ]
 }

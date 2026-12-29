@@ -3,7 +3,7 @@
 architecture: the retrying client (Classify, Policy.Next, budget, hedger) and the
               demo server (shedding, faults, idempotency keys, /metrics), plus retry
               amplification across three layers.
-algorithms:   the six backoff policies, the thundering herd with and without jitter,
+algorithms:   six of the seven backoff policies, the thundering herd with and without jitter,
               which failures are retried, a deadline with per-try timeouts, hedging.
 scaling:      the 10 s outage simulation (load per second for five policies),
               amplification and its fixes, partitioned retry budgets.

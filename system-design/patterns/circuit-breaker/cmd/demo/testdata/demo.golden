@@ -8,7 +8,8 @@
   t= 0.03s call                                           failed           -> open
   t= 0.51s call while open                                rejected         -> open, retry after 520 ms
   t= 1.03s probe 1 starts                                 permitted        -> half_open
-  t= 1.03s third call while half-open                     ok (probe)       -> half_open
+  t= 1.03s probe 2                                        ok (probe)       -> half_open
+  t= 1.03s third call while half-open                     rejected         -> half_open
   t= 1.03s answer of the slow call started while closed   ignored (late)   -> half_open
   t= 1.03s probe 1 answers                                failed           -> open
   t= 3.03s probe                                          ok (probe)       -> half_open
@@ -41,7 +42,7 @@
     per_host     1 breaker(s): /search failed 43, rejected 157; /profile ok 46, rejected 154
     per_endpoint 2 breaker(s): /search failed 24, rejected 176; /profile ok 200
    skew (both endpoints fail; /hot gets 95 of every 100 calls, /cold 5):
-    breaker opened at (s): /cold 4.2, /hot 0.22; failed calls before it opened: /cold 20, /hot 20
+    first rejected call at (s): /cold 4.2, /hot 0.22; failed calls before the breaker opened: /cold 20, /hot 20
    1,000 paths /users/<id>/orders: 1000 breakers keyed by raw path, 1 keyed by route /users/{id}/orders
 
 == 4. fallbacks (cache refuses values older than 60 s)

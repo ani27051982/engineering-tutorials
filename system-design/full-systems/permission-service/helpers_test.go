@@ -122,3 +122,10 @@ func (w *lockedWriter) String() string {
 }
 
 func jsonLogger(w io.Writer) *slog.Logger { return slog.New(slog.NewJSONHandler(w, nil)) }
+
+// total is how many requests have been counted.
+func (r *requestStats) total() int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return int(r.buckets[len(latencyBounds)])
+}

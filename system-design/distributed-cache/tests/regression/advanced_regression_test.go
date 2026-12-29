@@ -204,6 +204,7 @@ func TestRegression_RejoinedNodeServedItsPrePartitionData(t *testing.T) {
 	_ = cl.SetAt(k, "v1", 1, 0)
 	a := c.nodes["a"]
 	a.SetDown(true) // unreachable for the removal
+	c.clk.Advance(2 * time.Second)
 	c.coord.Tick(func(n string) dcache.MemberState {
 		if n == "a" {
 			return dcache.Dead

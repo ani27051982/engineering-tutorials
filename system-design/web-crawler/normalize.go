@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"path"
 	"sort"
 	"strings"
 	"sync"
@@ -36,6 +35,8 @@ var ErrNoHost = errors.New("url has no host")
 //   - user info is dropped (never keep credentials in the frontier);
 //   - percent-encoding normalised: unreserved characters decoded, hex upper case;
 //   - an empty path becomes "/";
+//   - spaces, quotes, angle brackets and non-ASCII characters in the query
+//     are percent-encoded, as a browser does before it sends them;
 //   - query parameters sorted, tracking parameters (utm_*) removed, and an
 //     empty "?" removed.
 //
@@ -70,14 +71,9 @@ func Normalize(raw string, base *url.URL) (string, error) {
 		p = "/"
 	}
 	// ResolveReference already cleans relative links; an absolute link like
-	// http://h/a/../b still needs it. path.Clean drops a trailing slash,
-	// which matters (/blog/ and /blog can differ), so put it back.
+	// http://h/a/../b still needs it.
 	if strings.Contains(p, "/.") {
-		trailing := strings.HasSuffix(p, "/") || strings.HasSuffix(p, "/.") || strings.HasSuffix(p, "/..")
-		p = path.Clean(p)
-		if trailing && p != "/" {
-			p += "/"
-		}
+		p = removeDotSegments(p)
 	}
 
 	out := scheme + "://" + host + p
@@ -85,6 +81,30 @@ func Normalize(raw string, base *url.URL) (string, error) {
 		out += "?" + q
 	}
 	return out, nil
+}
+
+// removeDotSegments resolves "." and ".." in an absolute path (RFC 3986
+// section 5.2.4). It is not path.Clean, which also joins double slashes and
+// drops a trailing one: /a//b and /a/b, /blog/ and /blog can be different
+// pages.
+func removeDotSegments(p string) string {
+	segs := strings.Split(p[1:], "/")
+	out := make([]string, 0, len(segs))
+	for i, s := range segs {
+		last := i == len(segs)-1
+		switch s {
+		case ".", "..":
+			if s == ".." && len(out) > 0 {
+				out = out[:len(out)-1]
+			}
+			if last {
+				out = append(out, "") // /a/. and /a/b/.. are the directory /a/
+			}
+		default:
+			out = append(out, s)
+		}
+	}
+	return "/" + strings.Join(out, "/")
 }
 
 // normalizeQuery sorts parameters by name then value and drops utm_*
@@ -99,6 +119,7 @@ func normalizeQuery(raw string) string {
 		if p == "" {
 			continue
 		}
+		p = escapeUnsafe(p)
 		name := p
 		if i := strings.IndexByte(p, '='); i >= 0 {
 			name = p[:i]
@@ -110,6 +131,25 @@ func normalizeQuery(raw string) string {
 	}
 	sort.SliceStable(kept, func(i, j int) bool { return kept[i] < kept[j] })
 	return strings.Join(kept, "&")
+}
+
+// escapeUnsafe percent-encodes what may not stand in a URL as it is: spaces,
+// control and non-ASCII bytes, quotes and angle brackets. A space left in
+// the query would end the request line early, and the server would answer
+// 400.
+func escapeUnsafe(s string) string {
+	const upperHex = "0123456789ABCDEF"
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c <= ' ' || c >= 0x7f || c == '"' || c == '<' || c == '>' {
+			b.WriteByte('%')
+			b.WriteByte(upperHex[c>>4])
+			b.WriteByte(upperHex[c&15])
+		} else {
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
 }
 
 // normalizePercent decodes percent-escapes of unreserved characters

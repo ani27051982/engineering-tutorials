@@ -10,37 +10,38 @@
 <text x="40" y="279" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 commit latency</text>
 <text x="480" y="279" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">msgs per commit, write downtime</text>
 <text x="40" y="313" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3 nodes</text>
-<rect x="40" y="322" width="17.1" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="65.1" y="340.5" font-size="16" fill="#4b5563" xml:space="preserve">7.7 ms</text>
+<rect x="40" y="322" width="166.6" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="214.6" y="340.5" font-size="16" fill="#4b5563" xml:space="preserve">7.7 ms</text>
 <rect x="480" y="322" width="66.5" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="554.5" y="340.5" font-size="16" fill="#4b5563" xml:space="preserve">2.69</text>
 <text x="40" y="371" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">5 nodes</text>
-<rect x="40" y="380" width="16.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="64.3" y="398.5" font-size="16" fill="#4b5563" xml:space="preserve">7.3 ms</text>
+<rect x="40" y="380" width="158.6" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="206.6" y="398.5" font-size="16" fill="#4b5563" xml:space="preserve">7.3 ms</text>
 <rect x="480" y="380" width="133.5" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="621.5" y="398.5" font-size="16" fill="#4b5563" xml:space="preserve">5.40</text>
 <text x="40" y="429" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">7 nodes</text>
-<rect x="40" y="438" width="15.5" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="63.5" y="456.5" font-size="16" fill="#4b5563" xml:space="preserve">7.0 ms</text>
+<rect x="40" y="438" width="151.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="199.3" y="456.5" font-size="16" fill="#4b5563" xml:space="preserve">7.0 ms</text>
 <rect x="480" y="438" width="200" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="688" y="456.5" font-size="16" fill="#4b5563" xml:space="preserve">8.09</text>
 <text x="40" y="487" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3 nodes, 5% loss, leader crash</text>
-<rect x="40" y="496" width="236.4" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="284.4" y="514.5" font-size="16" fill="#4b5563" xml:space="preserve">106.5 ms</text>
-<rect x="480" y="496" width="56.1" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="544.1" y="514.5" font-size="16" fill="#4b5563" xml:space="preserve">2.27, down 367 ms</text>
+<rect x="40" y="496" width="280" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="328" y="514.5" font-size="16" fill="#4b5563" xml:space="preserve">12.9 ms</text>
+<rect x="480" y="496" width="60.3" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="548.3" y="514.5" font-size="16" fill="#4b5563" xml:space="preserve">2.44, down 193 ms</text>
 <text x="40" y="545" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">5 nodes, 5% loss, leader crash</text>
-<rect x="40" y="554" width="195.2" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="243.2" y="572.5" font-size="16" fill="#4b5563" xml:space="preserve">88.0 ms</text>
-<rect x="480" y="554" width="122.4" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="610.4" y="572.5" font-size="16" fill="#4b5563" xml:space="preserve">4.95, down 346 ms</text>
+<rect x="40" y="554" width="215.7" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="263.7" y="572.5" font-size="16" fill="#4b5563" xml:space="preserve">10.0 ms</text>
+<rect x="480" y="554" width="126.6" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="614.6" y="572.5" font-size="16" fill="#4b5563" xml:space="preserve">5.12, down 171 ms</text>
 <text x="40" y="603" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">7 nodes, 5% loss, leader crash</text>
-<rect x="40" y="612" width="280" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="328" y="630.5" font-size="16" fill="#4b5563" xml:space="preserve">126.2 ms</text>
-<rect x="480" y="612" width="189.6" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="677.6" y="630.5" font-size="16" fill="#4b5563" xml:space="preserve">7.67, down 400 ms</text>
+<rect x="40" y="612" width="211.8" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="259.8" y="630.5" font-size="16" fill="#4b5563" xml:space="preserve">9.8 ms</text>
+<rect x="480" y="612" width="192.3" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="680.3" y="630.5" font-size="16" fill="#4b5563" xml:space="preserve">7.78, down 233 ms</text>
 <text x="40" y="677" font-size="16" fill="#4b5563" xml:space="preserve">Every config commits about 1000/s with 0 failed writes and 0 safety violations. A crash costs about</text>
-<text x="40" y="700" font-size="16" fill="#4b5563" xml:space="preserve">one election timeout of downtime; the p99 is the writes caught in it.</text>
+<text x="40" y="700" font-size="16" fill="#4b5563" xml:space="preserve">one election timeout without a commit. The writes caught in it are under 1% of all, so not in the p99:</text>
+<text x="40" y="723" font-size="16" fill="#4b5563" xml:space="preserve">the slowest took 255 to 315 ms.</text>
 <rect x="910" y="140" width="870" height="620" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Four ways to read: which can be stale? (raft_reads.json)</text>
 <text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">x starts at 1; a read is stale when it returns less than the latest committed value. Red: stale.</text>
@@ -108,7 +109,7 @@
 <text x="1451.2" y="1040" font-size="15" fill="#d97706" font-weight="bold" text-anchor="middle" xml:space="preserve">n2 1,572</text>
 <rect x="1608.4" y="1018" width="131.6" height="34" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1674.2" y="1040" font-size="15" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">n3 658</text>
-<text x="1140" y="1074" font-size="15" fill="#4b5563" xml:space="preserve">busiest node 52.4% of writes, 3 transfers in 27 ticks</text>
+<text x="1140" y="1074" font-size="15" fill="#4b5563" xml:space="preserve">busiest node 52.4% of writes, 3 transfers in 12 ticks</text>
 <text x="930" y="1146" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">balanced</text>
 <text x="930" y="1169" font-size="16" fill="#4b5563" xml:space="preserve">by measured load</text>
 <rect x="1140" y="1126" width="190" height="34" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
@@ -117,7 +118,7 @@
 <text x="1431.9" y="1148" font-size="15" fill="#d97706" font-weight="bold" text-anchor="middle" xml:space="preserve">n2 1,019</text>
 <rect x="1533.8" y="1126" width="206.2" height="34" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1636.9" y="1148" font-size="15" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">n3 1,031</text>
-<text x="1140" y="1182" font-size="15" fill="#4b5563" xml:space="preserve">busiest node 34.3% of writes, 4 transfers in 45 ticks</text>
+<text x="1140" y="1182" font-size="15" fill="#4b5563" xml:space="preserve">busiest node 34.4% of writes, 4 transfers in 12 ticks</text>
 <text x="930" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">Equal leader counts are not equal load: only measured load isolates the hot group.</text>
 <rect x="20" y="1306" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1336" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>

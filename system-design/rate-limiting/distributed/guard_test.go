@@ -93,3 +93,19 @@ func TestBreakerShortCircuitsWithoutWaiting(t *testing.T) {
 		t.Fatalf("stats calls %d short %d failopen %d", g.Stats.Calls.Load(), g.Stats.ShortCircuits.Load(), g.Stats.FailOpens.Load())
 	}
 }
+
+// A slow call that began before the breaker opened and answers afterwards
+// says nothing about the store now: only a probe may close the breaker.
+func TestLateSuccessDoesNotCloseAnOpenBreaker(t *testing.T) {
+	b := NewBreaker(3, time.Second)
+	for i := 0; i < 4; i++ { // four calls on their way
+		b.Allow(t0)
+	}
+	for i := 0; i < 3; i++ {
+		b.Failure(t0)
+	}
+	b.Success() // the fourth
+	if b.State() != Open || b.Allow(t0.Add(500*time.Millisecond)) {
+		t.Fatalf("state %v: closed without a cool-down or a probe", b.State())
+	}
+}

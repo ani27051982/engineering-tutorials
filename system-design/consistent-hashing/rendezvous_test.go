@@ -78,3 +78,25 @@ func TestRendezvousErrors(t *testing.T) {
 		t.Fatal("separator missing from score input")
 	}
 }
+
+// Get used to sort every score to find the largest. It must agree with Top
+// and allocate nothing beyond what computing the scores does.
+func TestRendezvousGetOnlyScansTheScores(t *testing.T) {
+	names := keys(100)
+	h := NewRendezvous(names...)
+	for _, k := range keys(300) {
+		top, _ := h.Top(k, 1)
+		if got, _ := h.Get(k); got != top[0] {
+			t.Fatalf("%s: Get %s, Top %s", k, got, top[0])
+		}
+	}
+	var sink uint64
+	scores := testing.AllocsPerRun(50, func() {
+		for _, n := range names {
+			sink += Score(n, "user-42")
+		}
+	})
+	if get := testing.AllocsPerRun(50, func() { _, _ = h.Get("user-42") }); get > scores {
+		t.Fatalf("Get allocates %v times, scoring %d nodes %v times", get, len(names), scores)
+	}
+}

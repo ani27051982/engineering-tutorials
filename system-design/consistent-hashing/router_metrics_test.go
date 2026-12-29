@@ -10,6 +10,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"log/slog"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -145,5 +146,63 @@ func TestRouterWeightsZonesAndSpread(t *testing.T) {
 	}
 	if code, _ := call(t, rt, "GET", "/route/k?spread=planet", ""); code != 400 {
 		t.Fatalf("bad spread: %d", code)
+	}
+}
+
+// A client can rebuild the ring only if it learns the racks, too.
+func TestRouterNodesShowRacks(t *testing.T) {
+	rt := NewRouter(NewRing(10), 1)
+	call(t, rt, "POST", "/nodes", `{"name":"a","rack":"r1"}`)
+	_, body := call(t, rt, "GET", "/nodes", "")
+	var nodes NodesResponse
+	if _ = json.Unmarshal([]byte(body), &nodes); nodes.Racks["a"] != "r1" {
+		t.Fatal(body)
+	}
+}
+
+// The series of a removed node stayed at its last value for ever and pulled
+// down the average that the load-balance alert divides by.
+func TestRouterDropsTheLookupsOfARemovedNode(t *testing.T) {
+	ring := NewRing(50, "a", "b")
+	rt := NewRouter(ring, 1)
+	for _, k := range keys(50) {
+		call(t, rt, "GET", "/route/"+k, "")
+	}
+	if rt.Metrics().Lookups.Value("b") == 0 {
+		t.Fatal("no lookup went to b")
+	}
+	call(t, rt, "DELETE", "/nodes/b", "")
+	if v := rt.Metrics().Lookups.Value("b"); v != 0 {
+		t.Fatalf("b still counts %v lookups", v)
+	}
+	// A lookup that found b just before the removal is counted after it.
+	rt.Metrics().Lookups.Inc("b")
+	_, body := call(t, rt, "GET", "/metrics", "")
+	if strings.Contains(body, `chash_route_lookups_total{node="b"}`) || !strings.Contains(body, `chash_route_lookups_total{node="a"}`) {
+		t.Fatal(body)
+	}
+}
+
+func TestRouterReplacesALongRequestID(t *testing.T) {
+	rt := NewRouter(NewRing(10, "a"), 1)
+	req := httptest.NewRequest("GET", "/healthz", nil)
+	req.Header.Set("X-Request-Id", strings.Repeat("x", maxRequestID+1))
+	rec := httptest.NewRecorder()
+	rt.ServeHTTP(rec, req)
+	if got := rec.Header().Get("X-Request-Id"); got != "ch-00000001" {
+		t.Fatalf("id %q", got)
+	}
+}
+
+func TestRouterAnswers500WhenAHandlerPanics(t *testing.T) {
+	var buf bytes.Buffer
+	rt := NewRouterWith(NewRing(10, "a"), RouterConfig{Logger: slog.New(slog.NewJSONHandler(&buf, nil))})
+	rec := httptest.NewRecorder()
+	rt.observe("route", func(http.ResponseWriter, *http.Request) { panic("boom") })(rec, httptest.NewRequest("GET", "/route/k", nil))
+	if rec.Code != 500 || !strings.Contains(rec.Body.String(), `"error":"internal error"`) {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if rt.Metrics().Requests.Value("route", "500") != 1 || !strings.Contains(buf.String(), "boom") {
+		t.Fatalf("not counted or not logged: %s", buf.String())
 	}
 }

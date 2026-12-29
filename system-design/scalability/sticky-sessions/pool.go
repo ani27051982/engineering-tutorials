@@ -4,6 +4,9 @@
 //	up --Drain--> draining --(no active sessions, or max drain time)--> drained
 //	up <--MarkUp-- down <--MarkDown (failed health check or refused connection)
 //
+// A draining node that goes down and comes back is still draining: MarkUp
+// does not end a drain, and its deadline holds while it is down.
+//
 // A draining node takes no new sessions but keeps serving the sessions it
 // has. The drain ends when its last session goes idle (it is "empty") or at
 // the max drain time (the "deadline"): then it leaves the members, its
@@ -39,7 +42,9 @@ type member struct {
 	state         State
 	inflight      int
 	drainStart    time.Time
-	drainDeadline time.Time
+	drainDeadline time.Time // zero: not draining
+	run           uint64    // goes up whenever the node may have lost its memory
+	instance      string    // what the node calls its current process
 }
 
 // DrainEvent reports a finished drain.
@@ -71,7 +76,8 @@ func (p *Pool) Add(id, url string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if m, ok := p.byID[id]; ok {
-		m.url, m.state = url, StateUp
+		m.url, m.state, m.drainDeadline = url, StateUp, time.Time{}
+		m.run++
 		return
 	}
 	p.byID[id] = &member{id: id, url: url, state: StateUp}
@@ -127,6 +133,33 @@ func (p *Pool) Up(id string) bool {
 // Draining reports whether a node refuses new sessions.
 func (p *Pool) Draining(id string) bool { return p.StateOf(id) == StateDraining }
 
+// Run counts the times a node came back (after it was down, re-added, or
+// seen as a new process). What it held in memory before may be gone, so the
+// copies it confirmed under an earlier run count for nothing.
+func (p *Pool) Run(id string) uint64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if m, ok := p.byID[id]; ok {
+		return m.run
+	}
+	return 0
+}
+
+// SawInstance notes the process a node says it is. A crash and restart
+// between two health checks shows only here.
+func (p *Pool) SawInstance(id, instance string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	m, ok := p.byID[id]
+	if !ok || instance == "" || m.instance == instance {
+		return
+	}
+	if m.instance != "" {
+		m.run++
+	}
+	m.instance = instance
+}
+
 // Load returns the requests in flight on a node.
 func (p *Pool) Load(id string) int {
 	p.mu.Lock()
@@ -173,7 +206,8 @@ func (p *Pool) MarkDown(id string) bool {
 	return true
 }
 
-// MarkUp puts a down node back (a drained node stays drained).
+// MarkUp puts a down node back (a drained node stays drained, and one that
+// was draining goes on draining).
 func (p *Pool) MarkUp(id string) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -182,6 +216,10 @@ func (p *Pool) MarkUp(id string) bool {
 		return false
 	}
 	m.state = StateUp
+	if !m.drainDeadline.IsZero() {
+		m.state = StateDraining
+	}
+	m.run++
 	return true
 }
 
@@ -203,7 +241,8 @@ func (p *Pool) Drain(id string, maxDrain time.Duration) error {
 }
 
 // Tick finishes drains whose node has no active session left, or whose
-// deadline passed. Call it periodically (the proxy's health loop does).
+// deadline passed (also of a node that went down while it drained). Call it
+// periodically (the proxy's health loop does).
 func (p *Pool) Tick() []DrainEvent {
 	now := p.clock.Now()
 	var active map[string]int
@@ -215,12 +254,12 @@ func (p *Pool) Tick() []DrainEvent {
 	var out []DrainEvent
 	for _, id := range p.order {
 		m := p.byID[id]
-		if m.state != StateDraining {
+		if m.drainDeadline.IsZero() || (m.state != StateDraining && m.state != StateDown) {
 			continue
 		}
 		reason := ""
 		switch {
-		case p.Sticks != nil && active[id] == 0 && m.inflight == 0:
+		case m.state == StateDraining && p.Sticks != nil && active[id] == 0 && m.inflight == 0:
 			reason = "empty"
 		case !now.Before(m.drainDeadline):
 			reason = "deadline"
@@ -228,7 +267,7 @@ func (p *Pool) Tick() []DrainEvent {
 		if reason == "" {
 			continue
 		}
-		m.state = StateDrained
+		m.state, m.drainDeadline = StateDrained, time.Time{}
 		after := now.Sub(m.drainStart)
 		out = append(out, DrainEvent{Node: id, Reason: reason, After: after, AfterS: Round(after.Seconds(), 3), Remaining: active[id]})
 	}

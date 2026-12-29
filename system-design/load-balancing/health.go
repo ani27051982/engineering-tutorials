@@ -105,3 +105,10 @@ func (h *PassiveHealth) Failure(b *Backend) bool {
 	}
 	return false
 }
+
+// Remove forgets b, for a backend that has left the pool.
+func (h *PassiveHealth) Remove(b *Backend) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.state, b)
+}

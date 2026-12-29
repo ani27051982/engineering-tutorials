@@ -37,7 +37,11 @@ type Plan struct {
 
 // NewPlan computes a Plan.
 func NewPlan(in PlanInput) Plan {
-	markers := in.WritesPerSec * in.RemoteWriteShare * (in.Lag + in.RTT).Seconds()
+	// A marker is set when the write leaves. The write commits half a trip
+	// later and is applied here one lag after that, but the marker never goes
+	// before the answer is back.
+	life := max(in.RTT/2+in.Lag, in.RTT)
+	markers := in.WritesPerSec * in.RemoteWriteShare * life.Seconds()
 	streams := math.Ceil(in.WritesPerSec / (0.7 * in.ApplyPerSec))
 	backlog := in.WritesPerSec * in.Cut.Seconds()
 	one := func(v float64) float64 { return math.Round(v*10) / 10 }

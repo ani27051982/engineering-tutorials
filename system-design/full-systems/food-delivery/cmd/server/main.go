@@ -8,7 +8,8 @@
 //	go run ./cmd/server -start-at now        # wall clock (restaurants may be closed)
 //
 // Routes: see the README (API section). One JSON log line per request with
-// its request id. Ctrl-C drains in-flight requests before exiting.
+// its request id. Ctrl-C answers the waiting long-polls, drains the other
+// requests (10 s at most) and exits.
 //
 // Author: Animesh Kumar Dubey
 package main
@@ -71,7 +72,7 @@ func run(addr string, window, tick time.Duration, quiet bool, clock fd.Clock) er
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	srv := svc.HTTPServer()
 	fmt.Printf("food-delivery API on http://%s: cities %v, clock %s IST, dispatch window %v; GET /health, /metrics\n",
 		ln.Addr(), p.Codes(), clock.Now().In(fd.IST).Format("15:04"), window)
 	go svc.Run(ctx, tick)

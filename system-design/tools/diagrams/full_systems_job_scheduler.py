@@ -91,7 +91,7 @@ def architecture() -> Canvas:
     zone(c, 1400, 140, 1780, 552, "Scheduler nodes (scheduler.go)", "purple")
     sc = box(c, 1418, 190, 1762, 535, "sched-1 ... sched-N",
              ["each owns partitions by lease", "(rendezvous hashing)", "",
-              "every tick: renew, read due,", "plan, commit with token", "",
+              "every TTL/3: renew leases", "every tick: read due, plan,", "commit with token", "",
               "misfire policy, spread windows", "and smearing are decided here,", "with the database's clock"],
              "purple", line_size=17)
     zone(c, 1400, 574, 1780, 950, "Workers (runtime.go)", "teal")
@@ -232,7 +232,7 @@ def _index_panel(c: Canvas) -> None:
                                           f"{r['examined_per_due_job']:g} per due job", 14)
         y += 80
     _para(c, 930, 1120, "A scan reads every job every tick. Minute buckets read only the current bucket (a table "
-                        "keyed by partition and minute); the heap is cheapest but lives in one process's memory.",
+                        "keyed by partition and minute); the heap reads less but lives in one process's memory.",
           830, 15, step=21)
 
 
@@ -301,15 +301,16 @@ def _timeline(c: Canvas, x0, x1, base, top, series, vmax, ticks):
 
 def _midnight_panel(c: Canvas) -> None:
     d = _g("day_simulation")
-    naive, rec = d["results"][0], d["results"][2]
+    naive, wfq, rec = d["results"][:3]
     zone(c, 20, 580, 890, 1100, "2. Midnight: runs started per minute (day_simulation.json)", "amber")
     _para(c, 40, 616, "40% of all jobs are daily at 00:00. Red: everything at midnight. Green: nine in ten of them "
                       "(36% of all jobs) accept a 30-minute window, each at its own deterministic offset.", 830, 15, step=21)
     _timeline(c, 110, 870, 930, 710, [("red", naive["midnight_minutes"][:10]), ("green", rec["midnight_minutes"][:10])],
               6000, [0, 2000, 4000, 6000])
     _para(c, 40, 970, f"Midnight-sharp jobs (4,000): p99 lateness {naive['lateness_midnight_strict']['p99_s']:.0f} s "
-                       f"behind the herd, {rec['lateness_midnight_strict']['p99_s']:.0f} s with windows (that is 4,000 "
-                       f"runs at 100 runs/s: a capacity limit, not a queueing one).", 830, 15, step=21)
+                       f"with FIFO, {wfq['lateness_midnight_strict']['p99_s']:.0f} s with WFQ and priorities, "
+                       f"{rec['lateness_midnight_strict']['p99_s']:.0f} s with windows too (4,000 runs at 100 runs/s: "
+                       f"a capacity limit, not a queueing one).", 830, 15, step=21)
 
 
 def _outage_panel(c: Canvas) -> None:
@@ -322,7 +323,7 @@ def _outage_panel(c: Canvas) -> None:
                        f"over 10 minutes.", 830, 15, step=21)
     _timeline(c, 1000, 1760, 930, 710, [("red", naive["outage_minutes"][2:14]), ("green", rec["outage_minutes"][2:14])],
               6000, [0, 2000, 4000, 6000])
-    _para(c, 930, 970, f"On-time runs in the hour after recovery: p99 lateness "
+    _para(c, 930, 970, f"On-time runs in the ten minutes after recovery: p99 lateness "
                         f"{naive['lateness_on_time_15h']['p99_s']:.0f} s with the burst, "
                         f"{rec['lateness_on_time_15h']['p99_s']:.0f} s with smearing.", 830, 15, step=21)
 

@@ -76,6 +76,7 @@ type Breaker struct {
 	openedAt    time.Time
 	probing     int // probes in flight while half-open
 	probeOK     int
+	generation  uint64 // grows with every state change
 	transitions []Transition
 	onChange    func(Transition)
 }
@@ -107,7 +108,11 @@ func (b *Breaker) State() BreakerState {
 	return b.state
 }
 
-// Transitions returns every state change so far.
+// maxTransitions bounds the history: an upstream that stays down adds two
+// changes per open period for as long as the gateway runs.
+const maxTransitions = 100
+
+// Transitions returns the last state changes, oldest first.
 func (b *Breaker) Transitions() []Transition {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -123,9 +128,13 @@ func (b *Breaker) tick() {
 func (b *Breaker) move(to BreakerState, reason string) {
 	t := Transition{At: b.clock(), From: b.state, To: to, Reason: reason}
 	b.state = to
+	b.generation++
 	b.consecutive, b.filled, b.next, b.probing, b.probeOK = 0, 0, 0, 0, 0
 	if to == Open {
 		b.openedAt = t.At
+	}
+	if len(b.transitions) == maxTransitions {
+		b.transitions = append(b.transitions[:0], b.transitions[1:]...)
 	}
 	b.transitions = append(b.transitions, t)
 	if b.onChange != nil {
@@ -133,40 +142,46 @@ func (b *Breaker) move(to BreakerState, reason string) {
 	}
 }
 
-// Allow asks permission for one call. Every nil return must be followed by
-// exactly one Record.
-func (b *Breaker) Allow() error {
+// Allow asks permission for one call. Every nil error must be followed by
+// exactly one Record or Cancel, with the generation that Allow returned: it
+// says in which state of the breaker the call began. A slow call that began
+// before the breaker opened and ends while it is half-open is not a probe,
+// so its result must neither close nor reopen the breaker.
+func (b *Breaker) Allow() (generation uint64, err error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.tick()
 	switch b.state {
 	case Open:
-		return ErrBreakerOpen
+		return 0, ErrBreakerOpen
 	case HalfOpen:
 		if b.probing+b.probeOK >= b.cfg.HalfOpenProbes {
-			return ErrBreakerOpen // enough probes in flight; the rest still fail fast
+			return 0, ErrBreakerOpen // enough probes in flight; the rest still fail fast
 		}
 		b.probing++
 	}
-	return nil
+	return b.generation, nil
 }
 
 // Cancel ends an allowed call that says nothing about the upstream's
 // health (the client went away), freeing a half-open probe slot.
-func (b *Breaker) Cancel() {
+func (b *Breaker) Cancel(generation uint64) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if b.state == HalfOpen && b.probing > 0 {
+	if generation == b.generation && b.state == HalfOpen && b.probing > 0 {
 		b.probing--
 	}
 }
 
-// Record reports the outcome of an allowed call.
-func (b *Breaker) Record(success bool) {
+// Record reports the outcome of an allowed call. The result of a call that
+// began before the last state change is ignored.
+func (b *Breaker) Record(generation uint64, success bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	switch b.state {
-	case HalfOpen:
+	if generation != b.generation {
+		return
+	}
+	if b.state == HalfOpen {
 		if b.probing > 0 {
 			b.probing--
 		}
@@ -179,8 +194,6 @@ func (b *Breaker) Record(success bool) {
 			b.move(Closed, "probes succeeded")
 		}
 		return
-	case Open:
-		return // a call allowed before the trip finished late; ignore it
 	}
 	b.window[b.next] = !success
 	b.next = (b.next + 1) % len(b.window)

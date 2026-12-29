@@ -15,7 +15,10 @@
 //     limit x (1 - minRTT / RTT): with no queue every write takes about
 //     minRTT. It grows the limit while that estimate is small and shrinks
 //     it when it is large, so it settles a few writes above the sink's
-//     real parallelism.
+//     real parallelism. This version keeps the lowest RTT it ever saw and
+//     never forgets it: when every write gets slower for good, it takes the
+//     new normal for a queue and stays too low. Netflix's VegasLimit measures
+//     the minimum again from time to time.
 //   - GradientLimit compares a short-term RTT with a long-term average
 //     and multiplies the limit by their ratio (clamped to 0.5..1), then
 //     adds a small queue allowance so it keeps probing upwards.
@@ -213,8 +216,16 @@ func (w *WindowedLimit) Update(s RTTSample) {
 	w.n, w.sum, w.maxIn, w.dropped = 0, 0, 0, false
 }
 
-// NewLimit builds a limit by name: static, vegas or gradient.
+// NewLimit builds a limit by name: static, vegas or gradient. It refuses a
+// limit below 1: with no write in flight there is no RTT either, so not
+// even an adaptive limit would ever get away from 0.
 func NewLimit(kind string, initial, max int) (Limit, error) {
+	if initial < 1 {
+		return nil, fmt.Errorf("concurrency limit %d: want at least 1", initial)
+	}
+	if kind != "static" && initial > max {
+		return nil, fmt.Errorf("concurrency limit %d is over its maximum of %d", initial, max)
+	}
 	switch kind {
 	case "static":
 		return &StaticLimit{N: initial}, nil
@@ -232,6 +243,7 @@ type Limiter struct {
 	mu       sync.Mutex
 	limit    Limit
 	inflight int
+	owed     int // timed-out writes waiting for a slot again
 	peak     int
 	acquired uint64
 	refused  uint64
@@ -242,11 +254,13 @@ type Limiter struct {
 func NewLimiter(l Limit) *Limiter { return &Limiter{limit: l, changed: make(chan struct{})} }
 
 // TryAcquire takes a slot if one is free and returns the in-flight count
-// at that moment (to pass back to Release).
+// at that moment (to pass back to Release). While a timed-out write waits
+// for a slot (see Retry) it refuses: old work goes first, or each timeout
+// would let one more message in behind the ones that are stuck.
 func (l *Limiter) TryAcquire() (int, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.inflight >= l.limit.Current() {
+	if l.owed > 0 || l.inflight >= l.limit.Current() {
 		l.refused++
 		return l.inflight, false
 	}
@@ -273,6 +287,39 @@ func (l *Limiter) Release(inflightAtStart int, rtt time.Duration, dropped bool) 
 	close(l.changed)
 	l.changed = make(chan struct{})
 	l.mu.Unlock()
+}
+
+// Retry reports a write that timed out and will be tried again. The limit
+// learns of the timeout (it shrinks); the write keeps its slot if it still
+// fits under the new limit (true, with the in-flight count for Release).
+// Otherwise it loses the slot and must call TryReacquire until that works.
+func (l *Limiter) Retry(inflightAtStart int, rtt time.Duration) (int, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.limit.Update(RTTSample{RTT: rtt, Inflight: inflightAtStart, Dropped: true})
+	if l.inflight <= l.limit.Current() {
+		return l.inflight, true
+	}
+	l.inflight--
+	l.owed++
+	return 0, false
+}
+
+// TryReacquire is TryAcquire for a write that lost its slot in Retry.
+func (l *Limiter) TryReacquire() (int, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.inflight >= l.limit.Current() {
+		return l.inflight, false
+	}
+	l.inflight++
+	l.owed--
+	if l.owed == 0 {
+		// New work may go on if there is still room.
+		close(l.changed)
+		l.changed = make(chan struct{})
+	}
+	return l.inflight, true
 }
 
 // Abort frees a slot taken by TryAcquire that was never used for a write
@@ -308,6 +355,7 @@ type LimiterStats struct {
 	Limit        string `json:"limit"`
 	Current      int    `json:"current"`
 	Inflight     int    `json:"inflight"`
+	RetryWaiting int    `json:"retry_waiting"` // timed out, waiting for a slot again
 	PeakInflight int    `json:"peak_inflight"`
 	Acquired     uint64 `json:"acquired"`
 	Refused      uint64 `json:"refused"`
@@ -317,7 +365,7 @@ type LimiterStats struct {
 func (l *Limiter) Stats() LimiterStats {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return LimiterStats{Limit: l.limit.Name(), Current: l.limit.Current(), Inflight: l.inflight, PeakInflight: l.peak,
+	return LimiterStats{Limit: l.limit.Name(), Current: l.limit.Current(), Inflight: l.inflight, RetryWaiting: l.owed, PeakInflight: l.peak,
 		Acquired: l.acquired, Refused: l.refused}
 }
 

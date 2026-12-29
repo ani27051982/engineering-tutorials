@@ -7,6 +7,7 @@ package gateway
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -120,5 +121,54 @@ func TestAddKeyValidation(t *testing.T) {
 	}
 	if _, err := k.Sign(Claims{Subject: "x"}); err == nil {
 		t.Fatal("signing without an active key")
+	}
+}
+
+func TestActivatingTheOldKeyAgainKeepsIt(t *testing.T) {
+	c := NewManualClock(t0)
+	k := ring(t, c)
+	if err := k.Rotate("k2", []byte("secret-number-two-16"), 10*time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	if err := k.Activate("k1"); err != nil { // k2 turned out to be bad: go back
+		t.Fatal(err)
+	}
+	c.Advance(11 * time.Minute) // past the end of k1's old grace period
+	tok, _ := k.Sign(Claims{Subject: "a", Expiry: c.Now().Add(time.Hour).Unix()})
+	if _, err := k.Verify(tok); err != nil {
+		t.Fatalf("fresh token of the active key: %v (states %v)", err, k.States())
+	}
+	// Once the grace period is over there is no way back.
+	if err := k.Rotate("k3", []byte("secret-number-3-16bt"), time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	c.Advance(2 * time.Minute)
+	if err := k.Activate("k1"); err == nil {
+		t.Fatal("a retired key was made active")
+	}
+}
+
+// Verify runs in every request while the admin API rotates keys. The race
+// detector (go test -race) is what makes this test strict.
+func TestVerifyWhileKeysRotate(t *testing.T) {
+	k := NewKeyRing(nil)
+	_ = k.Rotate("k0", []byte("0123456789abcdef"), 0)
+	tok, _ := k.Sign(Claims{Subject: "a", Expiry: time.Now().Add(time.Hour).Unix()})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 1; i <= 200; i++ {
+			_ = k.Rotate("k"+strconv.Itoa(i), []byte("0123456789abcdef"), time.Hour)
+		}
+	}()
+	for running := true; running; {
+		select {
+		case <-done:
+			running = false
+		default:
+		}
+		if _, err := k.Verify(tok); err != nil {
+			t.Fatalf("token of a key in its grace period: %v", err)
+		}
 	}
 }

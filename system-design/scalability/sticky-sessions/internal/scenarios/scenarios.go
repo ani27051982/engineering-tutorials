@@ -722,7 +722,7 @@ type DrainRun struct {
 
 // DrainAndConnections drains b3 of a 4-node cookie pool at 30 s while 800
 // users browse (a request every 5 s for an exponential session length,
-// mean 120 s) and 80 of them hold a long-lived connection. A session counts
+// mean 120 s) and 71 of them hold a long-lived connection. A session counts
 // as active until it has been idle for 30 s.
 func DrainAndConnections() map[string]any {
 	var runs []DrainRun
@@ -730,7 +730,7 @@ func DrainAndConnections() map[string]any {
 		runs = append(runs, drainRun(maxDrain))
 	}
 	return map[string]any{
-		"setup": "4 backends, cookie affinity; 800 users arrive over the first 60 s, send a request every 5 s for an exponential session length (mean 120 s); 80 hold a long-lived connection; b3 drains at 30 s; idle timeout 30 s",
+		"setup": "4 backends, cookie affinity; 800 users arrive over the first 60 s, send a request every 5 s for an exponential session length (mean 120 s); 71 hold a long-lived connection; b3 drains at 30 s; idle timeout 30 s",
 		"runs":  runs,
 	}
 }

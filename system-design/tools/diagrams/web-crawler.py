@@ -26,7 +26,7 @@ def architecture() -> Canvas:
                "blue")
     filt = box(c, 740, 200, 1200, 310, "Filters, cheapest first",
                ["scope -> depth <= MaxDepth -> seen set", "-> robots.txt Allow / Disallow"], "amber")
-    seen = box(c, 345, 390, 660, 500, "Seen set", ["dedup.go: each URL once"], "blue")
+    seen = box(c, 345, 390, 660, 500, "Seen set", ["normalize.go: each URL once"], "blue")
     robots = box(c, 740, 390, 1200, 500, "robots.txt cache, per host",
                  ["robots.go: fetched once per host,", "5xx -> disallow all, Crawl-delay"], "red")
     front = box(c, 345, 580, 1200, 700, "URL frontier  (frontier.go)",
@@ -61,7 +61,7 @@ def architecture() -> Canvas:
     c.text(1567, 320, "GET pages", 17, color=teal)
     c.arrow([(1340, 818), (dup.x1, 818)], color=teal)
     c.text_c(1285, 796, "pages", 17, color=teal)
-    c.arrow([(970, dup.y1), (970, 902), (305, 902), (305, 280), (norm.x0, 280)], "new page: its links, at depth + 1",
+    c.arrow([(970, dup.y1), (970, 902), (305, 902), (305, 280), (norm.x0, 280)], "links at depth + 1, redirect targets",
             at=(640, 902))
     c.arrow([(lim.cx, lim.y0), (lim.cx, front.y1)], dash=True)
     c.text(lim.cx + 12, 722, "MaxPages", 17, color=QUIET)

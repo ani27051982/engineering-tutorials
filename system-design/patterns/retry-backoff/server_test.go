@@ -126,6 +126,18 @@ func TestServerOrdersWithAndWithoutKey(t *testing.T) {
 	}
 }
 
+func TestServerRefusesNewKeysWhenTheIdempotencyStoreIsFull(t *testing.T) {
+	s := NewServer(ServerConfig{})
+	s.idem.MaxKeys = 1
+	serve(s, "POST", "/orders", `{}`, header(IdempotencyKeyHeader, "k1"))
+	if w := serve(s, "POST", "/orders", `{}`, header(IdempotencyKeyHeader, "k2")); w.Code != 503 || w.Header().Get("Retry-After") != "60" {
+		t.Fatalf("new key: status %d", w.Code)
+	}
+	if w := serve(s, "POST", "/orders", `{}`, header(IdempotencyKeyHeader, "k1")); w.Code != 201 || s.Orders() != 1 {
+		t.Fatalf("known key: status %d, %d orders", w.Code, s.Orders())
+	}
+}
+
 func TestServerAfterCommitLosesTheReplyNotTheOrder(t *testing.T) {
 	s := NewServer(ServerConfig{})
 	s.Inject(Fault{Mode: "after-commit", Count: 1})

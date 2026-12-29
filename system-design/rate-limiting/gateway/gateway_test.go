@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -175,6 +176,13 @@ func TestAdminStoreTogglesTheSwitch(t *testing.T) {
 	if w.Code != http.StatusBadRequest {
 		t.Fatal("GET must not change the store")
 	}
+	for _, q := range []string{"", "?down=1"} { // a typo must not bring the store back up
+		w = httptest.NewRecorder()
+		g.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/admin/store"+q, nil))
+		if w.Code != http.StatusBadRequest || !sw.Down() {
+			t.Fatalf("down%s: %d, down=%v", q, w.Code, sw.Down())
+		}
+	}
 }
 
 func TestParseFailMode(t *testing.T) {
@@ -186,5 +194,76 @@ func TestParseFailMode(t *testing.T) {
 	}
 	if _, err := ParseFailMode("maybe"); err == nil {
 		t.Fatal("accepted nonsense")
+	}
+}
+
+// Headers name keys and metric series, so a client must not be able to make
+// them as long as it likes, or name the bucket of somebody's address.
+func TestIdentityHeadersAreChecked(t *testing.T) {
+	g, _, _, _ := newGateway(distributed.FailOpen)
+	long := strings.Repeat("a", 129)
+	for _, c := range []struct{ tenant, user string }{{long, "u1"}, {"acme", long}, {"acme", "ip:192.0.2.1"}} {
+		w := call(g, "/api/x", c.tenant, c.user, "id-1")
+		var body map[string]any
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || w.Code != http.StatusBadRequest || body["request_id"] != "id-1" {
+			t.Fatalf("tenant of %d bytes, user %.12q: %d %s", len(c.tenant), c.user, w.Code, w.Body)
+		}
+	}
+	if w := call(g, "/api/x", long[:128], long[:128], ""); w.Code != 200 {
+		t.Fatalf("128 bytes are allowed, got %d", w.Code)
+	}
+}
+
+// Invented tenants used to add a metric series each, for good.
+func TestTenantSeriesAreBounded(t *testing.T) {
+	g, _, _, _ := newGateway(distributed.FailOpen)
+	const n = 1000
+	for i := 0; i < n; i++ {
+		call(g, "/api/x", "t"+strconv.Itoa(i), "u", "")
+	}
+	call(g, "/api/x", "t0", "u", "") // a tenant with a series keeps it
+	tenants, total := map[string]bool{}, 0
+	for _, line := range strings.Split(metricsText(g), "\n") {
+		if rest, ok := strings.CutPrefix(line, `ratelimit_requests_total{tenant="`); ok {
+			name, _, _ := strings.Cut(rest, `"`)
+			tenants[name] = true
+			v, _ := strconv.Atoi(line[strings.LastIndexByte(line, ' ')+1:])
+			total += v
+		}
+	}
+	if len(tenants) != maxTenantSeries+1 || !tenants[otherTenants] || total != n+1 {
+		t.Fatalf("%d tenant labels, %d requests counted; want %d and all %d", len(tenants), total, maxTenantSeries+1, n+1)
+	}
+}
+
+// A slash at the end is the same endpoint with the same limit.
+func TestTrailingSlashDoesNotEscapeTheEndpointLimit(t *testing.T) {
+	g, _, _, _ := newGateway(distributed.FailOpen)
+	ok := 0
+	for i := 0; i < 50; i++ {
+		if call(g, "/api/search"+strings.Repeat("/", i%3), "acme", "u"+strconv.Itoa(i), "").Code == 200 {
+			ok++
+		}
+	}
+	if ok != 20 {
+		t.Fatalf("%d of 50 allowed, want the endpoint limit of 20", ok)
+	}
+}
+
+// Without a Switch there is nothing to break, so the route does not exist.
+func TestFaultInjectionIsOffWithoutASwitch(t *testing.T) {
+	cfg := DefaultConfig(ratelimit.NewFakeClock(t0), distributed.FailOpen, nil)
+	cfg.Net = nil
+	w := httptest.NewRecorder()
+	New(cfg).ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/admin/store?down=true", nil))
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("got %d, want 404", w.Code)
+	}
+}
+
+func TestServerLimitsSilentClients(t *testing.T) {
+	s := NewServer(http.NotFoundHandler())
+	if s.ReadHeaderTimeout <= 0 || s.ReadTimeout <= 0 || s.WriteTimeout <= 0 || s.IdleTimeout <= 0 || s.MaxHeaderBytes <= 0 {
+		t.Fatalf("a connection could stay open for good: %+v", s)
 	}
 }

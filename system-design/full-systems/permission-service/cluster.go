@@ -60,7 +60,7 @@ type ClusterConfig struct {
 	LoginKeys *KeyRing      // random
 	TokenKeys *KeyRing      // random
 	HopKeys   *KeyRing      // random
-	StoreName string        // part of every freshness token ("lesson")
+	StoreName string        // part of every freshness token ("lesson"); a new store needs a new one
 	Decisions io.Writer     // the decision log (discarded)
 	Requests  *slog.Logger  // the gateway's request log (discarded)
 	Lab       bool          // serve POST /v1/lab
@@ -123,6 +123,9 @@ type Cluster struct {
 // and the servers' methods themselves.
 func NewCluster(cfg ClusterConfig) (*Cluster, error) {
 	cfg.setDefaults()
+	if !validName(cfg.StoreName) {
+		return nil, fmt.Errorf("store name %q: only letters, digits and _ - . / can be read back from a token", cfg.StoreName)
+	}
 	c := &Cluster{cfg: cfg, clock: cfg.Clock, Schema: cfg.Schema, Servers: map[string][]*CheckServer{},
 		ring: NewRing(cfg.Servers), running: map[*target]*http.Server{}}
 	c.Main = NewMain(cfg.Schema, cfg.Clock, cfg.Retention)
@@ -131,9 +134,9 @@ func NewCluster(cfg ClusterConfig) (*Cluster, error) {
 	c.Log = NewDecisionLog(cfg.Decisions, 1000)
 	c.Writer = NewWriteServer(c.Main, cfg.Clock, c.Tokens)
 	c.gateway = &Gateway{clock: cfg.Clock, logins: c.Logins, hop: NewHop(cfg.HopKeys, cfg.Clock), apps: map[string]App{},
-		regions: map[string]*Region{}, home: cfg.Regions[0].Name, ring: c.ring, checks: map[string][]*target{}, writer: &target{},
-		client: &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64}}, timeout: cfg.Timeout,
-		log: cfg.Requests, metrics: c.WriteMetrics, buckets: map[string]*bucket{}, stats: newRequestStats()}
+		regions: map[string]*Region{}, home: cfg.Regions[0].Name, ring: c.ring, checks: map[string][]*target{}, writer: &target{name: "write-server"},
+		client: &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64, IdleConnTimeout: idleClient}}, timeout: cfg.Timeout,
+		log: cfg.Requests, decisions: c.Log, metrics: c.WriteMetrics, buckets: map[string]*bucket{}, stats: newRequestStats()}
 	if cfg.Lab {
 		c.gateway.lab = c.Break
 	}
@@ -148,10 +151,13 @@ func NewCluster(cfg ClusterConfig) (*Cluster, error) {
 		for i := 0; i < cfg.Servers; i++ {
 			name := fmt.Sprintf("%s-%d", rc.Name, i)
 			c.Servers[rc.Name] = append(c.Servers[rc.Name], NewCheckServer(name, r, cfg.Schema, cfg.Clock, c.Tokens, c.Log, cfg.Check))
-			c.gateway.checks[rc.Name] = append(c.gateway.checks[rc.Name], &target{})
+			c.gateway.checks[rc.Name] = append(c.gateway.checks[rc.Name], &target{name: name})
 		}
 	}
 	for _, a := range cfg.Apps {
+		if !validName(a.Name) {
+			return nil, fmt.Errorf("app name %q: only letters, digits and _ - . / can be read back from a login", a.Name)
+		}
 		for _, t := range a.Types {
 			if cfg.Schema.types[t] == nil {
 				return nil, fmt.Errorf("app %s uses unknown type %q", a.Name, t)
@@ -228,7 +234,7 @@ const pumpEvery = 5 * time.Millisecond
 // server, and lets the replicas follow the log in the background.
 func (c *Cluster) Start() error {
 	c.Pump()
-	err := c.listen(c.gateway.writer, c.Writer.Handler(NewHop(c.cfg.HopKeys, c.clock)))
+	err := c.listen(c.gateway.writer, c.Writer.Handler(c.verifier(c.gateway.writer)))
 	for _, r := range c.Regions {
 		for i := range c.Servers[r.Name] {
 			err = errors.Join(err, c.Revive(r.Name, i))
@@ -260,7 +266,7 @@ func (c *Cluster) listen(t *target, h http.Handler) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second}
+	srv := NewHTTPServer(h)
 	url := "http://" + ln.Addr().String()
 	t.url.Store(&url)
 	c.mu.Lock()
@@ -326,7 +332,14 @@ func (c *Cluster) Revive(region string, i int) error {
 	s := NewCheckServer(old.Name, old.region, c.Schema, c.clock, c.Tokens, c.Log, c.cfg.Check)
 	c.Servers[region][i] = s
 	c.mu.Unlock()
-	return c.listen(t, s.Handler(NewHop(c.cfg.HopKeys, c.clock)))
+	return c.listen(t, s.Handler(c.verifier(t)))
+}
+
+// verifier accepts the calls that the gateway signs for t.
+func (c *Cluster) verifier(t *target) *Hop {
+	h := NewHop(c.cfg.HopKeys, c.clock)
+	h.Name = t.name
+	return h
 }
 
 // Break carries out one LabRequest.

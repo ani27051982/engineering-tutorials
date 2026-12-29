@@ -17,6 +17,8 @@ package collab
 import (
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"time"
 )
 
@@ -39,9 +41,20 @@ var (
 	// ErrFuture means the client claims a revision the server never had,
 	// which happens after acknowledged operations were lost in a crash.
 	ErrFuture = errors.New("base revision is newer than the document")
+	// ErrSeqReused means a (client, seq) the server has already committed
+	// came back with a different edit: a page that was reloaded kept its
+	// client id and started counting at 1 again, or two sessions share one
+	// id. Answering "duplicate, all fine" would throw that edit away.
+	ErrSeqReused = errors.New("sequence number already used for another edit")
 )
 
-type lastSeen struct{ seq, rev int }
+// SeenKey is who a de-duplication entry belongs to. The user is part of it,
+// so nobody can use up another user's sequence numbers by sending that
+// user's client id (every reader of the stream can see it).
+type SeenKey struct{ User, Client string }
+
+// Seen is a client's latest committed operation.
+type Seen struct{ Seq, Rev int }
 
 // Document is the authoritative copy of one document.
 type Document struct {
@@ -50,7 +63,7 @@ type Document struct {
 	text []rune
 	base int     // revision before hist[0]
 	hist []Entry // hist[i].Rev == base+i+1
-	seen map[string]lastSeen
+	seen map[SeenKey]Seen
 
 	// Transforms counts Transform calls made by Submit (server CPU work).
 	Transforms int
@@ -58,7 +71,7 @@ type Document struct {
 
 // NewDocument creates a document at revision rev with the given text.
 func NewDocument(id string, rev int, text string) *Document {
-	return &Document{ID: id, rev: rev, text: []rune(text), base: rev, seen: map[string]lastSeen{}}
+	return &Document{ID: id, rev: rev, text: []rune(text), base: rev, seen: map[SeenKey]Seen{}}
 }
 
 // LoadDocument rebuilds a document from a snapshot and the tail of the op
@@ -83,8 +96,8 @@ func LoadDocumentWithHistory(id string, snap Snapshot, before, tail []Entry) (*D
 		d.hist = append([]Entry(nil), before...)
 		d.base = snap.Rev - n
 	}
-	for c, v := range snap.Seen {
-		d.seen[c] = lastSeen{seq: v[0], rev: v[1]}
+	for k, v := range snap.Seen {
+		d.seen[k] = v
 	}
 	for _, e := range tail {
 		if e.Rev != d.rev+1 {
@@ -123,29 +136,65 @@ func (d *Document) Since(rev int) ([]Entry, error) {
 	return append([]Entry(nil), d.hist[rev-d.base:]...), nil
 }
 
-// LenAt returns the document length at revision rev (rev must be kept).
-func (d *Document) LenAt(rev int) int {
-	if rev == d.rev {
-		return len(d.text)
+// resent answers a (user, client, seq) that is not new. A resend of the
+// operation the server has committed gets that operation's revision and
+// dup = true. Anything else is refused with ErrSeqReused, because calling a
+// new edit a duplicate would lose it silently.
+//
+// The two can be told apart without storing anything extra:
+//
+//   - A resend is always based on a revision before the one it became: a
+//     client that has seen its own operation come back does not send it
+//     again.
+//   - The client may have rebased the operation in the meantime (see
+//     Client.Pending), so the bytes can differ. But client and server
+//     transform the same way, so rebasing the resend up to the committed
+//     revision gives exactly the operation in the log.
+//
+// If the log entry is no longer kept, the client's latest operation is taken
+// for a resend (its base is old enough), and an older one is refused: a
+// client has one operation in flight, so nobody waits for that answer. That
+// is the one case where a session that reuses a client id can still lose an
+// edit without being told, so every session needs a new id.
+func (d *Document) resent(client, user string, seq, baseRev int, op Op, last Seen) (Entry, bool, error) {
+	reused := func(rev int) error {
+		return fmt.Errorf("%w: client %q, seq %d became revision %d; a new session needs a new client id", ErrSeqReused, client, seq, rev)
 	}
-	if rev > d.base {
-		return d.hist[rev-d.base-1].Len
+	rev, found := last.Rev, false
+	for i := len(d.hist) - 1; i >= 0 && !found; i-- {
+		if h := d.hist[i]; h.User == user && h.Client == client && h.Seq == seq {
+			rev, found = h.Rev, true
+		}
 	}
-	// rev == base: undo the lengths of everything after it.
-	n := len(d.text)
-	for i := len(d.hist) - 1; i >= 0; i-- {
-		n += d.hist[i].Op.BaseLen() - d.hist[i].Op.TargetLen()
+	if baseRev >= rev || (!found && seq < last.Seq) {
+		return Entry{}, false, reused(rev)
 	}
-	return n
+	if found && baseRev >= d.base {
+		for _, h := range d.hist[baseRev-d.base : rev-1-d.base] {
+			var err error
+			if op, _, err = Transform(op, h.Op); err != nil {
+				return Entry{}, false, reused(rev)
+			}
+			d.Transforms++
+		}
+		if !slices.Equal(op, d.hist[rev-1-d.base].Op) {
+			return Entry{}, false, reused(rev)
+		}
+	}
+	return Entry{Rev: rev, Client: client, Seq: seq, User: user}, true, nil
 }
 
 // Submit rebases op (made at baseRev by client) onto the current revision,
 // calls persist with the resulting entry, and commits it only if persist
-// succeeds. A repeated (client, seq) returns the earlier entry's revision
-// with dup = true and changes nothing.
+// succeeds. An operation that cannot be applied is refused before persist:
+// one bad entry in the log would make the document impossible to load.
+//
+// A resend of (user, client, seq) returns the earlier entry's revision with
+// dup = true and changes nothing; the same number with another edit is
+// ErrSeqReused.
 func (d *Document) Submit(client, user string, seq, baseRev int, op Op, at time.Time, persist func(Entry) error) (e Entry, dup bool, err error) {
-	if s, ok := d.seen[client]; ok && seq <= s.seq {
-		return Entry{Rev: s.rev, Client: client, Seq: seq}, true, nil
+	if s, ok := d.seen[SeenKey{user, client}]; ok && client != "" && seq <= s.Seq {
+		return d.resent(client, user, seq, baseRev, op, s)
 	}
 	if baseRev < d.base {
 		return Entry{}, false, fmt.Errorf("%w: base %d, history starts at %d", ErrTooOld, baseRev, d.base)
@@ -159,16 +208,21 @@ func (d *Document) Submit(client, user string, seq, baseRev int, op Op, at time.
 		}
 		d.Transforms++
 	}
-	if op.BaseLen() != len(d.text) {
-		return Entry{}, false, fmt.Errorf("%w: op base length %d, document length %d", ErrBadOp, op.BaseLen(), len(d.text))
+	text, err := ApplyRunes(d.text, op)
+	if err != nil {
+		return Entry{}, false, err
 	}
-	e = Entry{Rev: d.rev + 1, Client: client, Seq: seq, User: user, Op: op, Len: op.TargetLen(), At: at}
+	if len(text) > MaxDocLen {
+		return Entry{}, false, fmt.Errorf("%w: the document would grow past %d code points", ErrBadOp, MaxDocLen)
+	}
+	e = Entry{Rev: d.rev + 1, Client: client, Seq: seq, User: user, Op: op, Len: len(text), At: at}
 	if persist != nil {
 		if err := persist(e); err != nil {
 			return Entry{}, false, err
 		}
 	}
-	return e, false, d.commit(e)
+	d.apply(e, text)
+	return e, false, nil
 }
 
 func (d *Document) commit(e Entry) error {
@@ -176,24 +230,25 @@ func (d *Document) commit(e Entry) error {
 	if err != nil {
 		return err
 	}
+	d.apply(e, text)
+	return nil
+}
+
+// apply installs a logged entry whose resulting text is known.
+func (d *Document) apply(e Entry, text []rune) {
 	d.text = text
 	d.rev = e.Rev
 	d.hist = append(d.hist, e)
 	if e.Client != "" {
-		d.seen[e.Client] = lastSeen{seq: e.Seq, rev: e.Rev}
+		d.seen[SeenKey{e.User, e.Client}] = Seen{Seq: e.Seq, Rev: e.Rev}
 	}
-	return nil
 }
 
 // Snapshot returns the current state as a snapshot, de-duplication table
 // included (otherwise a resend after a crash of an operation older than the
 // snapshot would be applied twice).
 func (d *Document) Snapshot(at time.Time) Snapshot {
-	seen := make(map[string][2]int, len(d.seen))
-	for c, v := range d.seen {
-		seen[c] = [2]int{v.seq, v.rev}
-	}
-	return Snapshot{Rev: d.rev, Text: string(d.text), At: at, Seen: seen}
+	return Snapshot{Rev: d.rev, Text: string(d.text), At: at, Seen: maps.Clone(d.seen)}
 }
 
 // TrimHistory forgets in-memory history up to revision keepFrom (clients

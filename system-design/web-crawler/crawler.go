@@ -18,12 +18,18 @@ import (
 
 // Config describes one crawl. Only Seeds and Fetcher are required.
 type Config struct {
-	Seeds     []string
-	Fetcher   Fetcher
-	UserAgent string // matched against robots.txt groups; default "TutorialBot/1.0"
+	Seeds   []string
+	Fetcher Fetcher
+	// UserAgent picks the robots.txt group; default "TutorialBot/1.0". Give
+	// the Fetcher the same one, or the crawler sends one name and obeys the
+	// rules written for another.
+	UserAgent string
 	// MaxDepth is how many links away from a seed the crawl may go
 	// (0 = only the seeds). It is what stops crawler traps such as an
-	// endless "next month" calendar.
+	// endless "next month" calendar. A page's depth is that of the first
+	// path that led to it. Within one host the crawl is breadth first, so
+	// that is the shortest path; with several hosts of different speed a
+	// longer path can win, and pages near the limit are then cut as too deep.
 	MaxDepth int
 	// MaxPages caps the number of pages fetched (robots.txt not counted);
 	// 0 means 100.
@@ -70,9 +76,11 @@ type PageResult struct {
 	Title  string `json:"title,omitempty"`
 	// Links is the number of links found on the page (after normalisation).
 	Links int `json:"links"`
-	// RedirectedTo is the final URL if the server redirected.
+	// RedirectedTo is where the server sent us instead of answering. The
+	// target goes through the same filters and queue as a link.
 	RedirectedTo string `json:"redirected_to,omitempty"`
-	// DuplicateOf names an earlier page with exactly the same text.
+	// DuplicateOf names an earlier page with exactly the same text, or the
+	// target of a redirect that was already known.
 	DuplicateOf string `json:"duplicate_of,omitempty"`
 	// NearDuplicateOf names an earlier page whose SimHash is within
 	// NearDuplicateBits; Distance is the number of differing bits.
@@ -94,6 +102,7 @@ const (
 	SkipTooDeep    = "too-deep"
 	SkipRobots     = "robots"
 	SkipPageLimit  = "page-limit"
+	SkipCancelled  = "cancelled" // the crawl's context ended first
 )
 
 // Stats summarises a crawl.
@@ -225,7 +234,7 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 		c.cfg.InScope = func(u *url.URL) bool { return hosts[u.Host] }
 	}
 	for _, s := range seeds {
-		c.enqueue(ctx, s, 0, "")
+		c.enqueue(ctx, Item{URL: s})
 	}
 
 	// The worker pool. Workers never touch crawl state; each result goes
@@ -275,7 +284,7 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 			if !ok {
 				break // nothing queued anywhere: the crawl is complete
 			}
-			cfg.Clock.Sleep(wait) // every host is inside its crawl delay
+			sleepContext(ctx, cfg.Clock, wait) // every host is inside its crawl delay
 			continue
 		}
 		at := cfg.Clock.Now().Sub(c.start).Milliseconds()
@@ -298,8 +307,13 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 	close(work)
 	wg.Wait()
 
-	// Whatever is still queued was cut off by the page limit (or ctx).
-	c.result.Stats.LeftInFrontier = c.drainAll()
+	// Whatever is still queued was cut off by the page limit or by ctx.
+	reason := SkipPageLimit
+	if err != nil {
+		reason = SkipCancelled
+	}
+	c.result.Stats.LeftInFrontier = c.drainAll(reason)
+	c.gauges(0)
 	c.result.Stats.ElapsedMs = cfg.Clock.Now().Sub(c.start).Milliseconds()
 	c.result.Stats.DistinctURLSeen = c.seen.Len()
 	if c.result.Pages == nil {
@@ -313,7 +327,7 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 
 // drainAll reports every URL still queued when the crawl stopped (page limit
 // or cancellation), host by host in first-seen order.
-func (c *crawl) drainAll() int {
+func (c *crawl) drainAll(reason string) int {
 	f := c.frontier
 	f.mu.Lock()
 	var rest []Item
@@ -324,7 +338,7 @@ func (c *crawl) drainAll() int {
 	}
 	f.mu.Unlock()
 	for _, it := range rest {
-		c.skip(it.URL, SkipPageLimit, it.Depth)
+		c.skip(it.URL, reason, it.Depth)
 	}
 	return len(rest)
 }
@@ -369,7 +383,8 @@ func (c *crawl) done(it Item, r jobResult) {
 	c.frontier.DoneUntil(it.Host, c.polite.Observe(it.Host, now, r.latency, status, retryAfter))
 }
 
-// gauges publishes the crawl's live sizes to the metrics.
+// gauges publishes the crawl's sizes to the metrics: the coordinator calls
+// it when a batch starts and when the batch has been handled.
 func (c *crawl) gauges(inFlight int) {
 	m := c.cfg.Metrics
 	if m == nil {
@@ -441,62 +456,102 @@ func (c *crawl) handle(ctx context.Context, it Item, at int64, r jobResult) {
 		return
 	}
 	pr.Status = r.resp.Status
-	base := it.URL
-	if final, err := Normalize(r.resp.URL, nil); err == nil && final != it.URL {
-		pr.RedirectedTo = final
-		base = final
-		// The redirect target is now known; if it was already fetched (or
-		// queued) this page adds nothing, and if not it must not be
-		// fetched again later under its own name.
-		if !c.seen.Add(final) {
-			pr.DuplicateOf = final
-			c.result.Stats.Duplicates++
-			c.result.Pages = append(c.result.Pages, pr)
-			return
-		}
+	if target := c.redirect(r.resp, it.URL); target != "" {
+		c.handleRedirect(ctx, it, pr, target)
+		return
 	}
 	if r.resp.Status != 200 || !isHTML(r.resp.ContentType) {
 		c.result.Pages = append(c.result.Pages, pr)
 		return
 	}
 	pr.Title = r.page.Title
-	h := ContentHash(r.page.Text)
-	if first, dup := c.hashes[h]; dup {
-		pr.DuplicateOf = first
-		c.result.Stats.Duplicates++
-		c.result.Pages = append(c.result.Pages, pr)
-		return // a copy's links are the original's links
-	}
-	c.hashes[h] = it.URL
-	if c.near != nil {
-		fp := SimHash(r.page.Text)
-		if id, d, ok := c.near.Find(fp); ok {
-			pr.NearDuplicateOf, pr.Distance = id, d
-			c.result.Stats.NearDuplicates++
-			c.result.Pages = append(c.result.Pages, pr)
-			return
-		}
-		c.near.Add(it.URL, fp)
-	}
-	links := ExtractLinks(base, r.page)
+	c.markDuplicate(&pr, r.page.Text)
+	// A copy's links are followed too: only the text was compared, and two
+	// galleries without text, or two list pages that differ in the page
+	// number, lead to different pages. The seen set drops links already known.
+	links := ExtractLinks(it.URL, r.page)
 	pr.Links = len(links)
 	c.result.Pages = append(c.result.Pages, pr)
 	if r.page.NoFollow {
 		return
 	}
 	for _, l := range links {
-		c.enqueue(ctx, l, it.Depth+1, it.URL)
+		c.enqueue(ctx, Item{URL: l, Depth: it.Depth + 1, Parent: it.URL})
 	}
 }
 
+// redirect returns the normalised URL the answer sends us to, "" if none. A
+// Fetcher that followed a redirect by itself (it should not) reports another
+// URL than the one asked for; that counts as a redirect too, so the page is
+// only recorded once it has been through the filters.
+func (c *crawl) redirect(resp *Response, asked string) string {
+	to := resp.Location
+	if to == "" {
+		to = resp.URL
+	}
+	if target, err := Normalize(to, nil); err == nil && (resp.Location != "" || target != asked) {
+		return target
+	}
+	return ""
+}
+
+// handleRedirect records the redirect and queues its target like a link (at
+// the same depth): it must be in scope, new and allowed by robots.txt, and it
+// waits for its host's crawl delay like any other URL.
+func (c *crawl) handleRedirect(ctx context.Context, it Item, pr PageResult, target string) {
+	pr.RedirectedTo = target
+	known := c.seen.Contains(target)
+	switch {
+	case target == it.URL:
+		pr.Error = "redirects to itself"
+		c.result.Stats.Errors++
+	case known:
+		pr.DuplicateOf = target
+		c.result.Stats.Duplicates++
+	case it.Hops >= MaxRedirects:
+		pr.Error = ErrTooManyRedirects.Error()
+		c.result.Stats.Errors++
+	}
+	c.result.Pages = append(c.result.Pages, pr)
+	if !known && it.Hops < MaxRedirects {
+		c.enqueue(ctx, Item{URL: target, Depth: it.Depth, Parent: it.URL, Hops: it.Hops + 1})
+	}
+}
+
+// markDuplicate compares the page's text with every page before it, first
+// exactly, then by SimHash.
+func (c *crawl) markDuplicate(pr *PageResult, text string) {
+	h := ContentHash(text)
+	if first, dup := c.hashes[h]; dup {
+		pr.DuplicateOf = first
+		c.result.Stats.Duplicates++
+		return
+	}
+	c.hashes[h] = pr.URL
+	if c.near == nil {
+		return
+	}
+	fp := SimHash(text)
+	if id, d, ok := c.near.Find(fp); ok {
+		pr.NearDuplicateOf, pr.Distance = id, d
+		c.result.Stats.NearDuplicates++
+		return
+	}
+	c.near.Add(pr.URL, fp)
+}
+
 // enqueue applies the filters in order of cost, cheapest first: scope,
-// depth, the seen set, then robots.txt (which may need a fetch).
-func (c *crawl) enqueue(ctx context.Context, normalized string, depth int, parent string) {
+// depth, the seen set, then robots.txt (which may need a fetch). it.URL is
+// normalised; its host is filled in here.
+func (c *crawl) enqueue(ctx context.Context, it Item) {
+	normalized, depth := it.URL, it.Depth
 	u, err := url.Parse(normalized)
 	if err != nil {
 		return
 	}
-	if c.traps != nil {
+	if c.traps != nil && it.Hops == 0 {
+		// A redirect target keeps its session id: a site that answers /shop
+		// with "go to /shop;jsessionid=1" would otherwise never be read.
 		if cleaned := c.traps.Clean(normalized); cleaned != normalized {
 			normalized = cleaned
 			if u, err = url.Parse(normalized); err != nil {
@@ -530,23 +585,29 @@ func (c *crawl) enqueue(ctx context.Context, normalized string, depth int, paren
 			return
 		}
 	}
-	policy := c.policyFor(ctx, u)
+	policy, ok := c.policyFor(ctx, u)
+	if !ok {
+		c.skip(normalized, SkipCancelled, depth)
+		return
+	}
 	if !policy.Allowed(u.RequestURI()) {
 		c.skip(normalized, SkipRobots, depth)
 		return
 	}
-	c.frontier.Push(Item{URL: normalized, Host: u.Host, Depth: depth, Parent: parent})
+	it.URL, it.Host = normalized, u.Host
+	c.frontier.Push(it)
 }
 
 // policyFor returns the robots.txt rules for u's host, fetching the file the
 // first time the host is seen and applying its Crawl-delay to the frontier.
-func (c *crawl) policyFor(ctx context.Context, u *url.URL) Policy {
+// ok is false when the crawl was cancelled before the rules were known.
+func (c *crawl) policyFor(ctx context.Context, u *url.URL) (p Policy, ok bool) {
 	if p, ok := c.robots[u.Host]; ok {
-		return p
+		return p, true
 	}
 	robotsURL := u.Scheme + "://" + u.Host + "/robots.txt"
 	var rb *Robots
-	resp, err := c.cfg.Fetcher.Fetch(ctx, robotsURL)
+	resp, err := c.fetchRobots(ctx, robotsURL)
 	c.result.Stats.RobotsFetched++
 	if m := c.cfg.Metrics; m != nil {
 		st := 0
@@ -554,6 +615,9 @@ func (c *crawl) policyFor(ctx context.Context, u *url.URL) Policy {
 			st = resp.Status
 		}
 		m.RobotsFetches.Inc(StatusClass(st, err))
+	}
+	if err != nil && ctx.Err() != nil {
+		return Policy{}, false
 	}
 	switch {
 	case err != nil || resp.Status >= 500:
@@ -565,7 +629,7 @@ func (c *crawl) policyFor(ctx context.Context, u *url.URL) Policy {
 	default:
 		rb = AllowAll()
 	}
-	p := rb.For(c.cfg.UserAgent)
+	p = rb.For(c.cfg.UserAgent)
 	if d, ok := p.CrawlDelay(); ok {
 		c.frontier.SetDelay(u.Host, d)
 		if c.polite != nil {
@@ -573,7 +637,27 @@ func (c *crawl) policyFor(ctx context.Context, u *url.URL) Policy {
 		}
 	}
 	c.robots[u.Host] = p
-	return p
+	return p, true
+}
+
+// fetchRobots downloads a robots.txt. It is the one fetch that follows
+// redirects on the spot, because RFC 9309 (section 2.3.1.2) asks for at least
+// five hops, also to another host: example.org/robots.txt often moves to
+// www.example.org/robots.txt, and the rules found there are the rules for the
+// host that was asked. After MaxRedirects the file counts as unreachable.
+func (c *crawl) fetchRobots(ctx context.Context, robotsURL string) (*Response, error) {
+	for hop := 0; ; hop++ {
+		resp, err := c.cfg.Fetcher.Fetch(ctx, robotsURL)
+		if err != nil || resp.Location == "" {
+			return resp, err
+		}
+		if hop == MaxRedirects {
+			return nil, ErrTooManyRedirects
+		}
+		if robotsURL, err = Normalize(resp.Location, nil); err != nil {
+			return nil, err
+		}
+	}
 }
 
 func (c *crawl) skip(u, reason string, depth int) {

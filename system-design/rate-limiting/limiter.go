@@ -12,6 +12,7 @@
 package ratelimit
 
 import (
+	"context"
 	"sync"
 	"time"
 )
@@ -22,11 +23,30 @@ type Clock interface {
 	Now() time.Time
 }
 
+// Sleeper is the optional other half of a Clock: how to wait on it.
+// LeakyBucket.Wait uses it, so a test on a FakeClock never really waits.
+type Sleeper interface {
+	// Sleep returns after d, or earlier with ctx's error when ctx ends.
+	Sleep(ctx context.Context, d time.Duration) error
+}
+
 // SystemClock is the real wall clock.
 type SystemClock struct{}
 
 // Now implements Clock.
 func (SystemClock) Now() time.Time { return time.Now() }
+
+// Sleep implements Sleeper with a timer that is stopped when ctx ends.
+func (SystemClock) Sleep(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
 
 // FakeClock is a manually advanced clock for tests and examples.
 // It is safe for concurrent use.
@@ -52,6 +72,10 @@ func (f *FakeClock) Advance(d time.Duration) {
 	f.t = f.t.Add(d)
 }
 
+// Sleep implements Sleeper without waiting: on a manual clock only Advance
+// moves the time.
+func (f *FakeClock) Sleep(ctx context.Context, _ time.Duration) error { return ctx.Err() }
+
 // Decision is the outcome of one Allow call.
 type Decision struct {
 	// Allowed is true if the request may proceed.
@@ -64,7 +88,9 @@ type Decision struct {
 	// attempt can succeed. Zero when Allowed.
 	RetryAfter time.Duration
 	// Delay is only set by LeakyBucket: how long an admitted request waits
-	// in the queue before it is processed. Other limiters admit at once.
+	// in the queue before it is processed. Whoever calls Allow has to wait
+	// that long (LeakyBucket.Wait does it, and Middleware calls it), or the
+	// burst goes straight through. Other limiters admit at once.
 	Delay time.Duration
 	// Reset is how long until the key's full limit is available again
 	// (the RateLimit-Reset header). Zero means the quota is already full.
@@ -82,7 +108,8 @@ type Limiter interface {
 // limiter would shard the map (or use Redis) to avoid contention.
 //
 // State is never evicted here, so the map grows with the number of distinct
-// keys. Production limiters expire idle keys (a TTL, or Redis EXPIRE).
+// keys. Production limiters expire idle keys (a TTL, or Redis EXPIRE), as
+// distributed.Store does.
 type keyed[S any] struct {
 	mu    sync.Mutex
 	state map[string]*S

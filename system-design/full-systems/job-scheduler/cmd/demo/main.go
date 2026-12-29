@@ -121,9 +121,11 @@ func main() {
 	for _, p := range get(m, "policies").([]any) {
 		fmt.Printf("   %-14s runs after recovery %v, missed times dropped %v\n", str(p, "policy"), get(p, "runs_after_recovery"), num(p, "missed_times_dropped"))
 	}
+	fmt.Printf("   fire_all with concurrency forbid, runs of 5 min: %v\n", get(m, "one_at_a_time.runs_after_recovery"))
 	for _, s := range get(m, "storm").([]any) {
 		fmt.Printf("   smear %-5s peak queue %5v, on-time runs p99 lateness %6.1f s\n", str(s, "smear"), num(s, "peak_queued"), num(s, "on_time_lateness_11_00_to_11_20.p99_s"))
 	}
+	check(str(m, "one_at_a_time.runs_after_recovery.3") == "11:00:00 (catch-up, started 11:23:00)", "fire_all with forbid runs every missed time, one after another")
 	check(num(m, "storm.1.peak_queued") < num(m, "storm.0.peak_queued")/2, "smearing the catch-up over 10 minutes cuts the peak queue by more than half")
 
 	fmt.Println("\n== 5. fairness between tenants and the midnight herd")

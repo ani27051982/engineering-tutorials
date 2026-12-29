@@ -77,6 +77,7 @@ type Result struct {
 	Retries       int            `json:"retries"`
 	RetriesDenied int            `json:"retries_denied_by_budget"`
 	Ejections     int            `json:"ejections"`
+	EjectedByName map[string]int `json:"ejections_by_backend,omitempty"`
 	ByBackend     map[string]int `json:"attempts_by_backend"`
 }
 
@@ -191,7 +192,11 @@ func Run(cfg Config) Result {
 	}
 	if cfg.Outlier != nil {
 		w.outlier = lb.NewOutlierDetector(*cfg.Outlier, now, bes...)
-		w.outlier.OnEject(func(lb.Ejection) { w.res.Ejections++ })
+		w.res.EjectedByName = map[string]int{}
+		w.outlier.OnEject(func(e lb.Ejection) {
+			w.res.Ejections++
+			w.res.EjectedByName[e.Backend.Name]++
+		})
 	}
 	if cfg.MaxAttempts > 1 && cfg.RetryBudget > 0 {
 		w.budget = lb.NewRetryBudget(cfg.RetryBudget, cfg.RetryMinPerSecond, 20, now)
@@ -324,6 +329,10 @@ func (w *world) complete(t *try, code int) {
 		w.finish(t.req, true)
 		return
 	}
+	if code == 500 {
+		w.finish(t.req, false) // RetryPolicy retries 502, 503 and 504 by default, not 500
+		return
+	}
 	w.retryOrFail(t.req)
 }
 
@@ -380,7 +389,8 @@ func HeterogeneousPool() []BackendModel {
 }
 
 // SimOutlierConfig is Envoy's outlier detection scaled down to a 30 s run:
-// 1 s intervals, 2 s base ejection, at most 2 of 6 backends out.
+// 1 s intervals, 2 s base ejection, at most 2 of 6 backends out. It has all
+// three checks: failures in a row, failure percentage and success rate.
 func SimOutlierConfig() lb.OutlierConfig {
 	return lb.OutlierConfig{
 		Consecutive5xx:                 5,
@@ -398,9 +408,16 @@ func SimOutlierConfig() lb.OutlierConfig {
 }
 
 // StrategyComparison is the main load-test table: the same workload under
-// round robin, least connections, P2C and P2C with outlier ejection.
+// round robin, least connections, P2C and P2C with outlier ejection, once
+// with the two absolute checks (failures in a row, failure percentage) and
+// once with the success-rate check on top. The last row is there as a
+// warning: a normal backend gets about 150 requests per interval and fails 1
+// in 1,000, so in most intervals the normal backends have no error at all,
+// and one that has a single error is a "statistical outlier" and is ejected.
 func StrategyComparison() []Config {
-	oc := SimOutlierConfig()
+	withRate := SimOutlierConfig()
+	oc := withRate
+	oc.SuccessRateStdevFactor = 0
 	mk := func(name, strategy string, outlier *lb.OutlierConfig) Config {
 		return Config{Name: name, Strategy: strategy, Outlier: outlier, MaxAttempts: 1,
 			Rate: 700, Duration: 30 * time.Second, Timeout: time.Second, Seed: 2026, Backends: HeterogeneousPool()}
@@ -410,6 +427,7 @@ func StrategyComparison() []Config {
 		mk("least connections", "least-connections", nil),
 		mk("P2C", "p2c", nil),
 		mk("P2C + outlier ejection", "p2c", &oc),
+		mk("P2C + ejection + success rate", "p2c", &withRate),
 	}
 }
 

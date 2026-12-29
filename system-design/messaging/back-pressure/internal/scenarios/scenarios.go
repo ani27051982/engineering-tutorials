@@ -97,7 +97,7 @@ func concurrency() map[string]any {
 // 1. What goes wrong without back-pressure.
 
 // LittleRow compares the wait Little's law predicts from the queue depth
-// with the wait measured for messages arriving at that moment.
+// at that moment with the wait measured for the messages of the next second.
 type LittleRow struct {
 	AtS             float64 `json:"at_s"`
 	QueueDepth      int     `json:"queue_depth"`
@@ -144,6 +144,7 @@ func NoBackPressure() map[string]any {
 		if x > 0 {
 			row.PredictedWaitMs = r3(float64(d) / x * 1000)
 		}
+		// The average over the messages that arrive in the second after t.
 		if t < len(plain.LatencyByArrival) {
 			row.MeasuredWaitMs = plain.LatencyByArrival[t]
 		}
@@ -322,7 +323,7 @@ type DemandStep struct {
 // WindowRow is one window size in the bandwidth-delay table.
 type WindowRow struct {
 	WindowKiB       int     `json:"window_kib"`
-	BoundPerS       float64 `json:"bound_window_over_rtt_per_s"`
+	BoundPerS       float64 `json:"bound_per_s"` // the smaller of window / RTT and the receiver's 1,000/s
 	MeasuredPerS    float64 `json:"measured_per_s"`
 	PeakReceiverBuf int     `json:"peak_receiver_buffer"`
 	WindowUpdates   int     `json:"window_updates"`

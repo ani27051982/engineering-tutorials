@@ -142,10 +142,12 @@ type Membership struct {
 }
 
 // NewMembership creates a cluster whose nodes are all active, at version 1.
+// Nodes with a bad name or weight are skipped, as in NewRing: a member that
+// is on no ring would be counted but never used.
 func NewMembership(vnodes int, nodes ...Node) *Membership {
 	m := &Membership{vnodes: vnodes, specs: map[string]Node{}, states: map[string]State{}}
 	for _, n := range nodes {
-		if n.Name != "" {
+		if n.validate() == nil {
 			m.specs[n.Name] = n
 			m.states[n.Name] = StateActive
 		}
@@ -213,11 +215,8 @@ func (m *Membership) change(name string, from []State, to State, remove bool) (*
 // BeginJoin adds n as joining: it starts receiving writes for its future
 // ranges. Stream the existing data to it, then call FinishJoin.
 func (m *Membership) BeginJoin(n Node) (*View, error) {
-	if n.Name == "" {
-		return nil, ErrBadNodeName
-	}
-	if n.Weight < 0 || n.Weight > MaxWeight {
-		return nil, ErrBadWeight
+	if err := n.validate(); err != nil {
+		return nil, err
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()

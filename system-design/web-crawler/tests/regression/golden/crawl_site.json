@@ -36,7 +36,7 @@
       "url": "http://site.test/old-about",
       "depth": 1,
       "at_ms": 8000,
-      "status": 200,
+      "status": 301,
       "links": 0,
       "redirected_to": "http://site.test/about",
       "duplicate_of": "http://site.test/about"
@@ -86,7 +86,7 @@
       "at_ms": 20000,
       "status": 200,
       "title": "Mirror",
-      "links": 0,
+      "links": 1,
       "duplicate_of": "http://site.test/blog/post-1"
     },
     {
@@ -95,7 +95,7 @@
       "at_ms": 22000,
       "status": 200,
       "title": "How a crawler decides (print)",
-      "links": 0,
+      "links": 1,
       "near_duplicate_of": "http://site.test/blog/post-1",
       "distance": 2
     },
@@ -162,7 +162,7 @@
   "stats": {
     "fetched": 16,
     "robots_fetched": 1,
-    "seen_again": 5,
+    "seen_again": 7,
     "duplicates": 2,
     "near_duplicates": 1,
     "errors": 0,

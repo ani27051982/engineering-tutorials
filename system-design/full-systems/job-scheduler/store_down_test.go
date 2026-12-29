@@ -16,7 +16,7 @@ func TestEveryCallFailsWhileTheDatabaseIsDown(t *testing.T) {
 	s.SetAvailable(false)
 	calls := map[string]func() error{
 		"AcquireLease":   func() error { _, _, err := s.AcquireLease(0, "a", time.Second); return err },
-		"ApplyEffect":    func() error { _, err := s.ApplyEffect("r", "k", 1); return err },
+		"ApplyEffect":    func() error { _, err := s.ApplyEffect("r", 1, "k", 1); return err },
 		"CancelRun":      func() error { _, err := s.CancelRun("r"); return err },
 		"CommitFire":     func() error { _, err := s.CommitFire(FirePlan{}); return err },
 		"Complete":       func() error { return s.Complete("r", 1, OutcomeOK, "", time.Second) },

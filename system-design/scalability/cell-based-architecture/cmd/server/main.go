@@ -20,7 +20,6 @@ import (
 	"io"
 	"log/slog"
 	"net"
-	"net/http"
 	"os"
 	"os/signal"
 	"strings"
@@ -122,7 +121,7 @@ func run(o options) error {
 	if err := router.Refresh(ctx); err != nil { // the first request must find a map
 		return err
 	}
-	srv := &http.Server{Handler: p.Handler(router), ReadHeaderTimeout: 5 * time.Second}
+	srv := cells.NewServer(p.Handler(router))
 	fmt.Printf("cell router on http://%s: %d cells, %d customers; GET /health, /metrics\n", ln.Addr(), len(p.CellNames()), len(customers))
 	served := make(chan error, 1)
 	go func() { served <- srv.Serve(ln) }()

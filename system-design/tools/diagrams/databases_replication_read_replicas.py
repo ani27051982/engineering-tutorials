@@ -58,7 +58,7 @@ def architecture() -> Canvas:
     cl = box(c, 20, 140, 260, 274, "Clients", ["PUT /kv/{key}?mode=", "GET ?consistency=", "X-Session-LSN token"],
              "gray", title_size=20, line_size=17)
     hd = box(c, 350, 140, 930, 274, "HTTP service (service.go)",
-             ["request id, one JSON log line per request", "GET /metrics, GET /replicas, POST /admin/*"], "blue",
+             ["request id and a JSON log line for /kv, /replicas and /admin", "GET /metrics, GET /replicas, POST /admin/*"], "blue",
              title_size=20, line_size=17)
     rt = box(c, 470, 324, 930, 486, "Router (router.go)",
              ["strong: primary only", "session: replica applied >= the session's LSN",
@@ -78,20 +78,20 @@ def architecture() -> Canvas:
     pr = box(c, 45, 585, 560, 875, "Primary (cluster.go, wal.go)",
              ["append record: LSN = byte offset, epoch, before image", "group commit: one fsync (0.5 ms)",
               "for every waiting write", "async: ack now; semisync: 1 replica ack;", "quorum: (n+1)/2 replica acks",
-              "refuses writes past its lease (fenced)"],
+              "past its lease: takes and acknowledges nothing"],
              "amber", title_size=20, line_size=17)
     eng = box(c, 660, 645, 905, 745, "Engine (in memory)", ["key -> value, LSN, epoch", "serves the reads"], "gray",
               title_size=18, line_size=16)
-    wal = box(c, 660, 770, 905, 875, "WAL", ["4 MB kept in the example,", "or a slot per replica"], "gray",
+    wal = box(c, 660, 770, 905, 875, "WAL", ["4 MB kept per node,", "or a slot per replica"], "gray",
               title_size=18, line_size=16)
-    zone(c, 1060, 810, 1715, 970, "eu-west-1 (35 ms one way): cascading", "gray")
+    zone(c, 1060, 810, 1715, 970, "eu-west-1, 35 ms one way (only in example 5)", "gray")
     eu1 = box(c, 1085, 855, 1345, 950, "eu-1 (relay)", ["streams from primary,", "re-ships to eu-2, eu-3"], "teal",
               title_size=18, line_size=16)
     eu2 = box(c, 1440, 855, 1690, 950, "eu-2, eu-3", ["stream from eu-1: one", "copy crosses the ocean"], "teal",
               title_size=18, line_size=16)
     co = box(c, 20, 1035, 1780, 1145, "Coordinator (failover.go)",
              ["lease 2 s, renewed by the primary every 667 ms; the primary stops writing 200 ms early",
-              "lease lost: promote the reachable replica with most WAL, epoch + 1"],
+              "lease lost: if enough members answer, promote the one with the newest epoch, then the most WAL; epoch + 1"],
              "purple", title_size=20, line_size=17)
 
     c.arrow([(cl.x1, 207), (hd.x0, 207)])
@@ -320,9 +320,10 @@ def _reads_panel(c: Canvas) -> None:
         _bar(c, 930, y, 420 * r["reads_per_s"] / mx, 24, kind,
              f"{_n(r['reads_per_s'])} reads/s, {_n(r['reads_shed'])} shed, read p99 {r['read_p99_ms']:g} ms", 14)
         y += 36
-        c.text(950, y - 6, f"write p99 {r['write_p99_ms']:g} ms", 13, color=QUIET)
+        c.text(950, y - 6, f"{_n(r['writes_per_s'])} writes/s, {_n(r['write_errors'])} dropped, write p99 {r['write_p99_ms']:g} ms",
+               13, color=PAL["red"][0] if r["write_errors"] else QUIET)
         y += 22
-    _para(c, 930, y + 4, "Reads on the primary also slow its writes; replicas take the reads off it.", 830, 14,
+    _para(c, 930, y + 4, "Reads on the primary crowd out its writes too (4 of 5 are dropped); one replica takes the reads off it.", 830, 14,
           step=19)
 
 

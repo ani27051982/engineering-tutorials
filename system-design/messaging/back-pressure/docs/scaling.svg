@@ -2,7 +2,7 @@
 <title>Back-pressure at scale: strategies, limits, tenants, partitions</title>
 <rect x="0" y="0" width="1800" height="1320" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Back-pressure at scale: strategies, limits, tenants, partitions</text>
-<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real queues, credits, limiters and fair queue; numbers read from messaging/back-pressure/tests/regression/golden/.</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real queues, limiters and fair queue; numbers read from messaging/back-pressure/tests/regression/golden/.</text>
 <rect x="20" y="140" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Same 3x overload burst, every strategy (load_test_simulation.json)</text>
 <text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">500 msg/s, 3,000 msg/s from 10 s to 15 s, sink 1,000 msg/s, 16 MiB of memory. Latency counts the wait at the source; lost counts drops, evictions and crashes.</text>

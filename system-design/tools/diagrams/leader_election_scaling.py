@@ -53,9 +53,11 @@ def _load_panel(c: Canvas) -> None:
              f"{r['messages_per_commit']:.2f}{down}")
     errors = sum(r["failed"] for r in rows)
     violations = sum(r["safety_violations"] for r in rows)
+    slowest = [r["max_ms"] for r in rows if r["leader_changes"] > 0]
     _paragraph(c, 40, 662, f"Every config commits about {rows[0]['commits_per_sec']:.0f}/s with {errors} failed writes "
-               f"and {violations} safety violations. A crash costs about one election timeout of downtime; "
-               "the p99 is the writes caught in it.", 16)
+               f"and {violations} safety violations. A crash costs about one election timeout without a commit. The "
+               f"writes caught in it are under 1% of all, so not in the p99: the slowest took {min(slowest):.0f} "
+               f"to {max(slowest):.0f} ms.", 16)
 
 
 def _reads_panel(c: Canvas) -> None:

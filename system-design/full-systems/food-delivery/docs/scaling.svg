@@ -6,7 +6,7 @@
 <rect x="20" y="140" width="1760" height="480" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. A dinner rush in one city, four dispatch setups (dinner_rush_simulation.json)</text>
 <text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">one city, 19:00 to 21:30 IST on a 10 s virtual step: orders ramp from 15 to 60 a minute by 19:20, hold, and fall back by 20:30; 400 restaurants (Zipf 0.6 popularity), kitchens slow down with load, 2% of tablets offline, 2% of</text>
-<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">orders rejected, 1% of payments declined, 3% time out once; riders 16 to 22 km/h, 0.25% go silent; 12% use a coupon, 30% add a limited dish.</text>
+<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">orders rejected, 1% of payments declined, 3% time out once; riders 16 to 22 km/h, silent for 15 min after 0.25% of assignments and of pickups; 12% use a coupon; 30% of orders at a restaurant with a limited dish add it.</text>
 <polyline points="100,560 820,560" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="100,560 820,560" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="92" y="564.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
@@ -58,7 +58,7 @@
 <text x="956.2" y="315.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">batched + stacking</text>
 <rect x="1330" y="298" width="246.1" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1453.1" y="315.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">batched + stacking, 1,100 riders</text>
-<text x="880" y="363" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">assignment p99 s</text>
+<text x="880" y="363" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">assignment p99 s, from worth assigning*</text>
 <rect x="880" y="372" width="237.7" height="14" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1125.7" y="383.5" font-size="12" fill="#4b5563" xml:space="preserve">640</text>
 <rect x="880" y="390" width="11" height="14" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
@@ -95,24 +95,25 @@
 <rect x="1330" y="528" width="224.6" height="14" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1562.6" y="539.5" font-size="12" fill="#4b5563" xml:space="preserve">86.4</text>
 <text x="40" y="603" font-size="14" fill="#4b5563" xml:space="preserve">Every run: 4,269 orders, 0 stuck, 0 charged twice, 0 coupons over limit, 0 portions oversold, money balanced. Greedy with declared prep times: riders wait 9.8 min at restaurants; batched with learned times: 3.9 min.</text>
+<text x="880" y="578" font-size="12" fill="#4b5563" xml:space="preserve">* greedy: from acceptance; batched: from 12 min before the food is ready. From acceptance the p99 is 640 s and 1,520 s.</text>
 <rect x="20" y="640" width="870" height="400" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="38" y="668" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Menu reads at 4,000 req/s (api_latency_simulation.json)</text>
-<text x="40" y="690" font-size="15" fill="#4b5563" xml:space="preserve">8 API nodes, a database pool of 20 x 30 ms, one viral restaurant takes 8% of menu reads. Bars: menu p99</text>
-<text x="40" y="711" font-size="15" fill="#4b5563" xml:space="preserve">(log scale, 1 ms to 1,000 s).</text>
+<text x="40" y="690" font-size="15" fill="#4b5563" xml:space="preserve">8 API nodes, a database pool of 20 x 30 ms, one viral restaurant takes about 11.5% of menu reads. Bars:</text>
+<text x="40" y="711" font-size="15" fill="#4b5563" xml:space="preserve">menu p99 (log scale, 1 ms to 1,000 s); loads: database reads, about 640/s at most.</text>
 <text x="40" y="753" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">no cache</text>
 <rect x="40" y="762" width="306.1" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="354.1" y="776.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 126,450.04 ms; database loads 120,207 (max 2,101/s), viral menu 13,802</text>
+<text x="354.1" y="776.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 126,450.04 ms; loads 120,207 (peak demand 2,101/s), viral menu 13,802</text>
 <text x="40" y="827" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cache, TTL 10 s only</text>
 <rect x="40" y="836" width="93.3" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="141.3" y="850.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 35.86 ms; database loads 3,019 (max 708/s), viral menu 45</text>
+<text x="141.3" y="850.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 35.86 ms; loads 3,019 (peak demand 708/s), viral menu 45</text>
 <text x="40" y="901" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cache + stale-while-revalidate + coalescing + L1 hot keys</text>
 <rect x="40" y="910" width="16.3" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="64.3" y="924.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 1.87 ms; database loads 2,400 (max 376/s), viral menu 6</text>
+<text x="64.3" y="924.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 1.87 ms; loads 2,400 (peak demand 376/s), viral menu 6</text>
 <text x="40" y="980" font-size="15" fill="#4b5563" xml:space="preserve">With stale-while-revalidate, coalescing and an L1 copy of hot menus on each node, the hottest L2 shard takes</text>
 <text x="40" y="1001" font-size="15" fill="#4b5563" xml:space="preserve">13.9% of L2 reads (even share 12.5%), against 22.1% with a TTL alone.</text>
 <rect x="910" y="640" width="870" height="400" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="928" y="668" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Overload: shed recommendations, keep orders (shedding_simulation.json)</text>
-<text x="930" y="690" font-size="15" fill="#4b5563" xml:space="preserve">One node, 32 workers, limit 128 in flight. Bars: share of each class answered within 1 s.</text>
+<text x="930" y="690" font-size="15" fill="#4b5563" xml:space="preserve">One node, 32 workers, limit 128 in flight. Bars: share of each class answered within 2 s.</text>
 <text x="930" y="733" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">normal dinner load (0.9x), shedding on: goodput 2,790.6/s of 2,800/s, wasted 0%</text>
 <text x="950" y="757" font-size="13" fill="#4b5563" xml:space="preserve">critical</text>
 <rect x="1040" y="744" width="319.7" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
@@ -159,7 +160,7 @@
 <text x="40" y="1277" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, block + hot cells moved</text>
 <rect x="360" y="1262" width="85.2" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="453.2" y="1276.5" font-size="13" fill="#4b5563" xml:space="preserve">1.42x, busiest 355.5/s, shards read per query: 10.6</text>
-<text x="40" y="1316" font-size="15" fill="#4b5563" xml:space="preserve">Late pings dropped by sequence number: 2,161. Moving 24 hot cells keeps locality for most queries and evens the load.</text>
+<text x="40" y="1316" font-size="15" fill="#4b5563" xml:space="preserve">Late pings dropped by sequence number: 2,161. Moving 24 hot cells evens the load, but a query reads more shards.</text>
 <rect x="1080" y="1060" width="700" height="290" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="1098" y="1088" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">5. Launching a city (partition_simulation.json)</text>
 <text x="1100" y="1114" font-size="15" fill="#4b5563" xml:space="preserve">40 cities on 8 partitions, one partition added:</text>

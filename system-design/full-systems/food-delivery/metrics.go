@@ -8,6 +8,7 @@
 package delivery
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -42,8 +43,11 @@ func (r *Registry) register(c collector) {
 }
 
 // WritePrometheus writes every metric in the text exposition format
-// (https://prometheus.io/docs/instrumenting/exposition_formats/).
-func (r *Registry) WritePrometheus(w io.Writer) {
+// (https://prometheus.io/docs/instrumenting/exposition_formats/). The text is
+// built in memory first: the metrics are locked while they are read, and a
+// scraper that reads slowly must not hold up the requests that count on them.
+func (r *Registry) WritePrometheus(out io.Writer) {
+	w := &bytes.Buffer{}
 	r.mu.Lock()
 	items := append([]collector(nil), r.items...)
 	r.mu.Unlock()
@@ -51,6 +55,7 @@ func (r *Registry) WritePrometheus(w io.Writer) {
 	for _, c := range items {
 		c.write(w)
 	}
+	_, _ = out.Write(w.Bytes())
 }
 
 // String returns the whole exposition, handy in tests and logs.

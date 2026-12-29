@@ -10,7 +10,7 @@
 //     (nearcache.go), revalidated by version like an HTTP ETag;
 //
 // and CacheAside (cacheaside.go) puts the client in front of a slow fake
-// database (slowdb.go), counting hits and misses.
+// database (SlowDB, in the same file), counting hits and misses.
 //
 // Time comes from an injected Clock and versions from an injected counter,
 // so every test and golden file is exactly repeatable.
@@ -67,6 +67,10 @@ func (f *FakeClock) Advance(d time.Duration) {
 // write could be ordered before an older one. Tests share one Counter; a
 // real deployment would use a hybrid logical clock or a version issued by
 // the database row being cached.
+//
+// The same holds across a restart: a Counter that starts at 0 again issues
+// versions the nodes have already seen, and they drop those writes as
+// stale without an error. Start it at time.Now().UnixNano().
 type Counter struct{ n atomic.Uint64 }
 
 // NewCounter returns a counter whose first Next is start+1.

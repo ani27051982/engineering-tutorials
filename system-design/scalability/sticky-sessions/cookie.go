@@ -1,6 +1,8 @@
 // The proxy's sticky cookie: which backend holds the session (and which
 // one holds its replica), when the pin expires, and an HMAC over all of it
-// so a client cannot choose, forge or extend its backend.
+// so a client cannot forge, edit or extend a pin. (It can still ask without a
+// cookie until it is placed where it wants: the MAC protects the pin, not the
+// placement.)
 //
 //	v1.<key id>.<primary>.<secondary>.<expiry unix>.<mac>
 //	v1.k1.b2.b3.1767268800.Qm9-4gk2X0Jd1u7n1aWb5A

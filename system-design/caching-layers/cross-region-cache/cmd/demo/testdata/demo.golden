@@ -98,9 +98,9 @@ the same with a lag of 100 ms: shorter than the trip, so the read waits for the 
   token sent 999, token returned 2
 == 5. Warming a cold region from a warm one
 item-0 changes to version 2 at 0 ms, written from ap-south, whose own delete is done at 190 ms; eu-west still caches version 1 until its delete arrives; later a user in ap-south misses and ap-south copies from eu-west
-  no guard                 eu-west's delete after 1000 ms, read at  250 ms: copy stored, ap-south caches version 1, wrong for 60 s
+  no guard                 eu-west's delete after 1000 ms, read at  250 ms: copy stored, ap-south caches version 1, wrong for 59.75 s
   hold-off 2 s             eu-west's delete after 1000 ms, read at  250 ms: copy held_off, ap-south caches version 2, wrong for 0 s
-  hold-off 2 s, slow delete eu-west's delete after 3000 ms, read at 2500 ms: copy stored, ap-south caches version 1, wrong for 60 s
+  hold-off 2 s, slow delete eu-west's delete after 3000 ms, read at 2500 ms: copy stored, ap-south caches version 1, wrong for 57.5 s
   versions, slow delete    eu-west's delete after 3000 ms, read at 2500 ms: copy too_old, ap-south caches version 2, wrong for 0 s
 20,000 changed keys; the warm region's delete takes 0.2 s at the median with a long tail (log-normal, sigma 1.2); the next read in the cold region comes after 1 s on average
   no guard        wrong entries  5215, old copies refused     0, good copies refused     0

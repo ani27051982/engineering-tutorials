@@ -25,15 +25,15 @@ type Entry struct {
 	FreshUntil time.Time     `json:"-"`
 	StaleUntil time.Time     `json:"-"`
 	Delta      time.Duration `json:"-"` // how long the recompute that produced it took (XFetch)
+
+	seq uint64 // the store's number for this write (0: never stored)
 }
 
 // Fresh reports whether the entry is within its soft TTL at now.
 func (e Entry) Fresh(now time.Time) bool { return now.Before(e.FreshUntil) }
 
 // sameWrite reports whether e and o come from the same write to the store.
-func (e Entry) sameWrite(o Entry) bool {
-	return e.Token == o.Token && e.Version == o.Version && e.WrittenAt.Equal(o.WrittenAt)
-}
+func (e Entry) sameWrite(o Entry) bool { return e.seq == o.seq }
 
 // WriteResult says what Put did.
 type WriteResult string
@@ -53,13 +53,23 @@ type Store struct {
 	shards map[string]*shard
 
 	metaMu sync.Mutex
-	fence  map[string]uint64 // highest fencing token accepted or issued by an invalidation, per key
-	floor  map[string]int64  // highest version written or invalidated, per key
+	guards map[string]*guard
+	seq    uint64
 
 	// CheckFence and CheckVersion turn the two write guards on (NewStore
 	// sets both). Tests turn them off to show the anomaly they prevent.
 	CheckFence   bool
 	CheckVersion bool
+}
+
+// guard is what the store remembers about a key to refuse old writes. It
+// outlives the entry (an invalidation deletes the entry, not the guard)
+// until Sweep finds it unused for long enough.
+type guard struct {
+	fence uint64    // highest fencing token accepted or issued by an invalidation
+	floor int64     // highest version written or invalidated
+	gone  int64     // version of the last invalidation (0: none)
+	idle  time.Time // when Sweep first saw it without a new write (zero: written since)
 }
 
 type shard struct {
@@ -83,7 +93,7 @@ func NewStore(n int) *Store {
 	if n < 1 {
 		n = 1
 	}
-	s := &Store{ring: NewRing(64), shards: map[string]*shard{}, fence: map[string]uint64{}, floor: map[string]int64{},
+	s := &Store{ring: NewRing(64), shards: map[string]*shard{}, guards: map[string]*guard{},
 		CheckFence: true, CheckVersion: true}
 	for _, name := range ShardNames(n) {
 		s.ring.Add(name)
@@ -92,37 +102,47 @@ func NewStore(n int) *Store {
 	return s
 }
 
-func (s *Store) shardFor(key string) (string, *shard) {
+// onShard runs f on the shard that owns key, with that shard locked. The
+// ring stays locked for reading meanwhile: if AddShard could move the key
+// between the choice of the shard and the write, the entry would end up on
+// a shard that no longer owns it, where no invalidation finds it.
+func (s *Store) onShard(key string, f func(sh *shard)) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	name := s.ring.Owner(key)
-	return name, s.shards[name]
+	sh := s.shards[s.ring.Owner(key)]
+	sh.mu.Lock()
+	defer sh.mu.Unlock()
+	f(sh)
+}
+
+// guardOf returns key's guard for a write (metaMu must be held).
+func (s *Store) guardOf(key string) *guard {
+	g := s.guards[key]
+	if g == nil {
+		g = &guard{}
+		s.guards[key] = g
+	}
+	g.idle = time.Time{}
+	return g
 }
 
 // Get returns the entry for key if it is still within its hard TTL. An
-// entry past StaleUntil is deleted (lazy expiry, as Redis does on access).
-func (s *Store) Get(key string, now time.Time) (Entry, bool) {
-	_, sh := s.shardFor(key)
-	sh.mu.Lock()
-	defer sh.mu.Unlock()
-	sh.reads++
-	e, ok := sh.entries[key]
-	if !ok {
-		return Entry{}, false
-	}
-	if !now.Before(e.StaleUntil) {
-		delete(sh.entries, key)
-		return Entry{}, false
-	}
-	return e, true
+// entry past StaleUntil is deleted (lazy expiry, as Redis does on access;
+// Sweep removes the ones nobody asks for again).
+func (s *Store) Get(key string, now time.Time) (e Entry, ok bool) {
+	s.onShard(key, func(sh *shard) {
+		sh.reads++
+		if e, ok = sh.entries[key]; ok && !now.Before(e.StaleUntil) {
+			delete(sh.entries, key)
+			e, ok = Entry{}, false
+		}
+	})
+	return e, ok
 }
 
 // Peek returns the entry without counting a read or expiring it.
-func (s *Store) Peek(key string) (Entry, bool) {
-	_, sh := s.shardFor(key)
-	sh.mu.Lock()
-	defer sh.mu.Unlock()
-	e, ok := sh.entries[key]
+func (s *Store) Peek(key string) (e Entry, ok bool) {
+	s.onShard(key, func(sh *shard) { e, ok = sh.entries[key] })
 	return e, ok
 }
 
@@ -137,29 +157,39 @@ func (s *Store) Peek(key string) (Entry, bool) {
 // A write with Token 0 (no lease) skips the fence check but not the
 // version check.
 func (s *Store) Put(key string, e Entry) WriteResult {
+	res, _ := s.swap(key, e)
+	return res
+}
+
+// swap is Put, and also returns the entry that was cached until now (the
+// zero Entry if there was none).
+func (s *Store) swap(key string, e Entry) (WriteResult, Entry) {
 	s.metaMu.Lock()
 	defer s.metaMu.Unlock()
-	if s.CheckFence && e.Token > 0 && e.Token < s.fence[key] {
-		return Fenced
+	g := s.guardOf(key)
+	res := Stored
+	switch {
+	case s.CheckFence && e.Token > 0 && e.Token < g.fence:
+		res = Fenced
+	case s.CheckVersion && e.Version < g.floor:
+		res = OlderVersion
+	default:
+		g.fence, g.floor = max(g.fence, e.Token), max(g.floor, e.Version)
+		s.seq++
+		e.seq = s.seq
+		if e.StaleUntil.Before(e.FreshUntil) {
+			e.StaleUntil = e.FreshUntil
+		}
 	}
-	if s.CheckVersion && e.Version < s.floor[key] {
-		return OlderVersion
-	}
-	if e.Token > s.fence[key] {
-		s.fence[key] = e.Token
-	}
-	if e.Version > s.floor[key] {
-		s.floor[key] = e.Version
-	}
-	if e.StaleUntil.Before(e.FreshUntil) {
-		e.StaleUntil = e.FreshUntil
-	}
-	_, sh := s.shardFor(key)
-	sh.mu.Lock()
-	sh.entries[key] = e
-	sh.writes++
-	sh.mu.Unlock()
-	return Stored
+	var prev Entry
+	s.onShard(key, func(sh *shard) {
+		prev = sh.entries[key]
+		if res == Stored {
+			sh.entries[key] = e
+			sh.writes++
+		}
+	})
+	return res, prev
 }
 
 // Invalidate deletes key after the database row changed to version, and
@@ -168,40 +198,86 @@ func (s *Store) Put(key string, e Entry) WriteResult {
 func (s *Store) Invalidate(key string, version int64, token uint64) {
 	s.metaMu.Lock()
 	defer s.metaMu.Unlock()
-	if version > s.floor[key] {
-		s.floor[key] = version
+	g := s.guardOf(key)
+	g.fence, g.floor, g.gone = max(g.fence, token), max(g.floor, version), max(g.gone, version)
+	s.onShard(key, func(sh *shard) {
+		delete(sh.entries, key)
+		sh.writes++
+	})
+}
+
+// invalidated returns the version of key's last invalidation (0: none
+// known). A recompute that started before it may carry the old row.
+func (s *Store) invalidated(key string) int64 {
+	s.metaMu.Lock()
+	defer s.metaMu.Unlock()
+	if g := s.guards[key]; g != nil {
+		return g.gone
 	}
-	if token > s.fence[key] {
-		s.fence[key] = token
+	return 0
+}
+
+// Sweep removes what nobody asks for again, so that a stream of distinct
+// keys cannot fill the memory: entries past their hard TTL, and the guards
+// of keys that hold no entry and saw no write since a sweep at least keep
+// ago. keep must be longer than any recompute can take, because without
+// its guard a recompute that is still running could store an old value.
+func (s *Store) Sweep(now time.Time, keep time.Duration) (entries, guards int) {
+	s.metaMu.Lock()
+	defer s.metaMu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, sh := range s.shards {
+		sh.mu.Lock()
+		for k, e := range sh.entries {
+			if !now.Before(e.StaleUntil) {
+				delete(sh.entries, k)
+				entries++
+			}
+		}
+		sh.mu.Unlock()
 	}
-	_, sh := s.shardFor(key)
-	sh.mu.Lock()
-	delete(sh.entries, key)
-	sh.writes++
-	sh.mu.Unlock()
+	for k, g := range s.guards {
+		if g.idle.IsZero() {
+			g.idle = now
+			continue
+		}
+		if now.Sub(g.idle) < keep {
+			continue
+		}
+		sh := s.shards[s.ring.Owner(k)]
+		sh.mu.Lock()
+		_, cached := sh.entries[k]
+		sh.mu.Unlock()
+		if !cached {
+			delete(s.guards, k)
+			guards++
+		}
+	}
+	return entries, guards
 }
 
 // Expire ends the soft TTL of key now (the value stays servable as stale
 // until its hard TTL). It returns false if the key is not cached.
-func (s *Store) Expire(key string, now time.Time) bool {
-	_, sh := s.shardFor(key)
-	sh.mu.Lock()
-	defer sh.mu.Unlock()
-	e, ok := sh.entries[key]
-	if !ok {
-		return false
-	}
-	e.FreshUntil = now
-	if !e.StaleUntil.After(now) {
-		delete(sh.entries, key)
-		return true
-	}
-	sh.entries[key] = e
-	return true
+func (s *Store) Expire(key string, now time.Time) (ok bool) {
+	s.onShard(key, func(sh *shard) {
+		var e Entry
+		if e, ok = sh.entries[key]; !ok {
+			return
+		}
+		e.FreshUntil = now
+		if !e.StaleUntil.After(now) {
+			delete(sh.entries, key)
+			return
+		}
+		sh.entries[key] = e
+	})
+	return ok
 }
 
 // Flush deletes every entry (a restart of the cache, or FLUSHALL). Fences
-// and version floors are kept: they protect correctness, not speed.
+// and version floors are kept (until Sweep finds them unused): they protect
+// correctness, not speed.
 func (s *Store) Flush() int {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -297,6 +373,7 @@ func (s *Store) RemoveShard(name string) int {
 
 // Owner returns the shard that owns key.
 func (s *Store) Owner(key string) string {
-	name, _ := s.shardFor(key)
-	return name
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.ring.Owner(key)
 }

@@ -10,6 +10,7 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCounterVecAndPrometheusFormat(t *testing.T) {
@@ -117,4 +118,36 @@ func TestGaugeFuncIsReadAtScrapeTime(t *testing.T) {
 	if !strings.Contains(r.String(), "nodes 2\n") {
 		t.Fatal(r.String())
 	}
+}
+
+// slowWriter is a scraper that has stopped reading.
+type slowWriter struct{ entered, release chan struct{} }
+
+func (s slowWriter) Write(b []byte) (int, error) {
+	close(s.entered)
+	<-s.release
+	return len(b), nil
+}
+
+// The metrics used to be written to the client one line at a time with the
+// counter's lock held, so one scraper that stopped reading stopped every
+// request that wanted to count something.
+func TestASlowScraperDoesNotBlockCounting(t *testing.T) {
+	r := NewRegistry()
+	c := r.NewCounterVec("demo_total", "Demo.", "node")
+	h := r.NewHistogram("demo_seconds", "Demo.", nil)
+	c.Inc("a")
+	w := slowWriter{make(chan struct{}), make(chan struct{})}
+	scraped := make(chan struct{})
+	go func() { r.WritePrometheus(w); close(scraped) }()
+	<-w.entered
+	counted := make(chan struct{})
+	go func() { c.Inc("a"); h.Observe(1); close(counted) }()
+	select {
+	case <-counted:
+	case <-time.After(10 * time.Second):
+		t.Error("counting waits for the scraper")
+	}
+	close(w.release)
+	<-scraped
 }

@@ -2,8 +2,8 @@
   "rows": [
     {
       "plan": {
-        "markers_live": 12,
-        "marker_kb": 2.4,
+        "markers_live": 11,
+        "marker_kb": 2.2,
         "stream_mbit_s": 0.12,
         "streams": 1,
         "backlog_records": 18000,
@@ -16,8 +16,8 @@
     },
     {
       "plan": {
-        "markers_live": 119,
-        "marker_kb": 23.8,
+        "markers_live": 110,
+        "marker_kb": 21.9,
         "stream_mbit_s": 1.2,
         "streams": 1,
         "backlog_records": 180000,
@@ -30,8 +30,8 @@
     },
     {
       "plan": {
-        "markers_live": 1190,
-        "marker_kb": 238,
+        "markers_live": 1095,
+        "marker_kb": 219,
         "stream_mbit_s": 12,
         "streams": 3,
         "backlog_records": 1800000,

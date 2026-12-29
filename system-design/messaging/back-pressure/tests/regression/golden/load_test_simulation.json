@@ -157,7 +157,7 @@
       "peak_memory_mb": 16.001,
       "peak_waiting_at_source": 0,
       "recovered_at_s": 44.9,
-      "sends": 63299,
+      "sends": 96689,
       "avg_limit": 20,
       "min_limit": 20,
       "max_limit": 20,

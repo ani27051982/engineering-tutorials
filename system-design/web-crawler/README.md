@@ -35,8 +35,8 @@ CPU, is the bottleneck.
 
 | Functional | Non-functional |
 |---|---|
-| Crawl from seeds, breadth first, up to `MaxDepth` links away and `MaxPages` fetches | Polite: at most one request in flight per host, and `Crawl-delay` (or a default) between requests |
-| One fetch per page: URLs are normalised and checked against a seen set | Robust against traps (endless calendars), redirect loops, huge bodies and dead servers |
+| Crawl from seeds, breadth first per host, up to `MaxDepth` links away and `MaxPages` fetches | Polite: at most one request in flight per host, and `Crawl-delay` (or a default) between requests |
+| One fetch per page: URLs are normalised and checked against a seen set | Robust against traps (endless calendars), redirect loops, huge or hostile bodies and dead servers |
 | robots.txt: `User-agent`, `Disallow`, `Allow` (longest match wins), `*` and `$`, `Crawl-delay` | Concurrent: a worker pool overlaps fetches to different hosts |
 | Record exact duplicates (same text) and near duplicates (SimHash within 3 bits) | Deterministic: same site and config give the same pages, order and clock times |
 | Report every page fetched, every URL skipped and why, and summary stats | Testable without the internet: an injected `Fetcher` and `Clock` |
@@ -59,7 +59,7 @@ flowchart LR
     B --> W3[Worker ...]
     W1 & W2 & W3 -->|Fetch + ParseHTML<br/>fetch.go, extract.go| H
     W1 & W2 & W3 <-->|HTTP| WEB[(The web)]
-    H -->|links at depth + 1| N
+    H -->|links at depth + 1,<br/>redirect targets| N
     SS -->|already seen| X[count seen_again]
     SC -->|no| SK[Skipped: reason]
     R -->|no| SK
@@ -70,7 +70,28 @@ frontier, the robots cache and the duplicate indexes), so none of it needs a
 lock. Workers only fetch and parse. The coordinator sends out a batch of
 ready URLs (at most one per host and at most `Workers`), waits for the whole
 batch, then handles the results in the order it sent them. Fetches still run
-in parallel, but the result is reproducible.
+in parallel, but the result is reproducible. The price is that a batch takes as
+long as its slowest fetch (see [Trade-offs](#trade-offs-and-alternatives)).
+
+**Redirects go through the same door as links.** A fetcher does not follow a
+redirect, it returns the 3xx with its `Location`. The coordinator records it
+and passes the target through scope, the seen set, robots.txt and the frontier,
+so it waits for its host's crawl delay like any other URL. A fetcher that
+followed redirects by itself would let any page send the crawler to a
+disallowed path or to a host it was never meant to contact, such as an internal
+address. After `MaxRedirects` (5) in a row the crawler gives up. A seed that
+redirects to another host (`example.com` to `www.example.com`) is therefore out
+of scope: `redirected_to` in the result shows the address to use as the seed.
+Only robots.txt itself is followed on the spot, up to 5 hops and also to
+another host, because RFC 9309 asks for that. Those hops check no scope and no
+crawl delay, so a crawler that runs next to internal services should also refuse
+private addresses in its HTTP client's dialer; `HTTPFetcher` does not.
+
+**Depth is that of the first path found.** Within one host the crawl is
+breadth first, so the first path is a shortest one. With several hosts, a
+fast host can reach a page by a longer path before a slow host links to it
+directly; the page keeps the larger depth, and its links may be cut as too deep
+although a shorter path exists.
 
 ### One page, from the frontier to its links
 
@@ -88,12 +109,12 @@ sequenceDiagram
     Wk->>Wk: ParseHTML: title, base href, links, text
     Wk-->>Co: page + 5 raw links
     Co->>Co: content hash and SimHash: new page
-    Co->>Fr: Done(site.test): next request allowed in 2 s
     loop every link
         Co->>Co: Normalize, scope, depth, seen set
         Co->>Site: GET /robots.txt (first time for a host only)
         Co->>Fr: Push(link, depth 2)
     end
+    Co->>Fr: Done(site.test): next request allowed in 2 s
     Note over Co,Fr: no host ready: Clock.Sleep(until the next one is)
 ```
 
@@ -109,18 +130,20 @@ sequenceDiagram
 | 2 | robots.txt | [robots.go](robots.go) | [robots.json](tests/regression/golden/robots.json): with `Disallow: /private/` and `Allow: /private/press.html`, the longer `Allow` wins for the press kit. `Disallow: /*.pdf$` blocks `/docs/manual.pdf` but not `/docs/manual.pdf?download=1`. `BadBot/2.0` falls into its own `Disallow: /` group. `Crawl-delay: 2` becomes a 2,000 ms delay. |
 | 3 | Frontier and politeness | [frontier.go](frontier.go) | [frontier_politeness.json](tests/regression/golden/frontier_politeness.json): 14 URLs on three hosts with delays of 2,000, 1,000 and 500 ms. All three hosts start at 0 ms, `c.test` runs every 500 ms, and the crawl ends at 6,000 ms, when `a.test`'s fourth page is due. A single shared queue would have fetched them one after another. |
 | 4 | Duplicate and near-duplicate pages | [dedup.go](dedup.go) | [simhash.json](tests/regression/golden/simhash.json): a byte-for-byte copy has the same content hash (`56d8947ddaa16056`). The print version (101 words against 94) has a different hash but a SimHash only 2 bits away, so it is a near duplicate. An unrelated post is 25 bits away. The index splits 64 bits into 4 bands of 16: two fingerprints within 3 bits must share at least one band. |
-| 5 | A full crawl | [crawler.go](crawler.go), [extract.go](extract.go) | [crawl_site.json](tests/regression/golden/crawl_site.json): the test site at depth 3 fetches 16 pages and 1 robots.txt, one request every 2,000 ms, so 30,000 ms of clock time. It skips 2 URLs for robots, 1 for scope and 2 as too deep. `/old-about` redirects to `/about` and is reported as its duplicate. `/missing` is a 404. The calendar trap stops at `month=3`. |
+| 5 | A full crawl | [crawler.go](crawler.go), [extract.go](extract.go) | [crawl_site.json](tests/regression/golden/crawl_site.json): the test site at depth 3 fetches 16 pages and 1 robots.txt: robots.txt and the first page at 0 ms, then one page every 2,000 ms, so 30,000 ms of clock time. It skips 2 URLs for robots, 1 for scope and 2 as too deep. `/old-about` answers 301 to `/about`, which was fetched already: it is reported as a duplicate and `/about` is not requested again. `/missing` is a 404. The calendar trap stops at `month=3`. |
 | + | Limits | [crawl_limits.json](tests/regression/golden/crawl_limits.json) | Depth 0, 1, 2, 3 and 6 fetch 1, 7, 14, 16 and 20 pages. Depth 6 with `MaxPages` 5 stops at 5 pages and leaves 8 URLs in the frontier. |
 
 ### Usage
 
 ```go
+const ua = "MyBot/1.0 (+https://example.com/bot)"
 res, err := crawler.Crawl(ctx, crawler.Config{
-    Seeds:    []string{"https://example.com/"},
-    Fetcher:  &crawler.HTTPFetcher{UserAgent: "MyBot/1.0 (+https://example.com/bot)"},
-    MaxDepth: 2,
-    MaxPages: 200,
-    Workers:  8,
+    Seeds:     []string{"https://example.com/"},
+    UserAgent: ua, // whose robots.txt rules to obey: the same name as below
+    Fetcher:   &crawler.HTTPFetcher{UserAgent: ua}, // the name the sites see
+    MaxDepth:  2,
+    MaxPages:  200,
+    Workers:   8,
 })
 for _, p := range res.Pages {
     fmt.Println(p.AtMs, p.Status, p.URL, p.DuplicateOf, p.NearDuplicateOf)
@@ -136,8 +159,8 @@ go run ./cmd/crawl -seed https://example.com/ -depth 1 -pages 10  # a real site:
 
 | System | What it does | Same idea in this folder |
 |---|---|---|
-| **Googlebot**, **Bingbot** and other search crawlers | Search engines publish how their crawlers identify themselves and how they read robots.txt. Google documents that its crawler ignores `Crawl-delay` and sets its own crawl rate; Bing documents support for `Crawl-delay`. | [robots.go](robots.go) reads `Crawl-delay` and [frontier.go](frontier.go) applies it per host, with a default when the file sets none. |
-| **RFC 9309**, the Robots Exclusion Protocol | The 2022 standard for robots.txt: groups by user agent, `Allow` and `Disallow` with the most specific (longest) match winning, `*` and `$` in patterns, and "assume complete disallow" when robots.txt cannot be fetched because of a server error. `Crawl-delay` is not part of it. | [robots.go](robots.go) follows those rules. `policyFor` in [crawler.go](crawler.go) disallows everything on a 5xx and allows everything on a 4xx. |
+| **Googlebot**, **Bingbot** and other search crawlers | Search engines publish how their crawlers identify themselves and how they read robots.txt. Google documents that its crawler ignores `Crawl-delay` and sets its own crawl rate; Bing documents support for `Crawl-delay`. | [robots.go](robots.go) reads `Crawl-delay` and [frontier.go](frontier.go) applies it per host, with a default when the file sets none and a cap of 24 h. |
+| **RFC 9309**, the Robots Exclusion Protocol | The 2022 standard for robots.txt: groups by user agent, `Allow` and `Disallow` with the most specific (longest) match winning, `*` and `$` in patterns, and "assume complete disallow" when robots.txt cannot be fetched because of a server error. `Crawl-delay` is not part of it. | [robots.go](robots.go) follows those rules, and compares rule and path in one percent-encoding, so `/%7Ejoe/` and `/~joe/` are the same. `policyFor` in [crawler.go](crawler.go) disallows everything on a 5xx and allows everything on a 4xx. |
 | **Mercator** and the crawler chapter of *Introduction to Information Retrieval* | Mercator's URL frontier is described as front queues (priority) feeding back queues, each holding URLs for a single host, with a heap that says when each host may next be contacted. | [frontier.go](frontier.go) is the back-queue half: one FIFO per host and a time when each host is next ready, breadth first. [mercator.go](mercator.go) adds the front queues by priority and a bounded number of back queues. |
 | **Google's near-duplicate detection** (Manku, Jain and Das Sarma, 2007) | The paper describes 64-bit SimHash fingerprints for web pages, treating pages within 3 bits as near duplicates, and finding them quickly by splitting the fingerprint into blocks. | `SimHash` and `NearDupIndex` in [dedup.go](dedup.go): 64 bits, a threshold of 3 bits, 4 bands of 16 bits. |
 | **Common Crawl**, **Internet Archive (Heritrix)**, **Apache Nutch** | Common Crawl publishes regular crawls of the web as WARC files, and its crawler identifies itself as CCBot and honours robots.txt. Heritrix is the Internet Archive's open-source archival crawler. Nutch is an open-source crawler with per-host fetch queues and a configurable delay between requests to one server. | The same parts at small scale: seeds, a frontier with politeness, robots.txt, depth and page limits, and a fetch worker pool. |
@@ -150,8 +173,9 @@ go run ./cmd/crawl -seed https://example.com/ -depth 1 -pages 10  # a real site:
 | Crawl order | breadth first (FIFO per host) in `Crawl`; priority front queues in [mercator.go](mercator.go) | priorities from PageRank, freshness, sitemap hints | When the budget is far smaller than the web, which is always: crawl important and changing pages first |
 | Politeness | one URL per host in flight, then the robots.txt or default delay; with `Config.Politeness`, a delay that follows response time and backs off on 429 and 503 ([politeness.go](politeness.go)) | per-IP rather than per-host limits | Many hosts share one server (shared hosting) |
 | Duplicates | exact hash plus SimHash on the extracted text | shingling with MinHash (Jaccard similarity) | When you need a similarity score rather than "within k bits", or short documents |
+| Links of a copy | followed: only the text was compared, and two galleries without text or two list pages lead to different pages | drop them with the copy, as Mercator's content-seen test does | Whole mirrors in scope: following the links fetches every mirrored page once more |
 | Coordination | one coordinator goroutine in `Crawl`; a frontier partitioned by host over nodes in [cluster.go](cluster.go) | a lock-free pipeline with channels per stage | Higher throughput when per-page work is heavy |
-| Determinism | results handled in dispatch order | handle results as they arrive | Slightly better throughput; tests then compare sets, not sequences |
+| Determinism | results handled in dispatch order | handle results as they arrive | Much better throughput when hosts differ in speed: here every fast host waits for the slowest fetch of the batch, and one 10 s timeout stops all workers for 10 s. Tests then compare sets, not sequences |
 | Parsing | small tag scanner (links, base, title, meta robots) | a full HTML5 parser, or a headless browser | Pages built by JavaScript, or broken markup that the scanner misreads |
 
 ## Back-of-the-envelope
@@ -181,13 +205,14 @@ URL, every host polite at one request per 2 s.
 | robots.txt returns 404 | No rules | Allow everything |
 | Crawler trap (an endless "next month" calendar, session IDs in URLs) | Infinite distinct URLs | `MaxDepth` and `MaxPages` bound the crawl; `utm_*` parameters are stripped. The calendar stops at `month=3` at depth 3. With `Config.Traps`, the trap guard also strips session ids and caps URL shapes ([traps.go](traps.go)) |
 | Slow server | A 5 s response followed by a request 2 s after it was *sent* is not polite | The delay counts from the end of the response (`Frontier.Done`) |
-| Redirect loop or a long chain | Wasted fetches | At most `MaxRedirects` (5); the final URL is recorded and not fetched again |
-| Huge or endless body | Memory and bandwidth | Read at most `DefaultMaxBodyBytes` (1 MiB) |
-| Mirrors and print versions | The same content indexed many times | Content hash for exact copies, SimHash within 3 bits for near copies |
+| Redirect loop or a long chain | Wasted fetches | A loop ends at the seen set, a chain after `MaxRedirects` (5) hops |
+| Redirect to a disallowed path or another host | robots.txt, the scope and the crawl delay are bypassed | The target is filtered and queued like a link (`TestRegression_RedirectSkippedScopeRobotsAndCrawlDelay`) |
+| Huge or endless body | Memory and bandwidth | Read at most `DefaultMaxBodyBytes` (1 MiB), and parse it in time proportional to its size (`TestRegression_ScriptAndTitleParsingWasQuadratic`) |
+| Mirrors and print versions | The same content indexed many times | Content hash for exact copies, SimHash within 3 bits for near copies. The copy is reported; its links are still followed |
 | `http://site.test:80/` and `http://site.test/` | Two hosts in the frontier, double the load | Default ports are removed before the host is taken |
 | `rel="nofollow"` links, `<meta name="robots" content="nofollow">` | Following links the site asked us not to | Not followed |
-| Cancelled context (Ctrl-C) | Work in progress is lost | `Crawl` returns the partial result with the context's error |
-| Server answers 429 or 503 | Retrying at once makes it worse | With `Config.Politeness`, back off, honour `Retry-After`, retry up to `MaxAttempts` (3) |
+| Cancelled context (Ctrl-C) | Work in progress is lost | `Crawl` returns the partial result with the context's error, also in the middle of a long crawl delay; what was still queued is reported as `cancelled` |
+| Server answers 429 or 503 | Retrying at once makes it worse | With `Config.Politeness`, back off, honour `Retry-After`, retry up to `MaxAttempts` (3). Any other 5xx is recorded and not retried |
 
 The distributed failures (a node crashing, being cut off, joining) are in
 [Going deeper](#3-failure-injection).
@@ -198,14 +223,14 @@ Package `crawler` ([crawler.go](crawler.go) and friends):
 
 | Item | Purpose |
 |---|---|
-| `Crawl(ctx, Config) (*Result, error)` | Run a crawl. `Result` has `Pages` (URL, depth, `at_ms`, status, title, links, duplicate or near duplicate), `Skipped` (URL, reason: `robots`, `out-of-scope`, `too-deep` or `page-limit`) and `Stats`. |
+| `Crawl(ctx, Config) (*Result, error)` | Run a crawl. `Result` has `Pages` (URL, depth, `at_ms`, status, title, links, duplicate or near duplicate), `Skipped` (URL, reason: `robots`, `out-of-scope`, `too-deep`, `page-limit`, `cancelled`, or with `Traps` one of `trap-url-too-long`, `trap-path-depth`, `trap-repeated-segment`, `trap-pattern-cap`) and `Stats`. |
 | `Config` | `Seeds`, `Fetcher`, `UserAgent`, `MaxDepth`, `MaxPages` (default 100), `Workers` (4), `DefaultDelay` (1 s), `NearDuplicateBits` (3), `InScope` (the seeds' hosts), `Clock`; optional `Traps`, `Politeness`, `MaxAttempts` (3), `Metrics`, `Logger`, `CrawlID` |
 | `Normalize(raw, base)`, `HostOf`, `SeenSet` | Canonical URLs and the seen set |
 | `ParseRobots(text).For(agent)` returning a `Policy` with `Allowed(path)` and `CrawlDelay()` | robots.txt |
 | `NewFrontier(clock, delay)` with `Push`, `Pop`, `Done`, `NextReady`, `SetDelay` | Per-host queues and politeness |
 | `ParseHTML(body)`, `ExtractLinks(pageURL, page)` | Title, `<base href>`, links, meta robots, text |
 | `ContentHash`, `SimHash`, `HammingDistance`, `NewNearDupIndex(k)` | Duplicate detection |
-| `HTTPFetcher`, `HandlerFetcher` | Fetch over real HTTP, or call an `http.Handler` in process |
+| `HTTPFetcher`, `HandlerFetcher` | Fetch over real HTTP, or call an `http.Handler` in process. A redirect is returned with its `Location`, not followed |
 | `Clock`, `SystemClock`, `FakeClock` | Time; `FakeClock.Sleep` advances time without waiting |
 | `HTTPFetcher.FetchIf(ctx, url, Validators)` | Conditional GET: sends `If-None-Match` and `If-Modified-Since`, returns the 304 |
 | `NewCluster(ClusterConfig, now)` with `Seed`, `Next`, `Complete`, `Heartbeat`, `Join`, `Crash`, `RemoveNode`, `Audit`; `NewHostRing` | Distributed frontier partitioned by host |
@@ -217,7 +242,7 @@ Package `crawler` ([crawler.go](crawler.go) and friends):
 | `NewCrawlMetrics()`, `NewStatusServer(metrics, logger)` | Prometheus metrics and `GET /metrics`, `/status`, `/healthz` |
 
 Command [cmd/crawl](cmd/crawl/main.go): `-seed`, `-depth`, `-pages`,
-`-workers`, `-delay`, `-ua`, or `-demo`. It prints the `Result` as JSON.
+`-workers`, `-delay`, `-ua`, or `-demo` (depth 3 unless `-depth` is given). It prints the `Result` as JSON.
 With `-serve` it also records metrics and JSON logs and then serves them on
 `-addr` (default `127.0.0.1:18016`) until Ctrl-C; `-quiet` drops the logs.
 Command [cmd/loadtest](cmd/loadtest/main.go) is the load test.
@@ -228,14 +253,23 @@ The examples above are one process crawling one small site. A real crawler
 runs on many machines, crawls the same pages again and again to keep them
 fresh, and meets servers that are slow, overloaded or hostile. The advanced
 part of this folder adds the pieces for that, each on the same injected clock
-so it is tested deterministically:
+so it is tested deterministically.
+
+**What is a model here.** `Cluster` is one Go object in one process, driven
+from one goroutine. Its "nodes" are structs, its "durable records" a map in
+memory, and heartbeats, links and results are method calls, not messages. A
+real cluster puts a replicated store behind the records and a network between
+the nodes; the rules (who may write what, and when) are the same. The commands
+use the simple `Crawl` only, without `Traps` or `Politeness`: the cluster, the
+Mercator frontier, the Bloom filter, the DNS cache and the recrawl code run in
+the tests, the golden scenarios and the load-test simulation.
 
 | File | What it adds |
 |---|---|
 | [cluster.go](cluster.go) | A distributed frontier: hosts assigned to nodes by rendezvous hashing, durable per-host records, hand-off on join, recovery on crash, leases and fencing |
 | [mercator.go](mercator.go) | Mercator's frontier: front queues by priority feeding a bounded set of back queues, one host each, picked from a heap of next allowed times |
 | [bloom.go](bloom.go) | A Bloom filter, and a seen test that answers "new" from the filter and asks an exact store only on "maybe" |
-| [politeness.go](politeness.go) | A per-host delay that follows response time, backs off on 429 and 503 and honours `Retry-After`; a DNS cache with negative caching |
+| [politeness.go](politeness.go) | A per-host delay that follows response time, backs off on 429, 503 and timeouts and honours `Retry-After`; a DNS cache with negative caching |
 | [traps.go](traps.go) | A trap guard: session ids stripped, URL length, path depth and repeated segments capped, and a cap per URL shape (calendars) |
 | [recrawl.go](recrawl.go) | Change-rate estimation, revisit policies and conditional GET (`If-None-Match`, `If-Modified-Since`) |
 | [metrics.go](metrics.go), [observability.go](observability.go) | Counters, gauges and histograms in Prometheus text format, JSON logs with a request id, and a status server with `GET /metrics` |
@@ -286,11 +320,11 @@ for that host would go out at once
 
 **Hot hosts and skew.** The synthetic web follows a Zipf law: the busiest
 host has 8,016 of 60,000 pages and the median host 16. Nothing a cluster
-does makes the busiest host faster than one request per crawl delay, so in
-10 minutes it gives at most about 600 pages (251 in the 16-node run). Adding nodes speeds up the many small hosts
-and then stops helping: 4 nodes reach 20,000 new pages in 194 s and 16 nodes
-in 77 s, but both average about 106 to 108 pages/s over the whole run because
-the tail is the big hosts. What helps instead: crawling many hosts at once
+does makes the busiest host faster than one request per crawl delay. Its delay
+is 2 s, so in 10 minutes it gives at most about 290 pages (279 in the 16-node
+run). Adding nodes speeds up the many small hosts and then stops helping: 4
+nodes reach 20,000 new pages in 194 s and 16 nodes in 77 s, but both average
+about 106 to 108 pages/s over the whole run because the tail is the big hosts. What helps instead: crawling many hosts at once
 (the frontier, not the node count, is the parallelism), a higher priority for
 the important pages of a big host, asking big sites for a higher rate, and
 per-IP limits so that 10,000 small hosts on one shared server are not
@@ -313,8 +347,8 @@ in and 100,000 different URLs asked:
 | 12 | 8 | 150 KB | 0.31% (0.31%) | 307 | 58 |
 | 16 | 11 | 200 KB | 0.05% (0.05%) | 47 | 9 |
 
-The same URLs as strings in a hash set take about 3.8 MB, as 8-byte
-fingerprints about 780 KB. One honest catch: in a crawl-like stream where
+The same URLs as strings take about 4 MB (about 6 MB in a Go map), as 8-byte
+fingerprints 800 KB. One honest catch: in a crawl-like stream where
 each URL is found 4 times, 75% of checks are repeats, and a repeat always
 says "maybe", so it always reads the store. The Bloom filter saves the
 expensive read for new URLs only; real crawlers put a cache of popular URLs
@@ -328,17 +362,22 @@ characters, deeper than 12 segments or with a segment repeated more than
 twice, and caps each URL shape per host: numeric path segments and query
 values become `#`, so `/calendar?month=7&year=2026` and every other month
 share the shape `/calendar?month=#&year=#`. Ids inside a segment (`/p1`,
-`/item42`) are not a shape, so ordinary pages are not capped
-(`TestRegression_PatternCapStoppedOrdinaryPagesWithIDs`). In
+`/item42`) are not a shape, so such pages are not capped
+(`TestRegression_PatternCapStoppedOrdinaryPagesWithIDs`). Ids that are a whole
+segment or query value are: of a shop's `/product?id=17` or a forum's
+`/questions/12345` only the first 50 per host are fetched, so raise
+`MaxPerPattern` for sites like that. When a host moves to another node, its
+counts are rebuilt there from the URLs accepted so far. In
 [traps.json](tests/regression/golden/traps.json), a site with 20 real
 articles and three traps uses all 200 fetches of the budget without the
 guard and 29 with it; both find the 20 articles first only because they are
 linked from the home page.
 
 **Adaptive politeness and DNS.** `Politeness` in [politeness.go](politeness.go)
-sets each host's delay to the largest of the robots.txt delay, 1 s, and 4
-times the smoothed response time, then multiplies it by a back-off that
-doubles on every 429, 503 or timeout and halves on every success. A
+sets each host's delay to the larger of 1 s and 4 times the smoothed response
+time, times a back-off, at most 60 s and never below the robots.txt delay. The
+back-off doubles on every 429, 503 or timeout until the delay is at its cap,
+halves on every answer below 500, and stays as it is on any other 5xx. A
 `Retry-After` is honoured (capped at an hour). From
 [politeness_adaptive.json](tests/regression/golden/politeness_adaptive.json):
 
@@ -354,8 +393,9 @@ doubles on every 429, 503 or timeout and halves on every success. A
 
 `DNSCache` resolves each host once per TTL (5 minutes) and remembers
 failures for a minute, so a dead domain linked from many pages costs one
-lookup a minute. Over 20,000 fetches to 500 Zipf-skewed hosts it makes 4,909
-resolver calls for 20,000 lookups; in the load test, 1,652 to 2,192 for
+lookup a minute. Lookups of one host at the same time share one query, and a
+lookup that its caller cancelled is not remembered as a failure. Over 20,000 fetches to 500 Zipf-skewed hosts it makes 4,909
+resolver calls for 20,000 lookups; in the load test, 1,657 to 2,186 for
 about 65,000 fetches with 4 or 16 nodes. Its `DialContext` plugs into an `http.Transport`.
 
 ### 2. Consistency: what is guaranteed, and what breaks without it
@@ -367,26 +407,34 @@ about 65,000 fetches with 4 or 16 nodes. Its `DialContext` plugs into an `http.T
 | Fetching | At least once: a URL in flight on a crashed node is fetched again | The dead node may or may not have fetched it, so it is re-queued | Exactly-once fetching would need the remote server to take part; the cost is 1 extra request in 361 in the golden crawl |
 | Committing results | Exactly once | Each lease carries the owner and an incarnation; a result from a node that no longer owns the host is rejected (`ErrFenced`) | Without fencing, a cut-off node's late results commit twice (`TestWithoutFencingTheCutOffNodeCommitsTwice`, 2 pages in the golden file) |
 | Seen test | No false negatives and no lost URLs | Bloom filter in front of an exact store | A Bloom-only test drops new URLs (`TestBloomOnlyLosesURLs`, 134 per 100,000 at 10 bits) |
+| A host's pause (`Retry-After`, crawl delay) | Survives a move and a crash; the back-off factor survives a move and starts again after a crash | The next allowed time is in the durable record | A host that asked for 30 minutes was contacted after 31 s (`TestRegression_RetryAfterForgottenWhenNodeDied`) |
 | Index freshness | Eventual: a page's copy can be one revisit interval old | Recrawl policy from the estimated change rate | Not a bug but a budget: see the recrawl table below |
 
-The lease (3 s) runs out before a node can be declared dead, and a
-recovered host waits until the dead node's last request plus the fetch
-timeout plus the crawl delay. So even a node that is cut off but still
-fetching cannot overlap with the new owner on the same host
-(`TestFencingRejectsTheCutOffNodesLateResult` checks the gaps).
+A node leases nothing more when its own lease (3 s) has run out, and nothing
+from the moment it is declared dead: every lease is written to the host's
+durable record, which refuses that write
+(`TestRegression_RemovedNodeWentOnLeasing`). A recovered host then waits until
+the dead node's last request plus the fetch timeout plus the crawl delay. So
+even a node that is cut off but still fetching cannot overlap with the new
+owner on the same host (`TestFencingRejectsTheCutOffNodesLateResult` checks the
+gaps). Over a real network the write to the record and the request to the site
+are two steps, so also choose a failure timeout longer than the lease; nothing
+in the code enforces that.
 
 ### 3. Failure injection
 
 | Failure | How detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Node crashes mid-fetch | Heartbeats stop; the node is declared dead after a timeout | Its hosts go to the ring's new owners, rebuilt from durable records; in-flight URLs re-queued; the host waits out the old request | `TestClusterCrawlThroughJoinAndCrashLosesAndRepeatsNothing`, `TestRegression_InFlightURLLostWhenNodeDied` |
+| The last node dies | `RemoveNode` returns "no node left" | The hosts wait in their durable records; the next node to join takes them all | `TestRegression_LastNodeDiedAndItsURLsWereStuck` |
 | Node cut off but still running | Its lease is not renewed | Fencing by owner and incarnation | `TestFencingRejectsTheCutOffNodesLateResult`, `TestRegression_ZombieNodeCommittedAfterItsHostsMoved` |
 | Node joins while a host is being fetched | `Busy(host)` at hand-off time | The host moves after the fetch completes, with its next allowed time | `TestRegression_HostMovedWhileBusyGotTwoConcurrentFetches`, `TestTakeHostRefusesWhileBusyAndKeepsTheDelay` |
 | Server overloaded (429, 503) | Status code, `Retry-After` header | Pause for `Retry-After`, back-off doubles, URL retried up to 3 attempts then given up | `TestBackoffOn429HonoursRetryAfterThenRecovers`, `TestOverloadedHostIsRetriedAfterRetryAfterThenGivenUp`, `TestCrawlWaitsForRetryAfterOverHTTP`, `TestRegression_RetryAfterIgnoredCausedRetryStorm` |
 | Server slow | Smoothed response time | Delay = 4 x response time | `TestDelayFollowsResponseTime` |
-| Fetch timeout or connection error | Status 0 | Treated like a 503: back off and retry | `TestDelayAfterOverloadIsNotShorterThanTheRetryAfter` |
-| DNS slow or failing | Resolver error | Cache answers for 5 minutes, failures for 1 minute | `TestDNSCacheAnswersRepeatsAndCachesFailures`, `TestDNSCacheResolvesOncePerHostInTheDialer` |
-| Crawler trap | URL shape, depth, repeats, length; frontier growth on one host | Trap guard; session ids stripped | `TestTrapGuardInCrawlSavesTheBudget`, `TestRegression_SessionIDCreatedEndlessDuplicates` |
+| Fetch timeout or connection error | Status 0 | Treated like a 503: back off and retry | `TestCrawlRetriesAFetchErrorWithBackOff`, `TestPolitenessTimeoutCountsLikeA503` |
+| Long outage, or an absurd `Crawl-delay` or `Retry-After` | Hundreds of failures in a row; a number too big for a `Duration` | The back-off stops at the 60 s cap, a `Crawl-delay` at 24 h, a `Retry-After` at 1 h: a delay never overflows into none | `TestRegression_LongOutageOverflowedTheBackOff`, `TestRegression_HugeCrawlDelayOrRetryAfterBecameNoDelay` |
+| DNS slow or failing | Resolver error | Cache answers for 5 minutes, failures for 1 minute | `TestDNSCacheAnswersRepeatsAndCachesFailures`, `TestDNSCacheResolvesOncePerHostInTheDialer`, `TestDNSCacheDoesNotCacheACancelledLookup` |
+| Crawler trap | URL shape, depth, repeats, length | Trap guard; session ids stripped | `TestTrapGuardInCrawlSavesTheBudget`, `TestRegression_SessionIDCreatedEndlessDuplicates` |
 | Bloom filter false positive | Not detectable by the filter itself | Exact store behind it | `TestRegression_BloomFilterAloneDroppedNewURLs` |
 
 The load test injects most of these at once: 0.3% timeouts, 1% 503s, 5% of
@@ -403,20 +451,20 @@ when `Config.Metrics` is set, and `StatusServer` serves it:
 | `crawler_fetches_total{status}` | counter | Page fetches by class: `2xx`, `3xx`, `4xx`, `5xx`, `error` |
 | `crawler_fetch_duration_seconds` | histogram | Time one fetch took (p50, p95, p99 from the buckets) |
 | `crawler_robots_fetches_total{status}` | counter | robots.txt fetches |
-| `crawler_urls_skipped_total{reason}` | counter | `robots`, `out-of-scope`, `too-deep`, `page-limit`, `trap-*` |
+| `crawler_urls_skipped_total{reason}` | counter | `robots`, `out-of-scope`, `too-deep`, `page-limit`, `cancelled`, `trap-*` |
 | `crawler_duplicates_total{kind}` | counter | `exact`, `near`, `redirect` |
 | `crawler_bytes_downloaded_total{kind}` | counter | Body bytes |
 | `crawler_retries_total{status}` | counter | URLs re-queued after an overload answer |
-| `crawler_frontier_urls`, `crawler_frontier_hosts`, `crawler_in_flight_fetches`, `crawler_seen_urls`, `crawler_crawls_running` | gauges | Read at scrape time |
+| `crawler_frontier_urls`, `crawler_frontier_hosts`, `crawler_in_flight_fetches`, `crawler_seen_urls`, `crawler_crawls_running` | gauges | The coordinator updates the sizes when a batch starts and when it has been handled, so during a slow batch they stand still |
 | `crawler_status_http_requests_total{route,code}` | counter | Requests to the status server itself |
 
-Every fetch logs one JSON line with the crawl id and a request id, which is
-also sent to the site as `X-Request-Id`, so the crawler's log and the site's
+Every page fetch logs one JSON line with the crawl id and a request id, which is
+also sent to the site as `X-Request-Id` (robots.txt fetches have neither), so the crawler's log and the site's
 log can be joined (`TestStatusServerMetricsAfterARealCrawl` checks every
 request id the site saw is in the log):
 
 ```json
-{"level":"INFO","msg":"fetch","crawl_id":"demo","request_id":"demo-000002","url":"http://127.0.0.1:42229/about","host":"127.0.0.1:42229","depth":1,"status":200,"duration_ms":0.377,"parent":"http://127.0.0.1:42229/"}
+{"time":"2026-12-27T15:33:44.257336173Z","level":"INFO","msg":"fetch","crawl_id":"demo","request_id":"demo-000002","url":"http://127.0.0.1:42229/about","host":"127.0.0.1:42229","depth":1,"status":200,"duration_ms":0.377,"parent":"http://127.0.0.1:42229/"}
 ```
 
 `TestCrawlMetricsAndLogsAddUp` checks that the counters, the gauges and the
@@ -447,26 +495,39 @@ slots per node, 10 minutes. The numbers are in
 [load_test_simulation.json](tests/regression/golden/load_test_simulation.json)
 and `TestRegression_LoadTestSimulationShowsTheTradeOffs` checks them:
 
-| Config | Requests | Pages/s (peak) | 20k new pages | Errors | Duplicate fetches | Lost URLs | Too soon | Busiest host | p50 / p95 / p99 | Bytes saved | Links remote |
+| Config | Requests | Pages/s (peak) | 20k new pages | Errors | Committed twice | Lost URLs | Too soon | Busiest host | p50 / p95 / p99 | Bytes saved | Links remote |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 node | 18,730 | 30.7 (40.5) | never | 1.54% | 0 | 0 | 0 | 1.0/s | 165 / 707 / 2,090 ms | 33.1% | 0% |
-| 4 nodes, join + crash | 64,807 | 105.8 (165.7) | 194 s | 1.97% | 0 | 0 | 0 | 1.0/s | 168 / 802 / 2,118 ms | 37.3% | 15.3% |
-| 16 nodes, join + crash | 66,398 | 108.3 (431.7) | 77 s | 2.10% | 0 | 0 | 0 | 1.0/s | 168 / 817 / 2,128 ms | 37.0% | 18.8% |
-| 16 nodes, URL hash | 119,099 | 193.5 (759.0) | 29 s | 2.50% | 0 | 0 | 93,732 | 13.4/s | 175 / 955 / 2,684 ms | 39.0% | 92.7% |
+| 4 nodes, join + crash | 64,588 | 105.5 (159.7) | 194 s | 1.98% | 0 | 0 | 0 | 1.0/s | 168 / 798 / 2,080 ms | 37.5% | 15.3% |
+| 16 nodes, join + crash | 66,402 | 108.3 (431.7) | 77 s | 2.08% | 0 | 0 | 0 | 1.0/s | 168 / 823 / 2,125 ms | 37.0% | 18.7% |
+| 16 nodes, URL hash | 118,529 | 192.6 (759.0) | 29 s | 2.49% | 0 | 0 | 93,185 | 13.4/s | 175 / 957 / 2,752 ms | 38.6% | 92.7% |
+
+What limits the single node (`one_node` in the same file, the same web and the
+same 10 minutes):
+
+| 1 node with | Pages/s | Slots busy on average |
+|---|---|---|
+| 16 slots, 48 back queues (the row above) | 30.7 | 9.4 of 16 |
+| 64 slots, 48 back queues | 30.3 | 9.4 of 64 |
+| 16 slots, 480 back queues | 46.8 | 16.0 of 16 |
 
 How to read it:
 
-* **1 to 4 nodes** is 3.4 times the pages: one node's 16 slots are the limit.
+* **1 to 4 nodes** is 3.4 times the pages: one node's 48 back queues are the
+  limit, not its 16 slots. A back queue is one host, and a host spends most of
+  its time waiting out its crawl delay, so 48 hosts keep only 9.4 slots busy.
+  More slots change nothing; more back queues help until the slots are full.
 * **4 to 16 nodes** reaches 20,000 new pages 2.5 times sooner, but the
   average over 10 minutes hardly moves. After the first minute the small
   hosts are done and the crawl is the long tail of big hosts at one request
   per delay (the time line in the image).
-* **URL hashing** looks almost twice as fast, and that speed is 93,732
+* **URL hashing** looks almost twice as fast, and that speed is 93,185
   requests sooner than a host's crawl delay, with the busiest host at 13.4
   requests a second. It is the same crawl with politeness turned off.
-* **Through the crash**, 10 in-flight URLs (4 nodes) and 1 (16 nodes) were
+* **Through the crash**, 5 in-flight URLs (4 nodes) and 2 (16 nodes) were
   re-queued and 201 and 64 hosts rebuilt from their records; nothing was lost
-  or fetched twice.
+  or committed twice. The re-queued URLs were requested twice: the first answer
+  died with the node.
 * **Conditional GET** saves 33% to 39% of all bytes: about 9 in 10 revisits
   are answered with a 304.
 * **The wave at 240 s** is the first revisits coming due all at once. A
@@ -492,23 +553,40 @@ revisit policy decides most of the bandwidth.
 [recrawl.json](tests/regression/golden/recrawl.json) simulates 1,000 pages
 for 14 days with a budget of 1,000 fetches a day: 100 news pages changing
 about every 6 hours, 300 blog pages every 3 days and 600 static pages every
-60 days. Each page's change rate is estimated from what its visits saw, with
-Cho and Garcia-Molina's estimator, which corrects for the changes a visit
-cannot see (`TestChangeRateEstimatorIsCloseToTheTruth`):
+60 days. Every policy is set so that it uses the whole budget, since one that
+makes fewer fetches would look worse only for that
+(`TestGoldenRecrawlSquareRootBeatsUniformAtTheSameBudget` checks it). Each
+page's change rate is estimated from what its visits saw, with Cho and
+Garcia-Molina's estimator, which corrects for the changes a visit cannot see
+(`TestChangeRateEstimatorIsCloseToTheTruth`):
 
 | Policy | Fetches | Fresh (news / blog / static) | Fresh overall | MB with conditional GET (without) |
 |---|---|---|---|---|
 | Uniform, every page daily | 12,990 | 24.5% / 85.5% / 99.2% | 87.6% | 154.2 (783.3) |
-| Proportional to the change rate | 12,184 | 68.2% / 74.0% / 97.3% | 87.4% | 281.5 (734.7) |
+| Proportional to the change rate | 12,970 | 68.1% / 77.7% / 97.3% | 88.5% | 285.4 (782.1) |
 | Square root of the time between changes | 12,976 | 51.7% / 85.4% / 98.8% | **90.1%** | 244.1 (782.5) |
 
-Visiting in proportion to the change rate is the obvious policy and it is no
-better than uniform: it pours the budget into news pages that change faster
-than they can be kept fresh. Cho and Garcia-Molina showed this; the optimum
-gives fast changers a little more than uniform, not a lot. An interval that
-grows with the square root of the time between changes is close to that
-optimum (90.1% here, about 91% for the exact optimum of this mix). The
-policy also has to start somewhere: one quiet visit used to send a page
+With the same number of fetches the square root wins, and here proportional
+beats uniform a little. That row flatters the proportional policy, though: its
+intervals start at one day and end at 14, so the static pages still get about
+10 times their proportional share of the visits. The same file has the long
+run (`steady_state`), computed from the formula with every change rate known
+and exactly 1,000 fetches a day:
+
+| Schedule | Visits a day to one page (news / blog / static) | Fresh overall |
+|---|---|---|
+| Uniform | 1 / 1 / 1 | 87.5% |
+| Strictly proportional to the change rate | 7.84 / 0.65 / 0.03 | 78.3% |
+| Square root of the change rate | 4.44 / 1.28 / 0.29 | 91.3% |
+| Optimum | 3.76 / 1.41 / 0.34 | **91.4%** |
+
+Strict proportion is the obvious policy and the worst one, behind even uniform:
+it pours 78% of the budget into the 10% of pages that change faster than they
+can be kept fresh. Cho and Garcia-Molina showed this. The optimum does visit
+fast changers more often than slow ones, but by far less than their rates
+differ: a news page changes 240 times as often as a static one and gets 11
+times the visits. An interval that grows with the square root of the time
+between changes comes close to that. The policy also has to start somewhere: one quiet visit used to send a page
 straight to the longest interval, which starved the blogs
 (`TestRegression_QuietPageJumpedStraightToMaxInterval`).
 
@@ -519,8 +597,8 @@ pages) and the load test's measured numbers:
 
 | Resource | Rule | For 390 pages/s |
 |---|---|---|
-| Fetches in flight | rate x mean fetch time (Little's law); the load test's p50 is 168 ms and p95 about 800 ms, so plan for a mean near 300 ms | about 120 slots: 8 nodes of 16, with headroom for slow hosts |
-| Hosts active at once | rate x crawl delay | at least 780 with 2 s delays; the frontier must hold many more hosts than slots |
+| Fetches in flight | rate x mean fetch time (Little's law); the load test's p50 is 168 ms and p95 about 800 ms, so plan for a mean near 300 ms | about 120 slots: 8 nodes of 16 have 128, so take 10 for headroom |
+| Hosts active at once: back queues, over all nodes | rate x crawl delay | at least 780 with 2 s delays, so about 100 per node on 10 nodes. The load test's 48 per node would be 480, too few: its single node reaches 31 pages/s, not 39 |
 | Seen test, RAM | 10 bits per URL (0.8% false positives) | 1.25 GB for 10^9 URLs, 80 MB per node on 16 nodes |
 | Seen test, disk | 8-byte fingerprint per URL | 8 GB, sharded with the hosts |
 | DNS | one lookup per host per TTL; the load test needs 2.5% to 6.5% of fetches | 10 to 25 lookups/s; a local caching resolver |
@@ -554,7 +632,7 @@ needs, not a 10^11 page one.
 
 ## How to run
 
-`make run` crawls the built-in test site on 127.0.0.1 with a simulated clock and prints the result as JSON ([cmd/crawl](cmd/crawl/main.go)); it finishes on its own. `make serve` runs the same crawl with metrics and then keeps a status server on **127.0.0.1:18016** until Ctrl-C. `make run-all` runs the demo, then starts the status server in the background, waits for it to record the demo crawl, checks `/healthz` and that `/metrics` counted the 15 pages fetched with a 2xx, prints OK and stops it. `make load-test` runs the simulation and the real HTTP run (about 7 s). Commands run from this folder:
+`make run` crawls the built-in test site on 127.0.0.1 with a simulated clock and prints the result as JSON ([cmd/crawl](cmd/crawl/main.go)); it finishes on its own. `make serve` runs the same crawl with metrics and then keeps a status server on **127.0.0.1:18016** until Ctrl-C. `make run-all` runs the demo, then starts the status server in the background, waits for it to record the demo crawl, checks `/healthz` and that `/metrics` counted the 14 pages fetched with a 2xx, prints OK and stops it. `make load-test` runs the simulation and the real HTTP run (about 10 s). Commands run from this folder:
 
 ```bash
 make run        # go run ./cmd/crawl -demo
@@ -576,7 +654,8 @@ make test               # all three
 make golden             # regenerate tests/regression/golden/*.json (review the diff!)
 ```
 
-* Unit: one `*_test.go` per file, all on `FakeClock` and `HandlerFetcher`.
+* Unit: `*_test.go` next to the code, on `FakeClock` and mostly
+  `HandlerFetcher` (`HTTPFetcher` gets a real server on 127.0.0.1).
 * Integration ([tests/integration](tests/integration/crawl_integration_test.go),
   build tag `integration`): the test site served by `httptest.Server` on
   127.0.0.1 gives the same pages as the in-process crawl; two hosts are each
@@ -613,6 +692,16 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   fetches, `Retry-After` ignored, session ids creating endless duplicates, an
   emptied back queue forgetting the host's delay, the pattern cap stopping
   ordinary pages, and a quiet page jumping straight to the longest interval.
+* Hardening regression ([tests/regression](tests/regression/hardening_regression_test.go)):
+  what a hostile, broken or unlucky site once slipped past: redirects around
+  robots.txt, the scope and the crawl delay, a back-off, `Crawl-delay` or
+  `Retry-After` that overflowed into no delay, a page that took minutes to
+  parse, Ctrl-C waiting out the crawl delay, robots.txt rules in another
+  percent-encoding or behind a byte order mark, links of a copy dropped, a
+  space in a query, session-id stripping that changed the page, unbounded
+  metric labels, a slow `/metrics` reader stopping the crawl, and in the
+  cluster: URLs stuck after the last node died, a `Retry-After` forgotten in a
+  crash, and a removed node that went on leasing.
 
 ## Further reading
 

@@ -16,7 +16,7 @@
 <text x="140" y="488.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">group</text>
 <rect x="40" y="560" width="200" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="140" y="608.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">search</text>
-<text x="140" y="634.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">check only</text>
+<text x="140" y="634.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">no write, no reasons</text>
 <text x="140" y="658.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">doc</text>
 <text x="40" y="744" font-size="15" fill="#4b5563" xml:space="preserve">An app keeps the</text>
 <text x="40" y="765" font-size="15" fill="#4b5563" xml:space="preserve">freshness token of each</text>

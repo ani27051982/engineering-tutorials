@@ -22,6 +22,7 @@ package collab
 import (
 	"errors"
 	"fmt"
+	"slices"
 )
 
 // ClientState is where the client is in the state machine.
@@ -51,9 +52,14 @@ type Client struct {
 	// acknowledged). Only Rebase needs it.
 	base []rune
 
+	// User is who the client belongs to. Client ids are unique per user, not
+	// across users, so ReceiveEntry needs it to know its own operations.
+	User string
+
 	outstanding, buffer Op
 	waiting, buffered   bool
 	seq                 int // seq of the outstanding operation
+	committed           int // the outstanding operation's revision, once the server has named it
 
 	undo, redo []Op // inverses, top of stack last
 
@@ -125,6 +131,28 @@ func (c *Client) local(op Op, recordUndo bool) (*Outgoing, error) {
 	return nil, nil
 }
 
+// Committed records the server's answer to a submit: operation seq is in the
+// log as revision rev (a new commit or a recognised resend, "dup": true).
+// The client still waits for the operation in the stream before it goes on.
+// Rebase needs to know: if the history is compacted before the client has
+// read that far, the operation is already part of the server's text and must
+// not be sent again.
+func (c *Client) Committed(seq, rev int) {
+	if c.waiting && seq == c.seq {
+		c.committed = rev
+	}
+}
+
+// ReceiveEntry processes the next entry of the stream. It is the client's
+// own only if the user matches too.
+func (c *Client) ReceiveEntry(e Entry) (*Outgoing, error) {
+	author := e.Client
+	if e.User != c.User {
+		author = ""
+	}
+	return c.Receive(e.Rev, author, e.Seq, e.Op)
+}
+
 // Receive processes the next operation of the server's ordered stream. If it
 // is the client's own outstanding operation it is the acknowledgement, and
 // the buffer (if any) is returned to send next.
@@ -134,10 +162,16 @@ func (c *Client) Receive(rev int, author string, seq int, op Op) (*Outgoing, err
 	}
 	if author == c.ID && c.waiting && seq == c.seq {
 		// By now outstanding has been rebased past everything the server
-		// ordered before it: it is exactly the server's version of it.
+		// ordered before it: it is exactly the server's version of it. If it
+		// is not, this is an operation of another session that used the same
+		// client id (a page that was reloaded and kept its id). Taking it for
+		// our own would put this client on another text than the server.
 		base, err := ApplyRunes(c.base, c.outstanding)
 		if err != nil {
 			return nil, err
+		}
+		if theirs, err := ApplyRunes(c.base, op); err != nil || !slices.Equal(base, theirs) {
+			return nil, fmt.Errorf("%w: client %q, seq %d is another session's edit; start a new session with a new client id", ErrSeqReused, c.ID, seq)
 		}
 		c.base, c.Rev = base, rev
 		return c.ack(), nil
@@ -155,6 +189,7 @@ func (c *Client) Receive(rev int, author string, seq int, op Op) (*Outgoing, err
 }
 
 func (c *Client) ack() *Outgoing {
+	c.committed = 0
 	if !c.buffered {
 		c.waiting, c.outstanding = false, nil
 		return nil
@@ -234,10 +269,34 @@ func (c *Client) Pending() *Outgoing {
 // diff, so the remote edits' intention is approximated by a minimal edit
 // script) and transforms its unacknowledged work past it. Nothing typed
 // offline is lost. The undo history is dropped because it was relative to
-// a text that no longer exists. The returned operation keeps the old
-// sequence number: the server's de-duplication check runs before its
-// too-old check, so a 410 proves the operation was never applied.
+// a text that no longer exists.
+//
+// Resend the outstanding operation (Pending) before calling Rebase, and
+// report a 200 with Committed. There are two cases:
+//
+//   - The resend answered 410: the server's de-duplication check runs before
+//     its too-old check, so the operation was never applied. All the work is
+//     sent again as one operation with the old sequence number.
+//   - The resend answered 200 and only reading the stream answers 410 (the
+//     operation was logged, its first answer was lost): the operation is part
+//     of the server's text already. Only the buffer is sent, with the next
+//     sequence number.
+//
+// Answers to requests sent before the Rebase no longer matter: ignore them.
 func (c *Client) Rebase(rev int, server string) (*Outgoing, error) {
+	if c.committed > 0 && rev >= c.committed {
+		base, err := ApplyRunes(c.base, c.outstanding)
+		if err != nil {
+			return nil, err
+		}
+		// Text after the ack: nothing in flight, the buffer still to send.
+		c.base, c.outstanding, c.waiting = base, c.buffer, c.buffered
+		if c.buffered {
+			c.seq++
+		}
+		c.buffer, c.buffered = nil, false
+	}
+	c.committed = 0
 	srv := []rune(server)
 	remote := Diff(c.base, srv)
 	var mine Op

@@ -27,7 +27,11 @@ type KeyCount struct {
 // guarantee needed to find hot keys.
 //
 // This is how a router or a cache node can notice its own hot keys without
-// a map of every key it has ever seen. TopK is safe for concurrent use.
+// a map of every key it has ever seen. The counts never fade: they cover
+// the stream since NewTopK, so a key that turns hot today can stay behind
+// yesterday's for a long time. A long-running service starts a new table
+// (or halves every counter) every few minutes. TopK is safe for concurrent
+// use.
 type TopK struct {
 	mu      sync.Mutex
 	k       int

@@ -14,12 +14,15 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -321,5 +324,182 @@ func TestRealHTTPLoadRunIsCorrect(t *testing.T) {
 	}
 	if err := res.Check(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// answers starts a dependency that always answers with one status and body.
+func answers(t *testing.T, code int, body string) *httptest.Server {
+	t.Helper()
+	ds := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(code)
+		_, _ = io.WriteString(w, body)
+	}))
+	t.Cleanup(ds.Close)
+	return ds
+}
+
+func TestTooManyRequestsIsAFailureAndIsNotRetried(t *testing.T) {
+	ds := answers(t, http.StatusTooManyRequests, "slow down")
+	e := newEnv(t, func(c *cb.ServiceConfig) {
+		c.DownstreamURL = ds.URL
+		c.Retry = cb.NewRetryPolicy(3, time.Millisecond, time.Millisecond, nil, 1)
+	})
+	r := e.get(t, "/stock/sku-1")
+	if r.code != 200 || r.source != "default" || r.header.Get("X-Attempts") != "1" {
+		t.Fatalf("%+v", r)
+	}
+	if r := e.get(t, "/price/sku-1"); r.code != 429 {
+		t.Fatalf("no fallback for this price, so the 429 is passed on: %+v", r)
+	}
+	if s := e.svc.Breakers().Snapshots()[0]; s.Counters.Failures != 1 {
+		t.Fatalf("a 429 counts as a failure: %+v", s)
+	}
+}
+
+func TestDeletedProductIsNotServedFromTheCache(t *testing.T) {
+	var code atomic.Int64
+	code.Store(200)
+	ds := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(int(code.Load()))
+		_, _ = io.WriteString(w, `{"sku":"sku-1","price_cents":1999,"version":1}`)
+	}))
+	t.Cleanup(ds.Close)
+	e := newEnv(t, func(c *cb.ServiceConfig) { c.DownstreamURL = ds.URL })
+	for _, step := range []struct {
+		dependency, want int
+	}{{200, 200}, {404, 404}, {503, 502}} {
+		code.Store(int64(step.dependency))
+		if r := e.get(t, "/price/sku-1"); r.code != step.want {
+			t.Fatalf("dependency answers %d: got %d from %s: %s", step.dependency, r.code, r.source, r.body)
+		}
+	}
+}
+
+func TestNewServiceRefusesABadConfig(t *testing.T) {
+	bad := cb.DefaultConfig("")
+	bad.MinimumCalls = 100 // more than the 50 calls the window holds
+	if _, err := cb.NewService(cb.ServiceConfig{DownstreamURL: "http://127.0.0.1:1", Breaker: bad}); !errors.Is(err, cb.ErrInvalidConfig) {
+		t.Fatalf("got %v, want ErrInvalidConfig", err)
+	}
+	if _, err := cb.NewService(cb.ServiceConfig{DownstreamURL: "not a url"}); err == nil {
+		t.Fatal("a URL without a host was accepted")
+	}
+}
+
+func TestBadIDsNeverReachTheDependency(t *testing.T) {
+	e := newEnv(t, nil)
+	for _, id := range []string{strings.Repeat("a", 129), "%2e", "%2e%2e"} {
+		if r := e.get(t, "/price/"+id); r.code != 400 {
+			t.Errorf("id %.20s (%d bytes): %d %s", id, len(id), r.code, r.body)
+		}
+	}
+	if n := e.down.TotalCalls(); n != 0 || len(e.svc.Breakers().Keys()) != 0 {
+		t.Fatalf("%d calls reached the dependency", n)
+	}
+	if r := e.get(t, "/price/"+strings.Repeat("a", 128)); r.code != 200 {
+		t.Fatalf("128 bytes are allowed: %+v", r)
+	}
+	if !strings.Contains(e.metrics(t), `http_requests_total{route="price",code="400"} 3`) {
+		t.Fatal(e.metrics(t))
+	}
+}
+
+func TestLongRequestIDIsReplaced(t *testing.T) {
+	e := newEnv(t, nil)
+	r := e.get(t, "/price/sku-1", "X-Request-Id", strings.Repeat("x", 5000))
+	if got := r.header.Get("X-Request-Id"); !strings.HasPrefix(got, "cb-") {
+		t.Fatalf("a %d byte request id was kept, echoed and logged", len(got))
+	}
+}
+
+func TestClientThatLeavesIsNotCountedAsAServerError(t *testing.T) {
+	e := newEnv(t, nil)
+	_ = e.down.SetMode("price", cb.ModeSlow)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		for e.svc.Metrics().Inflight() == 0 { // the call has reached the dependency
+			runtime.Gosched()
+		}
+		cancel()
+	}()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, e.url+"/price/sku-1", nil)
+	if resp, err := http.DefaultClient.Do(req); err == nil {
+		resp.Body.Close()
+		t.Fatal("expected the client to give up")
+	}
+	requests := e.svc.Metrics().Requests
+	for deadline := time.Now().Add(20 * time.Second); requests.Total() == 0 && time.Now().Before(deadline); {
+		runtime.Gosched()
+	}
+	if requests.Value("price", "499") != 1 {
+		t.Fatalf("a client that left was counted as something else:\n%s", e.metrics(t))
+	}
+	if c := e.svc.Breakers().Snapshots()[0].Counters; c.Canceled != 1 || c.Successes+c.Failures != 0 {
+		t.Fatalf("breaker counters %+v", c)
+	}
+}
+
+func TestServicesWithoutASeedDoNotProbeInLockstep(t *testing.T) {
+	ds := answers(t, http.StatusServiceUnavailable, "down")
+	distinct := map[time.Duration]bool{}
+	for i := 0; i < 3; i++ {
+		e := newEnv(t, func(c *cb.ServiceConfig) { c.DownstreamURL, c.Breaker.OpenJitter = ds.URL, 0.2 })
+		for j := 0; j < 20; j++ {
+			e.get(t, "/stock/sku-1")
+		}
+		distinct[e.svc.Breakers().Snapshots()[0].RetryAfter] = true
+	}
+	if len(distinct) != 3 {
+		t.Fatalf("3 instances that opened together stay open for %v", distinct)
+	}
+}
+
+func TestTrailingSlashInTheDownstreamURL(t *testing.T) {
+	ds := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/pricing/price/sku-1" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = io.WriteString(w, `{"sku":"sku-1","price_cents":1,"version":1}`)
+	}))
+	t.Cleanup(ds.Close)
+	e := newEnv(t, func(c *cb.ServiceConfig) { c.DownstreamURL = ds.URL + "/pricing/" })
+	if r := e.get(t, "/price/sku-1"); r.code != 200 {
+		t.Fatalf("%+v", r)
+	}
+}
+
+type panicking struct{}
+
+func (panicking) RoundTrip(*http.Request) (*http.Response, error) { panic("bug in the transport") }
+
+func TestPanicIsAnswered500AndRecorded(t *testing.T) {
+	e := newEnv(t, func(c *cb.ServiceConfig) { c.Client = &http.Client{Transport: panicking{}} })
+	if r := e.get(t, "/stock/sku-1"); r.code != 500 || strings.Contains(r.body, "transport") {
+		t.Fatalf("%+v", r)
+	}
+	if !strings.Contains(e.metrics(t), `http_requests_total{route="stock",code="500"} 1`) || !strings.Contains(e.logs.String(), "bug in the transport") {
+		t.Fatalf("the panic was not counted or not logged:\n%s", e.logs.String())
+	}
+	if e.svc.Metrics().Inflight() != 0 || e.svc.Breakers().Snapshots()[0].Counters.Failures != 1 {
+		t.Fatal("the panic left the call open")
+	}
+}
+
+func TestRetryAfterIsAtLeastOneSecondWhileHalfOpen(t *testing.T) {
+	e := newEnv(t, func(c *cb.ServiceConfig) { c.Breaker.HalfOpenProbes = 1 })
+	_ = e.down.SetMode("price", cb.ModeFail)
+	for i := 0; i < 20; i++ {
+		e.get(t, "/price/sku-1")
+	}
+	e.clock.Advance(time.Second)
+	probe, err := e.svc.Breakers().Get(e.svc.Breakers().Keys()[0]).Acquire() // takes the only probe slot
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer probe.Done(nil)
+	if r := e.get(t, "/price/sku-1"); r.code != 503 || r.header.Get("Retry-After") != "1" {
+		t.Fatalf("%d, Retry-After %q", r.code, r.header.Get("Retry-After"))
 	}
 }

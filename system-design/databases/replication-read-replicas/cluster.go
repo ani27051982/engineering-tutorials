@@ -99,7 +99,10 @@ var (
 	ErrCommitTimeout  = errors.New("repl: not enough replicas acknowledged in time; durable on the primary only, outcome unknown")
 	ErrConnectionLost = errors.New("repl: the primary went away before acknowledging; outcome unknown")
 	ErrDeposed        = errors.New("repl: the primary was deposed by a newer epoch before acknowledging; outcome unknown")
+	ErrLeaseLost      = errors.New("repl: the primary's lease ended before it could acknowledge; outcome unknown")
 	ErrUnknownNode    = errors.New("repl: unknown node")
+	ErrLeaseHeld      = errors.New("repl: the old primary cannot be reached and its lease is still running: it may be taking writes")
+	ErrBehind         = errors.New("repl: another node has WAL this replica lacks: promoting it would lose writes")
 )
 
 // NodeSpec places one node.
@@ -172,9 +175,9 @@ func (c Config) withDefaults() Config {
 	return c
 }
 
-// StandardReplicas returns n replica specs spread over two more zones of
-// the primary's region: replica-1 in the primary's zone, the others
-// alternating between us-east-1b and us-east-1c.
+// StandardReplicas returns n replica specs in the primary's region, round
+// robin over its three zones: us-east-1a (the primary's own, so replica-1
+// and replica-4 are there), us-east-1b and us-east-1c.
 func StandardReplicas(n int) []NodeSpec {
 	zones := []string{"us-east-1a", "us-east-1b", "us-east-1c"}
 	out := make([]NodeSpec, n)
@@ -198,19 +201,21 @@ type Node struct {
 	role        Role
 	up          bool
 	epoch       uint64 // highest epoch this node knows of
-	baseEpoch   uint64 // epoch of the WAL position after a snapshot reset
 	wal         *WAL
 	eng         *Engine
 	nextLSN     uint64 // LSN after everything received or written (flushed or buffered)
 	buf         []Record
 	bufCommit   []*Commit
 	flushingC   []*Commit // commits in the group commit that is running
+	flushingR   []Record  // its records (valid while flushing)
 	flushing    bool
 	applying    bool
 	applyWait   bool   // the apply thread is waiting for ApplyDelay to pass
 	applyGen    uint64 // cancels an apply wait when the delay changes
 	upstream    string
 	connected   bool
+	hellos      uint64    // number of the newest handshake: answers to older ones are ignored
+	degraded    bool      // primary: semisync gave up waiting and runs as async
 	gen         uint64    // bumped on crash, restart, rewind: cancels scheduled work
 	incarnation uint64    // bumped on crash: messages it was still sending are lost
 	pauseTill   time.Time // a stop-the-world pause: events wait until then
@@ -290,7 +295,6 @@ type Cluster struct {
 	coord   coordinator
 	chain   uint64 // the current lease watch
 	pending []*Commit
-	degrade bool
 	st      Stats
 	ids     uint64
 	trace   []TraceEvent
@@ -308,8 +312,9 @@ func New(cfg Config) *Cluster {
 		if sp.ApplyCost == 0 {
 			sp.ApplyCost = cfg.ApplyCost
 		}
-		n := &Node{id: sp.ID, spec: sp, role: role, up: true, epoch: 1, baseEpoch: 1, wal: NewWAL(cfg.WALRetainBytes),
+		n := &Node{id: sp.ID, spec: sp, role: role, up: true, epoch: 1, wal: NewWAL(cfg.WALRetainBytes),
 			eng: NewEngine(), senders: map[string]*sender{}}
+		n.wal.before = 1
 		c.nodes[sp.ID] = n
 		c.order = append(c.order, sp.ID)
 		c.net.places[sp.ID] = place{zone: sp.Zone, region: sp.Region}
@@ -524,7 +529,7 @@ func (c *Cluster) writeLocked(id, key, value string, m Mode, cb func(*Commit)) *
 	case n.role != RolePrimary:
 		c.resolve(cm, ErrNotPrimary)
 		return cm
-	case !c.cfg.NoFencing && c.s.Now().After(n.leaseTill):
+	case c.pastLease(n):
 		c.st.FencedWrites++
 		c.tracef(id, "refuses a write to %s: its lease ended at %.1f ms (self-fencing)", key, c.ms(n.leaseTill))
 		c.resolve(cm, ErrLeaseExpired)
@@ -541,6 +546,10 @@ func (c *Cluster) writeLocked(id, key, value string, m Mode, cb func(*Commit)) *
 	return cm
 }
 
+// pastLease reports whether n, by its own clock, may no longer act as the
+// primary: somebody else can hold the lease soon, or already does.
+func (c *Cluster) pastLease(n *Node) bool { return !c.cfg.NoFencing && c.s.Now().After(n.leaseTill) }
+
 func (c *Cluster) ms(t time.Time) float64 {
 	return float64(t.Sub(c.cfg.Start).Microseconds()) / 1000
 }
@@ -552,13 +561,13 @@ func (c *Cluster) kickFlush(n *Node) {
 	}
 	batch, commits := n.buf, n.bufCommit
 	n.buf, n.bufCommit = nil, nil
-	n.flushing, n.flushingC = true, commits
+	n.flushing, n.flushingC, n.flushingR = true, commits, batch
 	cost := c.cfg.ReplicaFlushCost
 	if n.role == RolePrimary {
 		cost = c.cfg.FlushCost
 	}
 	c.s.After(cost, c.onNode(n, func() {
-		n.flushing, n.flushingC = false, nil
+		n.flushing, n.flushingC, n.flushingR = false, nil, nil
 		if n.role == RolePrimary {
 			c.primaryFlushed(n, batch, commits)
 		} else {
@@ -583,7 +592,7 @@ func (c *Cluster) primaryFlushed(n *Node, batch []Record, commits []*Commit) {
 	for _, cm := range commits {
 		cm.need = c.needAcks(n, cm.Mode)
 		if cm.need == 0 {
-			if cm.Mode == SemiSync && c.degrade {
+			if cm.Mode == SemiSync && n.degraded {
 				cm.Degraded = true
 			}
 			c.resolve(cm, nil)
@@ -591,26 +600,40 @@ func (c *Cluster) primaryFlushed(n *Node, batch []Record, commits []*Commit) {
 		}
 		c.pending = append(c.pending, cm)
 		cmc := cm
-		c.s.At(cm.Start.Add(c.cfg.AckTimeout), func() { c.ackTimeout(cmc) })
+		c.s.At(cm.Start.Add(c.cfg.AckTimeout), c.onNode(n, func() { c.ackTimeout(cmc) }))
 	}
 	c.resolvePending(n)
 	c.ship(n)
 	c.trim(n)
 }
 
-// voters lists the members whose acknowledgement counts for primary p:
-// every node but p itself and the cascaded replicas (configured to stream
-// from a relay), whether they are up or not. Membership comes from the
+// votes reports whether n is a voting member: every node but the cascaded
+// replicas (configured to stream from a relay). Membership comes from the
 // configuration, not from who is connected right now, or a primary that has
 // lost every replica would find that zero acks make a majority.
+func (c *Cluster) votes(n *Node) bool {
+	return n.spec.Upstream == "" || n.spec.Upstream == c.cfg.Primary.ID
+}
+
+// members counts the voting members, up or not.
+func (c *Cluster) members() int {
+	k := 0
+	for _, n := range c.nodes {
+		if c.votes(n) {
+			k++
+		}
+	}
+	return k
+}
+
+// voters lists the members whose acknowledgement counts for primary p:
+// every voting member but p itself.
 func (c *Cluster) voters(p *Node) []string {
 	var out []string
 	for _, id := range c.order {
-		n := c.nodes[id]
-		if id == p.id || (n.spec.Upstream != "" && n.spec.Upstream != c.cfg.Primary.ID) {
-			continue
+		if id != p.id && c.votes(c.nodes[id]) {
+			out = append(out, id)
 		}
-		out = append(out, id)
 	}
 	return out
 }
@@ -623,11 +646,14 @@ func (c *Cluster) needAcks(p *Node, m Mode) int {
 	d := len(c.voters(p))
 	switch m {
 	case SemiSync:
-		if c.degrade || d == 0 {
+		if p.degraded || d == 0 {
 			return 0
 		}
 		return 1
 	case Quorum:
+		if !c.votes(p) {
+			return d/2 + 1 // a promoted cascaded replica has no vote: the members alone must make the majority
+		}
 		return QuorumAcks(d)
 	}
 	return 0
@@ -673,11 +699,11 @@ func (c *Cluster) ackTimeout(cm *Commit) {
 	case SemiSync:
 		// MySQL's rpl_semi_sync_source_timeout: stop waiting, carry on as
 		// async until a replica catches up. Available, but no longer durable.
-		c.degrade = true
+		p.degraded = true
 		c.st.SemiSyncFallbacks++
 		c.tracef(cm.Node, "no replica acknowledged LSN %d within %v: semisync falls back to async", cm.LSN, c.cfg.AckTimeout)
 		for _, o := range c.pending {
-			if !o.resolved && o.Mode == SemiSync {
+			if !o.resolved && o.Mode == SemiSync && o.Node == p.id {
 				o.Degraded = true
 				o.Acks = c.acksFor(p, o.LSN)
 				c.resolve(o, nil)
@@ -695,6 +721,11 @@ func (c *Cluster) ackTimeout(cm *Commit) {
 func (c *Cluster) resolve(cm *Commit, err error) {
 	if cm.resolved {
 		return
+	}
+	if n := c.nodes[cm.Node]; err == nil && c.pastLease(n) {
+		// It was paused or cut off while the write was on its way: a new
+		// primary may exist that never saw it. Do not promise anything.
+		err = ErrLeaseLost
 	}
 	cm.resolved = true
 	cm.Err = err
@@ -717,9 +748,7 @@ func (c *Cluster) resolve(cm *Commit, err error) {
 	}
 	c.st.Commits[cm.Mode.String()+"/"+result]++
 	if err == nil {
-		if n := c.nodes[cm.Node]; n != nil {
-			n.wal.MarkAcked(cm.LSN)
-		}
+		c.nodes[cm.Node].wal.MarkAcked(cm.LSN)
 	}
 	close(cm.done)
 	if cm.cb != nil {
@@ -829,7 +858,10 @@ func (c *Cluster) sendAck(r *Node) {
 
 func (c *Cluster) onAck(u *Node, from string, flushed, applied uint64) {
 	s := u.senders[from]
-	if s == nil {
+	if s == nil || s.blocked {
+		// While a snapshot is on its way to it, the replica still flushes
+		// and applies its old WAL. That may be a dead branch: the same LSNs,
+		// but other records. It says hello again once it has the snapshot.
 		return
 	}
 	if flushed > s.flushAck {
@@ -843,8 +875,8 @@ func (c *Cluster) onAck(u *Node, from string, flushed, applied uint64) {
 		return
 	}
 	c.resolvePending(u)
-	if c.degrade && flushed >= u.wal.End() {
-		c.degrade = false
+	if u.degraded && flushed >= u.wal.End() && c.votes(c.nodes[from]) {
+		u.degraded = false
 		c.st.SemiSyncRecoveries++
 		c.tracef(u.id, "%s caught up to LSN %d: semisync is back on", from, flushed)
 	}
@@ -854,7 +886,7 @@ func (c *Cluster) onAck(u *Node, from string, flushed, applied uint64) {
 // kickApply replays flushed records into the engine, one chunk at a time,
 // on the node's single apply thread.
 func (c *Cluster) kickApply(r *Node) {
-	if r.applying || r.eng.Applied() >= r.wal.End() || r.role == RolePrimary {
+	if !r.up || r.applying || r.eng.Applied() >= r.wal.End() || r.role == RolePrimary {
 		return
 	}
 	recs, err := r.wal.From(r.eng.Applied(), 32)
@@ -907,7 +939,7 @@ func (c *Cluster) trim(n *Node) {
 		if s.blocked && s.sent < keep {
 			keep = s.sent
 		}
-		if c.cfg.ReplicationSlots && s.flushAck < keep {
+		if c.cfg.ReplicationSlots && !s.blocked && s.flushAck < keep {
 			keep = s.flushAck
 		}
 	}
@@ -964,6 +996,8 @@ type NodeStatus struct {
 	LagSeconds float64 `json:"lag_seconds"`
 	WALStart   uint64  `json:"wal_start_lsn"`
 	Rows       int     `json:"rows"`
+	Writable   bool    `json:"accepts_writes"`   // the primary, inside its lease
+	Forked     bool    `json:"forked,omitempty"` // has applied writes that are not on the timeline: reads avoid it
 }
 
 // Status returns every node with its replication lag against the primary.
@@ -994,9 +1028,15 @@ func (c *Cluster) StatusLocked() []NodeStatus {
 		st := NodeStatus{ID: id, Role: n.role.String(), Up: n.up && !now.Before(n.pauseTill),
 			Zone: n.spec.Zone, Region: n.spec.Region, Upstream: n.upstream, Epoch: n.epoch,
 			Flushed: n.wal.End(), Applied: n.eng.Applied(), WALStart: n.wal.Start(), Rows: n.eng.Rows()}
-		if st.Applied < tip {
-			st.LagBytes = tip - st.Applied
-			if t, ok := p.wal.CommitTimeAfter(st.Applied); ok {
+		st.Writable = st.Up && n.role == RolePrimary && !c.pastLease(n)
+		good := st.Applied // how far it agrees with the timeline
+		if fork, forked := c.forkPoint(n.wal.End(), n.wal.LastEpoch()); forked && fork < st.Applied {
+			good, st.Forked = fork, true
+			st.LagBytes = st.Applied - fork // to undo, on top of what it has to fetch
+		}
+		if good < tip {
+			st.LagBytes += tip - good
+			if t, ok := p.wal.CommitTimeAfter(good); ok {
 				st.LagSeconds = now.Sub(t).Seconds()
 			}
 		}
@@ -1021,11 +1061,24 @@ func (c *Cluster) PendingCommits() int {
 	return n
 }
 
-// Degraded reports whether semisync has fallen back to async.
+// settled reports whether every write so far is applied on every node.
+func (c *Cluster) settled() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	p := c.nodes[c.coord.holder]
+	for _, n := range c.nodes {
+		if n.flushing || len(n.buf) > 0 || n.eng.Applied() != p.wal.End() {
+			return false
+		}
+	}
+	return true
+}
+
+// Degraded reports whether semisync has fallen back to async on the primary.
 func (c *Cluster) Degraded() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.degrade
+	return c.nodes[c.coord.holder].degraded
 }
 
 // Value returns key's current version on node id (tests and checks).
@@ -1067,8 +1120,8 @@ func (c *Cluster) ValueLocked(id, key string) (Version, bool) {
 func (c *Cluster) HistoryLocked() []EpochStart { return append([]EpochStart(nil), c.coord.history...) }
 
 // IsLost reports whether an acknowledged commit is no longer part of the
-// timeline: a newer epoch forked before its LSN (it was rewound or never
-// reached the new primary).
+// timeline: a newer epoch forked before it (it was rewound, will be, or
+// never reached the new primary).
 func (c *Cluster) IsLost(cm *Commit) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -1080,9 +1133,8 @@ func (c *Cluster) IsLostLocked(cm *Commit) bool {
 	if cm.Err != nil {
 		return false
 	}
-	fork, diverged := c.forkPoint(cm.LSN, cm.Epoch)
-	_ = fork
-	return diverged
+	_, forked := c.forkPoint(cm.LSN, cm.Epoch)
+	return forked
 }
 
 // Pump runs the cluster's events at wall-clock time until stop is closed:

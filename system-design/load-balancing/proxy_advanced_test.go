@@ -8,8 +8,10 @@ package lb
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -252,5 +254,145 @@ func TestAddBackendAtRuntimeWithPool(t *testing.T) {
 	}
 	if !seen["b"] || len(p.Backends()) != 2 {
 		t.Fatalf("new backend never used: %v", seen)
+	}
+}
+
+func TestRemoveBackendForgetsItEverywhere(t *testing.T) {
+	tr := newScript(map[string]int{"new.test": 200})
+	pl := NewPool(PoolConfig{}, nil)
+	cfg := DefaultOutlierConfig()
+	cfg.MaxEjectionPercent = 50
+	o, h, m := NewOutlierDetector(cfg, nil), NewPassiveHealth(1000, time.Hour, nil), NewProxyMetrics()
+	var mu sync.Mutex // probes run at the same time
+	probed := map[string]int{}
+	ah := NewActiveHealth(ActiveHealthConfig{}, func(_ context.Context, b *Backend) error {
+		mu.Lock()
+		defer mu.Unlock()
+		probed[b.Name]++
+		return nil
+	}, nil, nil)
+	p, _ := NewProxy(ProxyConfig{Strategy: NewLeastRequest(pl, 2, nil), Pool: pl, Transport: tr, Outlier: o, Health: h, Active: ah, Metrics: m})
+	var live []*Backend
+	for deploy := 1; deploy <= 5; deploy++ { // rolling deploys, each with 4 new backends
+		live = nil
+		for i := 0; i < 4; i++ {
+			b := mustBackend(t, fmt.Sprintf("v%d-%d", deploy, i), "http://new.test")
+			if err := p.AddBackend(b); err != nil {
+				t.Fatal(err)
+			}
+			ah.Add(b)
+			live = append(live, b)
+		}
+		pl.Apply(uint64(deploy), live)
+		for _, d := range pl.Reap() {
+			p.RemoveBackend(d.Backend)
+			p.RemoveBackend(d.Backend) // a second call does nothing
+			p.recordFailure(d.Backend) // an answer that arrives late is not remembered
+			p.countTry(d.Backend, 502)
+		}
+		for i := 0; i < 40; i++ {
+			if rec := do(p, "1.1.1.1:1"); rec.Code != 200 {
+				t.Fatalf("deploy %d: status %d", deploy, rec.Code)
+			}
+		}
+	}
+	ah.Tick(context.Background())
+	text := m.Registry.String()
+	if up := strings.Count(text, "lb_backend_up{"); up != 4 || strings.Contains(text, "v1-") || len(p.Backends()) != 4 {
+		t.Fatalf("backends of old deploys are still there (%d in the proxy):\n%s", len(p.Backends()), text)
+	}
+	if len(o.hosts) != 4 || len(o.order) != 4 || len(h.state) != 4 || len(ah.state) != 4 || probed["v1-0"] != 0 {
+		t.Fatalf("outlier %d, passive %d, active %d, probed %v", len(o.hosts), len(h.state), len(ah.state), probed)
+	}
+	// The cap counts the 4 live backends, not the 20 there have ever been.
+	for i := 0; i < 5; i++ {
+		for _, b := range live {
+			o.Record(b, false)
+		}
+	}
+	if n := len(o.Ejected()); n != 2 {
+		t.Fatalf("%d of 4 live backends ejected with a 50%% cap", n)
+	}
+	o.Remove(NewBackend("never seen", 1))
+}
+
+func TestPanicInAKeyFuncIsA500AndLogged(t *testing.T) {
+	a, _ := backends2(t)
+	var buf bytes.Buffer
+	m := NewProxyMetrics()
+	p, _ := NewProxy(ProxyConfig{Strategy: NewRoundRobin(a), Backends: []*Backend{a}, Transport: newScript(nil), Metrics: m,
+		Key: func(*http.Request) string { panic("no user in the request") }, Logger: slog.New(slog.NewJSONHandler(&buf, nil))})
+	rec := do(p, "1.1.1.1:1")
+	if rec.Code != 500 || rec.Header().Get("X-Request-Id") == "" || m.Responses.Value("500") != 1 {
+		t.Fatalf("status %d, id %q", rec.Code, rec.Header().Get("X-Request-Id"))
+	}
+	if out := buf.String(); !strings.Contains(out, `"msg":"panic"`) || !strings.Contains(out, "no user in the request") {
+		t.Fatalf("log %q", out)
+	}
+}
+
+func TestSamplingFindsTheLastSurvivors(t *testing.T) {
+	bs := pool(200)
+	for i, b := range bs {
+		b.Name = fmt.Sprint(i)
+	}
+	pl := NewPool(PoolConfig{}, nil, bs...)
+	for _, s := range []Strategy{NewPowerOfTwoChoices(nil, bs...), NewLeastRequest(pl, 2, nil)} {
+		for _, survivors := range [][]int{{42}, {7, 199}, {1, 2, 3}} {
+			alive := func(b *Backend) bool {
+				for _, i := range survivors {
+					if b == bs[i] {
+						return true
+					}
+				}
+				return false
+			}
+			got := map[string]bool{}
+			for i := 0; i < 300; i++ {
+				b, err := s.Pick("", alive)
+				if err != nil || !alive(b) {
+					t.Fatalf("%s: %v %v with survivors %v", s.Name(), b, err, survivors)
+				}
+				got[b.Name] = true
+			}
+			if len(got) != len(survivors) {
+				t.Errorf("%s used %v of the survivors %v", s.Name(), got, survivors)
+			}
+		}
+		if _, err := s.Pick("", noneAlive); err != ErrNoBackend {
+			t.Errorf("%s: %v, want ErrNoBackend", s.Name(), err)
+		}
+	}
+}
+
+// pickFunc is a strategy made of one function.
+type pickFunc func(alive func(*Backend) bool) (*Backend, error)
+
+func (pickFunc) Name() string { return "test" }
+func (f pickFunc) Pick(_ string, alive func(*Backend) bool) (*Backend, error) {
+	return f(alive)
+}
+
+func TestBackendRemovedRightAfterThePickIsReplaced(t *testing.T) {
+	a, b := backends2(t)
+	var p *Proxy
+	rr := NewRoundRobin(a, b)
+	racing := pickFunc(func(alive func(*Backend) bool) (*Backend, error) {
+		x, err := rr.Pick("", alive)
+		if x == a {
+			p.RemoveBackend(a) // the drain ends exactly now
+		}
+		return x, err
+	})
+	tr := newScript(map[string]int{"a.test": 200, "b.test": 200})
+	p, _ = NewProxy(ProxyConfig{Strategy: racing, Backends: []*Backend{a, b}, Transport: tr})
+	if rec := do(p, "1.1.1.1:1"); rec.Code != 200 || rec.Header().Get("X-Served-By") != "b" {
+		t.Fatalf("status %d from %q, want b to take over", rec.Code, rec.Header().Get("X-Served-By"))
+	}
+	// A strategy that insists on a backend the proxy does not know is a bug.
+	stubborn := pickFunc(func(func(*Backend) bool) (*Backend, error) { return a, nil })
+	p, _ = NewProxy(ProxyConfig{Strategy: stubborn, Backends: []*Backend{b}, Transport: tr})
+	if rec := do(p, "1.1.1.1:1"); rec.Code != 500 {
+		t.Fatalf("status %d, want 500", rec.Code)
 	}
 }

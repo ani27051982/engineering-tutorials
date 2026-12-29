@@ -158,7 +158,7 @@ func (e *env) burst(mode, key string, n, wantReads int, during func()) map[strin
 		if stale {
 			return a == n
 		}
-		return mode == sp.ModeNone || int(e.metric("cache_waiters", ""))+wantReads >= n
+		return mode == sp.ModeNone || mode == sp.ModeXFetch || int(e.metric("cache_waiters", ""))+wantReads >= n
 	})
 	if during != nil {
 		during()
@@ -217,6 +217,63 @@ func TestBadRequests(t *testing.T) {
 	}
 }
 
+// A 400 of an admin route must not have changed anything, and no value may
+// be read as something else ("fail=1" switched failing off, and a huge
+// latency overflowed to almost none).
+func TestAdminRejectsBadInputWithoutChangingAnything(t *testing.T) {
+	e := newEnv(t, nil)
+	e.svc.Lock().SetLatency(0)
+	for _, q := range []string{"/admin/db?fail=maybe&latency_ms=300", "/admin/db?latency_ms=x&fail=true",
+		"/admin/db?latency_ms=-1", "/admin/db?latency_ms=18446744073709", "/admin/lock?latency_ms=300&timeout_ms=x",
+		"/admin/lock?latency_ms=18446744073709"} {
+		for i := 0; i < 8; i++ { // the two lock settings were applied in random order
+			if code, _, body := e.do("POST", q); code != 400 {
+				t.Fatalf("%s: %d %s", q, code, body)
+			}
+		}
+	}
+	if d := e.svc.Lock().Latency(); d != 0 {
+		t.Errorf("a refused request set the lock latency to %v", d)
+	}
+	if it := e.item("/items/a?mode=none"); it.Source != "recomputed" {
+		t.Errorf("after refused requests: %+v", it)
+	}
+	for _, v := range []string{"true", "1", "TRUE"} {
+		if code, _, _ := e.do("POST", "/admin/db?fail="+v); code != 200 {
+			t.Fatalf("fail=%s refused", v)
+		}
+		if code, _, _ := e.do("GET", "/items/never-cached?mode=none"); code != 503 {
+			t.Errorf("fail=%s: the next read answered %d", v, code)
+		}
+	}
+}
+
+// What a client sends ends up in the cache and in the log, so it has a
+// bound.
+func TestLongKeysAndRequestIDsAreRefused(t *testing.T) {
+	e := newEnv(t, nil)
+	long := strings.Repeat("k", 257)
+	if code, _, _ := e.do("GET", "/items/"+long); code != 400 {
+		t.Errorf("a key of 257 bytes: %d", code)
+	}
+	if code, _, _ := e.do("POST", "/admin/write?key="+long); code != 400 {
+		t.Errorf("a write to a key of 257 bytes: %d", code)
+	}
+	if code, _, _ := e.do("GET", "/items/"+long[:256]); code != 200 {
+		t.Errorf("a key of 256 bytes: %d", code)
+	}
+	req, _ := http.NewRequest("GET", e.url+"/items/a", nil)
+	req.Header.Set("X-Request-Id", strings.Repeat("x", 129))
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if id := resp.Header.Get("X-Request-Id"); !strings.HasPrefix(id, "sp-") {
+		t.Errorf("a request id of 129 bytes was kept (%d bytes)", len(id))
+	}
+}
+
 func TestStampedeCountsPerMode(t *testing.T) {
 	e := newEnv(t, nil)
 	cases := []struct {
@@ -226,7 +283,8 @@ func TestStampedeCountsPerMode(t *testing.T) {
 	}{
 		{sp.ModeNone, 20, map[string]int{"recomputed": 20}},
 		{sp.ModeSingleFlight, 4, map[string]int{"recomputed": 4, "joined": 16}},
-		{sp.ModeLease, 1, nil}, // 1 recomputed, 3 lease_waited, 16 joined
+		{sp.ModeLease, 1, nil},                                // 1 recomputed, 3 lease_waited, 16 joined
+		{sp.ModeXFetch, 20, map[string]int{"recomputed": 20}}, // the entry is expired: XFetch comes too late
 		{sp.ModeStale, 4, map[string]int{"stale": 20}},
 		{sp.ModeAll, 1, map[string]int{"stale": 20}},
 	}
@@ -251,6 +309,12 @@ func TestStampedeCountsPerMode(t *testing.T) {
 	}
 	if got := e.metric("cache_recomputes_total", `mode="stale",reason="stale"`); got != 4 {
 		t.Errorf("background stale refreshes %v", got)
+	}
+	// All but the first recompute of each expiry were not needed.
+	for mode, want := range map[string]float64{"none": 19, "xfetch": 19, "singleflight": 3, "stale": 3, "lease": 0, "all": 0} {
+		if got := e.metric("cache_duplicate_recomputes_total", `mode="`+mode+`"`); got != want {
+			t.Errorf("%s: %v duplicate recomputes, want %v", mode, got, want)
+		}
 	}
 }
 
@@ -294,7 +358,7 @@ func TestSlowLockServiceWithTimeoutFailsOpen(t *testing.T) {
 		t.Errorf("timeouts %d", e.svc.Lock().Timeouts())
 	}
 	// A lease granted after its caller gave up is released, so none is
-	// left behind to block the next expiry for a whole lease TTL.
+	// left behind to block other instances until it expires.
 	until(t, "a late grant released", func() bool { return e.svc.Lock().LateReleased() >= 1 })
 	time.Sleep(3 * e.svc.Lock().Latency()) // let any other late reply arrive
 	until(t, "no lease left", func() bool {

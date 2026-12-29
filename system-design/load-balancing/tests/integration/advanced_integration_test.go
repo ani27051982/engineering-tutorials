@@ -9,9 +9,11 @@
 package integration
 
 import (
+	"bufio"
 	"context"
 	"io"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -213,5 +215,82 @@ func TestRealHTTPLoadRunIsCorrect(t *testing.T) {
 	}
 	if len(res.ByBackend) != 4 {
 		t.Fatalf("P2C should use every backend: %v", res.ByBackend)
+	}
+}
+
+// A client that stops in the middle of its body gets 408 instead of holding
+// a goroutine, a socket and a replay buffer for ever; a slow backend is no
+// reason to cut a client whose body has arrived.
+func TestBodyTimeoutEndsUnfinishedUploadsOnly(t *testing.T) {
+	const bodyTimeout = 500 * time.Millisecond
+	a, _ := backendFor(t, "a", func(w http.ResponseWriter, r *http.Request) {
+		if _, err := io.Copy(io.Discard, r.Body); err != nil {
+			return
+		}
+		time.Sleep(2 * bodyTimeout)
+		_, _ = io.WriteString(w, "stored")
+	})
+	m := lb.NewProxyMetrics()
+	for _, method := range []string{"PUT", "POST"} { // buffered for a retry, and streamed
+		srv := front(t, lb.ProxyConfig{Strategy: lb.NewRoundRobin(a), Backends: []*lb.Backend{a}, Metrics: m, BodyTimeout: bodyTimeout,
+			Health: lb.NewPassiveHealth(1, time.Hour, nil), Retry: &lb.RetryPolicy{MaxAttempts: 2}})
+		c, err := net.Dial("tcp", srv.Listener.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		_ = c.SetDeadline(time.Now().Add(30 * time.Second))
+		_, _ = io.WriteString(c, method+" /x HTTP/1.1\r\nHost: x\r\nContent-Length: 1000\r\n\r\nabc")
+		resp, err := http.ReadResponse(bufio.NewReader(c), nil)
+		if err != nil || resp.StatusCode != http.StatusRequestTimeout {
+			t.Fatalf("%s with 3 of 1000 bytes: %v %v, want 408", method, resp, err)
+		}
+		req, _ := http.NewRequest(method, srv.URL+"/x", strings.NewReader("all of it"))
+		whole, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(whole.Body)
+		whole.Body.Close()
+		if whole.StatusCode != 200 || string(body) != "stored" {
+			t.Fatalf("%s with its whole body: %d %q %v", method, whole.StatusCode, body, err)
+		}
+	}
+	if m.Ejections.Total() != 0 {
+		t.Fatalf("an unfinished upload was charged to the backend:\n%s", m.Registry)
+	}
+}
+
+// WebSockets and other upgrades: the per-try timeout ends with the 101, and
+// both directions keep working through the proxy.
+func TestUpgradedConnectionOutlivesThePerTryTimeout(t *testing.T) {
+	const timeout = 200 * time.Millisecond
+	a, _ := backendFor(t, "a", func(w http.ResponseWriter, _ *http.Request) {
+		c, buf, err := http.NewResponseController(w).Hijack()
+		if err != nil {
+			return
+		}
+		defer c.Close()
+		_, _ = io.WriteString(c, "HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n")
+		_, _ = io.Copy(c, buf)
+	})
+	srv := front(t, lb.ProxyConfig{Strategy: lb.NewRoundRobin(a), Backends: []*lb.Backend{a},
+		Retry: &lb.RetryPolicy{MaxAttempts: 100, PerTryTimeout: timeout}})
+	c, err := net.Dial("tcp", srv.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	_ = c.SetDeadline(time.Now().Add(30 * time.Second))
+	_, _ = io.WriteString(c, "GET /ws HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n")
+	r := bufio.NewReader(c)
+	resp, err := http.ReadResponse(r, nil)
+	if err != nil || resp.StatusCode != http.StatusSwitchingProtocols {
+		t.Fatalf("%v %v", resp, err)
+	}
+	time.Sleep(2 * timeout)
+	_, _ = io.WriteString(c, "still here\n")
+	if line, err := r.ReadString('\n'); line != "still here\n" {
+		t.Fatalf("echo %q %v", line, err)
 	}
 }

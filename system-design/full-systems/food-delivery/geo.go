@@ -76,13 +76,25 @@ func cellSize(precision int) (dLat, dLng float64) {
 	return 180 / math.Pow(2, float64(latBits)), 360 / math.Pow(2, float64(lngBits))
 }
 
+// minLngCos is the cosine of 85 degrees of latitude, see CellsWithin.
+const minLngCos = 0.0872
+
+// Valid reports whether p is a place on Earth: latitude -90 to 90, longitude
+// -180 to 180. NaN fails both comparisons, so it is refused too.
+func (p Point) Valid() bool {
+	return p.Lat >= -90 && p.Lat <= 90 && p.Lng >= -180 && p.Lng <= 180
+}
+
 // CellsWithin returns the sorted cells that cover a circle of radiusKm
 // around p (the cells of its bounding box). Callers filter candidates by
-// exact distance afterwards.
+// exact distance afterwards. A degree of longitude shrinks to nothing at the
+// poles, so without a limit one search at latitude 90 would list billions of
+// cells; beyond 85 degrees, where nobody delivers food, the box keeps the
+// width it has at 85 and no longer covers the whole circle.
 func CellsWithin(p Point, radiusKm float64) []string {
 	dLat, dLng := cellSize(CellPrecision)
 	latSpan := radiusKm / 111.0
-	lngSpan := radiusKm / (111.0 * math.Cos(p.Lat*math.Pi/180))
+	lngSpan := radiusKm / (111.0 * math.Max(minLngCos, math.Cos(p.Lat*math.Pi/180)))
 	seen := map[string]bool{}
 	// Sample points no further apart than one cell, plus the far edges, so
 	// every cell of the box is hit at least once.

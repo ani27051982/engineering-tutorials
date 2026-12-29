@@ -83,7 +83,7 @@ type Result struct {
 	WriteP50       float64 `json:"write_p50_ms"`
 	WriteP95       float64 `json:"write_p95_ms"`
 	WriteP99       float64 `json:"write_p99_ms"`
-	WriteErrors    int     `json:"write_errors"`    // refused (no primary, fenced): retried
+	WriteErrors    int     `json:"write_errors"`    // refused (no primary, fenced): retried; or dropped, the primary's queue was full
 	WriteUnknown   int     `json:"write_unknown"`   // outcome unknown (crash, timeout): not retried
 	WriteDegraded  int     `json:"writes_degraded"` // semisync gave up waiting
 	Reads          int     `json:"reads_served"`
@@ -543,11 +543,11 @@ func Table(rs []Result, kind string) string {
 				n(r.WriteDegraded), fmt.Sprintf("%d B", r.MaxLagBytes), f(r.MaxLagMs), f(r.WALMBPerSec))
 		}
 	case "read":
-		row("configuration", "reads served/s", "shed", "read p50 ms", "read p99 ms", "on primary", "write p99 ms")
-		row("---", "---", "---", "---", "---", "---", "---")
+		row("configuration", "reads served/s", "shed", "read p50 ms", "read p99 ms", "on primary", "writes/s", "writes dropped", "write p99 ms")
+		row("---", "---", "---", "---", "---", "---", "---", "---", "---")
 		for _, r := range rs {
 			row(r.Name, fmt.Sprintf("%.0f", r.ReadsPerSec), n(r.ReadsShed), f(r.ReadP50), f(r.ReadP99), n(r.PrimaryReads),
-				f(r.WriteP99))
+				fmt.Sprintf("%.0f", r.WritesPerSec), n(r.WriteErrors), f(r.WriteP99))
 		}
 	case "routing":
 		row("policy", "reads", "stale vs primary", "read-your-writes violations", "monotonic violations", "primary fallbacks", "read p99 ms")
@@ -557,10 +557,11 @@ func Table(rs []Result, kind string) string {
 				n(r.MonoViolations), fmt.Sprintf("%d (%.1f%%)", r.Fallbacks, pct(r.Fallbacks, r.Reads)), f(r.ReadP99))
 		}
 	case "failover":
-		row("configuration", "acked writes lost", "elected after ms", "first new write ms", "refused, retried", "unknown outcome", "write p99 ms")
-		row("---", "---", "---", "---", "---", "---", "---")
+		row("configuration", "acked writes lost", "elected after ms", "first new write ms", "refused, retried", "unknown outcome", "write p99 ms", "reads refused")
+		row("---", "---", "---", "---", "---", "---", "---", "---")
 		for _, r := range rs {
-			row(r.Name, n(r.AckedLost), f(r.ElectedAfter), f(r.FailoverMs), n(r.WriteErrors), n(r.WriteUnknown), f(r.WriteP99))
+			row(r.Name, n(r.AckedLost), f(r.ElectedAfter), f(r.FailoverMs), n(r.WriteErrors), n(r.WriteUnknown), f(r.WriteP99),
+				n(r.ReadsShed))
 		}
 	}
 	return b.String()

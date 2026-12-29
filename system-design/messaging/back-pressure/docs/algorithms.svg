@@ -50,7 +50,7 @@
 <text x="680" y="430" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">14.8 MB</text>
 <text x="40" y="474" font-size="15" fill="#4b5563" xml:space="preserve">The queue grows 500 msg/s; at 16 MiB the process dies at 32.3 s and loses 16,385 messages (predicted 32.8</text>
 <text x="40" y="495" font-size="15" fill="#4b5563" xml:space="preserve">s).</text>
-<text x="40" y="524" font-size="15" fill="#4b5563" xml:space="preserve">Add client retries after a 2 s timeout: 1.44 sends per message, 6 crashes (first at 11.5 s), goodput 398/s</text>
+<text x="40" y="524" font-size="15" fill="#4b5563" xml:space="preserve">Add client retries after a 2 s timeout: 3.27 sends per message, 6 crashes (first at 11.5 s), goodput 398/s</text>
 <text x="40" y="545" font-size="15" fill="#4b5563" xml:space="preserve">instead of 1000/s, 1,348 duplicates written.</text>
 <rect x="110" y="566" width="560" height="94" rx="4" fill="none" stroke="#cbd0d8" stroke-width="1.5"/>
 <polyline points="110,576.4 670,576.4" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
@@ -225,8 +225,9 @@
 <rect x="140" y="1045" width="420" height="14" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <rect x="140" y="1061" width="419.2" height="14" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="600" y="1065" font-size="15" fill="#4b5563" xml:space="preserve">998/s of a 1000/s bound</text>
-<text x="40" y="1107" font-size="15" fill="#4b5563" xml:space="preserve">Bandwidth-delay product: 1,000 msg/s x 40 ms = 40 messages. A window below it caps throughput (grey:</text>
-<text x="40" y="1128" font-size="15" fill="#4b5563" xml:space="preserve">window / RTT); above it only adds buffer.</text>
+<text x="40" y="1107" font-size="15" fill="#4b5563" xml:space="preserve">Bandwidth-delay product: 1,000 msg/s x 40 ms = 40 messages. Grey: the smaller of window / RTT and the</text>
+<text x="40" y="1128" font-size="15" fill="#4b5563" xml:space="preserve">receiver's rate. Updates come at half a window, so it takes about twice the product to reach that rate; more</text>
+<text x="40" y="1149" font-size="15" fill="#4b5563" xml:space="preserve">only adds buffer.</text>
 <rect x="910" y="720" width="870" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="748" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. AIMD rate and the Vegas limit (rate_control, sink_concurrency_*)</text>
 <rect x="960" y="790" width="520" height="170" rx="4" fill="none" stroke="#cbd0d8" stroke-width="1.5"/>

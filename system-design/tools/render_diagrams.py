@@ -667,11 +667,14 @@ def lb_algorithms() -> Canvas:
     cx, cy, r = 895, 490, 175
     c.circle(cx, cy, r, None, (203, 208, 216), 4)
     points = sorted((go_hash_key(f"{n}#{i}"), n) for n in "abc" for i in range(4))
-    def owner_of(h):
-        return next(((p, n) for p, n in points if p >= h), points[0])
+    ring160 = sorted((go_hash_key(f"{n}#{i}"), n) for n in "abc" for i in range(160))
+
+    def owner_of(h, ring=points):
+        return next(((p, n) for p, n in ring if p >= h), ring[0])
 
     # Pick three client IPs (deterministically, the first that fit) whose clockwise walk to their owner is
-    # long enough to see, that land in different places and go to different backends.
+    # long enough to see, that land in different places, go to different backends and have the same owner
+    # on the real ring with all 160 virtual nodes per backend.
     keys, used = [], []
     for i in range(1, 255):
         ip = f"192.0.2.{i}"
@@ -679,7 +682,7 @@ def lb_algorithms() -> Canvas:
         p, n = owner_of(h)
         walk = ((p - h) % 2**32) / 2**32
         far = all(min(abs(h / 2**32 - u), 1 - abs(h / 2**32 - u)) > 0.15 for u, _ in used)
-        if 0.05 < walk < 0.2 and far and n not in [o for _, o in used]:
+        if 0.05 < walk < 0.2 and far and n not in [o for _, o in used] and owner_of(h, ring160)[1] == n:
             used.append((h / 2**32, n))
             keys.append((f"k{len(keys) + 1}", ip))
         if len(keys) == 3:
@@ -763,14 +766,14 @@ def rl_architecture() -> Canvas:
     cl = box(c, 20, 370, 180, 490, "Client", ["X-API-Key: k1"], "gray")
     zone(c, 345, 150, 1510, 790, "Service (one process)", "blue")
     kf = box(c, 385, 200, 715, 295, "KeyFunc", ['ByIP / ByHeader("X-API-Key")'], "blue")
-    mw = box(c, 385, 365, 715, 495, "Middleware", ["middleware.go", "sets X-RateLimit-* headers"], "blue")
+    mw = box(c, 385, 365, 715, 495, "Middleware", ["middleware.go", "sets RateLimit-* and", "X-RateLimit-* headers"], "blue")
     hd = box(c, 385, 610, 715, 730, "Your handler", ["runs only when allowed"], "green")
     lim = box(c, 800, 365, 1060, 495, "Limiter.Allow(key)", ["limiter.go", "-> Decision"], "amber", title_size=21)
     clk = box(c, 800, 610, 1060, 730, "Clock", ["SystemClock / FakeClock"], "gray")
     algos = [("Fixed window", "fixedwindow.go"), ("Sliding window log", "slidinglog.go"),
              ("Sliding window counter", "slidingcounter.go"), ("Token bucket", "tokenbucket.go"),
-             ("Leaky bucket", "leakybucket.go")]
-    ab = [box(c, 1135, 200 + i * 112, 1440, 290 + i * 112, t, [f], "gray", title_size=21)
+             ("Leaky bucket", "leakybucket.go"), ("GCRA", "gcra.go")]
+    ab = [box(c, 1135, 200 + i * 92, 1440, 276 + i * 92, t, [f], "gray", title_size=21)
           for i, (t, f) in enumerate(algos)]
     prod = box(c, 1590, 354, 1780, 584, "Fleet", ["shared state in", "Redis: INCR,", "sorted sets,", "Lua scripts"], "teal")
 
@@ -783,8 +786,8 @@ def rl_architecture() -> Canvas:
     c.arrow([(550, mw.y1), (550, hd.y0)], "allowed", color=PAL["green"][0])
     c.arrow([(mw.x1, 430), (lim.x0, 430)], both=True)
     c.arrow([(930, lim.y1), (930, clk.y0)], "Now()")
-    c.line([(1100, ab[0].cy), (1100, ab[4].cy)], dash=True)
-    c.line([(1475, ab[0].cy), (1475, ab[4].cy)], PAL["teal"][0], dash=True)
+    c.line([(1100, ab[0].cy), (1100, ab[-1].cy)], dash=True)
+    c.line([(1475, ab[0].cy), (1475, ab[-1].cy)], PAL["teal"][0], dash=True)
     for b in ab:
         c.line([(b.x0, b.cy), (1100, b.cy)], dash=True)
         c.line([(b.x1, b.cy), (1475, b.cy)], PAL["teal"][0], dash=True)

@@ -206,16 +206,20 @@ func TestLetGoEndsTheLease(t *testing.T) {
 
 func TestSealedOnlyIfNewer(t *testing.T) {
 	s, _ := newStore(t)
-	text := s.Sealed(0)
+	gen := s.m.Generation
+	text := s.Sealed(0, 0)
 	m, err := openMap(s.seal, text)
 	if err != nil || m.Version != 2 || len(m.Cells) != 2 {
 		t.Errorf("%+v %v", m, err)
 	}
-	if s.Sealed(2) != nil || &s.Sealed(1)[0] != &text[0] {
+	if s.Sealed(gen, 2) != nil || &s.Sealed(gen, 1)[0] != &text[0] {
 		t.Error("sent again, or signed again, without a change")
 	}
 	_, _ = s.Place("a", 1)
-	if s.Sealed(2) == nil {
+	if s.Sealed(gen, 2) == nil {
 		t.Error("a change was not sent")
+	}
+	if s.Sealed(gen-1, 99) == nil || s.Sealed(gen+1, 99) == nil {
+		t.Error("a router with the map of another store was told that there is nothing newer")
 	}
 }

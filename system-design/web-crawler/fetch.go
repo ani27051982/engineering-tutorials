@@ -1,5 +1,5 @@
 // Fetcher interface with a real HTTP fetcher and an in-process handler fetcher,
-// both following redirects and capping body size.
+// both reporting redirects instead of following them and capping body size.
 //
 // Author: Animesh Kumar Dubey
 
@@ -18,9 +18,12 @@ import (
 
 // Response is what a Fetcher returns for one URL.
 type Response struct {
-	// URL is the final URL after redirects (equal to the request if none).
-	URL         string
-	Status      int
+	// URL is the URL that was fetched.
+	URL    string
+	Status int
+	// Location is the absolute target of a redirect (301, 302, 303, 307 or
+	// 308 with a Location header), "" for every other answer.
+	Location    string
 	ContentType string
 	Body        []byte
 	// Validators the server sent (ETag, Last-Modified), kept with the
@@ -59,15 +62,45 @@ func setValidators(h http.Header, v Validators) {
 
 // Fetcher downloads one URL. The crawler only talks to the network through
 // this interface, so tests can serve a whole site from memory.
+//
+// A Fetcher must not follow redirects: it returns the 3xx with Location set.
+// The target may be another host, a path that robots.txt forbids or a page
+// already crawled, and only the coordinator can check that and wait out the
+// target host's crawl delay.
 type Fetcher interface {
 	Fetch(ctx context.Context, rawURL string) (*Response, error)
 }
 
-// ErrTooManyRedirects stops redirect loops (a -> b -> a).
+// ErrTooManyRedirects ends a redirect chain longer than MaxRedirects. (A
+// loop such as a -> b -> a ends earlier, at the seen set.)
 var ErrTooManyRedirects = errors.New("too many redirects")
 
-// MaxRedirects is how many redirects a fetch follows before giving up.
+// MaxRedirects is how many redirects in a row the crawler follows from one
+// URL before giving up.
 const MaxRedirects = 5
+
+// isRedirect reports whether status sends the client to its Location.
+func isRedirect(status int) bool {
+	switch status {
+	case http.StatusMovedPermanently, http.StatusFound, http.StatusSeeOther,
+		http.StatusTemporaryRedirect, http.StatusPermanentRedirect:
+		return true
+	}
+	return false
+}
+
+// redirectTarget resolves the Location header of a redirect against the URL
+// that answered it ("" when the answer is not a redirect or names no target).
+func redirectTarget(from *url.URL, status int, location string) (string, error) {
+	if !isRedirect(status) || location == "" {
+		return "", nil
+	}
+	to, err := from.Parse(location)
+	if err != nil {
+		return "", err
+	}
+	return to.String(), nil
+}
 
 // DefaultMaxBodyBytes caps how much of a page is read (1 MiB). A crawler
 // must never trust a server to send a sane amount: one endless response
@@ -81,8 +114,7 @@ type HTTPFetcher struct {
 	MaxBodyBytes int64        // 0: DefaultMaxBodyBytes
 }
 
-// Fetch implements Fetcher. Redirects are followed (at most MaxRedirects)
-// and the final URL is reported, so the crawler can de-duplicate on it.
+// Fetch implements Fetcher. A redirect is returned, not followed.
 func (f *HTTPFetcher) Fetch(ctx context.Context, rawURL string) (*Response, error) {
 	return f.FetchIf(ctx, rawURL, Validators{})
 }
@@ -94,12 +126,7 @@ func (f *HTTPFetcher) FetchIf(ctx context.Context, rawURL string, v Validators) 
 		client = &http.Client{Timeout: 10 * time.Second}
 	}
 	c := *client
-	c.CheckRedirect = func(_ *http.Request, via []*http.Request) error {
-		if len(via) > MaxRedirects {
-			return ErrTooManyRedirects
-		}
-		return nil
-	}
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
 		return nil, err
@@ -124,7 +151,11 @@ func (f *HTTPFetcher) FetchIf(ctx context.Context, rawURL string, v Validators) 
 	if err != nil {
 		return nil, err
 	}
-	return &Response{URL: resp.Request.URL.String(), Status: resp.StatusCode,
+	loc, err := redirectTarget(resp.Request.URL, resp.StatusCode, resp.Header.Get("Location"))
+	if err != nil {
+		return nil, err
+	}
+	return &Response{URL: rawURL, Status: resp.StatusCode, Location: loc,
 		ContentType: resp.Header.Get("Content-Type"), Body: body,
 		ETag: resp.Header.Get("ETag"), LastModified: resp.Header.Get("Last-Modified"),
 		RetryAfter: resp.Header.Get("Retry-After")}, nil
@@ -138,47 +169,37 @@ type HandlerFetcher struct {
 	UserAgent string
 }
 
-// Fetch implements Fetcher, following redirects like HTTPFetcher.
+// Fetch implements Fetcher; like HTTPFetcher it returns a redirect as it is.
 func (f *HandlerFetcher) Fetch(ctx context.Context, rawURL string) (*Response, error) {
 	return f.FetchIf(ctx, rawURL, Validators{})
 }
 
 // FetchIf implements ConditionalFetcher.
 func (f *HandlerFetcher) FetchIf(ctx context.Context, rawURL string, v Validators) (*Response, error) {
-	current := rawURL
-	for hop := 0; ; hop++ {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		u, err := url.Parse(current)
-		if err != nil {
-			return nil, err
-		}
-		h, ok := f.Hosts[u.Host]
-		if !ok {
-			return nil, fmt.Errorf("no such host %q", u.Host)
-		}
-		req := httptest.NewRequest(http.MethodGet, current, nil).WithContext(ctx)
-		if f.UserAgent != "" {
-			req.Header.Set("User-Agent", f.UserAgent)
-		}
-		setValidators(req.Header, v)
-		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, req)
-		if loc := rec.Header().Get("Location"); rec.Code >= 300 && rec.Code < 400 && loc != "" {
-			if hop >= MaxRedirects {
-				return nil, ErrTooManyRedirects
-			}
-			next, err := u.Parse(loc)
-			if err != nil {
-				return nil, err
-			}
-			current = next.String()
-			continue
-		}
-		hd := rec.Header()
-		return &Response{URL: current, Status: rec.Code, ContentType: hd.Get("Content-Type"),
-			Body: rec.Body.Bytes(), ETag: hd.Get("ETag"), LastModified: hd.Get("Last-Modified"),
-			RetryAfter: hd.Get("Retry-After")}, nil
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return nil, err
+	}
+	h, ok := f.Hosts[u.Host]
+	if !ok {
+		return nil, fmt.Errorf("no such host %q", u.Host)
+	}
+	req := httptest.NewRequest(http.MethodGet, rawURL, nil).WithContext(ctx)
+	if f.UserAgent != "" {
+		req.Header.Set("User-Agent", f.UserAgent)
+	}
+	setValidators(req.Header, v)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	hd := rec.Header()
+	loc, err := redirectTarget(u, rec.Code, hd.Get("Location"))
+	if err != nil {
+		return nil, err
+	}
+	return &Response{URL: rawURL, Status: rec.Code, Location: loc, ContentType: hd.Get("Content-Type"),
+		Body: rec.Body.Bytes(), ETag: hd.Get("ETag"), LastModified: hd.Get("Last-Modified"),
+		RetryAfter: hd.Get("Retry-After")}, nil
 }

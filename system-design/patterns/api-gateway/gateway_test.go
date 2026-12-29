@@ -6,10 +6,18 @@
 package gateway
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
+	"io"
+	"log/slog"
 	"net/http"
+	"net/http/httptest"
+	"sort"
 	"strings"
+	"sync"
 	"testing"
+	"testing/iotest"
 	"time"
 )
 
@@ -398,5 +406,277 @@ func TestReloadKeepsUpstreamStateWhenUnchanged(t *testing.T) {
 	cfg.Routes[0].Upstream = "ghost"
 	if err := r.g.Apply(cfg); err == nil || r.g.Table().Version != 3 {
 		t.Fatal("bad config must be rejected and leave version 3 in place")
+	}
+}
+
+func TestUnsafePathIsRefusedBeforeRouting(t *testing.T) {
+	r := newRig(t, nil)
+	for _, target := range []string{"/api/v1/catalog/../../../admin", "/api/v1/catalog/%2e%2e/x", "/api/v1/catalog/..%2fx", "/api/v1/catalog//x"} {
+		rec := r.do("GET", target, "", "")
+		if rec.Code != 400 || rec.Header().Get("X-Gateway-Error") != "bad_path" {
+			t.Errorf("%s: %d %q", target, rec.Code, rec.Header().Get("X-Gateway-Error"))
+		}
+	}
+	if n := r.svc.Catalog.Calls.Load(); n != 0 {
+		t.Errorf("%d of them reached the catalog", n)
+	}
+	if got := r.g.M.Rejections.Value("none", "bad_path"); got != 4 {
+		t.Errorf("rejections metric %v", got)
+	}
+}
+
+// seenURLs records the URL of every upstream call.
+type seenURLs struct {
+	mu   sync.Mutex
+	urls []string
+}
+
+func (s *seenURLs) RoundTrip(req *http.Request) (*http.Response, error) {
+	s.mu.Lock()
+	s.urls = append(s.urls, req.URL.RequestURI())
+	s.mu.Unlock()
+	return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("{}")), Request: req}, nil
+}
+
+func TestAggregateEscapesWhatTheClientSends(t *testing.T) {
+	for target, want := range map[string]string{
+		"/api/v1/profile/7&user=8&admin=true": "/orders?user=7%26user%3D8%26admin%3Dtrue /users/7&user=8&admin=true",
+		"/api/v1/profile/a+b":                 "/orders?user=a%2Bb /users/a+b",
+		"/api/v1/profile/a%20b%3Fc%23d":       "/orders?user=a+b%3Fc%23d /users/a%20b%3Fc%23d",
+		"/api/v1/profile/7/orders":            "/orders?user=7%2Forders /users/7%2Forders",
+	} {
+		up := &seenURLs{}
+		r := newRig(t, func(o *Options, _ *Config) { o.NewTransport = func(UpstreamSpec) http.RoundTripper { return up } })
+		r.do("GET", target, r.token(t, "alice"), "")
+		sort.Strings(up.urls)
+		if got := strings.Join(up.urls, " "); got != want {
+			t.Errorf("%s: upstreams saw %s, want %s", target, got, want)
+		}
+	}
+}
+
+func TestRejectionsCarryTheHeadersHTTPAsksFor(t *testing.T) {
+	r := newRig(t, nil)
+	if got := r.do("DELETE", "/api/v1/users/7", "", "").Header().Get("Allow"); got != "GET, PUT" {
+		t.Errorf("405: Allow %q", got)
+	}
+	if got := r.do("GET", "/api/v1/users/7", "", "").Header().Get("WWW-Authenticate"); got != "Bearer" {
+		t.Errorf("401: WWW-Authenticate %q", got)
+	}
+}
+
+// answer is an upstream that always sends the same thing.
+type answer func(w http.ResponseWriter)
+
+func (a answer) RoundTrip(req *http.Request) (*http.Response, error) {
+	rec := httptest.NewRecorder()
+	a(rec)
+	resp := rec.Result()
+	resp.Request = req
+	return resp, nil
+}
+
+func TestGatewayHeadersReplaceTheUpstreams(t *testing.T) {
+	r := newRig(t, func(o *Options, _ *Config) {
+		o.NewTransport = func(UpstreamSpec) http.RoundTripper {
+			return answer(func(w http.ResponseWriter) {
+				for _, h := range gatewayHeaders {
+					w.Header().Set(h, "from upstream")
+				}
+			})
+		}
+	})
+	h := r.do("GET", "/api/v1/catalog/sku-1", "", "", "X-Request-Id", "id-1").Header()
+	for name, want := range map[string]string{"X-Request-Id": "id-1", "X-Cache": "MISS", "X-Ratelimit-Limit": "100", "X-Ratelimit-Remaining": "99", "X-Gateway-Error": ""} {
+		if got := strings.Join(h.Values(name), ", "); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestStatusAfterEarlyHintsIsTheOneThatCounts(t *testing.T) {
+	w := &statusWriter{ResponseWriter: httptest.NewRecorder()}
+	w.WriteHeader(http.StatusEarlyHints)
+	w.WriteHeader(http.StatusInternalServerError)
+	if w.code != 500 {
+		t.Fatalf("103 and then 500 is remembered as %d", w.code)
+	}
+}
+
+func TestPanicIsAnsweredAndCounted(t *testing.T) {
+	r := newRig(t, func(o *Options, _ *Config) {
+		o.NewTransport = func(UpstreamSpec) http.RoundTripper { return answer(func(http.ResponseWriter) { panic("boom") }) }
+	})
+	rec := r.do("GET", "/api/v1/orders?user=7", r.token(t, "alice"), "")
+	if rec.Code != 500 || rec.Header().Get("X-Gateway-Error") != "panic" || strings.Contains(rec.Body.String(), "boom") {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if got := r.g.M.Requests.Value("orders", "500"); got != 1 {
+		t.Fatalf("counted as 500: %v", got)
+	}
+	// The parts of an aggregate route run in goroutines of their own, where
+	// nobody else would catch the panic.
+	if rec := r.do("GET", "/api/v1/profile/7", r.token(t, "alice"), ""); rec.Code != 502 {
+		t.Fatalf("profile: %d %s", rec.Code, rec.Body)
+	}
+	if n := r.g.Upstream("orders").Bulkhead.InUse(); n != 0 {
+		t.Fatalf("%d bulkhead slots lost", n)
+	}
+}
+
+// brokenBody gives a few bytes and then fails, like an upstream that dies
+// (or hangs until the deadline) in the middle of its answer.
+type brokenBody struct{ err error }
+
+func (b brokenBody) RoundTrip(req *http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: 200, Header: http.Header{}, Request: req, ContentLength: 100,
+		Body: io.NopCloser(io.MultiReader(strings.NewReader("partial"), iotest.ErrReader(b.err)))}, nil
+}
+
+func TestAnswerThatBreaksOffIsAFailure(t *testing.T) {
+	r := newRig(t, func(o *Options, _ *Config) {
+		o.NewTransport = func(UpstreamSpec) http.RoundTripper { return brokenBody{io.ErrUnexpectedEOF} }
+		o.Breaker = BreakerConfig{ConsecutiveFailures: 3, Window: 10, OpenFor: time.Minute, HalfOpenProbes: 1}
+	})
+	for i := 0; i < 3; i++ {
+		if rec := r.do("GET", "/api/v1/catalog/sku-1", "", ""); rec.Header().Get("X-Cache") == "HIT" {
+			t.Fatal("half an answer was cached")
+		}
+	}
+	if st := r.g.Upstream("catalog").Breaker.State(); st != Open {
+		t.Errorf("after three broken answers the breaker is %v", st)
+	}
+	ok, failed := r.g.M.UpstreamAttempts.Value("catalog", "ok"), r.g.M.UpstreamAttempts.Value("catalog", "transport_error")
+	if ok != 0 || failed != 3 {
+		t.Errorf("attempts: ok %v, transport_error %v", ok, failed)
+	}
+}
+
+// The overhead metric must hold the gateway's own time only. Each of the
+// three requests waits a second, and none of that is the gateway's work.
+func TestOverheadLeavesOutEveryWait(t *testing.T) {
+	type line struct {
+		Route    string  `json:"route"`
+		Cache    string  `json:"cache"`
+		Overhead float64 `json:"overhead_ms"`
+		Total    float64 `json:"duration_ms"`
+	}
+	var mu sync.Mutex
+	var log bytes.Buffer
+	r := newRig(t, func(o *Options, c *Config) {
+		o.Logger = slog.New(slog.NewJSONHandler(writerFunc(func(p []byte) (int, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			return log.Write(p)
+		}), nil))
+		o.Sleep = func(context.Context, time.Duration) error { time.Sleep(time.Second); return nil }
+		for i := range c.Routes {
+			c.Routes[i].TimeoutMs, c.Routes[i].TryTimeoutMs = 20_000, 20_000
+		}
+	})
+	tok := r.token(t, "alice")
+	r.svc.Catalog.Faults.SetDelay(time.Second)
+	r.svc.Users.Faults.SetDelay(time.Second)
+	r.svc.Orders.Faults.SetDelay(time.Second)
+	var wg sync.WaitGroup
+	send := func(path, token string) {
+		wg.Add(1)
+		go func() { defer wg.Done(); r.do("GET", path, token, "") }()
+	}
+	send("/api/v1/catalog/sku-1", "") // one of the two waits for the other's answer
+	send("/api/v1/catalog/sku-1", "")
+	send("/api/v1/profile/7", tok) // two calls side by side
+	wg.Wait()
+	r.svc.Users.Faults.Reset()
+	r.svc.Users.Faults.FailNext(1)
+	r.do("GET", "/api/v1/users/7", tok, "") // one retry after a second of back-off
+	lines := 0
+	for _, raw := range strings.Split(strings.TrimSpace(log.String()), "\n") {
+		var l line
+		if err := json.Unmarshal([]byte(raw), &l); err != nil {
+			t.Fatal(err)
+		}
+		lines++
+		// The second catalog request starts a little later, so it waits less.
+		if l.Total < 300 || l.Overhead <= 0 || l.Overhead > l.Total/2 {
+			t.Errorf("%s %s: overhead %v ms of %v ms", l.Route, l.Cache, l.Overhead, l.Total)
+		}
+	}
+	if lines != 4 {
+		t.Fatalf("%d log lines", lines)
+	}
+}
+
+type writerFunc func(p []byte) (int, error)
+
+func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
+
+func TestLimiterStoreErrorsAreInTheMetrics(t *testing.T) {
+	store := NewSyncStore()
+	store.SetDown(true)
+	r := newRig(t, func(o *Options, _ *Config) {
+		o.Limiter = NewSyncedLimiter("gw-test", Limits{Rate: 50, Burst: 100}, store, time.Second)
+	})
+	r.do("GET", "/api/v1/catalog/sku-1", "", "")
+	if m := r.do("GET", "/metrics", "", "").Body.String(); !strings.Contains(m, "\ngateway_limiter_store_errors_total 1\n") {
+		t.Fatal("the store is down and /metrics does not say so")
+	}
+}
+
+func TestAdminRefusesNumbersItCannotRead(t *testing.T) {
+	r := newRig(t, nil)
+	admin := func(method, target, body string) *httptest.ResponseRecorder {
+		return r.do(method, target, "", body, "X-Admin-Token", "admin-secret")
+	}
+	for _, q := range []string{"", "&grace_s=", "&grace_s=10m", "&grace_s=-1", "&grace_s=10000000000"} {
+		if rec := admin("POST", "/admin/keys/rotate?kid=k2"+q, ""); rec.Code != 400 || rec.Header().Get("X-Gateway-Error") != "bad_grace_s" {
+			t.Errorf("rotate %q: %d %s", q, rec.Code, rec.Body)
+		}
+	}
+	if got := strings.Join(r.keys.States(), " "); got != "k1=active" {
+		t.Errorf("keys after refused rotations: %s", got)
+	}
+	for _, ttl := range []string{"", "abc", "0", "-5", "10000000000"} {
+		if rec := admin("POST", "/admin/tokens?sub=a&ttl_s="+ttl, ""); rec.Code != 400 || rec.Header().Get("X-Gateway-Error") != "bad_ttl_s" {
+			t.Errorf("ttl_s=%q: %d %s", ttl, rec.Code, rec.Body)
+		}
+	}
+	for _, body := range []string{`{"version":2}`, `{"version":2,"upstreams":[{"name":"c","url":"http://catalog.internal"}],"routes":[{"name":"c","path_prefx":"/","path_prefix":"/c","upstream":"c"}]}`} {
+		if rec := admin("PUT", "/admin/routes", body); rec.Code != 400 {
+			t.Errorf("PUT /admin/routes %s: %d", body, rec.Code)
+		}
+	}
+	if r.do("GET", "/api/v1/catalog/sku-1", "", "").Code != 200 {
+		t.Error("the old table must stay in use")
+	}
+	if rec := r.do("GET", "/admin/breakers", "", "", "X-Admin-Token", "admin-secre"); rec.Code != 401 {
+		t.Errorf("a prefix of the admin token: %d", rec.Code)
+	}
+}
+
+func TestIdleConnectionsMatchTheBulkhead(t *testing.T) {
+	r := newRig(t, func(o *Options, _ *Config) { o.NewTransport = nil })
+	for _, spec := range r.g.Table().Config.Upstreams {
+		if tr := r.g.Upstream(spec.Name).base.(*http.Transport); tr.MaxIdleConnsPerHost != 64 || tr.MaxIdleConnsPerHost < spec.MaxConcurrent {
+			t.Errorf("%s: %d idle connections for a bulkhead of %d", spec.Name, tr.MaxIdleConnsPerHost, spec.MaxConcurrent)
+		}
+	}
+}
+
+func TestIdempotencyKeyBelongsToOneClientAndOneOrder(t *testing.T) {
+	r := newRig(t, nil)
+	post := func(client, body string) (int, string) {
+		rec := r.do("POST", "/api/v1/orders", r.token(t, client), body, "Idempotency-Key", "k-1")
+		return rec.Code, rec.Body.String()
+	}
+	_, first := post("alice", `{"user":"alice","total_cents":500}`)
+	if code, again := post("alice", `{"user":"alice","total_cents":500}`); code != 200 || again != first {
+		t.Errorf("the same order again: %d %s, want %s", code, again, first)
+	}
+	if code, _ := post("alice", `{"user":"alice","total_cents":900}`); code != 422 {
+		t.Errorf("another order under the same key: %d", code)
+	}
+	if code, body := post("bob", `{"user":"bob","total_cents":500}`); code != 201 || body == first {
+		t.Errorf("bob uses the same key by chance: %d %s", code, body)
 	}
 }

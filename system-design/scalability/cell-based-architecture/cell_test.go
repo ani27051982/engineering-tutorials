@@ -28,9 +28,12 @@ func TestProduct(t *testing.T) {
 		{"a", `{"item":"paper","cents":1300}`, 422, "key_reused"},
 		{"", `{"item":"paper","cents":1200}`, 400, "Idempotency-Key"},
 		{strings.Repeat("k", 101), `{"item":"paper","cents":1200}`, 400, "Idempotency-Key"},
+		{"caf\xe9", `{"item":"paper","cents":1200}`, 400, "UTF-8"}, // the mover could not carry it
 		{"b", `{"item":"","cents":1200}`, 400, "item"},
 		{"b", `{"item":"` + strings.Repeat("i", 101) + `","cents":1}`, 400, "item"},
 		{"b", `{"item":"ink","cents":0}`, 400, "cents"},
+		{"b", `{"item":"ink","cents":1000000000001}`, 400, "cents"}, // two huge ones would overflow the total
+		{"b", `{"item":"ink","cents":1}] and more`, 400, "bad_request"},
 		{"b", `{"item":"ink"`, 400, "bad_request"},
 		{"b", `{"item":"` + CrashItem + `","cents":1}`, 201, CrashItem}, // without the lab switch it is an item like any other
 		{"c", `{"item":"ink","cents":900}`, 201, `"id":"acme-3"`},
@@ -69,7 +72,7 @@ func TestProduct(t *testing.T) {
 	if strings.Join(ids, " ") != "acme-1 acme-2 acme-3" || list.Next != 0 {
 		t.Errorf("%v %d", ids, list.Next)
 	}
-	for _, q := range []string{"limit=x", "limit=501", "limit=-1", "after=x"} {
+	for _, q := range []string{"limit=x", "limit=501", "limit=0", "limit=-1", "after=x", "after=-1"} {
 		if status, _ := l.call("acme", "GET", "/v1/orders?"+q, "", ""); status != 400 {
 			t.Errorf("%s: %d", q, status)
 		}
@@ -217,6 +220,23 @@ func TestKillDuringStart(t *testing.T) {
 	}
 	if _, _, err := l.net.Listen(c.urls[0][len("http://"):], nil); err != nil {
 		t.Errorf("the port was not closed: %v", err)
+	}
+}
+
+// The largest order that is taken, and a key in another alphabet.
+func TestLargestOrder(t *testing.T) {
+	l := newLab(t, Config{})
+	l.add("acme")
+	for _, key := range []string{"größer-1", "größer-2"} {
+		if status, text := l.call("acme", "POST", "/v1/orders", key, `{"item":"tower","cents":1000000000000}`); status != 201 {
+			t.Errorf("%d %s", status, text)
+		}
+	}
+	if _, text := l.call("acme", "GET", "/v1/total", "", ""); !strings.Contains(text, `"cents":2000000000000`) {
+		t.Error(text)
+	}
+	if _, err := l.Mover.Move(ctx, "acme", "cell-2"); err != nil {
+		t.Errorf("the keys could not be moved: %v", err)
 	}
 }
 

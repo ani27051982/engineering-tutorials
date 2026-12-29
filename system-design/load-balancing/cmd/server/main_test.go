@@ -57,7 +57,19 @@ func TestServerWithGivenBackendsLogsEachRequest(t *testing.T) {
 	}
 }
 
+// A server without an idle timeout keeps the connection of every client that
+// once sent a request, each with a goroutine, for as long as the client likes.
+func TestServersDropSlowAndIdleConnections(t *testing.T) {
+	s := serverFor(http.NotFoundHandler())
+	if s.ReadHeaderTimeout <= 0 || s.IdleTimeout <= 60*time.Second {
+		t.Fatalf("ReadHeaderTimeout %v, IdleTimeout %v", s.ReadHeaderTimeout, s.IdleTimeout)
+	}
+}
+
 func TestRunRejectsBadInput(t *testing.T) {
+	if err := run("127.0.0.1:0", "a=http://127.0.0.1:1,a=http://127.0.0.1:2", true); err == nil || !strings.Contains(err.Error(), "two backends are named a") {
+		t.Errorf("run with two backends of one name = %v", err)
+	}
 	if err := run("127.0.0.1:0", "no-equals-sign", true); err == nil || !strings.Contains(err.Error(), "want name=url") {
 		t.Errorf("run with a malformed backend = %v", err)
 	}

@@ -106,9 +106,10 @@ func credits() {
 		fmt.Printf("  tick %2.0f  %-34s credits %.0f  buffer %.0f  processed %.0f\n", r["tick"], r["event"], r["credits"], r["subscriber_buffer"], r["processed"])
 	}
 	fmt.Println(g["window_setup"])
+	fmt.Println("  bound: the smaller of window/RTT and what the receiver can process")
 	for _, r := range rows(g["window"]) {
-		fmt.Printf("  window %3.0f KiB: bound window/RTT %4.0f msg/s, measured %6.1f msg/s, %3.0f WINDOW_UPDATEs, peak receiver buffer %3.0f\n",
-			r["window_kib"], r["bound_window_over_rtt_per_s"], r["measured_per_s"], r["window_updates"], r["peak_receiver_buffer"])
+		fmt.Printf("  window %3.0f KiB: bound %4.0f msg/s, measured %6.1f msg/s, %3.0f WINDOW_UPDATEs, peak receiver buffer %3.0f\n",
+			r["window_kib"], r["bound_per_s"], r["measured_per_s"], r["window_updates"], r["peak_receiver_buffer"])
 	}
 	fmt.Printf("  bandwidth-delay product for 1,000 msg/s at 40 ms: %.0f messages\n", g["bdp_for_1000_per_s"])
 }
@@ -207,7 +208,7 @@ func httpWalkthrough() error {
 	svc, err := bp.NewService(bp.ServiceConfig{
 		Pipeline: bp.PipelineConfig{EntryPolicy: bp.Block, EntryCapacity: 8, StageCapacity: 4, EnrichWorkers: 2,
 			Limit: &bp.StaticLimit{N: 2}, Sink: sink, WriteTimeout: time.Minute},
-		EdgeRate: 50, EdgeBurst: 40, SubmitWait: 100 * time.Millisecond, Clock: clock,
+		EdgeRate: 50, EdgeBurst: 40, SubmitWait: time.Second, Clock: clock,
 		Logger: slog.New(slog.NewJSONHandler(&logs, nil)),
 	})
 	if err != nil {

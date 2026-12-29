@@ -16,15 +16,17 @@ import "fmt"
 // A Snapshot is never changed after it is made, so the leader can put the
 // same value in many messages.
 type Snapshot struct {
-	Index    int               `json:"index"`
-	Term     int               `json:"term"`
-	Members  []int             `json:"members"`
-	Data     map[string]string `json:"data"`
-	Sessions map[string]uint64 `json:"sessions"`
+	Index    int                `json:"index"`
+	Term     int                `json:"term"`
+	Members  []int              `json:"members"`
+	Data     map[string]string  `json:"data"`
+	Sessions map[string]Session `json:"sessions"`
 }
 
-func (s Snapshot) restore() *KV {
-	return &KV{data: copyStrings(s.Data), sessions: copySessions(s.Sessions), applied: s.Index}
+// restore builds a state machine from the snapshot that keeps sessions for
+// window entries.
+func (s Snapshot) restore(window int) *KV {
+	return &KV{data: copyStrings(s.Data), sessions: copySessions(s.Sessions), applied: s.Index, window: window}
 }
 
 // InstallSnapshot carries a whole snapshot to a follower whose next entry
@@ -81,21 +83,23 @@ func (c *Cluster) handleInstallSnapshot(n *raftNode, m InstallSnapshot) AppendEn
 		n.log.reset(s.Index, s.Term)
 	}
 	n.snapshot = s
-	n.kv = s.restore()
+	n.kv = s.restore(n.kv.window)
 	n.commitIndex, n.lastApplied = s.Index, s.Index
 	n.members = n.configAt(n.log.lastIndex())
 	// Proposals this node made as an earlier leader that the snapshot now
-	// covers: the client sessions say whether they took effect.
+	// covers. Their entries are gone, so only the client's session can say
+	// whether a write took effect; without one the outcome is unknown.
 	for i, p := range n.pending {
 		if i <= s.Index {
 			delete(n.pending, i)
-			if p.Cmd.Client != "" && s.Sessions[p.Cmd.Client] >= p.Cmd.Seq {
+			if ses, ok := s.Sessions[p.Cmd.Client]; ok && ses.Seq == p.Cmd.Seq && ses.Sum == p.Cmd.sum() {
 				c.finish(n, p, nil)
 			} else {
-				c.finish(n, p, ErrLost)
+				c.finish(n, p, ErrOutcomeUnknown)
 			}
 		}
 	}
+	c.dropLostProposals(n)
 	c.record(n.id, "install-snapshot", n.term, fmt.Sprintf("index %d from %d", s.Index, m.Leader))
 	return r
 }

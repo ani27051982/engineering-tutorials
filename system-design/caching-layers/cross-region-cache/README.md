@@ -92,7 +92,9 @@ Do not use it, or use less of it, when:
   that is [active-active](../../architectures/multi-region-active-active/),
   with its conflicts;
 * a read must never be old, for example a balance before a payment. Read the
-  main region (mode `main`) and pay the distance;
+  main region with `mode=main&strict=1` and pay the distance. Without
+  `strict=1`, mode `main` answers from an old local copy, marked `stale`, when
+  the main region cannot be reached;
 * the replication lag is below the time a user needs for the next click. At
   50 ms of lag the simulation counts no old value for a writer even without
   protection. Measure the lag at its worst, though, not on a good day.
@@ -111,9 +113,11 @@ Do not use it, or use less of it, when:
 * Mode `marker`: a read in the writer's region never misses a write that was
   acknowledged there. Mode `token`: a user never sees anything older than
   what they wrote or saw before, in any region. Both hold as long as the
-  main region can be reached.
-* When the main region cannot be reached, reads go on from local copies up
-  to a staleness limit, and writes are refused with a clear error.
+  main region can be reached. The marker promise also needs that neither the
+  markers nor the stream's deletes are lost; the token promise does not.
+* When the main region cannot be reached, reads go on from local copies, up
+  to a staleness limit if one is set (`-stale-limit`; the server starts without
+  one), and writes are refused with a clear error.
 * Admin endpoints change the lag, stop the stream, lose its deletes, cut the
   link, lose the markers, flush the cache and warm it from another region.
 
@@ -123,9 +127,12 @@ Do not use it, or use less of it, when:
   6% of reads over the long distance (measured: 0, 1 ms, 5.69% in mode
   `both`).
 * A stuck old entry is bounded: never longer than one TTL after the replica
-  has caught up, whatever was lost.
-* A main region that does not answer costs three timeouts and then one per
-  second, not one per request (circuit breaker).
+  has caught up, whatever was lost. (A copy from a warm region keeps the
+  original's expiry, so there it is one TTL after that region's replica has
+  caught up.)
+* A main region that does not answer costs three timeouts in a row, and then
+  one about every 1.5 s, not one per request (circuit breaker). Calls that
+  start before the third timeout has ended pay it too.
 * Deterministic tests: an injected clock, seeded random numbers, no sleeps
   in the examples.
 
@@ -221,8 +228,13 @@ refill after the delete reads a replica that already has the change.
 The delete carries its position. The cache remembers it as a *floor* for the
 key: a value that was read from a copy older than the floor is refused. This
 covers the slow read that started before the delete and ends after it. Floors
-are forgotten after `FloorTTL`; what they knew is folded into one floor for
-all keys, so forgetting saves memory and never lets an old value in.
+are forgotten after `FloorTTL` (60 s); what they knew is folded into one floor
+for all keys, as far as the stream has been applied. So forgetting saves memory
+and never lets a value in that is older than what the stream has brought. One
+gap is left: when the stream stalls for longer than `FloorTTL`, the floor of a
+local write that it has not brought yet is gone. If that write set no marker
+(mode `none` or `token`), a read can cache the replica's old value again until
+the stream brings the delete.
 
 A delete also spares an entry that is already new enough. A value fetched
 from us-east contains the write, so when the stream brings that write's delete
@@ -240,13 +252,21 @@ marker:
 
 The marker is cleared when the stream has applied the position it waits for.
 A replicated delete of the same key is not enough: it may belong to an
-earlier write (example 3 shows the bug). Three more rules matter:
+earlier write (example 3 shows the bug). Four more rules matter:
 
 * The marker is set **before** the write, so there is no moment at which the
   row has changed and nobody knows.
-* A write that was certainly not sent takes its marker back. A write whose
-  answer was lost keeps it, because it may have committed. If the stream does
-  not settle it, `MarkerTTL` does.
+* A write that certainly did not arrive takes its marker back. A write whose
+  answer was lost keeps it, because it may have committed, and the local entry
+  is deleted, because a hit would hide the marker. Only `MarkerTTL` (30 s) ends
+  such a marker: the stream cannot, because nobody knows the position to wait
+  for. Until then every miss of the key travels. (Refusing old fills needs that
+  position as well. So a read in mode `none` or `token` can put the old value
+  back until the stream brings the write.)
+* This service can tell the two cases apart, because it plays both halves of
+  the trip. A real client cannot: after a timeout the write may have arrived.
+  Only an open breaker or a refused connection is certain, so treat every other
+  failure as a lost answer.
 * Markers must not be evicted. Losing a cache entry costs one database read.
   Losing a marker costs a wrong answer. Keep them in a pool that never fills
   up, apart from the entries.
@@ -272,8 +292,9 @@ to the version it returned. The user sends it with each request
 
 The token works in every region, needs no memory on the server, and protects
 only its own user. A token that is newer than anything us-east has committed
-is lowered by us-east, so a made-up token, or one from before a failover that
-lost writes, does not send its user on the long trip for ever.
+is lowered by the first item that us-east's database returns, near or far. So a
+made-up token, or one from before a failover that lost writes, does not send its
+user on the long trip for ever.
 
 If a delete is lost on its way to the cache, the cache stops raising its
 "applied up to" position. Old entries can then no longer prove themselves to a
@@ -288,8 +309,15 @@ latest delete. Two guards exist:
 * **Hold-off:** after a delete, the cold cache refuses copies of that key for
   2 seconds. It is a guess about how late the other region's delete can be.
 * **Positions:** the copy brings its as-of position along, and the cold
-  cache's floor refuses it if it is too old. There is no time in it to guess
-  wrong.
+  cache's floor refuses it if it is too old. A new region has seen no deletes
+  yet, so it refuses every copy from before the snapshot it started from. There
+  is no time in it to guess wrong.
+
+The server uses positions only. The hold-off is the setting `HoldOff` of
+`RegionConfig`, off by default; example 5 switches it on to compare the two. A
+copy lives for the rest of the original's TTL, not for a new one. Otherwise two
+regions that warm up from each other could keep an old value for ever after
+lost deletes.
 
 Copying from another region is slower than reading the local replica (190 ms
 against 5 ms here). It is worth it only while the replica could not carry the
@@ -299,10 +327,14 @@ load of an empty cache.
 
 A read that needs us-east and cannot reach it gets the best local copy,
 marked `stale`, unless the client asked for `strict=1`. If the region has a
-`StaleLimit` and is further behind than that, it stops answering from local
-copies, and reads get a 503. Writes always get a 503. After three timeouts in
-a row the circuit breaker answers at once and lets one trial call through per
-second.
+`StaleLimit` (the server's flag `-stale-limit`, off by default) and is further
+behind than that, it stops answering from local copies: every read goes to
+us-east, and gets a 503 if that does not answer. Writes get a 503, or a 504 if
+only the answer was lost. After three timeouts in a row the circuit breaker
+answers at once and lets one trial call through after each second. A trial that
+fails costs its own 500 ms and starts the second again, so there is one about
+every 1.5 s. The three are a minimum: calls that start before the third timeout
+has ended wait as well.
 
 ## Worked examples
 
@@ -445,9 +477,9 @@ item-0 changes at 0 ms, written from ap-south; eu-west still caches the old
 value until its own delete arrives:
 
 ```
-  no guard                 eu-west's delete after 1000 ms, read at  250 ms: copy stored, ap-south caches version 1, wrong for 60 s
+  no guard                 eu-west's delete after 1000 ms, read at  250 ms: copy stored, ap-south caches version 1, wrong for 59.75 s
   hold-off 2 s             eu-west's delete after 1000 ms, read at  250 ms: copy held_off, ap-south caches version 2, wrong for 0 s
-  hold-off 2 s, slow delete eu-west's delete after 3000 ms, read at 2500 ms: copy stored, ap-south caches version 1, wrong for 60 s
+  hold-off 2 s, slow delete eu-west's delete after 3000 ms, read at 2500 ms: copy stored, ap-south caches version 1, wrong for 57.5 s
   versions, slow delete    eu-west's delete after 3000 ms, read at 2500 ms: copy too_old, ap-south caches version 2, wrong for 0 s
 20,000 changed keys; the warm region's delete takes 0.2 s at the median with a long tail (log-normal, sigma 1.2); the next read in the cold region comes after 1 s on average
   no guard        wrong entries  5215, old copies refused     0, good copies refused     0
@@ -458,8 +490,8 @@ value until its own delete arrives:
   versions        wrong entries     0, old copies refused  5215, good copies refused     0
 ```
 
-A hold-off of 2 seconds lets 37 of 20,000 old values through and refuses
-12,136 good copies, each of which costs a database read. A longer one lets
+A hold-off of 2 seconds lets 37 of the 5,215 old copies through and refuses
+12,136 good ones, each of which costs a database read. A longer one lets
 fewer through and refuses more. Comparing positions refuses exactly the 5,215
 old copies.
 
@@ -481,8 +513,12 @@ curl -s -H 'X-Freshness-Token: 101' 'http://127.0.0.1:18152/regions/ap-south/ite
 curl -s 'http://127.0.0.1:18152/regions/ap-south/items/item-1?mode=none'
 ```
 
-Keep the token in a cookie or in the client's session, replace it with the one
-in every answer, and drop it when the user signs out.
+Keep the token in a cookie or in the client's session, and drop it when the
+user signs out. After each answer keep the larger of the stored token and the
+one in the answer: with two requests in flight, a late answer to the older one
+carries a smaller token, and storing that would undo the protection. Take a
+smaller token only from the answer to a request that sent the stored one: then
+us-east has lowered it.
 
 ## Real-world examples
 
@@ -529,8 +565,8 @@ What these pages said when this lesson was written (December 2026):
 | Remote marker | All readers in the writer's region get the new value; works without the client | Useless in other regions; a pool that must not lose data; one more lookup per miss |
 | Freshness token | The writer is right in every region, even when markers are lost | The client must carry it; other users are not helped; with one number for all keys, 83% of the far reads at 5 s of lag were not needed |
 | Both | Fewest old values of the cached modes | The most far reads: 5.69% at 1 s of lag, 22.62% at 5 s |
-| Always read us-east | Never old | 86 ms at the median instead of 1 ms; no reads at all when the link is down |
-| Staleness limit | A bound on how old an answer can be | Reads are refused during a long cut |
+| Always read us-east | Never old, with `strict=1` | 86 ms from eu-west and 196 ms from ap-south instead of 1 ms; when the link is down, no reads at all with `strict=1`, and old ones without it |
+| Staleness limit | A bound on how far behind a region may be and still answer | Reads are refused during a long cut |
 | Warm from another region | Spares the replica of an empty region | Slower misses; a race that needs positions or a hold-off |
 
 ## Back-of-the-envelope numbers
@@ -545,7 +581,8 @@ What these pages said when this lesson was written (December 2026):
   measured 19.02% in mode `none`, mostly because its users come back to the
   keys they have just written, which are the old ones.
 * **Markers alive** (Little's law): 10 writes per second from one region x
-  (1 s lag + 0.19 s trip) = 12. The peak in the simulation was 20.
+  (half of the 0.19 s trip until the commit + 1 s lag) = 11. The peak in the
+  simulation was 20.
 * **Far reads for markers.** About 600 of the 919 writes in the sweep came
   from the two far regions and caused 1,554 far reads at 1 s of lag, 2 to 3
   per write: every miss during the first trip travels too. The number does not
@@ -566,9 +603,9 @@ What these pages said when this lesson was written (December 2026):
 | The cache node restarts after a local write | Without care, an old value from a slow read | Fills ask the marker too | `TestRegression_RestartedCacheNodeRefusesFillsOlderThanTheMarker` |
 | Stream deletes are lost | Stuck entries for up to a TTL | The cache stops proving freshness; flush repairs it | `TestRegression_LostDeleteStopsTheCacheFromProvingFreshness`, `TestLostDeletesAreCountedAndAFlushRepairsTheRegion` |
 | The region is cut off | Reads go on, older and older; writes get 503 | `StaleLimit`, `strict=1`, circuit breaker, replay in order | `TestFailure_RegionCutOff`, `TestRegionCutRuns`, `TestBreakerStopsPayingTheTimeout` |
-| The answer to a write is lost | 504: it may have committed | The marker stays, so readers ask us-east | `TestWriteWhoseAnswerIsLostKeepsItsMarker`, `TestLostAnswerToAWriteIsReportedAsUnknown` |
-| A token from a lost timeline, or made up | One far read | us-east lowers it | `TestRegression_ImpossibleTokenIsLoweredByTheMainRegion` |
-| A warm region sends an old copy | Old value for a TTL | Positions; a hold-off only makes it rare | `TestRegression_HoldOffAloneLetsAVeryLateDeleteThrough` |
+| The answer to a write is lost | 504: it may have committed | The marker stays for `MarkerTTL` and the local entry goes, so readers ask us-east | `TestWriteWhoseAnswerIsLostKeepsItsMarker`, `TestRegression_LostAnswerAlsoDropsTheCachedEntry`, `TestLostAnswerToAWriteIsReportedAsUnknown` |
+| A token from a lost timeline, or made up | One far read | us-east lowers it | `TestRegression_ImpossibleTokenIsLoweredByTheMainRegion`, `TestRegression_ImpossibleTokenIsLoweredInTheMainRegionToo` |
+| A warm region sends an old copy | Old value for the rest of its TTL | Positions; a hold-off only makes it rare | `TestRegression_HoldOffAloneLetsAVeryLateDeleteThrough`, `TestRegression_NewRegionRefusesCopiesFromBeforeItsSnapshot` |
 
 ## Going deeper: running it at scale
 
@@ -581,7 +618,10 @@ What these pages said when this lesson was written (December 2026):
 * **The cache of a region** is one map here. A real one is a cluster on a
   [hash ring](../../consistent-hashing/); each node keeps the entries and
   floors of its keys. Its "applied up to" position is then per node, because
-  each node gets its own part of the deletes.
+  each node gets its own part of the deletes. The map has no size limit and
+  evicts nothing, and an expired entry stays (and counts in
+  `region_cache_entries`) until its key is read again. A real cache node has a
+  memory limit and evicts.
 * **The marker pool** is its own small cluster. It holds one marker per write
   in flight, so it needs little memory, but every miss asks it.
 * **The stream** is one ordered log here. When one replica can no longer apply
@@ -599,28 +639,32 @@ What these pages said when this lesson was written (December 2026):
 
 | Data | Model chosen | Why | What the alternative allows, and the test |
 |---|---|---|---|
-| Another user's change | Eventually, one lag later | Nobody can tell, and it keeps reads local | Always reading us-east: 86 ms at the median (`TestModesKeepTheirPromises`) |
+| Another user's change | Eventually, one lag later | Nobody can tell, and it keeps reads local | Always reading us-east: 86 ms from eu-west, 196 ms from ap-south (`TestModesKeepTheirPromises`) |
 | A user's own change, same region | Read your writes, by marker or token | A lost edit looks like a bug | Mode `none`: old value (`TestEveryModeAfterAWriteInTheSameRegion`) |
 | A user's own change, other region | Read your writes, by token | Markers stay behind | Mode `marker`: 217 old answers after moving at 1 s of lag |
 | What a user has already seen | Never goes back (the token rises with each read) | A comment that disappears is worse than one that is late | Without the token the user sees version 6 and then 2 (`TestATokenNeverLetsAUserGoBackInTime`) |
 | Row and delete in one region | Row first, always | The refill reads the new row | Delete first: stuck for a TTL (example 2) |
-| During a cut | Old answers up to a limit, marked `stale` when the main region was needed | A shop window may be old | `strict=1` for reads that may not |
+| During a cut | Old answers up to a limit, marked `stale` when the main region was needed | A shop window may be old | `mode=main&strict=1` for reads that may not: `strict=1` alone still accepts a cached answer |
 
 `TestPromisesHoldForRandomInterleavings` checks the marker and token rules
-against random orders of writes, slow fills, copies, restarts, pauses and lost
-deletes. While this lesson was written it found a real hole: a cache node that
-restarted right after a local write had forgotten the delete, and a slow read
-could put the old value back although the marker was set. Fills now ask the
-marker as well.
+against random orders of writes, slow fills, copies, restarts and pauses. In a
+third of the runs deletes are lost as well; there only the token rule is
+checked, because the marker rule does not hold then: the row clears the marker,
+and a cache node that restarted has nothing left that refuses an old fill.
+While this lesson was written it found a real hole: a cache node that restarted
+right after a local write had forgotten the delete, and a slow read could put
+the old value back although the marker was set. Fills now ask the marker as
+well.
 
 ### 3. Failure handling
 
 **The marker node dies while replication is stuck.** Replication to eu-west
-stalls from 10 s to 25 s. At 15 s the node that holds the markers dies and
-takes the cached entries with it. In two runs the deletes of the catch-up are
-lost too, until 26 s. "Older than own replica" counts answers from entries
-that should be gone. "Caught up" is checked after the last event of a run,
-which is why it reads 26.00 s in those two:
+stalls from 10 s to 25 s. eu-west is the only far region in this run and the
+next, so half of the 30 writes per second start there. At 15 s the node that
+holds the markers dies and takes the cached entries with it. In two runs the
+deletes of the catch-up are lost too, until 26 s. "Older than own replica"
+counts answers from entries that should be gone. "Caught up" is checked after
+the last event of a run, which is why it reads 26.00 s in those two:
 
 | run | stale reads | writer sees old value | older than own replica | last of those | caught up | far reads | refused reads | refused writes | wrong entries at the end |
 |---|---|---|---|---|---|---|---|---|---|
@@ -677,19 +721,19 @@ The service exposes at `GET /metrics`:
 | `region_lost_deletes{region}` | gauge | Stream deletes that did not reach the cache |
 | `region_link_breaker_open{region}` | gauge | 1 while calls to us-east fail fast |
 | `cache_reads_total{region,source}` | counter | `cache`, `local`, `warm`, `main`, `stale`, `unavailable` |
-| `cache_main_reads_total{region,why}` | counter | Far reads by reason: `marker`, `token`, `too_old`, `always` |
+| `cache_main_reads_total{region,why}` | counter | Reads that needed us-east, by reason, whether or not it answered: `marker`, `token`, `too_old` (only with `-stale-limit`), `always` |
 | `cache_token_waits_total{region}` | counter | Polls of reads that wait for the replica |
-| `cache_fills_total{region,result}` | counter | `stored`, `too_old`, `newer_cached`, `held_off`, `already_there` |
+| `cache_fills_total{region,result}` | counter | `stored`, `too_old`, `newer_cached`, `already_there`, and `held_off` for a region with a hold-off (none in the server) |
 | `cache_writes_total{region,result}` | counter | `ok`, `refused`, `unknown` |
-| `cache_stale_reads_total{region,source}` | counter | Answers older than us-east. Only this lesson can count them, because every region is in one process. In production, sample with a [consistency checker](../cache-consistency-checker/) |
-| `http_requests_total{route,code}`, `http_request_duration_seconds` | counter, histogram | What clients received |
+| `cache_stale_reads_total{region,source}` | counter | Answers older than us-east, a 404 for an item that us-east already has included. Only this lesson can count them, because every region is in one process. In production, sample with a [consistency checker](../cache-consistency-checker/) |
+| `http_requests_total{route,code}`, `http_request_duration_seconds` | counter, histogram | What clients received. A handler that panics counts as route `panic`, code 500 |
 
 Every item request writes one JSON log line with `request_id`, `region`,
 `key`, `status`, `source`, `why`, `version` and `duration_ms`.
 
 **What to alert on.** Page when `region_age_seconds` is above the staleness
-limit you promise, or when the breaker of a region is open for a minute.
-Open a ticket when `region_lost_deletes` rises, when far reads with
+limit you promise, or when the breaker of a region is open for a minute. Open a
+ticket when `region_lost_deletes` rises, when the reads that need us-east with
 `why="token"` pass 10% of the reads (the lag has grown), or when
 `cache_fills_total{result="too_old"}` jumps (many reads race with writes).
 
@@ -731,6 +775,11 @@ replica had the same version.
 | 5s | both | 5798 (9.43%) | 0 (0.0%) | 0 | 13914 (22.62%) | 11154 | 72.2% | 1 | 196 |
 | 5s | main | 0 (0.00%) | 0 (0.0%) | 0 | 61518 (100.00%) | 40809 | 0.0% | 86 | 196 |
 
+The p50 of mode `main` hides that there are two distances. Every far read takes
+86 ms from eu-west and 196 ms from ap-south, each region sends half of the reads,
+and so the median falls on the border between the two: with other random seeds it
+is 196.
+
 What it shows:
 
 * At 50 ms of lag nothing is needed for writers: the lag is over before the
@@ -740,8 +789,8 @@ What it shows:
 * Tokens remove them all, everywhere. Their price grows with the lag: a fifth
   of all reads at 5 s, and 83% of those were needless.
 * Both together leave the fewest stale reads for everybody (at 50 ms, as many
-  as markers alone), but never none. Only `main` does that, at 86 ms for the
-  median read.
+  as markers alone), but never none. Only `main` does that, at 86 or 196 ms for
+  every read (and, when us-east cannot be reached, only with `strict=1`).
 * p50 stays at 1 ms in every mode except `main`. p99 jumps to the round trip
   once more than about 1% of the reads travel: tokens at 200 ms of lag (0.89%)
   stay at 6 ms, markers (1.90%) do not.
@@ -752,14 +801,14 @@ golden files line by line.
 Then the load test starts the real service on 127.0.0.1 with distances of 2
 and 4 ms and a lag of 20 ms, and sends 4,000 requests per mode from 16 clients
 that change region on every request. One sample run (**the speed depends on the
-machine**, here 4 shared cores):
+machine**, here 4 cores that were busy with other work as well):
 
 ```
-none     4000 requests in 0.29s:  13756 req/s, p50 0.19 ms, p99 11.33 ms; stale 2133, older than own write 533; answers: cache=679 local=2521
-marker   4000 requests in 0.52s:   7674 req/s, p50 0.20 ms, p99 11.01 ms; stale 1036, older than own write 234; answers: cache=2088 local=336 main=776
-token    4000 requests in 0.82s:   4893 req/s, p50 3.01 ms, p99 11.56 ms; stale 91, older than own write 0; answers: cache=954 local=406 main=1840
-both     4000 requests in 0.95s:   4193 req/s, p50 3.21 ms, p99 13.67 ms; stale 103, older than own write 0; answers: cache=979 local=389 main=1832
-main     4000 requests in 1.02s:   3914 req/s, p50 3.24 ms, p99 20.90 ms; stale 0, older than own write 0; answers: cache=606 local=461 main=2133
+none     4000 requests in 1.09s:   3656 req/s, p50 0.32 ms, p99 39.20 ms; stale 1983, older than own write 503; answers: cache=1239 local=1961
+marker   4000 requests in 1.40s:   2854 req/s, p50 0.48 ms, p99 38.86 ms; stale 1096, older than own write 357; answers: cache=2102 local=437 main=661
+token    4000 requests in 1.54s:   2604 req/s, p50 4.79 ms, p99 31.61 ms; stale 162, older than own write 0; answers: cache=1180 local=366 main=1654
+both     4000 requests in 1.67s:   2402 req/s, p50 4.81 ms, p99 34.46 ms; stale 147, older than own write 0; answers: cache=1120 local=399 main=1681
+main     4000 requests in 1.85s:   2167 req/s, p50 6.22 ms, p99 36.51 ms; stale 0, older than own write 0; answers: local=1067 main=2133
 OK: every request was answered, the metrics add up, no user of token, both or main saw a value older than their own write, and every region ended equal
 ```
 
@@ -777,7 +826,7 @@ second (`capacity.json`, computed by [capacity.go](capacity.go)):
 | | 1x | 10x | 100x |
 |---|---|---|---|
 | Reads in the region, writes in all | 1,000/s, 30/s | 10,000/s, 300/s | 100,000/s, 3,000/s |
-| Markers alive | 12 (2.4 kB) | 119 (23.8 kB) | 1,190 (238 kB) |
+| Markers alive | 11 (2.2 kB) | 110 (21.9 kB) | 1,095 (219 kB) |
 | Stream | 0.12 Mbit/s | 1.2 Mbit/s | 12 Mbit/s |
 | Parallel streams at 70% load | 1 | 1 | 3 |
 | Backlog after a 10-minute cut | 18,000 records | 180,000 records | 1,800,000 records |
@@ -802,7 +851,7 @@ second (`capacity.json`, computed by [capacity.go](capacity.go)):
 |---|---|---|---|
 | Stream | One, 0.12 Mbit/s | One, 15% busy; a cut of 10 minutes takes 106 s to replay | Three or more, partitioned by key |
 | Token | One number | One number, if the lag stays below 1 s | One position per partition the user has touched |
-| Markers | A dozen in one pool | A pool with a replica | Sharded with the cache, or folded into the cache's floors, which hold the same position |
+| Markers | About a dozen in one pool | A pool with a replica | Sharded with the cache, or folded into the cache's floors, which hold the same position |
 | Deletes | One per record | Batched per cache node | Batched and sent once per region, then fanned out |
 | Far reads | A few per write | Singleflight per key and region | A shield cache in us-east for the far regions |
 | Regions | Two far ones | A few, each with its own stream | Streams relayed from region to region, so us-east ships each record once per continent |
@@ -815,23 +864,27 @@ The service ([service.go](service.go), started by
 
 | Method and path | Answers |
 |---|---|
-| `GET /regions/{region}/items/{key}?mode=both&strict=0` | `{"key","value","version","region","source","why","token","stale"}`. `400` for a bad region, mode or token, `404` for a missing item, `503` when us-east is needed and no local answer is allowed |
-| `PUT /regions/{region}/items/{key}?mode=both` | Body: the new value (at most 64 KiB). The same JSON; `503` if it was not written, `504` if that is not known |
+| `GET /regions/{region}/items/{key}?mode=both&strict=0` | (`HEAD` too, without the body.) `{"key","value","version","region","source","why","token","stale"}`. `400` for a bad region, mode or token, `404` for a missing item, `503` when us-east is needed and no local answer is allowed |
+| `PUT /regions/{region}/items/{key}?mode=both` | Body: the new value (at most 64 KiB). The same JSON; `413` if the body is larger, `503` if it was not written, `504` if that is not known |
 | `GET /health`, `GET /metrics` | `ok`; Prometheus text |
-| `POST /admin/stream?region=eu-west&lag_ms=5000&paused=true&drop_deletes=true` | Change the lag, stop or resume the stream, lose its deletes |
+| `POST /admin/stream?region=eu-west&lag_ms=5000&paused=true&drop_deletes=true` | Change the lag (at most 24 hours), stop or resume the stream, lose its deletes |
 | `POST /admin/link?region=eu-west&down=true` | Cut or restore the link to us-east |
 | `POST /admin/lose-markers?region=eu-west` | Empty the marker pool |
 | `POST /admin/flush?region=eu-west` | Empty the cache (the repair after lost deletes) |
 | `POST /admin/warm?region=ap-south&from=eu-west` | Copy misses from another region; an empty `from` stops it |
 
 Request headers: `X-Freshness-Token`, `X-Request-Id`. Response headers:
-`X-Freshness-Token`, `X-Source`, `X-Request-Id`.
+`X-Freshness-Token`, `X-Source`, `X-Request-Id`. A request id of the client's own
+is kept up to 128 characters.
 
-Flags: `-addr`, `-lag`, `-mode`, `-db-latency`, `-admin-token` (or the
+Flags: `-addr`, `-lag`, `-stale-limit` (0, the default: no limit; otherwise
+keep it above the lag), `-mode`, `-db-latency`, `-admin-token` (or the
 environment variable `ADMIN_TOKEN`; the `/admin` routes then need it as a
-bearer token), `-quiet`. The server has no user accounts: in a real system the
-[API gateway](../../patterns/api-gateway/) authenticates the user in front of
-it.
+bearer token, and without it they are open to everybody who can reach the
+port), `-quiet`. A request must arrive within 10 s, and a stop (Ctrl-C) waits up
+to 15 s for the requests in flight. The server has no user accounts: in a real
+system the [API gateway](../../patterns/api-gateway/) authenticates the user in
+front of it.
 
 The region without HTTP ([region.go](region.go)):
 
@@ -875,7 +928,7 @@ curl -si -X PUT -d 'new value' "$B/regions/eu-west/items/item-1" # note X-Freshn
 curl -s "$B/regions/eu-west/items/item-1"                       # "why":"marker"
 curl -s "$B/regions/ap-south/items/item-1"                      # "stale":true
 curl -s -H 'X-Freshness-Token: 101' "$B/regions/ap-south/items/item-1"
-curl -s -X POST "$B/admin/link?region=eu-west&down=true"        # cut eu-west off
+curl -s -X POST "$B/admin/link?region=eu-west&down=true"        # eu-west cannot call us-east; its stream goes on
 curl -si -X PUT -d x "$B/regions/eu-west/items/item-1"          # 503
 curl -s "$B/metrics" | grep -E '^(region_age|cache_main_reads)'
 ```
@@ -897,15 +950,16 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   `Lookup`; 150 random interleavings of 300 steps each; the service's calls
   that fail on the way there or back; warming; the capacity plan; the
   simulation's promises per mode; the four commands.
-* **Integration** ([tests/integration](tests/integration/service_integration_test.go),
-  build tag `integration`): every mode over HTTP, headers and logs, bad
-  requests, the admin token, waiting for a short lag, never going back in time,
-  warming, and the failure tests: the marker node lost during a lag spike
-  (with and without the stream's deletes), tokens without markers, a region cut
-  off and its recovery, a write whose answer is lost, and the real HTTP load
-  run in all five modes.
+* **Integration**
+  ([tests/integration](tests/integration/service_integration_test.go), build
+  tag `integration`): every mode over HTTP, headers and logs, bad requests, a
+  panic, the admin token, waiting for a short lag, never going back in time,
+  warming, and the failure tests: the marker node lost during a lag spike (with
+  and without the stream's deletes), tokens without markers, a region cut off
+  and its recovery, a write whose answer is lost, and the real HTTP load run in
+  all five modes.
 * **Regression** ([tests/regression](tests/regression/regression_test.go),
-  build tag `regression`): nine golden files, the README's tables, and ten
+  build tag `regression`): nine golden files, the README's tables, and nineteen
   named bugs.
 
 ## Common mistakes
@@ -928,6 +982,8 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 * **Waiting for the replica without a limit**, or waiting although the trip
   would be shorter.
 * **Trusting a hold-off time.** It covers the usual delay, not the worst one.
+* **Taking every request that is not a GET for a write.** Go's router sends HEAD
+  to the GET route, so one `curl -I` would empty an item.
 * **Falling back to an old answer silently.** Mark it, count it, and let the
   client refuse it.
 * **Sending everything to the main region when the lag grows.** That is when

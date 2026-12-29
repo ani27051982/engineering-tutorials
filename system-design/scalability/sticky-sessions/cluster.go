@@ -29,8 +29,10 @@ type ClusterConfig struct {
 	Migrate     bool
 	CacheSize   int
 	MissDelay   time.Duration
-	IdleTimeout time.Duration // stick table idle timeout (default 30 min)
+	IdleTimeout time.Duration // a session idle for this long is not active any more (default 30 min)
 	MaxSticks   int
+	SessionTTL  time.Duration // how long an idle session and its place are kept (default SessionTTL, 24 h)
+	MaxSessions int           // see BackendConfig
 	Clock       Clock
 	Logger      *slog.Logger // proxy and backend logs (default: discarded)
 	// TrustForwardedFor: see ProxyConfig (the tests and demo use it to play
@@ -75,7 +77,11 @@ func StartCluster(cfg ClusterConfig) (*Cluster, error) {
 		return nil, err
 	}
 	c := &Cluster{cfg: cfg, nodes: map[string]*clusterBackend{}}
-	c.Pool = NewPool(cfg.Clock, NewStickTable(cfg.IdleTimeout, cfg.MaxSticks))
+	if cfg.SessionTTL <= 0 {
+		cfg.SessionTTL = SessionTTL
+	}
+	c.cfg.SessionTTL = cfg.SessionTTL
+	c.Pool = NewPool(cfg.Clock, NewStickTable(cfg.IdleTimeout, cfg.MaxSticks).KeepFor(cfg.SessionTTL))
 	c.Proxy, err = NewProxy(ProxyConfig{Method: m, Pool: c.Pool, Clock: cfg.Clock, Logger: cfg.Logger, Migrate: cfg.Migrate,
 		TrustForwardedFor: cfg.TrustForwardedFor, NewSessionID: cfg.NewSessionID, Transport: cfg.Transport})
 	if err != nil {
@@ -89,7 +95,7 @@ func StartCluster(cfg ClusterConfig) (*Cluster, error) {
 
 func (c *Cluster) startBackend(id string) *clusterBackend {
 	b := NewBackend(BackendConfig{ID: id, Peers: c.Pool.URL, Replication: c.cfg.Replication, AsyncDelay: c.cfg.AsyncDelay,
-		CacheSize: c.cfg.CacheSize, MissDelay: c.cfg.MissDelay, Clock: c.cfg.Clock, Logger: c.cfg.Logger})
+		CacheSize: c.cfg.CacheSize, MissDelay: c.cfg.MissDelay, SessionTTL: c.cfg.SessionTTL, MaxSessions: c.cfg.MaxSessions, Clock: c.cfg.Clock, Logger: c.cfg.Logger})
 	return &clusterBackend{b: b, srv: httptest.NewServer(b.Handler())}
 }
 
@@ -126,6 +132,7 @@ func (c *Cluster) Kill(id string) error {
 	if cb == nil {
 		return fmt.Errorf("no running backend %q", id)
 	}
+	_ = cb.srv.Listener.Close() // first, or a request could still get in while the rest closes
 	cb.srv.CloseClientConnections()
 	cb.b.Close()
 	cb.srv.Close()

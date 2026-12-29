@@ -197,12 +197,16 @@ func TestPausedPrimaryIsFencedByEpochWhenItWakesUp(t *testing.T) {
 	writeBurst(c, "k", 5, time.Millisecond, Async)
 	// A write lands just before a long pause: it is flushed after the pause,
 	// with the old epoch, and shipped to replicas that follow the new primary.
-	c.WriteTo("primary", "late", "v", Async, nil)
+	late := c.WriteTo("primary", "late", "v", Async, nil)
 	_ = c.Pause("primary", 4*time.Second)
 	c.RunFor(6 * time.Second)
 	st := c.Stats()
 	if c.Primary() == "primary" || st.FencedBatches == 0 || st.StepDowns != 1 {
 		t.Fatalf("primary %s stats %+v", c.Primary(), st)
+	}
+	// The lease ended during the pause: the client must not hear "committed".
+	if !errors.Is(late.Err, ErrLeaseLost) {
+		t.Fatalf("the write from before the pause: %v", late.Err)
 	}
 	for _, s := range c.Status() {
 		if s.ID == "primary" && s.Role != "replica" {

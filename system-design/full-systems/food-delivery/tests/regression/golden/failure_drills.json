@@ -37,7 +37,7 @@
     "failed_over": [
       "blr"
     ],
-    "note": "orders and payments are replicated synchronously (RPO 0); rider positions are not: riders reappear on their next ping",
+    "note": "the switch is modelled: the order survives because both regions are the same process here; a real standby needs synchronous replication (RPO 0). Rider positions are dropped, as in a design that does not replicate them: riders reappear on their next ping",
     "paid_order_survives": {
       "id": "blr-o000001",
       "payment": "captured",

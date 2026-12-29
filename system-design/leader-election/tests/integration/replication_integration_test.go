@@ -95,7 +95,9 @@ func do(t *testing.T, method, url, body string, hdr map[string]string) (*http.Re
 func (lc *liveCluster) putRetrying(t *testing.T, key, value, client string, seq int) {
 	t.Helper()
 	target := 1
-	for try := 0; try < 100; try++ {
+	// A deadline, not a number of tries: on a busy machine the cluster's
+	// ticks, and with them the election, take longer than 100 quick tries.
+	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); {
 		resp, _ := do(t, http.MethodPut, lc.urls[target]+"/kv/"+key, value,
 			map[string]string{"X-Client-Id": client, "X-Seq": strconv.Itoa(seq)})
 		switch resp.StatusCode {
@@ -222,9 +224,17 @@ func TestLeaderCrashDuringHTTPWrites(t *testing.T) {
 	}
 	lc.c.Restart(old)
 	if !lc.c.WaitUntil(5*time.Second, func() bool {
-		return lc.c.Status(old).LastApplied == lc.c.Status(newLeader).CommitIndex
+		// All three: the node that was neither leader learns the last commit
+		// index only with the next heartbeat.
+		want := lc.c.Status(newLeader).CommitIndex
+		for _, s := range lc.c.Statuses() {
+			if s.LastApplied != want {
+				return false
+			}
+		}
+		return true
 	}) {
-		t.Fatalf("old leader did not catch up: %+v vs %+v", lc.c.Status(old), lc.c.Status(newLeader))
+		t.Fatalf("the nodes did not catch up with leader %d: %+v", newLeader, lc.c.Statuses())
 	}
 	for _, id := range []int{1, 2, 3} {
 		kv := lc.c.StateMachine(id)

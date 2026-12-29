@@ -131,19 +131,32 @@ func TestRegression_NodesDrawDifferentElectionTimeouts(t *testing.T) {
 // stale leader (no CheckQuorum) pulled followers back under its old term
 // and the cluster had two leaders that both believed they were current.
 func TestRegression_StaleLeaderHeartbeatsAreRefused(t *testing.T) {
-	cfg := election.DefaultRaftConfig()
-	cfg.CheckQuorum = false
-	c := cluster(t, cfg, 0, 1)
-	c.RunUntil(500, hasLeader(c))
-	old, _, _ := c.Leader()
-	c.Partition([]int{old})
-	c.Run(100)
-	newLeader, newTerm, _ := c.Leader()
-	c.Heal()
-	c.Run(50)
-	for _, s := range c.Statuses() {
-		if s.Term != newTerm || s.Leader != newLeader {
-			t.Fatalf("node %d follows %d in term %d, want %d in %d", s.ID, s.Leader, s.Term, newLeader, newTerm)
+	// Which side speaks first after the heal depends on when it comes, so
+	// try every position within two heartbeat intervals.
+	for wait := 0; wait < 10; wait++ {
+		cfg := election.DefaultRaftConfig()
+		cfg.CheckQuorum = false
+		c := cluster(t, cfg, 0, 1)
+		c.RunUntil(500, hasLeader(c))
+		old, _, _ := c.Leader()
+		c.Partition([]int{old})
+		c.Run(100 + wait)
+		newLeader, newTerm, _ := c.Leader()
+		c.Heal()
+		for i := 0; i < 50; i++ {
+			c.Tick()
+			// Looking only at the end would miss the bug: the new leader's
+			// next heartbeat hides it.
+			for _, s := range c.Statuses() {
+				if s.Term == newTerm && s.Leader == old {
+					t.Fatalf("tick %d: node %d follows the old leader %d in the new term %d", c.Now(), s.ID, old, newTerm)
+				}
+			}
+		}
+		for _, s := range c.Statuses() {
+			if s.Term != newTerm || s.Leader != newLeader {
+				t.Fatalf("node %d follows %d in term %d, want %d in %d", s.ID, s.Leader, s.Term, newLeader, newTerm)
+			}
 		}
 	}
 }
@@ -166,13 +179,18 @@ func TestRegression_CheckQuorumDoesNotDeposeAFreshLeader(t *testing.T) {
 func TestRegression_InFlightMessagesDoNotCrossANewPartition(t *testing.T) {
 	c := cluster(t, election.DefaultRaftConfig(), 0, 1)
 	c.RunUntil(500, hasLeader(c))
-	c.Run(4) // heartbeats are in flight now
-	before := c.NetStats().Blocked
+	c.Tick()
+	before := c.NetStats()
+	inFlight := before.Sent - before.Delivered - before.Dropped - before.Blocked
+	if inFlight == 0 {
+		t.Fatal("the test needs messages in flight")
+	}
 	leader, _, _ := c.Leader()
 	c.Partition([]int{leader})
-	c.Run(3)
-	if c.NetStats().Blocked == before {
-		t.Fatal("no in-flight message was stopped by the new partition")
+	c.Run(3) // the longest delay; no follower times out this soon
+	// Every message so far goes to or from the leader, so none may arrive.
+	if after := c.NetStats(); after.Delivered != before.Delivered || after.Blocked < before.Blocked+inFlight {
+		t.Fatalf("%d messages were in flight at the split: before %+v, after %+v", inFlight, before, after)
 	}
 }
 
@@ -297,11 +315,14 @@ func TestRegression_OverwrittenProposalWasReportedCommitted(t *testing.T) {
 // min(leaderCommit, last new entry) rule. A heartbeat that matched at an
 // early index then committed a stale tail of a deposed leader's entries.
 // Seen with a lagging old leader rejoining while the new leader's commit
-// index was ahead.
+// index was ahead. The bug needs a message that matches without reaching the
+// conflict (which would cut the tail), so the two leaders share a prefix and
+// each message carries one entry.
 func TestRegression_FollowerCommittedAStaleTail(t *testing.T) {
 	for seed := uint64(1); seed <= 10; seed++ {
 		cfg := election.ReplicationConfig()
 		cfg.CheckQuorum = false
+		cfg.MaxEntriesPerMessage = 1
 		c := replCluster(t, scenarios.FiveNodes, cfg, seed)
 		mustPut(t, c, election.Command{Kind: "put", Key: "x", Value: "1"})
 		old, _, _ := c.Leader()

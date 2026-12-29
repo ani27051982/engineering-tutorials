@@ -187,7 +187,9 @@ func TestLostDeletesAreCountedAndAFlushRepairsTheRegion(t *testing.T) {
 //
 //   - a read with a token is never answered here with less than the token covers;
 //   - a read in the writer's region that respects markers never misses a write
-//     that was acknowledged there;
+//     that was acknowledged there. This one needs the stream's deletes, so it
+//     is not checked in the runs that lose some: the stream clears the marker,
+//     and a cache node that restarted has nothing left that refuses an old fill;
 //   - when everything has arrived and no delete was lost, no old value is cached.
 func TestPromisesHoldForRandomInterleavings(t *testing.T) {
 	for seed := uint64(1); seed <= 150; seed++ {

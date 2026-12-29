@@ -5,10 +5,13 @@
 package permission
 
 import (
+	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -22,6 +25,13 @@ func TestClusterRefusesABadConfiguration(t *testing.T) {
 	}
 	if _, err := NewCluster(ClusterConfig{Apps: []App{{Name: "x", Types: []string{"robot"}}}}); err == nil {
 		t.Error("an app for a type that does not exist")
+	}
+	// Both names are read back from signed text, in which a space ends them.
+	if _, err := NewCluster(ClusterConfig{StoreName: "my store"}); err == nil {
+		t.Error("a store whose tokens can never be read back")
+	}
+	if _, err := NewCluster(ClusterConfig{Apps: []App{{Name: "my app"}}}); err == nil {
+		t.Error("an app whose logins can never be read back")
 	}
 }
 
@@ -110,6 +120,8 @@ func TestGatewayRoutes(t *testing.T) {
 		{"search", "us-east", "/v1/write", `{"add":["` + bobSees + `"]}`, 403, `"reason":"forbidden"`},
 		{"search", "us-east", "/v1/check", `{"object":"folder:x","relation":"viewer","user":"user:bob"}`, 403, `may not use type`},
 		{"search", "us-east", "/v1/check", `{"object":"doc:x","relation":"viewer","user":"user:bob","explain":true}`, 403, `may not ask for reasons`},
+		{"search", "us-east", "/v1/expand", `{"object":"doc:x","relation":"viewer"}`, 403, `may not ask for reasons`},
+		{"docs", "us-east", "/v1/expand", `{"relation":"viewer"}`, 400, `object is needed`},
 		{"docs", "us-east", "/v1/write", `{"add":["group:eng#member@user:bob"]}`, 403, `may not use type`},
 		{"docs", "us-east", "/v1/write", `{"add":["` + bobSees + `"],"if":{"exists":["group:eng#member@user:bob"]}}`, 403, `may not use type`},
 		{"docs", "us-east", "/v1/watch", `{"types":["group"]}`, 403, `may not use type`},
@@ -329,5 +341,181 @@ func TestSilentServer(t *testing.T) {
 	status, body := f.as("docs", "", "/v1/check", `{"object":"doc:x","relation":"viewer","user":"user:bob"}`)
 	if status != 503 || !strings.Contains(body, `"reason":"deadline"`) {
 		t.Errorf("%d %s", status, body)
+	}
+}
+
+// Bug: a server that accepts a call and stays silent used up the whole time
+// of every request for its objects, and the next one was never asked.
+func TestTheNextServerCoversForASilentOne(t *testing.T) {
+	f := serve(t, ClusterConfig{Timeout: 4 * time.Second})
+	calls := make(chan bool, 10)
+	silent := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		calls <- true
+		_, _ = io.Copy(io.Discard, r.Body)
+		<-r.Context().Done()
+	}))
+	defer silent.Close()
+	first := f.gateway.order("us-east", "doc:x")[0]
+	first.url.Store(&silent.URL)
+	body := `{"object":"doc:x","relation":"viewer","user":"user:bob"}`
+	for i := 0; i < 5; i++ {
+		if status, text := f.as("docs", "", "/v1/check", body); status != 200 {
+			t.Errorf("call %d: %d %s", i, status, text)
+		}
+	}
+	if f.Failovers() == 0 || len(calls) == 5 {
+		t.Errorf("%d failovers, %d of 5 calls waited for the silent server", f.Failovers(), len(calls))
+	}
+	// A client that leaves is no reason to skip a server.
+	first.down.Store(0)
+	for len(calls) > 0 {
+		<-calls
+	}
+	ctx, cancel := context.WithCancel(ctx0)
+	go func() { <-calls; cancel() }()
+	req, _ := http.NewRequestWithContext(ctx, "POST", f.url+"/v1/check", strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+f.Logins.Issue("docs", time.Minute))
+	if _, err := http.DefaultClient.Do(req); err == nil {
+		t.Error("the client has left")
+	}
+	eventually(t, "the call is over", func() bool { return f.gateway.stats.total() == 6 })
+	if first.down.Load() != 0 {
+		t.Error("the server is skipped because a client has left")
+	}
+}
+
+// An answer that breaks off is no answer: half a tree must not look like a
+// whole one.
+func TestAnAnswerThatBreaksOffIsNone(t *testing.T) {
+	f := serve(t, ClusterConfig{})
+	half := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Length", "100")
+		_, _ = io.WriteString(w, `{"allowed":true`)
+	}))
+	defer half.Close()
+	f.gateway.order("us-east", "doc:x")[0].url.Store(&half.URL)
+	status, body := f.as("docs", "", "/v1/check", `{"object":"doc:x","relation":"viewer","user":"user:bob"}`)
+	if status != 200 || body != "{\"allowed\":false}\n" {
+		t.Errorf("%d %s", status, body)
+	}
+}
+
+// Bug: a check that ended at the gateway, because the main region or every
+// server was out of reach, was in no decision log and in no decision count.
+func TestChecksThatNoServerDecidedAreLoggedToo(t *testing.T) {
+	f := serve(t, ClusterConfig{Check: CheckConfig{Rounding: time.Millisecond}})
+	eventually(t, "eu-west has heard from the main region", func() bool { _, err := f.Region("eu-west").Position(); return err == nil })
+	f.Region("eu-west").Link.SetCut(true)
+	token := f.Tokens.Issue(mustWrite(t, f.Main, adds(bobSees)))
+	body := `{"object":"doc:x","relation":"viewer","user":"user:bob","token":"` + token + `"}`
+	if status, text := f.as("docs", "eu-west", "/v1/check", body); status != 503 {
+		t.Fatalf("%d %s", status, text)
+	}
+	for i := range f.gateway.checks["us-east"] {
+		if err := f.Kill("us-east", i); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.as("docs", "us-east", "/v1/content-check", `{"object":"doc:x","relation":"editor","user":"user:bob"}`)
+	f.as("docs", "us-east", "/v1/read", `{"object":"doc:x","relation":"editor"}`) // no check, no decision
+	got := f.Log.Recent()
+	if len(got) != 2 || got[0].Refused != "main_unreachable" || got[0].Region != "eu-west" || got[0].App != "docs" || got[0].RequestID == "" ||
+		got[1].Refused != "no_server" || got[1].Kind != "content-check" || got[1].User.ID != "bob" {
+		t.Errorf("%+v", got)
+	}
+	if n := f.Log.Counts()[[2]string{"refused", "main_unreachable"}]; n != 1 {
+		t.Errorf("%d counted", n)
+	}
+}
+
+// Bug: each server knows only the numbers that it has seen itself, so a
+// recorded call worked once more on every other check server.
+func TestARecordedCallWorksOnNoOtherServer(t *testing.T) {
+	f := serve(t, ClusterConfig{})
+	body := []byte(`{"object":"doc:x","relation":"viewer","user":"user:bob"}`)
+	call := httptest.NewRequest("POST", "/v1/check", nil)
+	f.gateway.hop.signFor("us-east-0", call, body, "docs", time.Second)
+	var got []int
+	for _, i := range []int{0, 0, 1, 2} {
+		req, _ := http.NewRequest("POST", *f.gateway.checks["us-east"][i].url.Load()+"/v1/check", bytes.NewReader(body))
+		req.Header = call.Header.Clone()
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		got = append(got, resp.StatusCode)
+	}
+	if fmt.Sprint(got) != "[200 401 401 401]" {
+		t.Errorf("%v", got)
+	}
+}
+
+func TestLabCallsAndPanicsAreInTheRequestLog(t *testing.T) {
+	var out bytes.Buffer
+	log := newLockedWriter(&out)
+	f := serve(t, ClusterConfig{Lab: true, Requests: jsonLogger(log)})
+	f.as("operator", "", "/v1/lab", `{"do":"store-up"}`)
+	f.gateway.lab = func(LabRequest) error { panic("a mistake") }
+	status, body := f.as("operator", "", "/v1/lab", `{"do":"store-up"}`)
+	if status != 500 || !strings.Contains(body, `"allowed":false,"reason":"internal","error":"internal error"`) {
+		t.Errorf("%d %s", status, body)
+	}
+	text := log.String()
+	if strings.Count(text, `"app":"operator","route":"/v1/lab"`) != 1 || !strings.Contains(text, `"status":500,"error":"panic: a mistake`) {
+		t.Errorf("%s", text)
+	}
+}
+
+// Bug: /metrics was written to the client while the lock was held that every
+// request needs at its end. One client that did not read stopped them all.
+func TestAClientThatDoesNotReadMetricsStopsNobody(t *testing.T) {
+	f := serve(t, ClusterConfig{})
+	f.as("docs", "", "/v1/check", `{"object":"doc:x","relation":"viewer","user":"user:bob"}`)
+	eventually(t, "the request is counted", func() bool { return f.gateway.stats.total() == 1 })
+	r, w := io.Pipe()
+	defer r.Close() // ends the write
+	go f.WriteMetrics(w)
+	first := make([]byte, 1)
+	if _, err := r.Read(first); err != nil { // it is writing now, and waits for the next read
+		t.Fatal(err)
+	}
+	if !f.gateway.stats.mu.TryLock() {
+		t.Fatal("the lock of the request counters is held while a client reads")
+	}
+	f.gateway.stats.mu.Unlock()
+}
+
+// Bug: there was a limit for the header of a request, but none for its body.
+func TestNobodyHoldsAConnectionForEver(t *testing.T) {
+	f := serve(t, ClusterConfig{})
+	srv := NewHTTPServer(f.Handler())
+	if srv.ReadTimeout < 12*time.Second || srv.WriteTimeout <= srv.ReadTimeout || srv.IdleTimeout <= idleClient || srv.ReadHeaderTimeout == 0 {
+		t.Errorf("a watch may take 12 s; %v %v %v", srv.ReadTimeout, srv.WriteTimeout, srv.IdleTimeout)
+	}
+	srv.ReadTimeout = 500 * time.Millisecond
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn, err := net.Dial("tcp", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	fmt.Fprintf(conn, "POST /v1/check HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\n{")
+	// The server begins only now, when the header is there. Its time runs from
+	// the moment it takes the connection, and a busy machine could let it pass
+	// before the client has written anything.
+	go func() { _ = srv.Serve(ln) }()
+	defer srv.Close()
+	_ = conn.SetReadDeadline(time.Now().Add(20 * time.Second))
+	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatalf("the server still waits for the body: %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 400 || !resp.Close {
+		t.Errorf("status %d, connection closed: %v", resp.StatusCode, resp.Close)
 	}
 }

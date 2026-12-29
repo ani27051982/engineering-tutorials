@@ -7,19 +7,23 @@
 //
 // Secrets come from the environment, as "id:hex,id:hex" with the signing key
 // first: PERMISSION_LOGIN_KEYS, PERMISSION_TOKEN_KEYS and PERMISSION_HOP_KEYS.
-// What is not set is random and ends with the process.
+// What is not set is random and ends with the process. The store is in memory
+// and ends with it as well, so freshness tokens never outlive the process,
+// whatever keys are set: each start gives the store a new name.
 //
 // Author: Animesh Kumar Dubey
 package main
 
 import (
 	"context"
+	"encoding/hex"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net"
-	"net/http"
 	"os"
 	"os/signal"
 	"strings"
@@ -61,7 +65,11 @@ var example = []string{
 }
 
 func configure(o options) (ps.ClusterConfig, error) {
-	cfg := ps.ClusterConfig{Check: ps.CheckConfig{Rounding: o.rounding}, Lab: o.lab}
+	// The store starts empty, and its versions begin at 1 again. Under the old
+	// name, a token from before the restart would soon stand for a version of
+	// another history.
+	cfg := ps.ClusterConfig{Check: ps.CheckConfig{Rounding: o.rounding}, Lab: o.lab,
+		StoreName: "lesson-" + hex.EncodeToString(ps.RandomSecret()[:4])}
 	var out io.Writer = os.Stdout
 	if o.quiet {
 		out = io.Discard
@@ -89,6 +97,10 @@ func writeLogins(c *ps.Cluster, path string, ttl time.Duration) error {
 	var b strings.Builder
 	for _, a := range ps.DefaultApps() {
 		fmt.Fprintf(&b, "%s=%s\n", strings.ToUpper(a.Name), c.Logins.Issue(a.Name, ttl))
+	}
+	// WriteFile keeps the rights of a file that is already there.
+	if err := os.Chmod(path, 0o600); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
 	}
 	return os.WriteFile(path, []byte(b.String()), 0o600)
 }
@@ -127,7 +139,7 @@ func run(o options) error {
 		return err
 	}
 	defer c.Stop()
-	srv := &http.Server{Handler: c.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	srv := ps.NewHTTPServer(c.Handler())
 	fmt.Printf("permission service on http://%s: %d regions, %d check servers each, rounding %v; GET /health, /metrics\n",
 		ln.Addr(), len(c.Regions), len(c.Servers[c.Regions[0].Name]), o.rounding)
 	served := make(chan error, 1)
@@ -137,8 +149,12 @@ func run(o options) error {
 		return err
 	case <-ctx.Done():
 	}
-	late, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	// Longer than the five seconds or so that Shutdown itself gives a new
+	// connection for its first request. Clients open such connections ahead of
+	// time, and one of them must not turn a clean stop into an error.
+	late, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+	c.Writer.EndWatches()
 	err = srv.Shutdown(late) // waits for open requests, then the servers behind stop
 	fmt.Println("stopped")
 	return err

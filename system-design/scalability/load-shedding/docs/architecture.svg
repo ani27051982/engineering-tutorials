@@ -144,7 +144,7 @@
 <polygon points="690,985 675.4,991.5 675.4,978.5" fill="#7c3aed"/>
 <polyline points="1600,990 1600,1150 320,1150" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="310,1150 324.6,1143.5 324.6,1156.5" fill="#646e7d"/>
-<text x="900" y="1136.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">utilisation and shed rate</text>
+<text x="900" y="1136.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">utilisation</text>
 <polyline points="310,1080 350,1080 350,400 380,400" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="390,400 375.4,406.5 375.4,393.5" fill="#7c3aed"/>
 <text x="338" y="996" font-size="17" fill="#7c3aed" text-anchor="end" xml:space="preserve">adds a node</text>

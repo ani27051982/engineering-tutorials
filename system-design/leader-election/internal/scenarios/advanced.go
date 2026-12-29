@@ -7,6 +7,7 @@ package scenarios
 
 import (
 	"fmt"
+	"math"
 	"strings"
 
 	election "tutorials/system-design/leader-election"
@@ -107,11 +108,14 @@ func RaftLogReplication() map[string]any {
 		c.Crash(l)
 		crashed = append(crashed, l)
 		at := c.Now()
-		c.RunUntil(2000, ready(c))
+		c.RunUntil(2000, hasLeader(c))
+		won := c.Now() - at
+		c.RunUntil(2000, ready(c)) // its first entry has committed
+		readyAfter := c.Now() - at
 		nl, nt, _ := c.Leader()
 		r := c.ReadNow(nl, "balance", election.ReadLinearizable, 200)
 		rounds = append(rounds, map[string]any{"crashed_leader": l, "crashed_term": t, "new_leader": nl, "new_term": nt,
-			"ticks_to_new_leader": c.Now() - at, "linearizable_read": r.Value})
+			"ticks_to_new_leader": won, "ticks_to_ready": readyAfter, "ticks_to_read": c.Now() - at, "linearizable_read": r.Value})
 		put(c, fmt.Sprint("after-crash-", round), "ok")
 	}
 	for _, id := range crashed {
@@ -398,7 +402,7 @@ func MultiRaftBalance() map[string]any {
 			maxShare = max(maxShare, float64(v)/writes)
 		}
 		return map[string]any{"phase": name, "leaders": leaders, "leader_counts": m.LeaderCounts(),
-			"writes_per_group": load, "writes_per_node": nodeLoad, "busiest_node_share": float64(int(maxShare*1000)) / 1000,
+			"writes_per_group": load, "writes_per_node": nodeLoad, "busiest_node_share": math.Round(maxShare*1000) / 1000,
 			"failed": failed, "hot_group": m.GroupOf("hot")}
 	}
 	transfer := func(plan []int) (int, int) {

@@ -24,13 +24,14 @@ type PlacementWorkload struct {
 	BackgroundOps float64 `json:"background_ops_per_s"`
 	ViralOps      float64 `json:"viral_doc_ops_per_s"`
 	NodeCapacity  float64 `json:"node_capacity_ops_per_s"`
+	HotShare      float64 `json:"hot_document_share_of_capacity"` // this much of a node or more: never moved
 	Slack         float64 `json:"rebalance_slack"`
 	Seed          int64   `json:"seed"`
 }
 
 // DefaultPlacementWorkload is the README's partitioning example.
 func DefaultPlacementWorkload() PlacementWorkload {
-	return PlacementWorkload{Docs: 2000, ZipfS: 0.8, BackgroundOps: 6000, ViralOps: 500, NodeCapacity: 1500, Slack: 0.15, Seed: 7}
+	return PlacementWorkload{Docs: 2000, ZipfS: 0.8, BackgroundOps: 6000, ViralOps: 500, NodeCapacity: 1500, HotShare: 0.25, Slack: 0.15, Seed: 7}
 }
 
 // PlacementRow is one cluster size.
@@ -47,6 +48,7 @@ type PlacementRow struct {
 	OverCapAfter       int     `json:"nodes_over_capacity_after"`
 	ViralNodeLoad      float64 `json:"viral_node_load_after"`
 	ViralNodeDocs      int     `json:"viral_node_docs_after"`
+	ViralMoved         bool    `json:"viral_doc_moved"`
 	MovedOnCrashHRWPct float64 `json:"docs_moved_on_node_loss_rendezvous_pct"`
 	MovedOnCrashModPct float64 `json:"docs_moved_on_node_loss_mod_n_pct"`
 }
@@ -82,6 +84,8 @@ func RunPlacement(w PlacementWorkload, nodes int) PlacementRow {
 		ids = append(ids, fmt.Sprintf("n%d", i))
 	}
 	p := collab.NewPlacement(ids...)
+	p.HotLoad = w.HotShare * w.NodeCapacity
+	viralOn := p.Owner("viral")
 	row := PlacementRow{Nodes: nodes}
 	total := 0.0
 	for _, l := range load {
@@ -109,6 +113,7 @@ func RunPlacement(w PlacementWorkload, nodes int) PlacementRow {
 	mx, over = stats()
 	row.MaxAfter, row.MaxOverAvgAfter, row.OverCapAfter = round2(mx), round2(mx/(total/float64(nodes))), over
 	vn := p.Owner("viral")
+	row.ViralMoved = vn != viralOn
 	row.ViralNodeLoad = round2(p.NodeLoads(load)[vn])
 	for d := range load {
 		if p.Owner(d) == vn {

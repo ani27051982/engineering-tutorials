@@ -40,6 +40,7 @@ type Inventory struct {
 	initial  map[string]int
 	reserved map[string][]Line // order id -> lines it reserved (with restaurant prefix)
 	onSold   func(key string)  // called (under no lock) when an item reaches 0
+	onBack   func(key string)  // called (under no lock) when a sold-out item has portions again
 }
 
 // NewInventory creates an empty inventory.
@@ -111,15 +112,23 @@ func (inv *Inventory) Reserve(orderID, restaurantID string, lines []Line) error 
 // Release gives back what an order reserved (compensation). Idempotent.
 func (inv *Inventory) Release(orderID string) {
 	inv.mu.Lock()
-	defer inv.mu.Unlock()
-	lines, ok := inv.reserved[orderID]
-	if !ok || lines == nil {
-		return
-	}
-	for _, l := range lines {
+	var back []string
+	for _, l := range inv.reserved[orderID] {
+		if inv.left[l.ItemID] == 0 && l.Qty > 0 {
+			back = append(back, l.ItemID)
+		}
 		inv.left[l.ItemID] += l.Qty
 	}
-	inv.reserved[orderID] = nil // keep the key: a late Reserve retry must not take again
+	if _, ok := inv.reserved[orderID]; ok {
+		inv.reserved[orderID] = nil // keep the key: a late Reserve retry must not take again
+	}
+	cb := inv.onBack
+	inv.mu.Unlock()
+	if cb != nil {
+		for _, k := range back {
+			cb(k)
+		}
+	}
 }
 
 // Totals returns, over every limited item, portions at start, left now,

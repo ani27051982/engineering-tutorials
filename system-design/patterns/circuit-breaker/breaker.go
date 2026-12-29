@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"slices"
 	"sync"
 	"time"
 )
@@ -106,8 +107,8 @@ type notAFailure struct{ err error }
 func (n notAFailure) Error() string { return n.err.Error() }
 func (n notAFailure) Unwrap() error { return n.err }
 
-// NotAFailure wraps err so that DefaultIsFailure does not count it: use it
-// for answers that prove the dependency is healthy even though the call
+// NotAFailure wraps err so that the breaker counts the call as a success: use
+// it for answers that prove the dependency is healthy even though the call
 // failed, such as 404 Not Found or 400 Bad Request.
 func NotAFailure(err error) error {
 	if err == nil {
@@ -118,7 +119,8 @@ func NotAFailure(err error) error {
 
 // DefaultIsFailure counts every error except context.Canceled (the caller
 // gave up, which says nothing about the dependency) and errors wrapped with
-// NotAFailure. A deadline (timeout) is a failure.
+// NotAFailure. A deadline (timeout) is a failure. A cancelled call is not a
+// success either: see Permit.Record.
 func DefaultIsFailure(err error) bool {
 	if err == nil {
 		return false
@@ -133,6 +135,12 @@ func DefaultIsFailure(err error) bool {
 	return true
 }
 
+// isCanceled reports whether err only says that the caller gave up.
+func isCanceled(err error) bool {
+	var n notAFailure
+	return errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) && !errors.As(err, &n)
+}
+
 // EventKind says what an Event reports.
 type EventKind string
 
@@ -142,6 +150,7 @@ const (
 	EventFailure    EventKind = "failure"    // a permitted call failed
 	EventRejected   EventKind = "rejected"   // a call was not permitted
 	EventLate       EventKind = "late"       // a result from an earlier state, ignored
+	EventCanceled   EventKind = "canceled"   // the caller gave up before the call was slow: no outcome
 	EventTransition EventKind = "transition" // the state changed
 )
 
@@ -184,8 +193,8 @@ type Config struct {
 	// classic breaker; a few probes give a better sample; many probes
 	// would send a recovering dependency a burst it may not survive.
 	HalfOpenProbes int
-	// HalfOpenMaxWait trips the breaker again if the probes have not all
-	// answered within this time (a leaked probe must not leave it stuck
+	// HalfOpenMaxWait trips the breaker again if a probe has not answered
+	// this long after it was sent (a leaked probe must not leave it stuck
 	// half-open). 0 means 60 s.
 	HalfOpenMaxWait time.Duration
 	// OpenDuration is how long the breaker stays open the first time.
@@ -196,7 +205,8 @@ type Config struct {
 	OpenBackoff     float64
 	// OpenJitter shortens each open duration by a random 0 to OpenJitter
 	// share (0.2 = up to 20%), so many client instances that opened at the
-	// same moment do not all probe at the same moment. Needs Rand.
+	// same moment do not all probe at the same moment. Rand is its random
+	// source, used by this breaker alone; nil means the global one.
 	OpenJitter float64
 	Rand       *rand.Rand
 	// Clock is read for every decision; nil means the wall clock.
@@ -245,6 +255,7 @@ type Counters struct {
 	Slow      int `json:"slow"`
 	Rejected  int `json:"rejected"`
 	Late      int `json:"late"`
+	Canceled  int `json:"canceled"`
 	Opens     int `json:"opens"`
 }
 
@@ -273,8 +284,8 @@ type Breaker struct {
 	gen              uint64 // bumped on every transition; permits from older generations are "late"
 	window           Window
 	openUntil        time.Time
-	halfOpenSince    time.Time
 	consecutiveOpens int
+	probesOut        []time.Time // when each unanswered probe was sent, oldest first
 	probesIssued     int
 	probeResults     int
 	probeFailures    int
@@ -359,8 +370,16 @@ func (p *Permit) Done(err error) {
 
 // Record records the outcome with an explicit duration (the simulation
 // knows the duration of a call better than the clock does).
+//
+// A call that the caller cancelled proves nothing: it is not put in the
+// window, and a probe gives its slot back. The exception is a call that had
+// already waited SlowCallDuration when it was cancelled. That it was slow is
+// known, so it counts as a slow call (if the slow-call check is on).
 func (p *Permit) Record(err error, d time.Duration) {
-	p.once.Do(func() { p.b.record(p.gen, p.b.cfg.IsFailure(err), d) })
+	p.once.Do(func() {
+		failed := p.b.cfg.IsFailure(err)
+		p.b.record(p, failed, !failed && isCanceled(err), d)
+	})
 }
 
 // Acquire asks to make a call. It returns a *RejectedError (errors.Is
@@ -378,6 +397,7 @@ func (b *Breaker) Acquire() (*Permit, error) {
 	case HalfOpen:
 		if b.probesIssued < b.cfg.HalfOpenProbes {
 			b.probesIssued++
+			b.probesOut = append(b.probesOut, now)
 			p = &Permit{b: b, gen: b.gen, start: now, probe: true}
 		} else {
 			err = &RejectedError{Breaker: b.cfg.Name, State: HalfOpen}
@@ -442,7 +462,7 @@ func (b *Breaker) Snapshot() Snapshot {
 		s.Stats = b.window.Stats(now)
 	case HalfOpen:
 		s.Stats = Stats{Calls: b.probeResults, Failures: b.probeFailures, Slow: b.probeSlow}
-		s.ProbesInFlight = b.probesIssued - b.probeResults
+		s.ProbesInFlight = len(b.probesOut)
 	case Open:
 		s.RetryAfter = b.openUntil.Sub(now)
 	}
@@ -455,8 +475,19 @@ func (b *Breaker) Snapshot() Snapshot {
 
 func round2(v float64) float64 { return math.Round(v*100) / 100 }
 
+// isClosed reports whether the breaker is closed, without moving it on and so
+// without firing events: neither an open nor a half-open breaker closes just
+// because time passes.
+func (b *Breaker) isClosed() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.state == Closed
+}
+
 // advance moves Open to HalfOpen once the open duration is over, and trips
-// a HalfOpen breaker whose probes never answered. Caller holds mu.
+// a HalfOpen breaker with a probe that never answered. The wait is measured
+// from the oldest unanswered probe, not from the start of half-open: with
+// rare traffic the first probe may be sent minutes later. Caller holds mu.
 func (b *Breaker) advance(now time.Time, evs []Event) []Event {
 	switch b.state {
 	case Open:
@@ -464,7 +495,7 @@ func (b *Breaker) advance(now time.Time, evs []Event) []Event {
 			evs = b.transition(now, HalfOpen, "open_elapsed", Stats{}, evs)
 		}
 	case HalfOpen:
-		if b.probesIssued > b.probeResults && now.Sub(b.halfOpenSince) >= b.cfg.HalfOpenMaxWait {
+		if len(b.probesOut) > 0 && now.Sub(b.probesOut[0]) >= b.cfg.HalfOpenMaxWait {
 			evs = b.trip(now, "probe_timeout", Stats{Calls: b.probeResults, Failures: b.probeFailures, Slow: b.probeSlow}, evs)
 		}
 	}
@@ -474,19 +505,39 @@ func (b *Breaker) advance(now time.Time, evs []Event) []Event {
 // record handles one outcome. Results from a permit issued in an earlier
 // generation (before the last transition) are ignored: a call that started
 // while the breaker was closed and finishes after it opened must not count
-// as a half-open probe or as a call of the new closed period.
-func (b *Breaker) record(gen uint64, failed bool, d time.Duration) {
+// as a half-open probe or as a call of the new closed period. An outcome of
+// the current generation is counted before any time limit is checked, so a
+// probe that did answer is never thrown away as "never answered".
+func (b *Breaker) record(p *Permit, failed, canceled bool, d time.Duration) {
 	b.mu.Lock()
 	now := b.clock.Now()
-	evs := b.advance(now, nil)
+	var evs []Event
+	if p.gen != b.gen {
+		evs = b.advance(now, evs)
+	}
 	slow := b.cfg.SlowCallDuration > 0 && d >= b.cfg.SlowCallDuration
 	kind := EventSuccess
 	if failed {
 		kind = EventFailure
 	}
-	if gen != b.gen {
+	if p.gen != b.gen {
 		b.counters.Late++
 		evs = append(evs, Event{Breaker: b.cfg.Name, Kind: EventLate, At: now, Slow: slow})
+		b.mu.Unlock()
+		b.fire(evs)
+		return
+	}
+	if p.probe {
+		if i := slices.Index(b.probesOut, p.start); i >= 0 {
+			b.probesOut = slices.Delete(b.probesOut, i, i+1)
+		}
+	}
+	if canceled && !(slow && b.cfg.SlowCallRateThreshold > 0) {
+		if p.probe {
+			b.probesIssued-- // the slot is free for a probe that gets an answer
+		}
+		b.counters.Canceled++
+		evs = append(evs, Event{Breaker: b.cfg.Name, Kind: EventCanceled, At: now})
 		b.mu.Unlock()
 		b.fire(evs)
 		return
@@ -555,8 +606,12 @@ func (b *Breaker) openDuration() time.Duration {
 	if max := float64(b.cfg.MaxOpenDuration); d > max {
 		d = max
 	}
-	if b.cfg.OpenJitter > 0 && b.cfg.Rand != nil {
-		d -= d * b.cfg.OpenJitter * b.cfg.Rand.Float64()
+	if b.cfg.OpenJitter > 0 {
+		random := rand.Float64
+		if b.cfg.Rand != nil {
+			random = b.cfg.Rand.Float64
+		}
+		d -= d * b.cfg.OpenJitter * random()
 	}
 	return time.Duration(d)
 }
@@ -565,15 +620,13 @@ func (b *Breaker) transition(now time.Time, to State, reason string, st Stats, e
 	from := b.state
 	b.state = to
 	b.gen++
-	b.probesIssued, b.probeResults, b.probeFailures, b.probeSlow = 0, 0, 0, 0
+	b.probesOut, b.probesIssued, b.probeResults, b.probeFailures, b.probeSlow = nil, 0, 0, 0, 0
 	switch to {
 	case Closed:
 		b.consecutiveOpens = 0
 		b.window.Reset()
 	case Open:
 		b.window.Reset()
-	case HalfOpen:
-		b.halfOpenSince = now
 	}
 	return append(evs, Event{Breaker: b.cfg.Name, Kind: EventTransition, At: now, From: from, To: to, Reason: reason, Stats: st})
 }

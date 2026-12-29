@@ -7,7 +7,9 @@ package crawler
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"math"
 	"net"
 	"net/http"
 	"strconv"
@@ -63,9 +65,10 @@ func (c PolitenessConfig) withDefaults() PolitenessConfig {
 //	clamp(max(MinDelay, LatencyFactor x smoothed latency) x backoff, MaxDelay)
 //
 // and never less than the host's robots.txt Crawl-delay. backoff doubles on
-// every 429 or 503 and halves on every success (multiplicative increase,
-// slow decrease, so the crawler does not hammer a server the moment it
-// recovers). A 429 or 503 with Retry-After pauses the host for that long;
+// every 429, 503 or timeout (until the delay has reached MaxDelay) and
+// halves on every good answer, so the crawler does not hammer a server the
+// moment it recovers. Any other 5xx is neither: a server that answers 500
+// has not recovered, so the back-off stays as it is. A 429 or 503 with Retry-After pauses the host for that long;
 // without one, for the doubled delay. A server that is struggling thus
 // sees the crawler slow down within one request, and a retry storm cannot
 // build up because the host is paused for every URL at once.
@@ -113,15 +116,14 @@ func (p *Politeness) Delay(host string) time.Duration {
 	return p.delay(p.host(host))
 }
 
+// base is the delay in ns before the back-off.
+func (p *Politeness) base(s *hostPoliteness) float64 {
+	return math.Max(float64(p.cfg.MinDelay), p.cfg.LatencyFactor*float64(s.ewma))
+}
+
 func (p *Politeness) delay(s *hostPoliteness) time.Duration {
-	d := p.cfg.MinDelay
-	if lat := time.Duration(p.cfg.LatencyFactor * float64(s.ewma)); lat > d {
-		d = lat
-	}
-	d = time.Duration(float64(d) * s.backoff)
-	if d > p.cfg.MaxDelay {
-		d = p.cfg.MaxDelay
-	}
+	// Cap as a float: converting first would overflow for a large back-off.
+	d := time.Duration(math.Min(p.base(s)*s.backoff, float64(p.cfg.MaxDelay)))
 	if s.hasRobots && s.robots > d {
 		d = s.robots
 	}
@@ -143,7 +145,11 @@ func (p *Politeness) Observe(host string, now time.Time, latency time.Duration, 
 	next := now
 	if Overloaded(status) {
 		s.strikes++
-		s.backoff *= 2
+		// Stop doubling once the delay is at its cap, or a long outage would
+		// take as many good answers to forget as it had failures.
+		if p.base(s)*s.backoff < float64(p.cfg.MaxDelay) {
+			s.backoff *= 2
+		}
 		pause := p.delay(s)
 		if retryAfter > 0 {
 			pause = retryAfter
@@ -154,7 +160,7 @@ func (p *Politeness) Observe(host string, now time.Time, latency time.Duration, 
 		if until := now.Add(pause); until.After(s.pauseUntil) {
 			s.pauseUntil = until
 		}
-	} else {
+	} else if status < 500 {
 		s.strikes = 0
 		if s.backoff > 1 {
 			s.backoff /= 2
@@ -168,6 +174,26 @@ func (p *Politeness) Observe(host string, now time.Time, latency time.Duration, 
 		next = s.pauseUntil
 	}
 	return next
+}
+
+// takeHost removes and returns what is known about host, for a hand-off to
+// another node (nil if nothing is).
+func (p *Politeness) takeHost(host string) *hostPoliteness {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s := p.hosts[host]
+	delete(p.hosts, host)
+	return s
+}
+
+// giveHost installs the state takeHost returned.
+func (p *Politeness) giveHost(host string, s *hostPoliteness) {
+	if s == nil {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.hosts[host] = s
 }
 
 // Strikes is the number of overload answers in a row from host.
@@ -185,15 +211,19 @@ func Overloaded(status int) bool {
 
 // ParseRetryAfter reads a Retry-After header: either delay-seconds ("120")
 // or an HTTP-date, measured from now. It returns 0 when the header is
-// absent or unreadable.
+// absent or unreadable, and the longest Duration when the number is too big
+// for one (Politeness then caps it at MaxRetryAfter).
 func ParseRetryAfter(v string, now time.Time) time.Duration {
 	v = strings.TrimSpace(v)
 	if v == "" {
 		return 0
 	}
-	if secs, err := strconv.Atoi(v); err == nil {
+	if secs, err := strconv.ParseInt(v, 10, 64); err == nil || errors.Is(err, strconv.ErrRange) {
 		if secs < 0 {
 			return 0
+		}
+		if secs > int64(math.MaxInt64/time.Second) {
+			return math.MaxInt64
 		}
 		return time.Duration(secs) * time.Second
 	}
@@ -218,10 +248,12 @@ type DNSStats struct {
 
 // DNSCache caches host -> address. Mercator's authors found that DNS
 // lookups, not fetches, were the crawler's first bottleneck: a resolver
-// call can take far longer than the page download, and the standard
-// library resolver serialises them. A crawler resolves each host once per
-// TTL and caches failures too, so a dead domain linked from a thousand
-// pages costs one query, not a thousand.
+// call can take far longer than the page download, and the resolver they
+// had handled one query at a time. (Go's resolver runs queries for different
+// hosts in parallel; the wait per query is the same.) A crawler resolves
+// each host once per TTL and caches failures too, so a dead domain linked
+// from a thousand pages costs one query, not a thousand. Lookups of one host
+// at the same time share one query.
 type DNSCache struct {
 	mu          sync.Mutex
 	resolver    Resolver
@@ -229,8 +261,13 @@ type DNSCache struct {
 	TTL         time.Duration // default 5 min
 	NegativeTTL time.Duration // default 1 min
 	entries     map[string]dnsEntry
+	pending     map[string]chan struct{} // host -> closed when its query ends
+	sweepAt     int                      // drop expired entries at this size
 	stats       DNSStats
 }
+
+// dnsSweepMin is the smallest cache worth sweeping for expired entries.
+const dnsSweepMin = 1024
 
 type dnsEntry struct {
 	addr    string
@@ -246,7 +283,8 @@ func NewDNSCache(r Resolver, clock Clock) *DNSCache {
 	if clock == nil {
 		clock = SystemClock{}
 	}
-	return &DNSCache{resolver: r, clock: clock, TTL: 5 * time.Minute, NegativeTTL: time.Minute, entries: map[string]dnsEntry{}}
+	return &DNSCache{resolver: r, clock: clock, TTL: 5 * time.Minute, NegativeTTL: time.Minute, entries: map[string]dnsEntry{},
+		pending: map[string]chan struct{}{}, sweepAt: dnsSweepMin}
 }
 
 // Lookup returns the first address of host. An IP literal is returned as is.
@@ -254,17 +292,38 @@ func (d *DNSCache) Lookup(ctx context.Context, host string) (string, error) {
 	if net.ParseIP(host) != nil {
 		return host, nil
 	}
-	now := d.clock.Now()
 	d.mu.Lock()
 	d.stats.Lookups++
-	if e, ok := d.entries[host]; ok && now.Before(e.expires) {
-		d.stats.Hits++
+	for {
+		if e, ok := d.entries[host]; ok && d.clock.Now().Before(e.expires) {
+			d.stats.Hits++
+			d.mu.Unlock()
+			return e.addr, e.err
+		}
+		wait, ok := d.pending[host]
+		if !ok {
+			break // nobody is asking: this call does
+		}
 		d.mu.Unlock()
-		return e.addr, e.err
+		select {
+		case <-wait:
+		case <-ctx.Done():
+			return "", ctx.Err()
+		}
+		d.mu.Lock()
 	}
+	done := make(chan struct{})
+	d.pending[host] = done
 	d.stats.Resolved++
 	d.mu.Unlock()
+	defer func() {
+		d.mu.Lock()
+		delete(d.pending, host)
+		d.mu.Unlock()
+		close(done)
+	}()
 
+	now := d.clock.Now()
 	addrs, err := d.resolver.LookupHost(ctx, host)
 	e := dnsEntry{expires: now.Add(d.TTL)}
 	switch {
@@ -276,12 +335,32 @@ func (d *DNSCache) Lookup(ctx context.Context, host string) (string, error) {
 		e.addr = addrs[0]
 	}
 	d.mu.Lock()
+	defer d.mu.Unlock()
 	if e.err != nil {
 		d.stats.Failures++
+		if ctx.Err() != nil {
+			// This caller gave up; that says nothing about the host, so the
+			// next caller asks again.
+			return "", e.err
+		}
+	}
+	d.store(host, e, now)
+	return e.addr, e.err
+}
+
+// store adds an entry. When the cache has doubled since the last sweep it
+// first drops what has expired, so it holds the hosts of about the last TTL
+// and not every host ever seen.
+func (d *DNSCache) store(host string, e dnsEntry, now time.Time) {
+	if len(d.entries) >= d.sweepAt {
+		for h, old := range d.entries {
+			if !now.Before(old.expires) {
+				delete(d.entries, h)
+			}
+		}
+		d.sweepAt = max(dnsSweepMin, 2*len(d.entries))
 	}
 	d.entries[host] = e
-	d.mu.Unlock()
-	return e.addr, e.err
 }
 
 // Stats returns a copy of the counters.

@@ -5,7 +5,10 @@
 
 package ratelimit
 
-import "time"
+import (
+	"context"
+	"time"
+)
 
 // LeakyBucket models a queue of capacity Capacity that drains at Rate
 // requests per second. A request is admitted if the queue has room, and is
@@ -36,7 +39,17 @@ type leakyState struct {
 
 // NewLeakyBucket creates a leaky-bucket limiter.
 func NewLeakyBucket(capacity int, ratePerSecond float64, clock Clock) *LeakyBucket {
-	return &LeakyBucket{capacity: capacity, interval: perRequest(ratePerSecond), clock: clock}
+	return &LeakyBucket{capacity: capacity, interval: perRequest(ratePerSecond, capacity), clock: clock}
+}
+
+// Wait holds an admitted request in the queue for delay (Decision.Delay).
+// This is what turns a burst into a steady stream: Allow only computes the
+// delay. It returns early with ctx's error if the caller gives up.
+func (l *LeakyBucket) Wait(ctx context.Context, delay time.Duration) error {
+	if s, ok := l.clock.(Sleeper); ok {
+		return s.Sleep(ctx, delay)
+	}
+	return SystemClock{}.Sleep(ctx, delay)
 }
 
 // Allow implements Limiter.

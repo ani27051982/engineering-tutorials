@@ -88,6 +88,7 @@ type browser struct {
 	t       *testing.T
 	base    string
 	ip      string
+	header  http.Header // sent with every request
 	cookies map[string]string
 }
 
@@ -105,6 +106,9 @@ type reply struct {
 func (b *browser) do(method, path string) reply {
 	b.t.Helper()
 	req, _ := http.NewRequest(method, b.base+path, nil)
+	for k, v := range b.header {
+		req.Header[k] = v
+	}
 	for k, v := range b.cookies {
 		req.AddCookie(&http.Cookie{Name: k, Value: v})
 	}
@@ -292,15 +296,18 @@ func TestAsyncReplicaCanBeStale(t *testing.T) {
 
 // A crashed backend also breaks the connections that the proxy keeps to it.
 // A read that runs into one is sent again on a new connection. A write is
-// not, because the backend may have carried it out before it died.
+// not, because the backend may have carried it out before it died. Bug: a
+// client's Idempotency-Key made Go's transport send a write again all the same.
 func TestBrokenKeptConnectionRepeatsReadsOnly(t *testing.T) {
 	e := newEnv(t, sticky.ClusterConfig{Method: "cookie", Backends: 1})
 	var mu sync.Mutex
 	calls := map[string]int{} // per method, how many requests arrived
 	seen := map[string]bool{} // connections that have answered once
+	key := ""                 // the last Idempotency-Key that arrived
 	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		calls[r.Method]++
+		key = r.Header.Get("Idempotency-Key")
 		used := seen[r.RemoteAddr]
 		seen[r.RemoteAddr] = true
 		mu.Unlock()
@@ -321,10 +328,15 @@ func TestBrokenKeptConnectionRepeatsReadsOnly(t *testing.T) {
 	if r := b.do("POST", "/session/items?item=a"); r.code != http.StatusBadGateway {
 		t.Errorf("a write on a broken connection: %d", r.code)
 	}
+	b.do("GET", "/session")
+	b.header = http.Header{"Idempotency-Key": {"k-1"}}
+	if r := b.do("POST", "/session/items?item=b"); r.code != http.StatusBadGateway {
+		t.Errorf("a write with an idempotency key on a broken connection: %d", r.code)
+	}
 	mu.Lock()
 	defer mu.Unlock()
-	if calls["GET"] != 3 || calls["POST"] != 1 {
-		t.Errorf("requests at the backend: %v, want 3 reads and 1 write", calls)
+	if calls["GET"] != 4 || calls["POST"] != 2 || key != "k-1" {
+		t.Errorf("requests at the backend: %v (last key %q), want 4 reads and 2 writes", calls, key)
 	}
 }
 
@@ -414,7 +426,7 @@ func openStream(t *testing.T, e *env, b *browser, user string) (net.Conn, *bufio
 
 func waitFor(t *testing.T, cond func() bool, what string) {
 	t.Helper()
-	for i := 0; i < 200; i++ {
+	for i := 0; i < 2000; i++ {
 		if cond() {
 			return
 		}

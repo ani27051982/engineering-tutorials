@@ -7,7 +7,8 @@
 //   - SyncedLimiter: the same local buckets, plus a periodic exchange with a
 //     shared store. Each instance reports how many requests it admitted per
 //     client and drains its own buckets by what the others admitted. The
-//     error shrinks with the sync interval; the hot path stays local.
+//     error shrinks with the sync interval; the hot path stays local. A
+//     client that is new to an instance starts there with a full bucket.
 //   - CentralLimiter: every decision is one atomic call to a central store
 //     (Redis with a Lua script in practice). Exact, but every request pays a
 //     network round trip and the store becomes a dependency of every call.
@@ -52,6 +53,9 @@ type TokenBucket struct {
 	Limits
 	tokens float64
 	last   time.Time
+	// spilled counts the tokens that refilled into a full bucket and were
+	// lost since the last Drain or settle.
+	spilled float64
 }
 
 // NewTokenBucket starts full at now.
@@ -61,8 +65,19 @@ func NewTokenBucket(l Limits, now time.Time) *TokenBucket {
 
 func (b *TokenBucket) refill(now time.Time) {
 	if now.After(b.last) {
-		b.tokens = math.Min(b.Burst, b.tokens+now.Sub(b.last).Seconds()*b.Rate)
+		full := b.tokens + now.Sub(b.last).Seconds()*b.Rate
+		b.tokens = math.Min(b.Burst, full)
+		b.spilled += full - b.tokens
 		b.last = now
+	}
+}
+
+// setLimits changes the limits when the client's tier has changed.
+func (b *TokenBucket) setLimits(l Limits, now time.Time) {
+	if b.Limits != l {
+		b.refill(now)
+		b.Limits = l
+		b.tokens = math.Min(b.tokens, l.Burst)
 	}
 }
 
@@ -77,10 +92,32 @@ func (b *TokenBucket) Take(now time.Time) Decision {
 	return Decision{Allowed: false, RetryAfter: wait, Limit: b.Limits}
 }
 
-// Drain removes n tokens (what other instances admitted), allowing debt.
+// maxDebtBursts bounds the debt of a bucket, and with it how long a client
+// can be refused for what other instances admitted: 10 bursts is enough for
+// the start on a fleet of 11 instances that all give a full burst at once.
+const maxDebtBursts = 10
+
+// Drain removes n tokens (what other instances admitted since the last
+// Drain), allowing debt. Tokens that came in since then and did not fit in,
+// because this bucket was full, are set against n first: the others admitted
+// their requests while the tokens came in, not all at the end. Without that,
+// a client below its limit would be refused for minutes after a long gap
+// between two syncs, when the others have admitted thousands of requests.
+// Over a longer time all instances together still give out no more than one
+// bucket would. But it is not known when in the gap the others admitted their
+// requests, so after a gap a recent burst there may not count here: keep the
+// gaps short with StartSyncLoop.
 func (b *TokenBucket) Drain(now time.Time, n float64) {
 	b.refill(now)
-	b.tokens -= n
+	left := math.Min(b.tokens, b.tokens-n+b.spilled) // draining never adds
+	b.tokens = math.Max(left, -maxDebtBursts*b.Burst)
+	b.spilled = 0
+}
+
+// settle starts a new period for Drain when the others admitted nothing.
+func (b *TokenBucket) settle(now time.Time) {
+	b.refill(now)
+	b.spilled = 0
 }
 
 // Tokens returns the current balance.
@@ -100,8 +137,9 @@ func (b *TokenBucket) full(now time.Time) bool {
 type LocalLimiter struct {
 	Default Limits
 	Tiers   map[string]Limits // tier from the token's claims
-	// MaxClients bounds memory: past it, buckets that have refilled are
-	// forgotten (a full bucket carries no information).
+	// MaxClients bounds memory: at the limit a new client takes the place of
+	// buckets that have refilled (a full bucket carries no information), or
+	// of the fullest one found.
 	MaxClients int
 
 	mu      sync.Mutex
@@ -122,18 +160,40 @@ func (l *LocalLimiter) limitsFor(tier string) Limits {
 
 // bucket returns the client's bucket; callers hold l.mu.
 func (l *LocalLimiter) bucket(client, tier string, now time.Time) *TokenBucket {
-	b := l.buckets[client]
-	if b == nil {
-		if l.MaxClients > 0 && len(l.buckets) >= l.MaxClients {
-			for k, old := range l.buckets {
-				if old.full(now) {
-					delete(l.buckets, k)
-				}
+	return bucketFor(l.buckets, l.MaxClients, client, l.limitsFor(tier), now)
+}
+
+// evictSample is how many buckets a new client looks at when the map is
+// full. Looking at all of them would hold the lock for milliseconds.
+const evictSample = 32
+
+// bucketFor returns the client's bucket with limits lim, and makes one (and
+// room for it) if there is none.
+func bucketFor(buckets map[string]*TokenBucket, max int, client string, lim Limits, now time.Time) *TokenBucket {
+	if b := buckets[client]; b != nil {
+		b.setLimits(lim, now)
+		return b
+	}
+	if max > 0 && len(buckets) >= max {
+		// Go starts a walk over a map at a random place, so this is a sample.
+		seen, dropped, fullest, most := 0, false, "", math.Inf(-1)
+		for k, old := range buckets {
+			if old.full(now) {
+				delete(buckets, k)
+				dropped = true
+			} else if share := old.tokens / old.Burst; share > most {
+				fullest, most = k, share
+			}
+			if seen++; seen == evictSample {
+				break
 			}
 		}
-		b = NewTokenBucket(l.limitsFor(tier), now)
-		l.buckets[client] = b
+		if !dropped {
+			delete(buckets, fullest) // it loses the least
+		}
 	}
+	b := NewTokenBucket(lim, now)
+	buckets[client] = b
 	return b
 }
 
@@ -156,16 +216,55 @@ var ErrStoreDown = errors.New("rate-limit store unreachable")
 
 // SyncStore is the shared state behind SyncedLimiter: per client, how many
 // requests each instance has admitted in total. In production this is a
-// Redis hash per client updated with HINCRBYFLOAT every sync interval.
+// Redis hash per client updated with HINCRBYFLOAT every sync interval, with
+// an EXPIRE on the key.
 type SyncStore struct {
-	mu     sync.Mutex
-	counts map[string]map[string]float64 // client -> instance -> admitted
-	down   bool
-	Calls  int // exchanges served, to show how cheap periodic sync is
+	// IdleAfter is how long a client that sends nothing is remembered (up to
+	// twice this). It must be longer than an empty bucket needs to refill.
+	IdleAfter time.Duration
+	// MaxClients bounds memory: past it, new clients are not counted, so
+	// each instance limits them with its own bucket alone.
+	MaxClients int
+
+	mu        sync.Mutex
+	counts    map[string]map[string]float64 // client -> instance -> admitted
+	active    map[string]bool               // clients counted since lastSweep
+	lastSweep time.Time
+	down      bool
+	Calls     int // exchanges served, to show how cheap periodic sync is
 }
 
 // NewSyncStore creates an empty store.
-func NewSyncStore() *SyncStore { return &SyncStore{counts: map[string]map[string]float64{}} }
+func NewSyncStore() *SyncStore {
+	return &SyncStore{IdleAfter: 10 * time.Minute, MaxClients: 1_000_000,
+		counts: map[string]map[string]float64{}, active: map[string]bool{}}
+}
+
+// Clients returns how many clients the store remembers.
+func (s *SyncStore) Clients() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.counts)
+}
+
+// expire forgets, once per IdleAfter, the clients that nobody counted since
+// the last time (EXPIRE in Redis).
+func (s *SyncStore) expire(now time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.lastSweep.IsZero() {
+		s.lastSweep = now
+	}
+	if s.IdleAfter <= 0 || now.Sub(s.lastSweep) < s.IdleAfter {
+		return
+	}
+	for c := range s.counts {
+		if !s.active[c] {
+			delete(s.counts, c)
+		}
+	}
+	s.active, s.lastSweep = map[string]bool{}, now
+}
 
 // SetDown makes the store fail (or recover), for failure tests.
 func (s *SyncStore) SetDown(down bool) {
@@ -186,10 +285,14 @@ func (s *SyncStore) Exchange(instance string, deltas map[string]float64, clients
 	for c, d := range deltas {
 		m := s.counts[c]
 		if m == nil {
+			if s.MaxClients > 0 && len(s.counts) >= s.MaxClients {
+				continue
+			}
 			m = map[string]float64{}
 			s.counts[c] = m
 		}
 		m[instance] += d
+		s.active[c] = true
 	}
 	out := make(map[string]float64, len(clients))
 	for _, c := range clients {
@@ -207,18 +310,22 @@ func (s *SyncStore) Exchange(instance string, deltas map[string]float64, clients
 // SyncedLimiter is a LocalLimiter that, every Interval, reports what it
 // admitted and drains its buckets by what the other instances admitted. In
 // steady state the instances share one budget; between syncs each can
-// overshoot by at most what it admits in one interval.
+// overshoot by at most what it admits in one interval. The first sync after
+// a client has appeared on an instance only notes the others' totals: the
+// store does not know how old they are. So a client that is new to every
+// instance can use one burst on each.
 type SyncedLimiter struct {
 	Local    *LocalLimiter
 	Store    *SyncStore
 	Instance string
 	Interval time.Duration
 
-	mu         sync.Mutex
+	syncMu     sync.Mutex // one sync at a time: a late answer must not undo a newer one
+	mu         sync.Mutex // guards the fields below
 	pending    map[string]float64
 	lastOthers map[string]float64
-	lastSync   time.Time
-	SyncErrors int
+	lastSync   time.Time // last try
+	SyncErrors int       // read it with StoreErrors while requests run
 }
 
 // NewSyncedLimiter creates one instance's limiter.
@@ -228,12 +335,10 @@ func NewSyncedLimiter(instance string, def Limits, store *SyncStore, interval ti
 }
 
 // Allow decides locally and remembers the admission for the next sync.
-// It also syncs when the interval has passed, so a quiet gateway with no
-// background goroutine still converges.
+// It also syncs when the interval has passed, so a gateway with no
+// background goroutine still converges, if more loosely (see StartSyncLoop).
 func (s *SyncedLimiter) Allow(client, tier string, now time.Time) Decision {
-	if s.Interval > 0 && !now.Before(s.lastSync.Add(s.Interval)) {
-		s.Sync(now)
-	}
+	s.syncIfDue(now)
 	d := s.Local.Allow(client, tier, now)
 	if d.Allowed {
 		s.mu.Lock()
@@ -243,11 +348,68 @@ func (s *SyncedLimiter) Allow(client, tier string, now time.Time) Decision {
 	return d
 }
 
+// syncIfDue syncs if the interval has passed and nobody else is doing it.
+func (s *SyncedLimiter) syncIfDue(now time.Time) {
+	if s.due(now) && s.syncMu.TryLock() {
+		if s.due(now) { // another request may have synced since the first look
+			s.sync(now)
+		}
+		s.syncMu.Unlock()
+	}
+}
+
+// StartSyncLoop syncs every Interval on the wall clock, also while no
+// request comes, until the returned stop function is called. Without it an
+// instance that was quiet reports and learns late: a client that pauses and
+// then sends a burst to one instance after the other can get a full burst
+// from each.
+func (s *SyncedLimiter) StartSyncLoop() (stop func()) {
+	if s.Interval <= 0 {
+		return func() {}
+	}
+	done := make(chan struct{})
+	var once sync.Once
+	go func() {
+		t := time.NewTicker(s.Interval)
+		defer t.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-t.C:
+				s.syncIfDue(time.Now())
+			}
+		}
+	}()
+	return func() { once.Do(func() { close(done) }) }
+}
+
+func (s *SyncedLimiter) due(now time.Time) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.Interval > 0 && !now.Before(s.lastSync.Add(s.Interval))
+}
+
+// StoreErrors returns how many exchanges with the store failed.
+func (s *SyncedLimiter) StoreErrors() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.SyncErrors
+}
+
 // Sync exchanges counts with the store. If the store is down the counts
-// are kept for the next try and the limiter runs on local buckets alone
+// are kept for the next try (as far as they still matter, see dropRefilled)
+// and the limiter runs on local buckets alone
 // (fail open: accuracy degrades to N times the limit, but nobody is
 // wrongly refused because of an outage of the limiter itself).
 func (s *SyncedLimiter) Sync(now time.Time) {
+	s.syncMu.Lock()
+	defer s.syncMu.Unlock()
+	s.sync(now)
+}
+
+// sync does the work of Sync; callers hold s.syncMu.
+func (s *SyncedLimiter) sync(now time.Time) {
 	s.mu.Lock()
 	s.lastSync = now
 	deltas := s.pending
@@ -255,11 +417,16 @@ func (s *SyncedLimiter) Sync(now time.Time) {
 	s.mu.Unlock()
 
 	s.Local.mu.Lock()
-	clients := sortedKeys(s.Local.buckets)
+	clients := make([]string, 0, len(s.Local.buckets))
+	for c := range s.Local.buckets {
+		clients = append(clients, c)
+	}
 	s.Local.mu.Unlock()
 
+	s.Store.expire(now)
 	others, err := s.Store.Exchange(s.Instance, deltas, clients)
 	if err != nil {
+		s.dropRefilled(deltas, now)
 		s.mu.Lock()
 		for c, d := range deltas {
 			s.pending[c] += d
@@ -269,27 +436,59 @@ func (s *SyncedLimiter) Sync(now time.Time) {
 		return
 	}
 	s.mu.Lock()
-	drains := map[string]float64{}
+	drains := make(map[string]float64, len(clients))
+	last := make(map[string]float64, len(clients)) // only clients that still have a bucket
 	for _, c := range clients {
 		prev, seen := s.lastOthers[c]
-		s.lastOthers[c] = others[c]
-		if seen && others[c] > prev {
+		last[c] = others[c]
+		if others[c] < prev { // the store forgot the client or lost its data: it counts from 0 again
+			prev = 0
+		}
+		if seen {
 			drains[c] = others[c] - prev
 		}
 	}
+	s.lastOthers = last
 	s.mu.Unlock()
 	s.Local.mu.Lock()
-	for c, d := range drains {
-		if b := s.Local.buckets[c]; b != nil {
+	for _, c := range clients {
+		if b := s.Local.buckets[c]; b == nil {
+			continue
+		} else if d := drains[c]; d > 0 {
 			b.Drain(now, d)
+		} else {
+			b.settle(now)
 		}
 	}
 	s.Local.mu.Unlock()
 }
 
+// dropRefilled shortens the counts that the store could not take. What a
+// client got here early in an outage has been refilled since, so only what is
+// still missing from its bucket is worth telling the others later. It also
+// keeps the counts from growing with every client that ever called. Only a
+// failed exchange may do this: a count that is merely late (no request came
+// for a while) must be reported in full, or a client that sends a burst to
+// every instance every few seconds would never be seen by the others.
+func (s *SyncedLimiter) dropRefilled(counts map[string]float64, now time.Time) {
+	s.Local.mu.Lock()
+	defer s.Local.mu.Unlock()
+	for c, n := range counts {
+		b := s.Local.buckets[c]
+		if b == nil || b.full(now) {
+			delete(counts, c)
+			continue
+		}
+		counts[c] = math.Min(n, math.Ceil(b.Burst-b.tokens))
+	}
+}
+
 // CentralStore is one token bucket per client in a shared service. Every
 // Take is a network round trip in production.
 type CentralStore struct {
+	// MaxClients bounds memory, as in LocalLimiter (an EXPIRE in Redis).
+	MaxClients int
+
 	mu      sync.Mutex
 	buckets map[string]*TokenBucket
 	down    bool
@@ -297,7 +496,9 @@ type CentralStore struct {
 }
 
 // NewCentralStore creates an empty store.
-func NewCentralStore() *CentralStore { return &CentralStore{buckets: map[string]*TokenBucket{}} }
+func NewCentralStore() *CentralStore {
+	return &CentralStore{MaxClients: 1_000_000, buckets: map[string]*TokenBucket{}}
+}
 
 // SetDown makes the store fail (or recover).
 func (c *CentralStore) SetDown(down bool) {
@@ -314,12 +515,7 @@ func (c *CentralStore) Take(client string, l Limits, now time.Time) (Decision, e
 		return Decision{}, ErrStoreDown
 	}
 	c.Calls++
-	b := c.buckets[client]
-	if b == nil {
-		b = NewTokenBucket(l, now)
-		c.buckets[client] = b
-	}
-	return b.Take(now), nil
+	return bucketFor(c.buckets, c.MaxClients, client, l, now).Take(now), nil
 }
 
 // CentralLimiter asks the central store for every request. When the store
@@ -333,7 +529,7 @@ type CentralLimiter struct {
 
 	once      sync.Once
 	fallback  *LocalLimiter
-	Fallbacks int
+	Fallbacks int // read it with StoreErrors while requests run
 	mu        sync.Mutex
 }
 
@@ -354,10 +550,22 @@ func (c *CentralLimiter) Allow(client, tier string, now time.Time) Decision {
 	}
 	c.once.Do(func() {
 		n := math.Max(1, float64(c.Instances))
-		c.fallback = NewLocalLimiter(Limits{Rate: c.Default.Rate / n, Burst: math.Max(1, c.Default.Burst/n)})
+		share := func(l Limits) Limits { return Limits{Rate: l.Rate / n, Burst: math.Max(1, l.Burst/n)} }
+		c.fallback = NewLocalLimiter(share(c.Default))
+		c.fallback.Tiers = make(map[string]Limits, len(c.Tiers))
+		for tier, l := range c.Tiers {
+			c.fallback.Tiers[tier] = share(l)
+		}
 	})
 	c.mu.Lock()
 	c.Fallbacks++
 	c.mu.Unlock()
-	return c.fallback.Allow(client, "", now)
+	return c.fallback.Allow(client, tier, now)
+}
+
+// StoreErrors returns how many decisions the store could not make.
+func (c *CentralLimiter) StoreErrors() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.Fallbacks
 }

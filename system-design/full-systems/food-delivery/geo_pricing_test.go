@@ -137,3 +137,20 @@ func TestPriceCartTaxesAndCoupons(t *testing.T) {
 		t.Fatal("zero quantity")
 	}
 }
+
+func TestAddReplacesARestaurant(t *testing.T) {
+	cat := NewCatalogue(8)
+	r := testRestaurant()
+	cat.Add(r)
+	r.Name, r.Cuisines, r.Menu = "Dosa Point", []string{"dosa"}, []MenuItem{{ID: "i01", Name: "Masala Dosa", Price: 9900}}
+	cat.Add(r)
+	if all, _ := cat.Search("Bengaluru", koramangala, "", Epoch, 10, nil); len(all) != 1 {
+		t.Fatalf("listed %d times", len(all))
+	}
+	if old, _ := cat.Search("Bengaluru", koramangala, "biryani", Epoch, 10, nil); len(old) != 0 {
+		t.Fatal("found by a dish it no longer serves")
+	}
+	if now, _ := cat.Search("Bengaluru", koramangala, "dosa", Epoch, 10, nil); len(now) != 1 {
+		t.Fatal("found by its new dish")
+	}
+}

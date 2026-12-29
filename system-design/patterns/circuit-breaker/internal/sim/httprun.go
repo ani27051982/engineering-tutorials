@@ -39,7 +39,7 @@ type HTTPResult struct {
 	Responses map[int]int
 
 	DownstreamCalls int     // what the fake downstream counted
-	Permitted       float64 // circuit_breaker_calls_total{outcome=success|failure|late}
+	Permitted       float64 // circuit_breaker_calls_total{outcome=success|failure|late|canceled}
 	Rejected        float64 // circuit_breaker_calls_total{outcome=rejected}
 	Opens           float64 // circuit_breaker_transitions_total{to="open"}
 	HTTPTotal       float64 // http_requests_total
@@ -153,7 +153,8 @@ func RunHTTP(clients, requests int) (HTTPResult, error) {
 	m := string(text)
 	res.Permitted = SumMetricWhere(m, "circuit_breaker_calls_total", `outcome="success"`) +
 		SumMetricWhere(m, "circuit_breaker_calls_total", `outcome="failure"`) +
-		SumMetricWhere(m, "circuit_breaker_calls_total", `outcome="late"`)
+		SumMetricWhere(m, "circuit_breaker_calls_total", `outcome="late"`) +
+		SumMetricWhere(m, "circuit_breaker_calls_total", `outcome="canceled"`)
 	res.Rejected = SumMetricWhere(m, "circuit_breaker_calls_total", `outcome="rejected"`)
 	res.Opens = SumMetricWhere(m, "circuit_breaker_transitions_total", `to="open"`)
 	res.HTTPTotal = SumMetricWhere(m, "http_requests_total", "")

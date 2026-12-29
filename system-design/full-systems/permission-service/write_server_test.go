@@ -73,3 +73,12 @@ func TestWatchHasNoGaps(t *testing.T) {
 	_, err = w.Watch(ctx0, WatchRequest{})
 	wantErr(t, err, ErrStoreDown)
 }
+
+func TestWatchesEndWhenTheServerStops(t *testing.T) {
+	c, clock := lab(t, ClusterConfig{})
+	c.Writer.EndWatches()
+	r, err := c.Writer.Watch(ctx0, WatchRequest{WaitMs: 10000})
+	if err != nil || r.Token == "" || clock.Now() != Epoch {
+		t.Errorf("%+v %v after %v", r, err, clock.Now().Sub(Epoch))
+	}
+}

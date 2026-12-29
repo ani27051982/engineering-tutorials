@@ -32,7 +32,12 @@ func TestSimulationIsDeterministic(t *testing.T) {
 
 func TestEveryRequestIsAnsweredOnce(t *testing.T) {
 	for _, mode := range sp.Modes {
-		r := Run(small(mode, mode))
+		c := small(mode, mode)
+		c.Record = true
+		r := Run(c)
+		if len(r.Trace) != r.Requests {
+			t.Fatalf("%s: %d answers for %d requests", mode, len(r.Trace), r.Requests)
+		}
 		if r.Requests == 0 || r.P50Ms <= 0 || r.MaxMs < r.P99Ms || r.P99Ms < r.P95Ms || r.P95Ms < r.P50Ms {
 			t.Fatalf("%s: implausible result %+v", mode, r)
 		}
@@ -44,6 +49,11 @@ func TestModeComparisonClaims(t *testing.T) {
 	by := map[string]Result{}
 	for _, r := range rows {
 		by[r.Name] = r
+		// The comparison is fair only if every row refilled every key in
+		// both expiry waves. (With jitter a third wave has begun.)
+		if r.Refills < 2000 {
+			t.Errorf("%s: only %d key refills in two waves of 1,000 keys", r.Name, r.Refills)
+		}
 	}
 	none, sf, lease, xf, swr, refresh, all := by["none"], by["singleflight"], by["lease"], by["xfetch (beta 1)"],
 		by["stale-while-revalidate"], by["lease + refresh-ahead (top 100)"], by["all + jitter"]

@@ -126,7 +126,7 @@ def architecture() -> Canvas:
     c.text_c(900, 1041, "liveness probe", 17, color=QUIET)
     c.arrow([(570, orc.y0), (570, 985), (690, 985)], color=PAL["purple"][0])
     c.arrow([(1600, mt.y1), (1600, 1150), (au.x1, 1150)], dash=True)
-    c.text_c(900, 1131, "utilisation and shed rate", 17, color=QUIET)
+    c.text_c(900, 1131, "utilisation", 17, color=QUIET)
     c.arrow([(au.x1, 1080), (350, 1080), (350, 400), (lb.x0, 400)], color=PAL["purple"][0])
     c.text(338, 980, "adds a node", 17, color=PAL["purple"][0], anchor="r")
     legend(c, [("gray", "client"), ("blue", "request path"), ("red", "shed (no work done)"), ("teal", "limiter, queue"),
@@ -306,8 +306,9 @@ def _autoscale_panel(c: Canvas) -> None:
         x = x0 + t * step
         c.line([(x, top + 30), (x, base)], PAL["purple"][0], 2, dash=True)
         c.text(x + 6, top + 26, f"node {t:g} s", 13, color=PAL["purple"][0])
-    _para(c, 40, 1190, f"Without shedding (red) the backlog built during the surge never drains: goodput over 10 to 120 s "
-                       f"is {none['goodput_rps']:.0f} req/s even with 3 nodes. With priority shedding (green) "
+    _para(c, 40, 1190, f"Without shedding (red) each node collapses about 2 s after it joins, because retries triple the "
+                       f"attempts: goodput over 10 to 120 s is {none['goodput_rps']:.0f} req/s even with 3 nodes. "
+                       f"With priority shedding (green) "
                        f"checkout stays at {prio['critical_success_pct']:.0f}% and goodput follows the new nodes "
                        f"({prio['goodput_rps']:.0f} req/s on average).", 830, 15, step=21)
 

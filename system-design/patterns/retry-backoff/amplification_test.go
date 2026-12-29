@@ -63,6 +63,14 @@ func TestPushbackStopsTheOuterLayers(t *testing.T) {
 	}
 }
 
+func TestPushbackFromALayerThatDidNotRetryStopsAllRetries(t *testing.T) {
+	// Only the top layer has retries left, and the layer below it says "do
+	// not retry": nobody retries. Push-back belongs to the layer that retried.
+	if got := bottomCalls(layersOf([]int{3, 1, 1}, true, nil), 1); got != 1 {
+		t.Fatalf("got %d", got)
+	}
+}
+
 func TestPerLayerBudgetsCapAmplification(t *testing.T) {
 	budget := func() *Budget { return NewBudget(0.1, 10, 0) }
 	got := float64(bottomCalls(layersOf([]int{3, 3, 3}, false, budget), 1000)) / 1000

@@ -14,45 +14,45 @@
 <text x="40" y="288" font-size="15" fill="#1f2937" xml:space="preserve">every op and cursor to everyone</text>
 <rect x="520" y="272" width="230" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="758" y="287.5" font-size="14" fill="#4b5563" xml:space="preserve">15.8 s</text>
-<rect x="900" y="272" width="133.3" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1041.3" y="287.5" font-size="14" fill="#4b5563" xml:space="preserve">89%</text>
+<rect x="900" y="272" width="149.9" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1057.9" y="287.5" font-size="14" fill="#4b5563" xml:space="preserve">100%</text>
 <rect x="1170" y="272" width="160" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1338" y="287.5" font-size="14" fill="#4b5563" xml:space="preserve">397 k</text>
-<text x="1460" y="288" font-size="15" fill="#dc2626" xml:space="preserve">95.0% 503, 0 lost</text>
+<text x="1338" y="287.5" font-size="14" fill="#4b5563" xml:space="preserve">495 k</text>
+<text x="1460" y="288" font-size="15" fill="#dc2626" xml:space="preserve">94.0% 503, 0 lost</text>
 <text x="40" y="346" font-size="15" fill="#1f2937" xml:space="preserve">batched 50 ms, viewers on owner</text>
-<rect x="520" y="330" width="138.9" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="666.9" y="345.5" font-size="14" fill="#4b5563" xml:space="preserve">342 ms</text>
-<rect x="900" y="330" width="113.7" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1021.7" y="345.5" font-size="14" fill="#4b5563" xml:space="preserve">76%</text>
-<rect x="1170" y="330" width="145.7" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1323.7" y="345.5" font-size="14" fill="#4b5563" xml:space="preserve">125 k</text>
+<rect x="520" y="330" width="138.8" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="666.8" y="345.5" font-size="14" fill="#4b5563" xml:space="preserve">340 ms</text>
+<rect x="900" y="330" width="134.3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1042.3" y="345.5" font-size="14" fill="#4b5563" xml:space="preserve">90%</text>
+<rect x="1170" y="330" width="148.5" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1326.5" y="345.5" font-size="14" fill="#4b5563" xml:space="preserve">192 k</text>
 <text x="1460" y="346" font-size="15" fill="#4b5563" xml:space="preserve">0.0% 503, 0 lost</text>
 <text x="40" y="404" font-size="15" fill="#1f2937" xml:space="preserve">batched + viewer relay</text>
 <rect x="520" y="388" width="135.9" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="663.9" y="403.5" font-size="14" fill="#4b5563" xml:space="preserve">301 ms</text>
 <rect x="900" y="388" width="17.3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="925.3" y="403.5" font-size="14" fill="#4b5563" xml:space="preserve">12%</text>
-<rect x="1170" y="388" width="114.5" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1292.5" y="403.5" font-size="14" fill="#4b5563" xml:space="preserve">10 k</text>
+<rect x="1170" y="388" width="112.4" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1290.4" y="403.5" font-size="14" fill="#4b5563" xml:space="preserve">10 k</text>
 <text x="1460" y="404" font-size="15" fill="#4b5563" xml:space="preserve">0.0% 503, 0 lost</text>
 <text x="40" y="462" font-size="15" fill="#1f2937" xml:space="preserve">relay + owner crash at 15 s</text>
 <rect x="520" y="446" width="180.5" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="708.5" y="461.5" font-size="14" fill="#4b5563" xml:space="preserve">2.0 s</text>
-<rect x="900" y="446" width="18.3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="926.3" y="461.5" font-size="14" fill="#4b5563" xml:space="preserve">12%</text>
-<rect x="1170" y="446" width="113.7" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1291.7" y="461.5" font-size="14" fill="#4b5563" xml:space="preserve">9,507</text>
-<text x="1460" y="462" font-size="15" fill="#4b5563" xml:space="preserve">3.1% 503, 0 lost</text>
-<text x="40" y="487" font-size="13" fill="#4b5563" xml:space="preserve">failover 1998 ms, 46 resends deduplicated</text>
+<rect x="900" y="446" width="17.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="925.6" y="461.5" font-size="14" fill="#4b5563" xml:space="preserve">12%</text>
+<rect x="1170" y="446" width="111.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1289.6" y="461.5" font-size="14" fill="#4b5563" xml:space="preserve">9,373</text>
+<text x="1460" y="462" font-size="15" fill="#4b5563" xml:space="preserve">2.7% 503, 0 lost</text>
+<text x="40" y="487" font-size="13" fill="#4b5563" xml:space="preserve">failover 1998 ms, resends deduplicated: 1</text>
 <text x="40" y="520" font-size="15" fill="#1f2937" xml:space="preserve">relay + crash, ack before log (bug)</text>
-<rect x="520" y="504" width="180.4" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="708.4" y="519.5" font-size="14" fill="#4b5563" xml:space="preserve">2.0 s</text>
-<rect x="900" y="504" width="17.4" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="925.4" y="519.5" font-size="14" fill="#4b5563" xml:space="preserve">12%</text>
-<rect x="1170" y="504" width="113.7" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1291.7" y="519.5" font-size="14" fill="#4b5563" xml:space="preserve">9,507</text>
-<text x="1460" y="520" font-size="15" fill="#dc2626" xml:space="preserve">3.2% 503, 18 lost</text>
-<text x="40" y="545" font-size="13" fill="#4b5563" xml:space="preserve">failover 1998 ms, 47 resends deduplicated</text>
+<rect x="520" y="504" width="180.5" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="708.5" y="519.5" font-size="14" fill="#4b5563" xml:space="preserve">2.0 s</text>
+<rect x="900" y="504" width="17.1" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="925.1" y="519.5" font-size="14" fill="#4b5563" xml:space="preserve">11%</text>
+<rect x="1170" y="504" width="111.6" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1289.6" y="519.5" font-size="14" fill="#4b5563" xml:space="preserve">9,373</text>
+<text x="1460" y="520" font-size="15" fill="#dc2626" xml:space="preserve">2.8% 503, 18 lost</text>
+<text x="40" y="545" font-size="13" fill="#4b5563" xml:space="preserve">failover 1998 ms, resends deduplicated: 0</text>
 <text x="40" y="579" font-size="14" fill="#4b5563" xml:space="preserve">Bars for round trip and messages are on a log scale. Batching per 50 ms tick removes the per-op fan-out; the relay takes the 10,000 viewers off the owner; acking before the log write loses ops that users saw confirmed.</text>
 <rect x="20" y="640" width="870" height="470" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="668" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Partitioning docs over servers (placement_simulation.json)</text>
@@ -65,20 +65,20 @@
 <text x="40" y="847" font-size="16" fill="#1f2937" xml:space="preserve">4</text>
 <rect x="160" y="824" width="52.4" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="220.4" y="837.5" font-size="13" fill="#4b5563" xml:space="preserve">before 1.31x</text>
-<rect x="160" y="850" width="44.4" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="212.4" y="863.5" font-size="13" fill="#4b5563" xml:space="preserve">after 1.11x</text>
-<text x="560" y="846" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<rect x="160" y="850" width="45.6" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="213.6" y="863.5" font-size="13" fill="#4b5563" xml:space="preserve">after 1.14x</text>
+<text x="560" y="846" font-size="15" fill="#1f2937" xml:space="preserve">3</text>
 <rect x="660" y="824" width="18.8" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="686.8" y="837.5" font-size="13" fill="#4b5563" xml:space="preserve">23% HRW</text>
 <rect x="660" y="850" width="60.2" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="728.2" y="863.5" font-size="13" fill="#4b5563" xml:space="preserve">75% mod N</text>
-<text x="160" y="885" font-size="13" fill="#dc2626" xml:space="preserve">3 servers still over capacity: add servers</text>
+<text x="160" y="885" font-size="13" fill="#dc2626" xml:space="preserve">2 servers still over capacity: add servers</text>
 <text x="40" y="921" font-size="16" fill="#1f2937" xml:space="preserve">8</text>
 <rect x="160" y="898" width="73.6" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="241.6" y="911.5" font-size="13" fill="#4b5563" xml:space="preserve">before 1.84x</text>
-<rect x="160" y="924" width="45.6" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="213.6" y="937.5" font-size="13" fill="#4b5563" xml:space="preserve">after 1.14x</text>
-<text x="560" y="920" font-size="15" fill="#1f2937" xml:space="preserve">10</text>
+<rect x="160" y="924" width="46" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="214" y="937.5" font-size="13" fill="#4b5563" xml:space="preserve">after 1.15x</text>
+<text x="560" y="920" font-size="15" fill="#1f2937" xml:space="preserve">14</text>
 <rect x="660" y="898" width="10.4" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="678.4" y="911.5" font-size="13" fill="#4b5563" xml:space="preserve">13% HRW</text>
 <rect x="660" y="924" width="70.4" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
@@ -102,17 +102,17 @@
 <rect x="930" y="778" width="6" height="18" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="944" y="791.5" font-size="13" fill="#4b5563" xml:space="preserve">OT 14 ms, 53 B/key</text>
 <rect x="930" y="804" width="3.7" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="941.7" y="817.5" font-size="13" fill="#4b5563" xml:space="preserve">CRDT 9 ms, 92 B/key, 3.4 B/char, 6% tombstones</text>
+<text x="941.7" y="817.5" font-size="13" fill="#4b5563" xml:space="preserve">CRDT 9 ms, 73 B/key, 3.4 B/char, 6% tombstones</text>
 <text x="930" y="858" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10 users, one region</text>
 <rect x="930" y="872" width="75.8" height="18" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="1013.8" y="885.5" font-size="13" fill="#4b5563" xml:space="preserve">OT 184 ms, 52 B/key</text>
 <rect x="930" y="898" width="40" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="978" y="911.5" font-size="13" fill="#4b5563" xml:space="preserve">CRDT 97 ms, 92 B/key, 5.6 B/char, 12% tombstones</text>
+<text x="978" y="911.5" font-size="13" fill="#4b5563" xml:space="preserve">CRDT 97 ms, 73 B/key, 5.6 B/char, 12% tombstones</text>
 <text x="930" y="952" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">50 users, worldwide</text>
 <rect x="930" y="966" width="300" height="18" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="1238" y="979.5" font-size="13" fill="#4b5563" xml:space="preserve">OT 728 ms, 38 B/key</text>
 <rect x="930" y="992" width="159.1" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="1097.1" y="1005.5" font-size="13" fill="#4b5563" xml:space="preserve">CRDT 386 ms, 93 B/key, 7.0 B/char, 16% tombstones</text>
+<text x="1097.1" y="1005.5" font-size="13" fill="#4b5563" xml:space="preserve">CRDT 386 ms, 74 B/key, 7.0 B/char, 16% tombstones</text>
 <text x="930" y="1049" font-size="14" fill="#4b5563" xml:space="preserve">OT waits one round trip per batch of keystrokes; a CRDT sends each at once but carries IDs and keeps tombstones</text>
 <text x="930" y="1069" font-size="14" fill="#4b5563" xml:space="preserve">until they are safe to collect.</text>
 <rect x="20" y="1130" width="1760" height="200" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>

@@ -74,26 +74,59 @@
     },
     {
       "name": "P2C + outlier ejection",
-      "requests": 20990,
-      "succeeded": 20862,
-      "failed": 128,
-      "error_rate_pct": 0.61,
-      "goodput_rps": 695.4,
-      "p50_ms": 20.7,
-      "p95_ms": 165.6,
-      "p99_ms": 447.6,
-      "attempts": 20990,
+      "requests": 20955,
+      "succeeded": 20880,
+      "failed": 75,
+      "error_rate_pct": 0.36,
+      "goodput_rps": 696,
+      "p50_ms": 18.3,
+      "p95_ms": 79.7,
+      "p99_ms": 354.6,
+      "attempts": 20955,
       "attempts_per_request": 1,
       "retries": 0,
       "retries_denied_by_budget": 0,
-      "ejections": 9,
+      "ejections": 6,
+      "ejections_by_backend": {
+        "flaky": 6
+      },
       "attempts_by_backend": {
-        "flaky": 1881,
-        "n1": 4740,
-        "n2": 4724,
-        "n3": 4812,
-        "n4": 4269,
-        "slow": 564
+        "flaky": 1888,
+        "n1": 4531,
+        "n2": 4730,
+        "n3": 4618,
+        "n4": 4564,
+        "slow": 624
+      }
+    },
+    {
+      "name": "P2C + ejection + success rate",
+      "requests": 20834,
+      "succeeded": 20244,
+      "failed": 590,
+      "error_rate_pct": 2.83,
+      "goodput_rps": 674.8,
+      "p50_ms": 27.4,
+      "p95_ms": 281.4,
+      "p99_ms": 1000,
+      "attempts": 20834,
+      "attempts_per_request": 1,
+      "retries": 0,
+      "retries_denied_by_budget": 0,
+      "ejections": 14,
+      "ejections_by_backend": {
+        "flaky": 6,
+        "n3": 3,
+        "n4": 1,
+        "slow": 4
+      },
+      "attempts_by_backend": {
+        "flaky": 2325,
+        "n1": 4965,
+        "n2": 4903,
+        "n3": 3571,
+        "n4": 4497,
+        "slow": 573
       }
     }
   ],

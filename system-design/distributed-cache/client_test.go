@@ -6,6 +6,7 @@ package dcache
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -163,10 +164,26 @@ func TestNearCacheHotCounterIsBounded(t *testing.T) {
 	if len(n.counts) > 17 {
 		t.Fatalf("counter map grew to %d", len(n.counts))
 	}
-	n.put("x", "v", 1)
+	n.put("x", "v", 1, n.generation("x"))
 	n.revalidated("x", 2) // wrong version: ignored
 	n.revalidated("y", 1) // absent: ignored
 	if _, fresh, ok := n.lookup("x"); !ok || fresh {
 		t.Fatal("RevalidateAfter 0 means never fresh")
+	}
+}
+
+// The nodes are up and refuse the value: that is not an outage.
+func TestClientReportsARefusalAsItIs(t *testing.T) {
+	store := func() *Store { return NewMemoryStore(MemoryConfig{MaxBytes: 1 << 20, PageBytes: 64 << 10}, nil) }
+	c, err := NewClient(Config{Nodes: map[string]NodeAPI{"a": NewNodeWithStore("a", store()), "b": NewNodeWithStore("b", store())},
+		Versions: NewCounter(0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Set("k", strings.Repeat("x", 70<<10), 0); !errors.Is(err, ErrTooLarge) || errors.Is(err, ErrAllReplicasDown) {
+		t.Fatalf("err %v", err)
+	}
+	if st := c.Stats(); st.Failovers != 0 || st.Errors != 1 {
+		t.Fatalf("stats %+v", st)
 	}
 }

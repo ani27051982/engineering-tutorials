@@ -13,6 +13,8 @@
       "assignment_latency_p50_s": 260,
       "assignment_latency_p95_s": 600,
       "assignment_latency_p99_s": 640,
+      "acceptance_to_assignment_p50_s": 260,
+      "acceptance_to_assignment_p99_s": 640,
       "delivery_p50_min": 37,
       "delivery_p95_min": 51.8,
       "delivery_p99_min": 58.8,
@@ -201,6 +203,8 @@
       "assignment_latency_p50_s": 12.2,
       "assignment_latency_p95_s": 27.2,
       "assignment_latency_p99_s": 29.5,
+      "acceptance_to_assignment_p50_s": 420,
+      "acceptance_to_assignment_p99_s": 1520,
       "delivery_p50_min": 35,
       "delivery_p95_min": 51.3,
       "delivery_p99_min": 58,
@@ -389,6 +393,8 @@
       "assignment_latency_p50_s": 12.2,
       "assignment_latency_p95_s": 27.2,
       "assignment_latency_p99_s": 29.5,
+      "acceptance_to_assignment_p50_s": 420,
+      "acceptance_to_assignment_p99_s": 1520,
       "delivery_p50_min": 35.3,
       "delivery_p95_min": 51.5,
       "delivery_p99_min": 59.8,
@@ -577,6 +583,8 @@
       "assignment_latency_p50_s": 150.2,
       "assignment_latency_p95_s": 391.9,
       "assignment_latency_p99_s": 510.6,
+      "acceptance_to_assignment_p50_s": 590,
+      "acceptance_to_assignment_p99_s": 1600,
       "delivery_p50_min": 36,
       "delivery_p95_min": 52.7,
       "delivery_p99_min": 60.8,
@@ -700,7 +708,7 @@
           "minute": 75,
           "placed": 199,
           "orders_in_kitchen": 1182,
-          "riders_busy_pct": 99.9
+          "riders_busy_pct": 100
         },
         {
           "minute": 80,
@@ -723,7 +731,7 @@
         {
           "minute": 95,
           "placed": 0,
-          "orders_in_kitchen": 569,
+          "orders_in_kitchen": 568,
           "riders_busy_pct": 88.8
         },
         {
@@ -753,5 +761,5 @@
       ]
     }
   ],
-  "workload": "one city, 19:00 to 21:30 IST on a 10 s virtual step: orders ramp from 15 to 60 a minute by 19:20, hold, and fall back by 20:30; 400 restaurants (Zipf 0.6 popularity), kitchens slow down with load, 2% of tablets offline, 2% of orders rejected, 1% of payments declined, 3% time out once; riders 16 to 22 km/h, 0.25% go silent; 12% use a coupon, 30% add a limited dish"
+  "workload": "one city, 19:00 to 21:30 IST on a 10 s virtual step: orders ramp from 15 to 60 a minute by 19:20, hold, and fall back by 20:30; 400 restaurants (Zipf 0.6 popularity), kitchens slow down with load, 2% of tablets offline, 2% of orders rejected, 1% of payments declined, 3% time out once; riders 16 to 22 km/h, silent for 15 min after 0.25% of assignments and of pickups; 12% use a coupon; 30% of orders at a restaurant with a limited dish add it"
 }

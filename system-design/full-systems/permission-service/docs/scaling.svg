@@ -5,7 +5,7 @@
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">The simulations drive the real servers, caches, index and breakers on a virtual clock; numbers from tests/regression/golden/.</text>
 <rect x="20" y="140" width="1760" height="400" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. The same traffic against four versions of the service (load.json)</text>
-<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">1,000 checks/s for 30 s in three regions, 3,000 documents, 200 nested groups, 4 other writes/s. 60 people are removed just before new content is saved and come back 3 times each.</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">1,000 checks/s for 30 s in three regions, 3,000 documents, 200 nested groups, 4 other changes or saves/s. 60 people are removed just before new content is saved and come back 3 times each.</text>
 <text x="40" y="259" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">service</text>
 <text x="430" y="259" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">store reads per check</text>
 <text x="850" y="259" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">cache hits</text>
@@ -84,9 +84,9 @@
 <text x="210.1" y="821" font-size="15" fill="#4b5563" xml:space="preserve">1.73 (68.8% hits)</text>
 <rect x="560" y="804" width="190" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="758" y="821" font-size="15" fill="#4b5563" xml:space="preserve">up to 10.95 s</text>
-<text x="40" y="887" font-size="16" fill="#4b5563" xml:space="preserve">Longer steps save reads and make removals visible later, but only to checks without a token. Right</text>
-<text x="40" y="909" font-size="16" fill="#4b5563" xml:space="preserve">after the removal, a check with the token let in 0 of 40 removed people with every step; without it, all</text>
-<text x="40" y="931" font-size="16" fill="#4b5563" xml:space="preserve">40 got in.</text>
+<text x="40" y="887" font-size="16" fill="#4b5563" xml:space="preserve">Longer steps save reads and make removals visible later, but only to checks without a token or with</text>
+<text x="40" y="909" font-size="16" fill="#4b5563" xml:space="preserve">one from before the removal. With the token of content saved right after it, 0 of 40 removed people</text>
+<text x="40" y="931" font-size="16" fill="#4b5563" xml:space="preserve">got in with every step; without a token, all 40 did.</text>
 <rect x="910" y="560" width="870" height="450" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="928" y="588" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. The store stops answering for 8 s (outage.json)</text>
 <polyline points="970,830 1750,830" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -151,8 +151,8 @@
 <text x="1724" y="851" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">15</text>
 <text x="970" y="893" font-size="14" fill="#4b5563" xml:space="preserve">red line: breaker open. Bars: checks per second.</text>
 <text x="930" y="925" font-size="16" fill="#4b5563" xml:space="preserve">Answers that are cached and new enough still work, everything else is refused, and 0 answers are</text>
-<text x="930" y="947" font-size="16" fill="#4b5563" xml:space="preserve">wrong. The breaker sent 16 calls to the dead store in 8 s, not one per check. After the outage the next</text>
-<text x="930" y="969" font-size="16" fill="#4b5563" xml:space="preserve">probe closes it.</text>
+<text x="930" y="947" font-size="16" fill="#4b5563" xml:space="preserve">wrong. In this run, one check after the other, the breaker sent 16 calls to the dead store in 8 s; checks</text>
+<text x="930" y="969" font-size="16" fill="#4b5563" xml:space="preserve">that overlap send about 20 more before it opens. After the outage the next probe closes it.</text>
 <rect x="20" y="1030" width="870" height="300" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="38" y="1058" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. A second request for slow reads (hedging.json)</text>
 <text x="40" y="1097" font-size="16" fill="#1f2937" xml:space="preserve">no second request</text>

@@ -15,8 +15,16 @@ import "time"
 
 // mark is the state of one key's marker.
 type mark struct {
-	pending map[int64]time.Time // writes on their way to the main region -> when to give up on them
-	want    int64               // the replica must have applied this position
+	pending map[int64]bool // writes on their way to the main region, or with an unknown outcome
+	want    int64          // the replica must have applied this position
+}
+
+// begun is one write in the order of their beginnings, which is also the
+// order in which they are given up.
+type begun struct {
+	key   string
+	id    int64
+	until time.Time
 }
 
 // Markers is one region's marker pool. It has no lock of its own: Region
@@ -26,12 +34,14 @@ type Markers struct {
 	unsafe     bool
 	ids        int64
 	marks      map[string]*mark
+	begun      []begun // finished writes stay in it until their time is up
 }
 
 // NewMarkers creates an empty pool. A write whose outcome is never reported
-// (its server crashed) keeps the marker for pendingTTL. unsafe clears a
-// marker on any replicated delete of its key, the simple scheme that two
-// writers on one key break; it exists to show that bug.
+// (its server crashed, or the answer was lost) keeps the marker for
+// pendingTTL. unsafe clears a marker on any replicated delete of its key,
+// the simple scheme that two writers on one key break; it exists to show
+// that bug.
 func NewMarkers(pendingTTL time.Duration, unsafe bool) *Markers {
 	return &Markers{pendingTTL: pendingTTL, unsafe: unsafe, marks: map[string]*mark{}}
 }
@@ -41,11 +51,12 @@ func NewMarkers(pendingTTL time.Duration, unsafe bool) *Markers {
 func (m *Markers) Begin(key string, now time.Time) int64 {
 	k := m.marks[key]
 	if k == nil {
-		k = &mark{pending: map[int64]time.Time{}}
+		k = &mark{pending: map[int64]bool{}}
 		m.marks[key] = k
 	}
 	m.ids++
-	k.pending[m.ids] = now.Add(m.pendingTTL)
+	k.pending[m.ids] = true
+	m.begun = append(m.begun, begun{key: key, id: m.ids, until: now.Add(m.pendingTTL)})
 	return m.ids
 }
 
@@ -74,6 +85,8 @@ func (m *Markers) Abort(key string, id int64) {
 }
 
 // Applied is called after the replica has applied the write of key at pos.
+// It settles writes whose position is known. A write with an unknown outcome
+// may be this one or a later one, so only its time ends it (Expire).
 func (m *Markers) Applied(key string, pos int64) {
 	k := m.marks[key]
 	if k == nil {
@@ -89,19 +102,25 @@ func (m *Markers) Applied(key string, pos int64) {
 	m.dropIfDone(key, k)
 }
 
+// Expire gives up on writes whose outcome has not become known in
+// pendingTTL. Region calls it with every pump, so a marker that nobody asks
+// for does not stay for ever.
+func (m *Markers) Expire(now time.Time) {
+	n := 0
+	for ; n < len(m.begun) && !now.Before(m.begun[n].until); n++ {
+		w := m.begun[n]
+		if k := m.marks[w.key]; k != nil {
+			delete(k.pending, w.id)
+			m.dropIfDone(w.key, k)
+		}
+	}
+	m.begun = m.begun[n:]
+}
+
 // Has reports whether key has a marker: a write that the replica does not
 // have, or one whose outcome is not known yet.
 func (m *Markers) Has(key string, now time.Time) bool {
-	k := m.marks[key]
-	if k == nil {
-		return false
-	}
-	for id, until := range k.pending {
-		if !now.Before(until) {
-			delete(k.pending, id)
-		}
-	}
-	m.dropIfDone(key, k)
+	m.Expire(now)
 	return m.marks[key] != nil
 }
 
@@ -119,6 +138,7 @@ func (m *Markers) Want(key string) int64 {
 func (m *Markers) Lose() int {
 	n := len(m.marks)
 	clear(m.marks)
+	m.begun = nil
 	return n
 }
 

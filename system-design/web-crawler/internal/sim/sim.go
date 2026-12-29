@@ -36,6 +36,7 @@ type Workload struct {
 	SameHostLinks float64 // share of links that stay on the host
 	Duration      time.Duration
 	SlotsPerNode  int // concurrent fetches per node
+	BackQueues    int // hosts a node works on at once; 0 means 3 per slot
 	// Politeness: MinDelay when robots.txt says nothing; some hosts ask
 	// for more.
 	MinDelay     time.Duration
@@ -103,6 +104,28 @@ func Configs() []Config {
 	}
 }
 
+// OneNode is a single node with a different number of fetch slots or back
+// queues: which of the two limits it?
+type OneNode struct {
+	Slots       int     `json:"slots"`
+	BackQueues  int     `json:"back_queues"`
+	PagesPerSec float64 `json:"pages_per_s"`
+	BusySlots   float64 `json:"busy_slots"`
+}
+
+// OneNodeLimits runs one node with the default size, with 4 times the slots
+// and with 10 times the back queues.
+func OneNodeLimits() []OneNode {
+	var out []OneNode
+	for _, v := range [][2]int{{16, 48}, {64, 48}, {16, 480}} {
+		w := DefaultWorkload()
+		w.SlotsPerNode, w.BackQueues = v[0], v[1]
+		r := Run(w, Configs()[0])
+		out = append(out, OneNode{v[0], v[1], r.PagesPerSec, r.BusySlots})
+	}
+	return out
+}
+
 // Result is what one run measured.
 type Result struct {
 	Name        string  `json:"name"`
@@ -117,14 +140,15 @@ type Result struct {
 	// never), the "how fast does the crawl cover the web" number.
 	SecondsToNew     float64 `json:"seconds_to_20k_new_pages"`
 	PeakPerSec       float64 `json:"peak_pages_per_s"` // busiest 10 s
+	BusySlots        float64 `json:"busy_slots"`       // fetches in flight per live node, average over the run
 	Revisits         int     `json:"revisits"`         // recrawls of a known page
 	Errors           int     `json:"errors"`           // 429, 503, timeouts
 	ErrorRatePct     float64 `json:"error_rate_pct"`
 	Retries          int     `json:"retries"`
 	GaveUp           int     `json:"gave_up"`
 	Got429           int     `json:"got_429"`
-	DuplicateFetches int     `json:"duplicate_fetches"` // a URL committed twice for one discovery or revisit
-	Requeued         int     `json:"requeued"`          // in-flight URLs of the crashed node fetched again
+	DuplicateFetches int     `json:"duplicate_fetches"` // a page committed twice for one discovery or revisit
+	Requeued         int     `json:"requeued"`          // in-flight URLs of the crashed node, requested again
 	Fenced           int     `json:"fenced"`
 	LostURLs         int     `json:"lost_urls"` // accepted but neither done nor held by a live node
 	// Politeness, as the hosts saw it.
@@ -314,6 +338,7 @@ type pageState struct {
 
 type inflight struct {
 	lease crawler.Lease
+	start time.Time
 	out   crawler.Outcome
 	done  time.Time
 	bytes int64
@@ -339,10 +364,18 @@ type runner struct {
 	samples  []float64
 	res      Result
 	perTen   []int
+	busySum  float64 // fetches in flight per live node, summed over the ticks
+	ticks    int
 }
 
 // Run simulates one config.
 func Run(w Workload, cfg Config) Result {
+	rn := newRunner(w, cfg)
+	rn.loop()
+	return rn.finish()
+}
+
+func newRunner(w Workload, cfg Config) *runner {
 	g := newWeb(w)
 	rn := &runner{w: w, g: g, cfg: cfg, clock: crawler.NewFakeClock(Start), r: rand.New(rand.NewPCG(seed, 7)),
 		dns: map[string]*crawler.DNSCache{}, crashed: map[string]bool{}, pages: map[string]*pageState{},
@@ -352,9 +385,13 @@ func Run(w Workload, cfg Config) Result {
 	for i := 1; i <= cfg.Nodes; i++ {
 		names = append(names, fmt.Sprintf("n%02d", i))
 	}
+	backQueues := w.BackQueues
+	if backQueues <= 0 {
+		backQueues = 3 * w.SlotsPerNode
+	}
 	rn.c = crawler.NewCluster(crawler.ClusterConfig{
 		Nodes: names, Partition: cfg.Partition, ExpectedURLs: 200_000, BloomBits: 10,
-		Frontier:     crawler.MercatorConfig{Priorities: 3, BackQueues: 3 * w.SlotsPerNode},
+		Frontier:     crawler.MercatorConfig{Priorities: 3, BackQueues: backQueues},
 		Politeness:   crawler.PolitenessConfig{MinDelay: w.MinDelay},
 		Traps:        &crawler.TrapConfig{MaxPerPattern: w.TrapCap},
 		FetchTimeout: w.FetchTimeout, Seed: seed,
@@ -380,8 +417,7 @@ func Run(w Workload, cfg Config) Result {
 		rn.page(s).scheduled++
 	}
 	rn.c.Seed(seeds, Start)
-	rn.loop()
-	return rn.finish()
+	return rn
 }
 
 // resolver answers every name at once; the simulation adds DNSLatency to a
@@ -438,6 +474,14 @@ func (rn *runner) loop() {
 			rn.revisits(now)
 		}
 		rn.lease(now)
+		live := 0
+		for _, f := range rn.flights {
+			if !rn.crashed[f.lease.Node] {
+				live++
+			}
+		}
+		rn.busySum += float64(live) / float64(len(rn.c.Members()))
+		rn.ticks++
 	}
 }
 
@@ -497,7 +541,7 @@ func (rn *runner) fetch(node string, l crawler.Lease, now time.Time) inflight {
 	if rn.dns[node].Stats().Resolved > before {
 		lat += rn.w.DNSLatency
 	}
-	f := inflight{lease: l}
+	f := inflight{lease: l, start: now}
 	limited := rn.g.rateLimited[h] && !rn.lastReq[h].IsZero() && now.Sub(rn.lastReq[h]) < rn.w.RateLimitGap
 	rn.lastReq[h] = now
 	switch x := rn.r.Float64(); {
@@ -525,7 +569,6 @@ func (rn *runner) fetch(node string, l crawler.Lease, now time.Time) inflight {
 			f.bytes, f.saved, f.is304 = crawler.HeaderBytes, size, true
 			f.out = crawler.Outcome{Status: 304, Latency: lat}
 		}
-		p.lastFetch = now
 	}
 	f.done = now.Add(f.out.Latency)
 	rn.samples = append(rn.samples, float64(f.out.Latency.Microseconds())/1000)
@@ -561,6 +604,9 @@ func (rn *runner) deliver(now time.Time) {
 		}
 		u := f.lease.Item.URL
 		p := rn.page(u)
+		// Only now does the crawler have the page. An answer that died with
+		// its node was never stored, so the URL still counts as new.
+		p.lastFetch = f.start
 		p.committed++
 		if p.committed > max(p.scheduled, 1) {
 			rn.res.DuplicateFetches++
@@ -606,6 +652,7 @@ func (rn *runner) finish() Result {
 	if total := st.LinksLocal + st.LinksRemote; total > 0 {
 		r.LinksRemotePct = round(100*float64(st.LinksRemote)/float64(total), 1)
 	}
+	r.BusySlots = round(rn.busySum/float64(rn.ticks), 1)
 	r.PagesPerSec = round(float64(r.Committed)/w.Duration.Seconds(), 1)
 	if r.Requests > 0 {
 		r.ErrorRatePct = round(100*float64(r.Errors)/float64(r.Requests), 2)

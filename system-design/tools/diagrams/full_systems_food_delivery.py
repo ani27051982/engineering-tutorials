@@ -83,7 +83,7 @@ def architecture() -> Canvas:
              "blue", title_size=24, line_size=18)
     iv = box(c, 1196, 530, 1356, 635, "Inventory", ["atomic reserve,", "all or nothing"], "amber", line_size=16)
     cp = box(c, 1196, 650, 1356, 735, "Coupons", ["atomic limit", "and per user"], "amber", title_size=20, line_size=16)
-    ri = box(c, 664, 830, 850, 960, "Rider index", ["by 5 km block,", "hot cells moved,", "late pings dropped"], "teal", line_size=16)
+    ri = box(c, 664, 830, 850, 960, "Rider index", ["by 5 km block,", "hot cells movable,", "late pings dropped"], "teal", line_size=16)
     dp = box(c, 910, 830, 1140, 960, "Dispatch", ["every 30 s: min-cost", "match (Hungarian),", "stack 2 orders"],
              "blue", line_size=16)
     ob = box(c, 1196, 830, 1356, 960, "Outbox", ["same write", "as the order"], "green", line_size=16)
@@ -128,9 +128,9 @@ def architecture() -> Canvas:
         x = chip(c, x, 1058, f"{p['city']}: home {p['home_region']}, standby {p['standby_region']}", "purple",
                  size=16).x1 + 20
     chip(c, x, 1058, "Pune launched as a new partition", "purple", size=16)
-    _para(c, 50, 1112, "Orders, payments and stock replicate synchronously to the standby (RPO 0). Rider positions do "
-                       "not: after a failover they come back with the next ping (5 s), and riders get the full "
-                       "silence threshold again before their orders move. Search and menus read local replicas.",
+    _para(c, 50, 1112, "Design: orders, payments and stock replicate synchronously to the standby (RPO 0), search and menus read "
+                       "local replicas. The code models the switch in one process: rider positions are lost and come "
+                       "back with the next ping (5 s), and the timers of riders and tablets start again.",
           1700, 16, step=23)
     legend(c, [("gray", "apps, outside"), ("blue", "request and saga path"), ("teal", "read paths, location"),
                ("amber", "money and stock"), ("green", "events and consumers"), ("purple", "routing, regions"),
@@ -159,10 +159,10 @@ def _saga_panel(c: Canvas) -> None:
         c.arrow([(b.cx, b.y1), (b.cx, 300), (cx.cx, 300), (cx.cx, cx.y0)], dash=True, sw=2)
     c.arrow([(cx.x1, 350), (rf.x0, 350)])
     steps = [
-        ("pay", "charge with key order:charge; timeouts retry with backoff (1 s .. 30 s), the same key, at most 6 tries"),
-        ("restaurant", "accept within 3 min of payment, else auto-reject; reject at any time before pickup"),
+        ("pay", "charge with key order:charge; timeouts retry after 1, 2, 4, 8, 16 s with the same key; at most 6 tries and 10 min"),
+        ("restaurant", "accept within 3 min of payment, else auto-reject; a reject before acceptance refunds"),
         ("rider", "assigned just in time (12 min before ready); silent 90 s before pickup: reassign"),
-        ("compensate", "release stock and coupon at once; refund by key (refund of a charge that never landed is a no-op)"),
+        ("compensate", "release coupon and uncooked stock at once; refund by key, which also closes the key for a late charge"),
     ]
     y = 400
     for name, text in steps:
@@ -189,7 +189,7 @@ def _timeline_panel(c: Canvas) -> None:
     for line in d["timeline"]:
         line = line.replace("blr-o000001", "A").replace("blr-o000002", "B").replace("blr-o000003", "C") \
             .replace("blr-o000004", "D").replace(" (tablet says 12 min, the platform plans with its own estimate "
-                                                 "for this kitchen)", " (planned with the kitchen's learned time)")
+                                                 "for this kitchen)", " (planned with the kitchen's declared time)")
         for i, part in enumerate(wrap(line, 14, 990)):
             c.text(40 if i == 0 else 110, y, part, 14, mono=False)
             y += 20
@@ -228,8 +228,8 @@ def _dispatch_panel(c: Canvas) -> None:
     c.text(1400, y, f"batched total {d['batched']['total_cost']:.2f}", 16, bold=True, color=PAL["green"][0])
     stacks = ", ".join(f"{s['job']} ready {s['ready_at']}" for s in d["stacking"])
     _para(c, 1100, y + 34, f"Stacking another pool: {stacks}. Two orders share a rider only if the pickups are within "
-                           f"0.5 km, the drops within 2 km, they are ready within 5 min of each other and the "
-                           f"first drop is delayed by at most 8 min.",
+                           f"0.5 km, the drops within 2 km, they are ready within 5 min of each other and "
+                           f"neither drop is delayed by more than 8 min.",
           660, 15, step=21)
 
 
@@ -316,7 +316,7 @@ def _rush_panel(c: Canvas) -> None:
     c.text(110, 262, f"{rs[2]['name']}: orders placed per 5 min (bars), riders busy % (line, top = 100%)", 14,
            color=QUIET)
     # right: per-config comparison
-    cols = [("assignment p99 s", "assignment_latency_p99_s", 700), ("rider waits at restaurant, min",
+    cols = [("assignment p99 s, from worth assigning*", "assignment_latency_p99_s", 700), ("rider waits at restaurant, min",
                                                                      "rider_wait_at_restaurant_avg_min", 12),
             ("ETA within 5 min, %", None, 100),
             ("riders busy, mean of 19:20 to 20:00, %", "rider_utilisation_peak_pct", 100)]
@@ -335,21 +335,23 @@ def _rush_panel(c: Canvas) -> None:
                     f"0 portions oversold, money balanced. Greedy with declared prep times: riders wait "
                     f"{g['rider_wait_at_restaurant_avg_min']:.1f} min at restaurants; batched with learned times: "
                     f"{b['rider_wait_at_restaurant_avg_min']:.1f} min.", 14, color=QUIET)
+    c.text(880, 566, f"* greedy: from acceptance; batched: from 12 min before the food is ready. From acceptance the p99 is "
+                     f"{g['acceptance_to_assignment_p99_s']:,} s and {b['acceptance_to_assignment_p99_s']:,} s.", 12, color=QUIET)
 
 
 def _api_panel(c: Canvas) -> None:
     d = _g("api_latency_simulation")
     zone(c, 20, 640, 890, 1040, "2. Menu reads at 4,000 req/s (api_latency_simulation.json)", "teal")
-    _para(c, 40, 676, "8 API nodes, a database pool of 20 x 30 ms, one viral restaurant takes 8% of menu reads. "
-                      "Bars: menu p99 (log scale, 1 ms to 1,000 s).", 830, 15, step=21)
+    _para(c, 40, 676, "8 API nodes, a database pool of 20 x 30 ms, one viral restaurant takes about 11.5% of menu reads. "
+                      "Bars: menu p99 (log scale, 1 ms to 1,000 s); loads: database reads, about 640/s at most.", 830, 15, step=21)
     y = 740
     for i, r in enumerate(d["results"]):
         menu = next(a for a in r["apis"] if a["api"] == "menu")
         w = 360 * (math.log10(max(menu["p99_ms"], 1)) / 6)
         kind = ["red", "amber", "green"][i]
         c.text(40, y, r["name"], 14, bold=True)
-        _bar(c, 40, y + 22, w, 20, kind, f"p99 {menu['p99_ms']:,.2f} ms; database loads {r['db_menu_loads']:,} "
-                                         f"(max {r['db_menu_loads_max_per_second']:,}/s), viral menu "
+        _bar(c, 40, y + 22, w, 20, kind, f"p99 {menu['p99_ms']:,.2f} ms; loads {r['db_menu_loads']:,} "
+                                         f"(peak demand {r['db_menu_loads_max_per_second']:,}/s), viral menu "
                                          f"{r['db_loads_of_viral_menu']:,}", 13)
         y += 74
     best = d["results"][-1]
@@ -362,7 +364,7 @@ def _api_panel(c: Canvas) -> None:
 def _shed_panel(c: Canvas) -> None:
     d = _g("shedding_simulation")
     zone(c, 910, 640, 1780, 1040, "3. Overload: shed recommendations, keep orders (shedding_simulation.json)", "amber")
-    _para(c, 930, 676, "One node, 32 workers, limit 128 in flight. Bars: share of each class answered within 1 s.",
+    _para(c, 930, 676, "One node, 32 workers, limit 128 in flight. Bars: share of each class answered within 2 s.",
           830, 15, step=21)
     y = 720
     kinds = {"critical": "green", "normal": "blue", "optional": "purple"}
@@ -394,7 +396,7 @@ def _part_panel(c: Canvas) -> None:
         y += 34
     r = d["results"][-1]
     _para(c, 40, y + 6, f"Late pings dropped by sequence number: {r['late_updates_dropped']:,}. Moving "
-                        f"{r['cells_moved']} hot cells keeps locality for most queries and evens the load.", 1000,
+                        f"{r['cells_moved']} hot cells evens the load, but a query reads more shards.", 1000,
           15, step=21)
 
 

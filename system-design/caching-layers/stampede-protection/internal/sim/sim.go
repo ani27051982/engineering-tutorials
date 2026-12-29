@@ -9,7 +9,7 @@
 // queue with a fixed number of connections, so a stampede costs what it
 // costs in production: queries wait, recomputes take longer, and more
 // requests miss in the meantime. Nothing sleeps and nothing touches the
-// network, so 440,000 requests run in about a second and give the same
+// network, so 520,000 requests run in about a second and give the same
 // numbers on every run.
 //
 // Author: Animesh Kumar Dubey
@@ -80,10 +80,11 @@ type Config struct {
 // MainWorkload is the load test's fleet: 100 app instances, 20,000 req/s,
 // 1,000 hot keys (Zipf, s = 1) all written at t = 0 with the same 10 s
 // TTL, 200 ms per recompute, 500 database connections (2,500 recomputes/s
-// at most), 22 s, so two expiry waves.
+// at most), 26 s: both expiry waves are over in every mode without jitter,
+// also where the refills of the first one came seconds late.
 func MainWorkload(name, mode string) Config {
 	return Config{Name: name, Mode: mode, Instances: 100, Rate: 20000, Keys: 1000, ZipfS: 1, TTL: 10 * time.Second,
-		Duration: 22 * time.Second, Cost: 200 * time.Millisecond, DBConnections: 500, StoreRTT: time.Millisecond,
+		Duration: 26 * time.Second, Cost: 200 * time.Millisecond, DBConnections: 500, StoreRTT: time.Millisecond,
 		LockRTT: time.Millisecond, LeaseRetry: 20 * time.Millisecond, Jitter: -1, RefreshLead: time.Second, Seed: 7,
 		SeriesStep: 500 * time.Millisecond}
 }

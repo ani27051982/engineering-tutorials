@@ -10,7 +10,10 @@
 //	POST /admin/flush            empty the whole cache
 //	POST /admin/write?key=K      change K in the database and invalidate it (fences old recomputes)
 //	POST /admin/db?latency_ms=200&fail=false
-//	POST /admin/lock?latency_ms=0&timeout_ms=0
+//	POST /admin/lock?latency_ms=0&timeout_ms=500
+//
+// The /admin routes have no login: they exist to play with the lesson, so
+// keep the service on loopback.
 //
 // Author: Animesh Kumar Dubey
 
@@ -24,6 +27,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -40,12 +44,23 @@ type ServiceConfig struct {
 	LeaseTTL    time.Duration // lease expiry (1 s, at least 2 x DBLatency)
 	LeaseRetry  time.Duration // poll interval while another instance recomputes (10 ms)
 	LockLatency time.Duration // round trip to the lease service (0)
-	LockTimeout time.Duration // give up on a lease call after this and recompute anyway (0: wait)
-	LoadTimeout time.Duration // bound on one recompute, leases and polling included (5 s)
+	LockTimeout time.Duration // give up on a lease call after this and recompute anyway (500 ms; negative: wait)
+	LoadTimeout time.Duration // bound on one recompute, leases and polling included (5 s, more for a slow database)
 	Clock       Clock         // TTLs and leases (wall clock)
 	Logger      *slog.Logger  // one JSON line per request (discard)
 	Seed        uint64        // XFetch and jitter random sources (1)
 }
+
+const (
+	// maxKeyLen and maxRequestIDLen bound what a client can make the
+	// service keep in memory and in its log.
+	maxKeyLen       = 256
+	maxRequestIDLen = 128
+	// maxAdminMs bounds the latencies and timeouts of the /admin routes.
+	maxAdminMs = 60_000
+	// sweepEvery is how often the cache drops what nobody asks for again.
+	sweepEvery = 10 * time.Second
+)
 
 // Item is the answer of GET /items/{key}.
 type Item struct {
@@ -68,8 +83,9 @@ type Service struct {
 	lock      *LockClient
 	db        *DB
 	instances []*Instance
-	policies  map[string]*Policy
+	policies  map[string]*Policy // a Policy never changes: flights keep a pointer to theirs
 	polMu     sync.RWMutex
+	swept     atomic.Int64 // when the last sweep of the cache started (clock time, ns)
 
 	rr, ids     atomic.Uint64
 	leaseWaits  atomic.Int64 // requests (leaders) polling for another instance's recompute now
@@ -80,6 +96,7 @@ type Service struct {
 	httpLatency *Histogram
 	results     *CounterVec
 	recomputes  *CounterVec
+	duplicates  *CounterVec
 	failOpen    *CounterVec
 	waitersTot  *CounterVec
 	writes      *CounterVec
@@ -110,8 +127,11 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 	if cfg.LeaseRetry <= 0 {
 		cfg.LeaseRetry = 10 * time.Millisecond
 	}
-	if cfg.LoadTimeout <= 0 {
-		cfg.LoadTimeout = 5 * time.Second
+	if cfg.LockTimeout == 0 { // must end well before LoadTimeout, or a dead lease service stops reads
+		cfg.LockTimeout = 500 * time.Millisecond
+	}
+	if cfg.LoadTimeout <= 0 { // room for a full lease wait and then a load without a lease
+		cfg.LoadTimeout = max(5*time.Second, 2*cfg.LeaseTTL+2*cfg.DBLatency)
 	}
 	if cfg.Logger == nil {
 		cfg.Logger = slog.New(slog.NewJSONHandler(io.Discard, nil))
@@ -121,6 +141,7 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 	}
 	s := &Service{cfg: cfg, clock: clockOrReal(cfg.Clock), logger: cfg.Logger, store: NewStore(cfg.Shards),
 		leases: NewLeaseService(), db: cfg.DB, policies: map[string]*Policy{}}
+	s.swept.Store(s.clock.Now().UnixNano())
 	s.lock = NewLockClient(s.leases, s.clock)
 	s.lock.SetLatency(cfg.LockLatency)
 	for i := 0; i < cfg.Instances; i++ {
@@ -142,8 +163,9 @@ func (s *Service) initMetrics() {
 	s.httpReqs = r.NewCounterVec("http_requests_total", "HTTP requests by route and status code.", "route", "code")
 	s.httpLatency = r.NewHistogram("http_request_duration_seconds", "Latency of GET /items as the client sees it.", nil)
 	s.results = r.NewCounterVec("cache_requests_total", "Item requests by mode and how they were answered.", "mode", "result")
-	s.recomputes = r.NewCounterVec("cache_recomputes_total", "Database loads (recomputes) by mode and why they ran.", "mode", "reason")
-	s.failOpen = r.NewCounterVec("cache_fail_open_total", "Recomputes done without a lease (lock timeout or lease wait exhausted).", "mode")
+	s.recomputes = r.NewCounterVec("cache_recomputes_total", "Database loads (recomputes) that returned a value, by mode and why they ran.", "mode", "reason")
+	s.duplicates = r.NewCounterVec("cache_duplicate_recomputes_total", "Recomputes that ended after another one had already stored a value for the key.", "mode")
+	s.failOpen = r.NewCounterVec("cache_fail_open_total", "Recomputes started without a lease (lock timeout or lease wait exhausted).", "mode")
 	s.waitersTot = r.NewCounterVec("cache_waiters_total", "Requests that waited for a recompute: on this instance's flight or on another instance's lease.", "kind")
 	s.writes = r.NewCounterVec("cache_store_writes_total", "Writes to the shared cache by result (stored, fenced, older_version).", "result")
 	s.dbQueries = r.NewCounterVec("db_queries_total", "Database reads by result.", "result")
@@ -209,12 +231,19 @@ func (s *Service) Lock() *LockClient { return s.lock }
 // Instances returns the app instances.
 func (s *Service) Instances() []*Instance { return s.instances }
 
-// SetLockTimeout changes the lease call timeout of every mode.
+// LoadTimeout returns the bound on one recompute, and so on one answer.
+func (s *Service) LoadTimeout() time.Duration { return s.cfg.LoadTimeout }
+
+// SetLockTimeout changes the lease call timeout of every mode (0 or less:
+// wait). Requests that are running read their policy without a lock, so
+// they keep the old one; new requests get a changed copy.
 func (s *Service) SetLockTimeout(d time.Duration) {
 	s.polMu.Lock()
 	defer s.polMu.Unlock()
-	for _, p := range s.policies {
-		p.LockTimeout = d
+	for m, p := range s.policies {
+		c := *p
+		c.LockTimeout = d
+		s.policies[m] = &c
 	}
 }
 
@@ -225,8 +254,39 @@ func (s *Service) policy(mode string) (*Policy, bool) {
 	return p, ok
 }
 
-// Close waits for background refreshes to finish.
+// Close waits for background work (refreshes, lease releases, sweeps).
 func (s *Service) Close() { s.background.Wait() }
+
+func (s *Service) inBackground(f func()) {
+	s.background.Add(1)
+	go func() {
+		defer s.background.Done()
+		f()
+	}()
+}
+
+// sweep cleans the cache in the background if the last time was at least
+// sweepEvery ago. The guards against old writes stay several times longer
+// than any recompute may take.
+func (s *Service) sweep(now time.Time) {
+	last := s.swept.Load()
+	if now.UnixNano()-last < int64(sweepEvery) || !s.swept.CompareAndSwap(last, now.UnixNano()) {
+		return
+	}
+	s.inBackground(func() { s.store.Sweep(now, max(time.Minute, 4*s.cfg.LoadTimeout)) })
+}
+
+// release gives a lease back. Over a slow network that takes a while, and
+// nobody has to wait for it: the value is stored already.
+func (s *Service) release(key string, token uint64) {
+	switch {
+	case token == 0:
+	case s.lock.Latency() == 0:
+		s.lock.Release(key, token)
+	default:
+		s.inBackground(func() { s.lock.Release(key, token) })
+	}
+}
 
 // Get answers one request for key under mode on instance i (-1: round robin).
 func (s *Service) Get(ctx context.Context, mode, key string, i int) (Item, error) {
@@ -239,6 +299,7 @@ func (s *Service) Get(ctx context.Context, mode, key string, i int) (Item, error
 	}
 	in := s.instances[i]
 	now := s.clock.Now()
+	s.sweep(now)
 	d := in.Lookup(p, key, now)
 	item := func(e Entry, source string) Item {
 		return Item{Key: key, Value: e.Value, Version: e.Version, Source: source, Mode: mode, Instance: i,
@@ -289,11 +350,18 @@ func (s *Service) Get(ctx context.Context, mode, key string, i int) (Item, error
 }
 
 // staleIfError answers from an expired entry that is still in the store
-// when the recompute failed (RFC 5861 stale-if-error), or returns err.
+// when the recompute failed (RFC 5861 stale-if-error), or returns err. If
+// it was an early recompute (XFetch) that failed, the entry is still fresh
+// and the answer is an ordinary hit.
 func (s *Service) staleIfError(mode, key string, i int, err error) (Item, error) {
-	if e, ok := s.store.Get(key, s.clock.Now()); ok {
-		s.results.Inc(mode, "stale_if_error")
-		return Item{Key: key, Value: e.Value, Version: e.Version, Source: "stale_if_error", Mode: mode, Instance: i,
+	now := s.clock.Now()
+	if e, ok := s.store.Get(key, now); ok {
+		src := "stale_if_error"
+		if e.Fresh(now) {
+			src = "hit"
+		}
+		s.results.Inc(mode, src)
+		return Item{Key: key, Value: e.Value, Version: e.Version, Source: src, Mode: mode, Instance: i,
 			AgeMs: float64(s.clock.Now().Sub(e.WrittenAt).Microseconds()) / 1000}, nil
 	}
 	s.results.Inc(mode, "error")
@@ -301,13 +369,11 @@ func (s *Service) staleIfError(mode, key string, i int, err error) (Item, error)
 }
 
 func (s *Service) startBackground(in *Instance, f *Flight, next Action) {
-	s.background.Add(1)
-	go func() {
-		defer s.background.Done()
+	s.inBackground(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), s.cfg.LoadTimeout)
 		defer cancel()
 		_, _ = s.lead(ctx, in, f, next)
-	}()
+	})
 }
 
 // lead drives a flight from act until it has a value or fails.
@@ -326,6 +392,9 @@ func (s *Service) lead(ctx context.Context, in *Instance, f *Flight, act Action)
 				s.leaseWaits.Add(-1)
 				polling = false
 			}
+			if f.FailOpen { // counted at the start: a load that fails had no lease either
+				s.failOpen.Inc(p.Name)
+			}
 			s.inflightDB.Add(1)
 			t := time.Now()
 			val, ver, err := s.db.Read(ctx, f.Key)
@@ -333,21 +402,17 @@ func (s *Service) lead(ctx context.Context, in *Instance, f *Flight, act Action)
 			s.inflightDB.Add(-1)
 			if err != nil {
 				s.dbQueries.Inc("error")
-				if tok := in.Fail(f, err); tok > 0 {
-					s.lock.Release(f.Key, tok)
-				}
+				s.release(f.Key, in.Fail(f, err))
 				return Entry{}, err
 			}
 			s.dbQueries.Inc("ok")
 			res := in.Finish(f, val, ver, s.clock.Now())
 			s.recomputes.Inc(p.Name, f.Reason)
-			if f.FailOpen {
-				s.failOpen.Inc(p.Name)
+			if res.Duplicate {
+				s.duplicates.Inc(p.Name)
 			}
 			s.writes.Inc(string(res.Write))
-			if res.Release > 0 {
-				s.lock.Release(f.Key, res.Release)
-			}
+			s.release(f.Key, res.Release)
 			return res.Entry, nil
 		case ActLease:
 			lctx, cancel := ctx, context.CancelFunc(func() {})
@@ -357,13 +422,17 @@ func (s *Service) lead(ctx context.Context, in *Instance, f *Flight, act Action)
 			r, err := s.lock.Acquire(lctx, f.Key, in.ID, p.LeaseTTL)
 			cancel()
 			var d Decision
+			if err != nil && ctx.Err() != nil { // no time left for a database read either
+				s.release(f.Key, in.Fail(f, ctx.Err()))
+				return Entry{}, ctx.Err()
+			}
 			if err != nil {
 				d = in.OnLeaseTimeout(f, s.clock.Now())
 			} else {
 				d = in.OnLeaseReply(f, r, s.clock.Now())
 			}
 			if d.Action == ActHit { // the previous holder stored the value just before our grant
-				s.lock.Release(f.Key, d.Token)
+				s.release(f.Key, d.Token)
 				return d.Entry, nil
 			}
 			act = d.Action
@@ -378,9 +447,7 @@ func (s *Service) lead(ctx context.Context, in *Instance, f *Flight, act Action)
 			case <-t.C:
 			case <-ctx.Done():
 				t.Stop()
-				if tok := in.Fail(f, ctx.Err()); tok > 0 {
-					s.lock.Release(f.Key, tok)
-				}
+				s.release(f.Key, in.Fail(f, ctx.Err()))
 				return Entry{}, ctx.Err()
 			}
 			d := in.Retry(f, s.clock.Now())
@@ -436,42 +503,64 @@ func (s *Service) Handler() http.Handler {
 	})
 	mux.HandleFunc("POST /admin/write", func(w http.ResponseWriter, r *http.Request) {
 		key := r.URL.Query().Get("key")
-		if key == "" {
-			s.admin(w, http.StatusBadRequest, "key is required")
+		if key == "" || len(key) > maxKeyLen {
+			s.admin(w, http.StatusBadRequest, "key is required (at most %d bytes)", maxKeyLen)
 			return
 		}
 		s.admin(w, http.StatusOK, "%q is now version %d in the database; cache entry invalidated", key, s.Write(key))
 	})
 	mux.HandleFunc("POST /admin/db", func(w http.ResponseWriter, r *http.Request) {
+		// Check every parameter before changing anything, so that a 400
+		// means that nothing happened.
 		q := r.URL.Query()
-		if v := q.Get("latency_ms"); v != "" {
-			ms, err := strconv.Atoi(v)
-			if err != nil || ms < 0 {
-				s.admin(w, http.StatusBadRequest, "bad latency_ms %q", v)
-				return
-			}
-			s.db.SetLatency(time.Duration(ms) * time.Millisecond)
+		latency, err := adminMs(q, "latency_ms")
+		if err != nil {
+			s.admin(w, http.StatusBadRequest, "%v", err)
+			return
 		}
-		if v := q.Get("fail"); v != "" {
-			s.db.SetFailing(v == "true")
+		fail, failErr := strconv.ParseBool(q.Get("fail"))
+		if q.Get("fail") != "" && failErr != nil {
+			s.admin(w, http.StatusBadRequest, "fail must be true or false")
+			return
+		}
+		if latency >= 0 {
+			s.db.SetLatency(latency)
+		}
+		if q.Get("fail") != "" {
+			s.db.SetFailing(fail)
 		}
 		s.admin(w, http.StatusOK, "database updated")
 	})
 	mux.HandleFunc("POST /admin/lock", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		for name, set := range map[string]func(time.Duration){"latency_ms": s.lock.SetLatency, "timeout_ms": s.SetLockTimeout} {
-			if v := q.Get(name); v != "" {
-				ms, err := strconv.Atoi(v)
-				if err != nil || ms < 0 {
-					s.admin(w, http.StatusBadRequest, "bad %s %q", name, v)
-					return
-				}
-				set(time.Duration(ms) * time.Millisecond)
-			}
+		latency, err := adminMs(q, "latency_ms")
+		timeout, err2 := adminMs(q, "timeout_ms")
+		if err := errors.Join(err, err2); err != nil {
+			s.admin(w, http.StatusBadRequest, "%v", err)
+			return
+		}
+		if latency >= 0 {
+			s.lock.SetLatency(latency)
+		}
+		if timeout >= 0 {
+			s.SetLockTimeout(timeout)
 		}
 		s.admin(w, http.StatusOK, "lock service updated")
 	})
 	return mux
+}
+
+// adminMs reads a number of milliseconds from the query (-1: not given).
+func adminMs(q url.Values, name string) (time.Duration, error) {
+	v := q.Get(name)
+	if v == "" {
+		return -1, nil
+	}
+	ms, err := strconv.Atoi(v)
+	if err != nil || ms < 0 || ms > maxAdminMs {
+		return -1, fmt.Errorf("%s must be a whole number from 0 to %d", name, maxAdminMs)
+	}
+	return time.Duration(ms) * time.Millisecond, nil
 }
 
 func (s *Service) admin(w http.ResponseWriter, code int, format string, args ...any) {
@@ -483,7 +572,7 @@ func (s *Service) admin(w http.ResponseWriter, code int, format string, args ...
 func (s *Service) handleItem(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	id := r.Header.Get("X-Request-Id")
-	if id == "" {
+	if id == "" || len(id) > maxRequestIDLen {
 		id = fmt.Sprintf("sp-%08d", s.ids.Add(1))
 	}
 	w.Header().Set("X-Request-Id", id)
@@ -491,6 +580,10 @@ func (s *Service) handleItem(w http.ResponseWriter, r *http.Request) {
 	key, mode := r.PathValue("key"), r.URL.Query().Get("mode")
 	if mode == "" {
 		mode = ModeAll
+	}
+	if len(key) > maxKeyLen {
+		s.reply(w, start, id, "", "", http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("the key must have at most %d bytes", maxKeyLen)}, "")
+		return
 	}
 	inst := -1
 	if v := r.URL.Query().Get("instance"); v != "" {

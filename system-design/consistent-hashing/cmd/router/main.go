@@ -8,20 +8,20 @@
 //	curl 127.0.0.1:18007/metrics                    # Prometheus text format
 //
 // Every request is logged as one JSON line on stderr with its request id
-// (-quiet turns that off). The ring lives in this process's memory; in
-// production its membership would come from a coordination service
-// (ZooKeeper, etcd, Consul) or a gossip protocol so that every router and
-// client sees the same nodes, and the X-Ring-Version header on every answer
-// tells a caching client when to refresh.
+// (-quiet turns that off). The ring lives in this process's memory, and the
+// X-Ring-Version header on every answer counts its changes. Both start again
+// with the process; in production the members and their version would come
+// from a coordination service (ZooKeeper, etcd, Consul) or a gossip protocol,
+// so that every router and client sees the same nodes under the same number.
 //
 // Author: Animesh Kumar Dubey
 package main
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -31,6 +31,46 @@ import (
 
 	chash "tutorials/system-design/consistent-hashing"
 )
+
+// shutdownGrace is how long a stopping router waits for requests in flight.
+// It is longer than newServer lets a request take to arrive, so that even a
+// slow one still gets its answer.
+const shutdownGrace = 12 * time.Second
+
+// newServer sets a limit on everything a client can drag out: without
+// ReadTimeout one that sends its body a byte at a time holds a connection
+// and a goroutine for as long as it likes. The header limit also bounds the
+// length of a key, and so the memory of the hot-key table.
+func newServer(h http.Handler) *http.Server {
+	return &http.Server{
+		Handler:           h,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      20 * time.Second,  // from the end of the headers, so longer than the body may take
+		IdleTimeout:       120 * time.Second, // longer than the 60 s many load balancers keep a connection
+		MaxHeaderBytes:    16 << 10,
+	}
+}
+
+// serve runs srv on ln until ctx ends, then stops taking connections and
+// waits up to grace for the requests in flight. Serve itself returns as soon
+// as Shutdown begins, so returning with it would cut those requests off.
+func serve(ctx context.Context, srv *http.Server, ln net.Listener, grace time.Duration) error {
+	stopped := make(chan error, 1)
+	go func() { stopped <- srv.Serve(ln) }()
+	select {
+	case err := <-stopped:
+		return err
+	case <-ctx.Done():
+	}
+	limit, cancel := context.WithTimeout(context.Background(), grace)
+	defer cancel()
+	if err := srv.Shutdown(limit); err != nil {
+		_ = srv.Close() // the grace is over: drop what is left
+		return err
+	}
+	return nil
+}
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:18007", "listen address")
@@ -52,19 +92,17 @@ func main() {
 	if !*quiet {
 		cfg.Logger = logger
 	}
-	srv := &http.Server{Addr: *addr, Handler: chash.NewRouterWith(ring, cfg), ReadHeaderTimeout: 5 * time.Second}
+	ln, err := net.Listen("tcp", *addr)
+	if err != nil {
+		logger.Error("router stopped", "error", err.Error())
+		os.Exit(1)
+	}
 
 	// Stop cleanly on Ctrl-C or SIGTERM: finish in-flight requests first.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	go func() {
-		<-ctx.Done()
-		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		_ = srv.Shutdown(shutdown)
-	}()
 	logger.Info("router listening", "url", "http://"+*addr, "nodes", ring.Nodes(), "vnodes", ring.VNodes(), "ring_version", ring.Version())
-	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	if err := serve(ctx, newServer(chash.NewRouterWith(ring, cfg)), ln, shutdownGrace); err != nil {
 		logger.Error("router stopped", "error", err.Error())
 		os.Exit(1)
 	}

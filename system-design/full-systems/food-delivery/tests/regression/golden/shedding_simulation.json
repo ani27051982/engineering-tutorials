@@ -91,5 +91,5 @@
       ]
     }
   ],
-  "workload": "one node, 32 workers, limit 128 in flight; 30 s at 0.9x and 2x capacity; critical = place order, payment callbacks, rider updates; normal = search, menu, tracking; optional = recommendations; a request older than 1 s is useless to its client"
+  "workload": "one node, 32 workers, limit 128 in flight; 30 s at 0.9x and 2x capacity; critical = place order, tablet and rider actions; normal = search, menu, tracking; optional = recommendations; a request older than 2 s is useless to its client"
 }

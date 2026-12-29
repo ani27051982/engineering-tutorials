@@ -53,7 +53,7 @@ const (
 	ReasonHash       = "hash"        // the key's home node
 	ReasonCookie     = "cookie"      // a valid cookie named the node
 	ReasonNew        = "new"         // a new session was placed
-	ReasonFailover   = "failover"    // the home node is down, its successor took over
+	ReasonFailover   = "failover"    // the home node is down (or, with a cookie, drained), its successor took over
 	ReasonDraining   = "draining"    // the home node is draining and this session is new
 	ReasonSpill      = "spill"       // bounded loads: the home node was at the cap
 	ReasonTampered   = "tampered"    // a cookie failed its MAC check; placed as new
@@ -275,7 +275,7 @@ func (m *ConsistentHash) Route(r Request, v View, _ time.Time) Decision {
 // CookieInsert is proxy-inserted cookie affinity: the first request is
 // placed round robin, and the proxy sets a cookie naming the backend (and
 // the secondary that holds the replica), signed with an HMAC so a client
-// cannot pick or forge a backend. Existing sessions never move when the
+// cannot forge or edit the pin. Existing sessions never move when the
 // pool grows; only new sessions use new nodes.
 type CookieInsert struct {
 	Codec *CookieCodec
@@ -367,8 +367,14 @@ func NewMethod(name string, bound float64, codec *CookieCodec) (Method, error) {
 	case "source-ip":
 		return &SourceIPHash{}, nil
 	case "cookie":
-		if codec == nil {
+		if codec == nil || len(codec.Keys) == 0 {
 			return nil, fmt.Errorf("the cookie method needs a signing key")
+		}
+		for _, k := range codec.Keys {
+			// An empty secret (an unset variable) would let anyone sign cookies.
+			if len(k.Secret) == 0 {
+				return nil, fmt.Errorf("signing key %q of the cookie method is empty", k.ID)
+			}
 		}
 		return &CookieInsert{Codec: codec}, nil
 	case "session-hash":

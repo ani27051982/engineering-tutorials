@@ -97,3 +97,46 @@ func TestAddShardMovesAFifthAndMigratesState(t *testing.T) {
 		t.Fatal("refill lost after the move")
 	}
 }
+
+// The window number is part of a counter's name in the store, but it must not
+// change the slot: without a hash tag, 291 of 1,000 keys used to get a fresh
+// quota when a shard was added.
+func TestAddShardMovesWindowCountersOfKeysWithoutAHashTag(t *testing.T) {
+	c := NewCluster(4, ratelimit.NewFakeClock(t0))
+	for i := 0; i < 1000; i++ {
+		c.IncrWindow("rl:t"+strconv.Itoa(i), 1, time.Minute, nil)
+	}
+	c.AddShard()
+	for i := 0; i < 1000; i++ {
+		if d, _ := c.IncrWindow("rl:t"+strconv.Itoa(i), 1, time.Minute, nil); d.Allowed {
+			t.Fatalf("key %d got a fresh quota after the move", i)
+		}
+	}
+}
+
+// clockHook runs fn whenever a script reads the store's time.
+type clockHook struct{ fn func() }
+
+func (c clockHook) Now() time.Time { c.fn(); return t0 }
+
+// The shard used to be looked up first and called later, so AddShard could
+// move the slot in between and the script ran on the old, empty shard.
+func TestAddShardWaitsForRunningScripts(t *testing.T) {
+	var c *Cluster
+	scripts := 0
+	hook := clockHook{func() {
+		if c.mu.TryLock() {
+			c.mu.Unlock()
+			t.Error("slots could move while a script was running")
+		}
+		scripts++
+	}}
+	c = NewCluster(4, hook)
+	cell := Cell{Key: "rl:{a}:tenant", Policy: perSecond(1)}
+	c.GCRA([]Cell{cell}, 1, nil)
+	c.IncrWindow("k", 1, time.Second, nil)
+	c.SyncBucket(cell, 1, t0, nil)
+	if scripts < 3 {
+		t.Fatalf("the hook ran %d times", scripts)
+	}
+}

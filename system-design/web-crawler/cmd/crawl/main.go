@@ -41,7 +41,7 @@ import (
 
 func main() {
 	seed := flag.String("seed", "", "URL to start from")
-	depth := flag.Int("depth", 2, "maximum link depth from the seed")
+	depth := flag.Int("depth", 2, "maximum link depth from the seed (the demo uses 3 unless this is given)")
 	pages := flag.Int("pages", 50, "maximum pages to fetch")
 	workers := flag.Int("workers", 4, "concurrent fetches")
 	delay := flag.Duration("delay", time.Second, "delay between requests to one host when robots.txt sets none")
@@ -51,6 +51,8 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:18016", "status server address for -serve")
 	quiet := flag.Bool("quiet", false, "with -serve: no JSON logs and no result on stdout")
 	flag.Parse()
+	depthGiven := false
+	flag.Visit(func(f *flag.Flag) { depthGiven = depthGiven || f.Name == "depth" })
 	if *serve && *seed == "" {
 		*demo = true
 	}
@@ -61,7 +63,10 @@ func main() {
 		srv := httptest.NewServer(testsite.New())
 		defer srv.Close()
 		cfg.Seeds = []string{srv.URL + "/"}
-		cfg.MaxDepth = 3
+		if !depthGiven {
+			cfg.MaxDepth = 3
+		}
+		cfg.CrawlID = "demo"
 		cfg.Clock = crawler.NewFakeClock(time.Now())
 	} else if *seed != "" {
 		cfg.Seeds = []string{*seed}
@@ -99,12 +104,13 @@ func serveAndCrawl(ctx context.Context, cfg crawler.Config, addr string, quiet b
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	srv := &http.Server{Handler: status, ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Handler: status, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
+		WriteTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
 	fmt.Fprintf(os.Stderr, "status server on http://%s (/metrics, /status, /healthz); Ctrl-C to stop\n", addr)
 
-	cfg.Metrics, cfg.Logger, cfg.CrawlID = m, logger, "demo"
+	cfg.Metrics, cfg.Logger = m, logger
 	res, err := crawler.Crawl(ctx, cfg)
 	if res != nil {
 		status.Record(res.Stats)

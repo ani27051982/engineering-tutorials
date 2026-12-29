@@ -105,15 +105,17 @@ Functional:
   `evicted`, `tenant_share`, `expensive`, `cancelled`).
 * Deadlines: the client sends its remaining time in `X-Deadline-Ms`; the
   server refuses a request whose estimated cost does not fit, and drops a
-  queued request as soon as it can no longer finish in time.
+  queued request that can no longer finish in time at the next arrival or
+  release.
 * Four priority classes (checkout `critical` > browse and search `normal` >
   prefetch `background` > retried non-critical attempts `retry`), each
   allowed a share of capacity, with eviction of a less important queued
   request when the queue is full.
 * Per-tenant fair share (`X-Tenant`), cost-aware shedding of expensive
   requests first, and an optional limiter per data shard.
-* Checkout: idempotent by `Idempotency-Key`, never shed after its first
-  write, replayed without taking a worker.
+* Checkout: idempotent by tenant and `Idempotency-Key`, never shed after
+  its first write, replayed without taking a worker. A retry that arrives
+  while the first attempt is still queued or running waits for it.
 * `GET /health` (liveness), `GET /ready` (readiness, 503 while shedding),
   `GET /metrics` (Prometheus text), `GET /stats` (JSON snapshot), one JSON
   log line per request with its request id.
@@ -128,15 +130,17 @@ Non-functional (one node of the simulation, 16 workers, 1,000 req/s):
   without shedding.
 * Checkout success 100% at 1.5x, 2x and 5x with priority classes.
 * p99 of successful requests under 200 ms at 2x with the full strategy
-  (67 ms measured), against 1,184 ms for a long queue with deadline drop.
+  (67 ms measured), against 1,183 ms for a long queue with deadline drop.
 * A shed request costs the server no work: wasted work 0% for every
   strategy that refuses at the door.
 * With client throttling at 5x, attempts at the server fall from 12,828/s
   to 1,463/s (about 1.5x capacity) while checkout stays at 100%.
-* A refusal is decided in O(1) under one mutex per limiter, before any
-  work or store access, so a node can refuse many times its capacity.
+* A refusal is decided under one mutex per limiter from a few counters
+  (plus the clean-up of queued requests that have expired), before any
+  work or write, so a node can refuse many times its capacity. A checkout's
+  body and key are read before that.
 * Tests deterministic (virtual clock, seeded randomness), `make test` in
-  about 10 s, `make load-test` in about 10 s.
+  well under a minute, `make load-test` in about 20 s on an idle machine.
 
 ## Architecture
 
@@ -177,8 +181,9 @@ flowchart LR
 A request goes through the handler, which reads its class from the route
 (and `X-Retry-Attempt`), its cost (browse 1, checkout 2, search 6,
 prefetch 1, in units of 5 ms by default), its tenant and its deadline. The
-shard's limiter decides. A refused request is answered at once and never
-touches the store. An admitted request holds a worker until it finishes;
+shard's limiter decides. A refused request is answered at once and changes
+nothing in the store (a checkout looks up and claims its key there first,
+and gives it back when it is refused). An admitted request holds a worker until it finishes;
 a queued one waits on a channel until a worker frees up or the queue drops
 it. The node keeps no state shared with other nodes: every decision is
 local, which is why it is cheap and why it keeps working when everything
@@ -202,8 +207,18 @@ in the first two seconds of the surge, then 40, then 0, with 64,227
 requests queued by 19 s and 87% of all work wasted. This is the state
 Bronson et al. call a metastable failure: the retries keep the load high
 after the trigger is gone, so the system does not recover by itself
-(in the autoscaling simulation, three nodes are not enough to drain the
-backlog that one node built).
+(in the autoscaling simulation, each new node starts with an empty queue,
+serves for about two seconds and then collapses too, because the retries
+send three nodes about 7,200 attempts/s for their 3,000 req/s of capacity).
+
+The simulation models a server that does not notice that a client has
+left, which is what happens behind many proxies and frameworks. The
+lesson's own server does notice: `Acquire` takes the request of a client
+that disconnected out of the queue, and its work stops early. That makes
+the collapse milder, not harmless. In one real run of `-strategy none` at
+2x (4 workers, 125 req/s of capacity, 250 offered, the same clients) it
+served 39 req/s with about 700 requests waiting, against 114 req/s with
+`-strategy priority`.
 
 ### Max in-flight with a fast 503
 
@@ -231,15 +246,22 @@ X-Deadline-Ms: 1000
 
 The server turns it into an absolute deadline on its own clock (so clocks
 do not need to agree) and refuses a request when `now + cost x CostUnit` is
-past it: a 60 ms search with 30 ms left is refused at arrival, and a queued
-request is dropped as soon as it can no longer finish. A server that calls
-another service passes on what is left, minus its own work. The client
-treats `X-Shed-Reason: deadline` as final and does not retry.
+past it: a 60 ms search with 30 ms left is refused at arrival. A queued
+request that can no longer finish is dropped at the next arrival or
+release, wherever it stands in the queue (`Core` keeps the deadlines in a
+heap). There is no timer, so on a server where nothing arrives and nothing
+finishes it stays until something does. The value is cut to at most one
+hour, and one that is not a number counts as no deadline. A server that
+calls another service passes on what is left, minus its own work; the
+client in [client.go](client.go) sends its timeout, or less when its
+caller's context ends sooner. It treats `X-Shed-Reason: deadline` as final
+and does not retry.
 
-Deadlines make a long queue safe from collapse (goodput 1,035 req/s at 2x
+Deadlines make a long queue safe from collapse (goodput 1,034 req/s at 2x
 with a queue of 64 x workers) but not fast: every request now waits almost
-until its deadline (p50 986 ms), and 14% of the work is still wasted on
-requests whose clients leave just after they start.
+until its deadline (p50 984 ms), and 15% of the work is still wasted on
+requests that take longer than their estimate, so the client leaves
+shortly before they finish.
 
 ### CoDel and adaptive LIFO
 
@@ -257,8 +279,8 @@ this. Both live in `Core`:
   to be abandoned. In normal operation the queue stays FIFO, which is fair.
 
 With LIFO the oldest requests are never at the end that is served, so a
-sweep at every arrival and release drops expired requests from the front
-(`TestRegression_LIFOQueueFrontIsSweptOfExpiredRequests`). At 2x this gives
+sweep at every arrival and release drops the ones that waited too long
+from the front (`TestRegression_LIFOQueueFrontIsSweptOfExpiredRequests`). At 2x this gives
 1,004 req/s with p50 102 ms. In bursts (200 ms at 2x, then 800 ms at 0.5x),
 CoDel absorbs the burst instead of refusing it: 100% success with 3.8% of
 attempts shed, against 90.2% for the plain limit.
@@ -305,6 +327,13 @@ key and are the most valuable request
   its goodput (1,332 req/s at 2x) is above the node's 1,000 req/s for the
   average mix: it serves more cheap requests.
 
+The server believes the headers. A caller that writes a new `X-Tenant` in
+every request is never limited, and because each name counts as an active
+tenant, everybody else's share shrinks; a caller that leaves out
+`X-Retry-Attempt` avoids the `retry` class. So the gateway in front must
+set `X-Tenant` from the authenticated caller and remove whatever the caller
+sent. This lesson has no login and checks nobody.
+
 ### Client side: adaptive throttling and retry budgets
 
 Even a perfect server spends something on each `503`. At 5x with clients
@@ -332,6 +361,11 @@ capacity. Two client rules fix that:
   costs one (at most 10 saved). Retries add at most about 10% to the load,
   however bad things get, instead of 200%.
 
+The lesson's client, like the simulated ones, waits its own jittered backoff
+(20 ms doubling; 50 ms in the simulation) and does not read `Retry-After: 1`.
+The budget and the throttle are what keep its retries few. A client that has
+neither should wait at least as long as the header says.
+
 One throttle per client is not enough when classes differ: the throttle
 sees mostly refused prefetches and starts failing checkouts locally (47%
 checkout success at 5x). One throttle per class keeps checkout at 100% with
@@ -348,22 +382,34 @@ traffic. So it answers two questions differently:
   the fleet simulation this bug takes success from 99% to 16% with 12
   restarts.
 * `GET /ready` (readiness) turns 503 when 5% or more of the requests of the
-  last 2 s were shed (and at least 20 were seen). The balancer then sends
+  last 2 s were shed (and at least 20 were seen). A request refused at
+  arrival because its own deadline is shorter than its work does not count:
+  it would be refused on an idle node too. The balancer then sends
   less there; a cap on how many nodes it may skip (panic mode) and a few
   good probes before a node takes traffic again stop it from flapping.
+
+In the fleet simulation readiness moves traffic but does not raise success:
+the weak node gets 20.6% of the attempts instead of 33.3%, and success is
+98.8% against 99.0%, because the retries reach another node either way.
+Without the cap it does harm: the nodes are skipped one after the other and
+only 46% of the requests succeed
+(`TestWithoutPanicModeReadinessTakesTheFleetDown`).
 
 The other trap is a "least latency" balancer: a fast `503` looks like the
 fastest answer in the fleet, so the overloaded node attracts more traffic
 (a black hole). With a node of half the workers, plain least latency sends
 it 55% of attempts and success falls to 74%. Counting a `503` as a 1 s
-answer sends it 12% and gives 100% (example 5).
+answer sends it 12% and gives 100% (example 5). Readiness is no cure here:
+all three nodes shed and turn unready together, and panic mode then sends
+to all of them.
 
 ### Autoscaling: shedding buys time
 
 An autoscaler sees utilisation above 85% for 5 s and adds a node, which is
 ready about 30 s later. Without shedding, the node collapses in the first
-seconds and the backlog it builds never drains, even with three nodes:
-42 req/s of goodput over 110 s. With priority shedding the first node keeps
+seconds, and so does every node that joins, about two seconds after it
+starts to take its share of the retries: 42 req/s of goodput over 110 s,
+even with three nodes. With priority shedding the first node keeps
 serving about 900 req/s, checkout stays at 100%, and goodput follows the new
 nodes (921 req/s at 30 s, 1,894 at 60 s, 2,437 at 100 s). Shedding is what
 keeps the system alive long enough for scaling to help, and the shed rate
@@ -390,7 +436,7 @@ s.store.Reserve(item, qty)
 if bug && !s.clock.Now().Before(rec.deadline) {   // the bug: shed after a write
     return 503                                       // reservation stays, no order
 }
-s.store.CreateOrder(key, item, qty, shard)
+s.store.CreateOrder(tenant, key, item, qty, shard)
 ```
 
 The client sees a 503, retries with the same key, and a second unit is
@@ -403,7 +449,25 @@ check:
   `context.WithoutCancel`, even if the client left;
 * a retry with the same `Idempotency-Key` gets the existing order back,
   without taking a worker (a replay must not be shed under load:
-  `TestRegression_ReplayedCheckoutIsAnsweredWhileWorkersAreFull`).
+  `TestRegression_ReplayedCheckoutIsAnsweredWhileWorkersAreFull`);
+* the key is claimed **before** admission. The usual retry comes when the
+  first attempt is still running, because that is why the client timed out.
+  Looking only for a finished order would let it reserve a second time. So
+  it waits for the first attempt, without a worker, and gets its order; if
+  the first attempt was shed, it takes the key over. At most 4 requests wait
+  on one key (`TestRegression_RetryWhileFirstCheckoutRunsReservesOnce`,
+  `TestClaimWaitsForTheFirstAttempt`);
+* a key belongs to one tenant and one order: the same key with another item
+  or quantity is answered `422`, and another tenant's equal key is another
+  checkout (callers without `X-Tenant` are all the tenant `anonymous`).
+
+Orders and keys live in the memory of one process here. After a restart, or
+on another node behind the balancer, the same key would make a second order.
+A real shop writes the key and the order to its shared database in one
+transaction, with a unique index on tenant and key, and deletes keys after
+the time in which a client may still retry (a day is common). The lesson
+never deletes them; the stock bounds them (100 items with 1,000 units: at
+most 100,000 orders).
 
 ## Worked examples
 
@@ -515,16 +579,19 @@ first attempt has a 25 ms deadline, the retry uses the same key and 1 s:
 
 In the fix the first answer arrives after the client's deadline, so a real
 client would not see it; it retries, and the retry gets the same order
-(`ord-00001`) instead of a second reservation.
+(`ord-00001`) instead of a second reservation. The two attempts run one
+after the other here; a real client's retry overlaps the first attempt, and
+waits for it.
 
 ### 7. The HTTP walkthrough (`make demo`)
 
 The real service, 2 workers, queue 8, workers held busy by a gate: a
 retried browse gets `class_budget`, a search gets `expensive`, a normal
 request is refused at 90%, a checkout evicts the newest prefetch, a
-checkout with a 1 ms deadline is refused with `deadline`, `/ready` answers
+checkout with a 5 ms deadline is refused with `deadline`, `/ready` answers
 503 while `/health` answers 200, `/metrics` shows every counter, then the
-gate opens and all 10 queued requests finish with 200, 2 orders are made,
+gate opens and all 10 held requests (2 running, 8 queued) finish with 200,
+2 orders are made,
 and the log has one JSON line per request with its `request_id`.
 
 ## Real-world examples
@@ -563,7 +630,7 @@ summarised, not quoted.
 |---|---|---|
 | Fixed concurrency limit | Simple, cheap, predictable | Wrong when request cost or node size changes; adaptive limits (latency based) fit better but can oscillate |
 | Short queue | Low latency, quick refusals | Refuses bursts the node could have absorbed |
-| Long queue with deadlines | Absorbs bursts, no collapse | Requests wait almost to their deadline (p50 986 ms at 2x); work wasted on late requests |
+| Long queue with deadlines | Absorbs bursts, no collapse | Requests wait almost to their deadline (p50 984 ms at 2x); work wasted on late requests |
 | CoDel + adaptive LIFO | Bursts absorbed, short waits under overload | Unfair under overload (newest first); two more knobs |
 | Priority classes | Checkout protected | Needs a correct class per route; lower classes starve under long overload; a little goodput lost to headroom |
 | Tenant fair share | One tenant cannot take everything | A big tenant is limited even when its traffic is legitimate; per-node shares are only approximately fair across the fleet |
@@ -580,7 +647,7 @@ summarised, not quoted.
   service time `s`, the last one waits about `Q x s / W`. The `inflight`
   preset (Q = W = 16): 16 ms. The `deadline` preset (Q = 64 x 16 = 1,024):
   1,024 x 16 ms / 16 = 1.02 s, which is the client timeout: that is why its
-  p50 is 986 ms. Pick the queue from the wait you can afford, not from
+  p50 is 984 ms. Pick the queue from the wait you can afford, not from
   memory.
 * **Retry amplification.** With `r` retries and everything failing, the
   server sees `(1 + r)` attempts per request: 3x with 2 retries. At 2x
@@ -594,8 +661,10 @@ summarised, not quoted.
   TLS), 12,000 of them need 12 cores: shed before expensive parsing, and at
   the balancer when possible.
 * **Headroom for checkout.** Class budgets leave 10% of capacity that only
-  checkout can use: 10% of 16 + 64 = 8 slots, about 8 / 0.02 s = 400
-  checkouts a second of headroom per node at 20 ms each.
+  checkout can use: 10% of 16 + 64 = 8 slots. These are places in the count
+  of held requests, not workers: they make sure that a checkout can always
+  queue. Its queue is served first by all 16 workers, so up to about
+  16 / 0.02 s = 800 checkouts a second get through per node at 20 ms each.
 
 ## Failure modes
 
@@ -603,7 +672,9 @@ summarised, not quoted.
   healthy on CPU dashboards while serving nothing useful.
 * **Refusals that are not cheap:** shedding after reading and parsing the
   whole request, or after authentication against a slow service, so the
-  node collapses on refusals instead.
+  node collapses on refusals instead. This lesson's checkout does read its
+  body before admission, because the item decides the shard; so the body may
+  have at most 64 KB and must arrive within 5 s.
 * **Retry storms:** clients that retry every 503 immediately, several
   layers each retrying (3 layers x 3 attempts = 27x).
 * **Shedding the wrong requests:** blind refusals hit checkout as often as
@@ -615,6 +686,9 @@ summarised, not quoted.
 * **Readiness flapping:** every node unready at the same time, or nodes
   oscillating every probe.
 * **Shed after a side effect:** leaked reservations, duplicate orders.
+* **Work that no limiter sees:** requests that never finish sending their
+  body, and clients that do not read their answer while a worker or a lock
+  is held for them.
 * **Queue that never forgets:** LIFO without sweeping keeps expired
   requests holding slots and tenant shares.
 * **Stale capacity numbers:** a fixed `Workers` that was right for the old
@@ -638,6 +712,8 @@ limit protects**:
 * **Per shard.** When requests wait on a partitioned dependency (database
   shards, a partitioned cache), one global limit lets a hot shard fill it.
   `NewSharded(cfg, shards, true, clock)` splits workers and queue evenly
+  (the first shards get the remainder, and every shard at least one worker,
+  so more shards than workers means more workers in total)
   and routes each request by `ShardOf(key)` (FNV-1a). In the simulation the
   cold shards go from 84% to 100% success; the hot one sheds alone (80%).
   The split is even, so a permanently hot shard needs its own capacity or
@@ -655,10 +731,10 @@ limit protects**:
 
 | State | Model chosen | Why | Anomaly the alternative allows, and the test |
 |---|---|---|---|
-| Checkout writes | **Atomic from the client's view: shed only before the first write; after it, run to completion; idempotent by key.** | A shed request must have no effect, or the retry duplicates it. | Shedding between the writes leaks a unit per shed checkout (reserved 2, ordered 1): `TestRegression_ShedBetweenCheckoutWritesLeaksReservation`, example 6; under concurrent load `TestConcurrentClientsNeverLeakReservations` checks reserved = ordered. |
+| Checkout writes | **Atomic from the client's view: shed only before the first write; after it, run to completion; idempotent by tenant and key, in one process.** | A shed request must have no effect, or the retry duplicates it. | Shedding between the writes leaks a unit per shed checkout (reserved 2, ordered 1): `TestRegression_ShedBetweenCheckoutWritesLeaksReservation`, example 6. A retry that overlaps the first attempt would reserve twice: `TestRegression_RetryWhileFirstCheckoutRunsReservesOnce`. Under concurrent load `TestConcurrentClientsNeverLeakReservations` checks reserved = ordered. |
 | Retried checkout | **Read-your-writes by idempotency key: a replay returns the stored order, without admission.** | A client that timed out must learn the real outcome. | If replays went through admission, a paid order could be answered 503 under load: `TestRegression_ReplayedCheckoutIsAnsweredWhileWorkersAreFull`. |
 | Admission state (busy, queue, tenants) | **Linearised by one mutex per limiter; each node's view is local.** | Decisions must be cheap and must not depend on another service. | Two nodes disagree about a tenant's share or about overload; the fleet is only approximately fair (example 4 runs one node). A queued request whose client leaves at the moment a worker is handed to it must not leak the worker: `TestRegression_CancelRaceDoesNotLeakAWorker`. |
-| Readiness and the balancer's view | **Eventually consistent: probes every second, hysteresis of 3 good probes.** | The balancer cannot see shedding instantly. | Traffic keeps arriving at a node for up to a probe interval after it turned unready; without panic mode all nodes can be skipped at once: `TestGoldenFiles/health_vs_readiness`. |
+| Readiness and the balancer's view | **Eventually consistent: probes every second, hysteresis of 3 good probes.** | The balancer cannot see shedding instantly. | Traffic keeps arriving at a node for up to a probe interval after it turned unready; without panic mode all nodes can be skipped at once: `TestWithoutPanicModeReadinessTakesTheFleetDown` (sim). |
 | Client throttle | **Local, per client and per class, over a 10 s window.** | No coordination; each client sees its own share. | Counting requests at send time makes in-flight requests look rejected: `TestRegression_InFlightRequestsDoNotLookRejectedAtStartup`. |
 
 ### 3. Failure handling
@@ -667,7 +743,7 @@ limit protects**:
 |---|---|---|---|
 | Overload (2x, 5x) | Workers busy and the queue full; `standing_queue` = 1 | Fast 503 at admission, no work done | `TestMaxInFlightRejectsFastWhenFull`, `TestServiceShedsWhenWorkersAreHeld`, `TestGoldenFiles/load_test_simulation` |
 | Congestive collapse | Goodput falls while attempts rise | Bounded queue, deadlines, CoDel | `TestNoSheddingCollapsesAndPriorityProtectsCheckout` (sim), `TestGoldenFiles/congestive_collapse`, `TestUnboundedQueueNeverRefuses` (the baseline) |
-| Client already gave up | Propagated deadline vs now + estimated cost | Refuse at arrival, drop from the queue | `TestDeadlineRefusedAtArrivalWhenCostDoesNotFit`, `TestDeadlineDropsQueuedRequestBeforeStartingIt`, `TestDeadlineHeaderAndRequestIDInLogs` (integration) |
+| Client already gave up | Propagated deadline vs now + estimated cost | Refuse at arrival, drop from the queue | `TestDeadlineRefusedAtArrivalWhenCostDoesNotFit`, `TestDeadlineDropsQueuedRequestBeforeStartingIt`, `TestRegression_ExpiredRequestsBehindAPatientOneAreDropped`, `TestDeadlineHeaderAndRequestIDInLogs` (integration) |
 | Client disconnects while queued | Request context done | Removed from the queue (`cancelled`), worker not leaked | `TestLimiterCancelWhileQueued`, `TestRegression_CancelRaceDoesNotLeakAWorker` |
 | Standing queue | Queue not empty for 500 ms | Max wait 50 ms, newest first, sweep of the front | `TestCoDelUsesTargetOnlyWhileTheQueueStands`, `TestAdaptiveLIFOServesNewestWhileStanding`, `TestRegression_LIFOQueueFrontIsSweptOfExpiredRequests` |
 | Burst | Queue fills and empties within 500 ms | CoDel's long interval absorbs it | `TestGoldenFiles/burst_simulation` |
@@ -677,9 +753,13 @@ limit protects**:
 | Retry storm | Attempts/s vs goodput; budget denials | Retry budget, demoted retry class, no retry on `deadline`, adaptive throttle per class | `TestClientRetriesWithinBudget`, `TestClientDoesNotRetryDoomedRequests`, `TestThrottleConvergesToTwiceTheAccepts`, `TestClientsCutAttemptsAtFiveTimesLoad` (sim), `TestRegression_RetryBudgetTenDepositsOfOneTenthEarnOneRetry` |
 | Throttle too eager at startup | Local rejects against a healthy backend | Count sent requests when answered | `TestRegression_InFlightRequestsDoNotLookRejectedAtStartup`, `TestThrottleLetsEverythingThroughWhileHealthy` |
 | Liveness restarts a busy node | Restarts while shedding | Liveness never depends on load | `TestLivenessStaysUpWhileReadinessGoesDown` (integration), `TestGoldenFiles/health_vs_readiness` (bug row) |
-| Black hole behind a least-latency balancer | Share of attempts to the weak node | Readiness; balancer counts a 503 as slow | `TestGoldenFiles/health_vs_readiness` |
+| Black hole behind a least-latency balancer | Share of attempts to the weak node | Balancer counts a 503 as slow | `TestGoldenFiles/health_vs_readiness` |
 | Hot shard | Per-shard inflight and shed | One limiter per shard | `TestPerShardLimitKeepsColdShardsServing` (integration), `TestPerShardLimitsProtectColdShards` (sim), `TestShardedSplitsCapacity` |
 | Shed after a side effect | `checkout_partial_writes_total`, reserved vs ordered units | Admission is the last shed point; idempotent replay | `TestRegression_ShedBetweenCheckoutWritesLeaksReservation`, `TestStoreIsIdempotentPerKey`, `TestConcurrentClientsNeverLeakReservations` |
+| Retry while the first checkout still runs | The key is claimed | Wait for the first attempt, then replay its order | `TestRegression_RetryWhileFirstCheckoutRunsReservesOnce`, `TestRegression_ShedCheckoutGivesItsKeyBack` |
+| Client leaves between the two writes | Not needed | The work runs on a context the client cannot cancel | `TestCheckoutIsFinishedAfterTheClientLeft` (integration) |
+| Client that sends or reads too slowly | Body deadline (5 s) | `408` and the connection is closed; the worker is released before the answer is written; `/metrics` is built in memory first | `TestCheckoutBodyThatIsLateLongOrCutShortIsRefused` (integration), `TestRegression_SlowReaderDoesNotHoldAWorker`, `TestRegression_SlowScrapeDoesNotStopRequests` |
+| Panic in the work | Recovered in the handler, logged | `500`; worker, key and reservation are given back | `TestRegression_PanicIsAnsweredAndGivesEverythingBack` |
 | Surge longer than shedding can cover | Utilisation and shed rate for minutes | Autoscaling, with shedding meanwhile | `TestGoldenFiles/autoscaling_simulation` |
 
 ### 4. Observability
@@ -690,21 +770,25 @@ quantiles). `GET /metrics` exposes:
 
 | Metric | Type | Meaning |
 |---|---|---|
-| `http_requests_total{route,code}` | counter | Every response, 200 and 503 included |
-| `requests_served_total{class}` | counter | Requests that got a worker |
+| `http_requests_total{route,code}` | counter | Every response of the four shop routes, refusals included (not `/health`, `/ready`, `/stats`, `/metrics`, nor a 404 or 405) |
+| `requests_served_total{class}` | counter | Requests that got a worker, also when the answer was 409 or the client had left |
 | `requests_shed_total{class,reason}` | counter | Requests refused or dropped, by class and reason |
 | `checkout_partial_writes_total{step}` | counter | Checkouts stopped between their writes (must stay absent or 0) |
 | `request_duration_seconds` | histogram | Latency of served requests, queue wait included (p50/p95/p99) |
 | `queue_wait_seconds` | histogram | Time served requests waited for a worker |
 | `inflight_requests{shard}` | gauge | Requests holding a worker (`shard="all"` with one limiter) |
+| `workers{shard}` | gauge | The concurrency limit; `inflight_requests / workers` is the utilisation an autoscaler reads |
 | `queued_requests{shard,class}` | gauge | Requests waiting, by class |
 | `standing_queue{shard}` | gauge | 1 while the queue has not been empty for the CoDel interval |
 | `ready`, `shed_ratio` | gauge | What `/ready` answers, and the shed share over 2 s |
 | `checkout_units{kind}` | gauge | Units `reserved` and `ordered`; they must be equal |
 
-Every request writes one JSON line with `request_id` (from `X-Request-Id`,
-or generated), route, class, tenant, shard, attempt and either status,
-queue and duration, or the shed reason:
+Every request to a shop route writes one JSON line with `request_id` (from
+`X-Request-Id`, or generated when it is missing or longer than 128 bytes),
+route, class, tenant, shard and attempt, and then what became of it:
+`served` with status, queue and duration, `shed` with the reason,
+`replayed` with the order id, `refused` with the error (a 4xx before
+admission), or `panic` with the error:
 
 ```json
 {"time":"2026-12-18T02:36:11.680249667Z","level":"WARN","msg":"shed","request_id":"ls-00000004","route":"search","class":"normal","tenant":"anonymous","shard":0,"attempt":1,"reason":"deadline","status":503}
@@ -718,8 +802,12 @@ log line is JSON and carries the request id.
 
 * availability: requests answered 200 within their deadline / requests
   received (a shed request counts as bad: shedding protects the SLO of the
-  others, it does not hide its own cost);
-* latency: p99 of `request_duration_seconds` for served requests;
+  others, it does not hide its own cost). The lesson's metrics come close
+  only: an answer that was too late, or whose client had left, still counts
+  as a 200 here, so a real service adds a counter for those;
+* latency: p99 of `request_duration_seconds` for served requests. The
+  lesson's histogram has no labels and mixes all classes; the SLOs below
+  need a `class` label on it;
 * shed ratio by class and reason; goodput (served per second) against
   attempts per second.
 
@@ -727,9 +815,12 @@ log line is JSON and carries the request id.
 300 ms; browse and search 99.9% and p99 under 500 ms; prefetch best effort
 (no SLO, it is shed first on purpose).
 
-**Page** when: any `critical` request is shed for 5 minutes
-(`rate(requests_shed_total{class="critical"}[5m]) > 0`): the headroom is
-gone; `checkout_partial_writes_total` increases or `checkout_units`
+**Page** when: any `critical` request is shed for 5 minutes for another
+reason than its deadline
+(`rate(requests_shed_total{class="critical",reason!="deadline"}[5m]) > 0`):
+the headroom is gone (a caller whose timeout is shorter than a checkout is
+refused with `deadline` on an idle node too; make that a ticket);
+`checkout_partial_writes_total` increases or `checkout_units`
 reserved and ordered differ for 5 minutes; attempts per second are more
 than 3 times served per second for 5 minutes (a retry storm or the start of
 a collapse); more than 30% of nodes report not ready (panic mode is near).
@@ -757,7 +848,7 @@ every run and are checked by `TestGoldenFiles/load_test_simulation`.
 |---|---|---|---|---|---|---|---|---|---|
 | 1.5x no shedding (unbounded FIFO) | 0 | 0.0% | 0.0% | 0 | 0 | 0 | 100.0% | 4469 | 0.0% |
 | 1.5x max in-flight, fast 503 | 1004 | 67.4% | 68.3% | 64 | 209 | 243 | 0.0% | 3230 | 68.9% |
-| 1.5x queue + deadline drop | 1033 | 69.4% | 72.4% | 973 | 1132 | 1944 | 14.6% | 3161 | 66.4% |
+| 1.5x queue + deadline drop | 1026 | 68.9% | 73.0% | 976 | 1132 | 1576 | 15.0% | 3177 | 66.7% |
 | 1.5x CoDel + adaptive LIFO | 1017 | 68.2% | 68.9% | 91 | 295 | 327 | 0.0% | 3193 | 68.2% |
 | 1.5x priority classes | 923 | 62.0% | 100.0% | 14 | 71 | 94 | 0.0% | 2636 | 65.0% |
 | 1.5x all server-side | 1190 | 79.9% | 100.0% | 13 | 52 | 97 | 0.0% | 2108 | 43.6% |
@@ -765,7 +856,7 @@ every run and are checked by `TestGoldenFiles/load_test_simulation`.
 | 1.5x all + clients: budget, throttle per class | 1091 | 73.3% | 100.0% | 19 | 76 | 224 | 0.0% | 1298 | 15.9% |
 | 2x no shedding (unbounded FIFO) | 0 | 0.0% | 0.0% | 0 | 0 | 0 | 100.0% | 6006 | 0.0% |
 | 2x max in-flight, fast 503 | 991 | 49.5% | 49.0% | 72 | 217 | 247 | 0.0% | 4874 | 79.7% |
-| 2x queue + deadline drop | 1035 | 51.7% | 53.9% | 986 | 1134 | 1184 | 14.3% | 4812 | 77.9% |
+| 2x queue + deadline drop | 1034 | 51.7% | 53.7% | 984 | 1135 | 1183 | 14.8% | 4803 | 77.8% |
 | 2x CoDel + adaptive LIFO | 1004 | 50.2% | 50.6% | 102 | 301 | 332 | 0.0% | 4861 | 79.3% |
 | 2x priority classes | 908 | 45.4% | 100.0% | 14 | 70 | 101 | 0.0% | 4206 | 78.4% |
 | 2x all server-side | 1332 | 66.5% | 100.0% | 13 | 31 | 67 | 0.0% | 3355 | 60.3% |
@@ -773,7 +864,7 @@ every run and are checked by `TestGoldenFiles/load_test_simulation`.
 | 2x all + clients: budget, throttle per class | 1128 | 56.3% | 100.0% | 15 | 62 | 81 | 0.0% | 1599 | 29.5% |
 | 5x no shedding (unbounded FIFO) | 0 | 0.0% | 0.0% | 0 | 0 | 0 | 100.0% | 15045 | 0.0% |
 | 5x max in-flight, fast 503 | 993 | 19.8% | 19.8% | 80 | 220 | 250 | 0.0% | 14018 | 92.9% |
-| 5x queue + deadline drop | 1052 | 21.0% | 21.5% | 992 | 1135 | 1166 | 13.2% | 13946 | 92.3% |
+| 5x queue + deadline drop | 1049 | 20.9% | 22.4% | 993 | 1135 | 1165 | 13.4% | 13955 | 92.3% |
 | 5x CoDel + adaptive LIFO | 1006 | 20.1% | 20.0% | 80 | 259 | 306 | 0.0% | 14016 | 92.8% |
 | 5x priority classes | 863 | 17.2% | 100.0% | 17 | 57 | 176 | 0.0% | 13345 | 93.5% |
 | 5x all server-side | 1124 | 22.4% | 100.0% | 14 | 30 | 165 | 0.0% | 12828 | 91.2% |
@@ -852,15 +943,21 @@ req/s at peak), the same request mix (mean 16 ms, 1,000 req/s per
   of that length must be carried by shedding alone. The autoscaling
   simulation shows the difference: the same three nodes give 1,759 req/s of
   goodput with shedding and 42 without.
-* **Checkout headroom.** 10% of capacity is reserved for `critical`: at
-  10% of the traffic (15,000 req/s at peak), checkout keeps working up to
-  about 10x overload of the other classes.
+* **Checkout headroom.** Checkout is served first, so it holds as long as
+  the checkouts alone fit the workers: about 800 a second per 16-worker
+  node, 8 times the 100 a second in 1,000 req/s of the normal mix (in the
+  simulation checkout success is 100% at 7x of all traffic, 99% at 8x and
+  81% at 10x). Overload of the other classes alone does not touch it (100%
+  at 40x). The fleet's 215 nodes could take 172,000 checkouts a second,
+  against 15,000 at peak.
 * **Logs.** One JSON line is about 250 bytes; 150,000 req/s is about
-  37 MB/s, 3.2 TB a day. Keep every shed line aggregated (counters) and
-  sample served lines (1%: 32 GB a day).
-* **Metrics.** 4 classes x 8 reasons x 1 shard label = 32 shed series per
-  node; with 16 shards and 215 nodes, about 110,000 series: aggregate the
-  shard label away for alerting.
+  37 MB/s at peak, and the average of 50,000 req/s makes about 1.1 TB a
+  day. Keep every shed line aggregated (counters) and sample served lines
+  (1%: 11 GB a day).
+* **Metrics.** `requests_shed_total` has 4 classes x 8 reasons = at most 32
+  series per node, 6,880 on 215 nodes. Only gauges carry the shard: 7 series
+  per shard (4 of them the queue by class), so 16 shards on 215 nodes make
+  24,080: aggregate the shard label away for alerting.
 * **Memory.** A queue of 64 per worker is about 1,000 requests of a few KB:
   a few MB per node. The queue is bounded by latency, not memory.
 
@@ -902,7 +999,7 @@ req/s at peak), the same request mix (mean 16 ms, 1,000 req/s per
 | `GET /browse/{item}` | normal | 1 | `{"item","price_cents"}` |
 | `GET /search?q=` | normal | 6 | `{"q","results"}` |
 | `GET /prefetch/{item}` | background | 1 | `{"item","prefetched"}` |
-| `POST /checkout` with `{"item","qty"}` and `Idempotency-Key` | critical | 2 | `{"order":{...},"replayed":false}`; a known key returns the same order with `"replayed":true` |
+| `POST /checkout` with `{"item","qty"}` (`qty` 1 if left out) and `Idempotency-Key` | critical | 2 | `{"order":{...},"replayed":false}`; the same tenant's known key returns the same order with `"replayed":true`; errors below |
 | `GET /health` | | | `ok` (liveness, always 200 while the process answers) |
 | `GET /ready` | | | 200 or 503 with the shed ratio of the last 2 s |
 | `GET /stats` | | | JSON: every limiter's snapshot, readiness, checkout totals |
@@ -913,6 +1010,18 @@ Request headers: `X-Deadline-Ms` (time left), `X-Tenant`, `X-Retry-Attempt`
 `X-Request-Id`, `Idempotency-Key`. Response headers: `X-Request-Id`,
 `X-Class`, `X-Queue-Ms` on a 200; `Retry-After: 1` and `X-Shed-Reason` on a
 shed 503.
+
+Errors of a checkout, as `{"error":"..."}`: 400 for a body that is not the
+JSON above, a `qty` below 1, a missing key, or a key or tenant over 200
+bytes; 408 when the body does not arrive within 5 s; 409 when the item is
+out of stock (the key stays free); 413 for a body over 64 KB; 422 when the
+key was used for another item or quantity. Any shop route answers 500 if
+its work panics. More than 4 requests that wait for one running checkout
+get a 503 with reason `concurrency_limit`.
+
+`/health`, `/ready`, `/stats` and `/metrics` answer on the same port here,
+to keep `make run` simple; `/stats` names the active tenants. In production
+put them on an internal port that the public balancer does not route to.
 
 Library:
 
@@ -932,12 +1041,12 @@ Commands run from this folder (Go 1.22 or newer, no dependencies outside
 the standard library):
 
 ```bash
-make test       # unit, integration and regression tests (about 10 s)
+make test       # unit, integration and regression tests (under a minute)
 make run        # the shop API on http://127.0.0.1:18138, strategy full, 8 workers (Ctrl-C drains and stops)
 make demo       # the six examples and the HTTP walkthrough on a manual clock
 make run-all    # the demo, then a smoke check of the server on 127.0.0.1:18138
-make load-test  # the simulation tables and a real HTTP run (about 10 s)
-go run ./cmd/server -strategy none            # watch it collapse under load
+make load-test  # the simulation tables and a real HTTP run (about 20 s)
+go run ./cmd/server -strategy none            # overload it: goodput falls to a fraction of capacity
 go run ./cmd/server -shards 4 -per-shard      # one limiter per shard
 ```
 
@@ -961,7 +1070,8 @@ curl -s http://127.0.0.1:18138/stats
 curl -s http://127.0.0.1:18138/metrics | grep -E '^(requests_shed_total|requests_served_total|checkout_units)'
 ```
 
-Real output of the shed search and of the replayed checkout:
+Real output of the shed search and of the replayed checkout (without the
+`Date` and `Content-Length` headers):
 
 ```
 HTTP/1.1 503 Service Unavailable
@@ -989,6 +1099,7 @@ checkout_units{kind="ordered"} 2
 checkout_units{kind="reserved"} 2
 requests_served_total{class="critical"} 1
 requests_served_total{class="normal"} 1
+requests_served_total{class="retry"} 1
 requests_shed_total{class="normal",reason="deadline"} 1
 ```
 
@@ -1009,25 +1120,34 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   only while standing, class order, budgets and eviction, tenant share,
   expensive first, cancellation), the throttle formula and its convergence
   to 2x the accepts, the retry budget, readiness, the concurrent limiter
-  with gated work, per-shard routing, the idempotent store, the service's
+  with gated work, per-shard routing and the split of workers, the
+  idempotent store and the claim on a key, the service's
   routes, headers and metrics through recorders, the client's retry rules,
   and that the simulation is deterministic and shows collapse, protection
-  of checkout, fewer attempts with smart clients and per-shard isolation.
+  of checkout, fewer attempts with smart clients, per-shard isolation and
+  what readiness does without panic mode.
 * **Integration** ([tests/integration](tests/integration/service_integration_test.go),
   build tag `integration`): the scripted HTTP walkthrough, a short real
   load run with all its consistency checks, liveness up while readiness is
   down, a hot shard with a global limit and with per-shard limits, the
   deadline header and request ids in JSON logs, the client sending its
-  deadline and stopping on a doomed request, and concurrent checkouts that
-  never leak a reservation.
+  deadline and stopping on a doomed request, concurrent checkouts that
+  never leak a reservation, a checkout that is finished after its client
+  left, and bodies that are late, too long or cut short.
 * **Regression** ([tests/regression](tests/regression/regression_test.go),
   build tag `regression`): the six examples and five simulations compared
   with [golden/](tests/regression/golden), plus named bugs: in-flight
   requests counted as rejected by the throttle, shedding between the
   checkout's writes, the LIFO queue front never swept, a retried checkout
   demoted to `retry`, ten deposits of 0.1 not earning a retry (a float bug
-  found while writing this lesson), the cancel race leaking a worker, and a
-  replayed checkout shed under load.
+  found while writing this lesson), the cancel race leaking a worker, a
+  replayed checkout shed under load, a retry that overlaps its first attempt
+  and reserves twice, a huge quantity overflowing the stock check, a
+  quantity below 1 turned into 1, a key shared between tenants or orders, a
+  huge deadline landing in the past, doomed requests turning an idle node
+  unready, expired requests kept behind a patient one, the client sending
+  more time than its caller has, a slow scraper or reader holding a lock or a
+  worker, and a panic that keeps a reservation.
 
 No test asserts on wall-clock speed: queue waits and deadlines run on a
 manual clock, work is gated by channels, and every simulation uses a fixed

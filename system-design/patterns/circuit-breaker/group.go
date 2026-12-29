@@ -72,7 +72,8 @@ func RouteTemplate(path string) string {
 }
 
 // OverflowKey is the shared breaker used when a Group is full and every
-// breaker in it is busy (not closed), so the cap is never exceeded.
+// breaker in it is busy (not closed). It is the only one that may exist on
+// top of the cap.
 const OverflowKey = "~overflow"
 
 // Group holds one breaker per key, all built from the same Config. It is
@@ -95,6 +96,9 @@ type groupEntry struct {
 // NewGroup creates a group. maxKeys caps the number of breakers (0 means
 // 1,000); seed seeds each breaker's jitter (each gets its own *rand.Rand
 // derived from seed and its key, so breakers never share a random source).
+// The key is the same on every client instance, so the seed must differ
+// between instances or they all draw the same jitter. base must be valid:
+// check it with New first, because Get panics on a config that New refuses.
 func NewGroup(base Config, maxKeys int, seed uint64) *Group {
 	if maxKeys <= 0 {
 		maxKeys = 1000
@@ -137,12 +141,13 @@ func (g *Group) Get(key string) *Breaker {
 
 // evictLocked removes the least recently used closed breaker. An open or
 // half-open breaker is never evicted: forgetting it would send full
-// traffic to a dependency that is known to be failing.
+// traffic to a dependency that is known to be failing. It must not fire
+// events, because g.mu is held and a hook may use the group.
 func (g *Group) evictLocked() bool {
 	victim := ""
 	var oldest uint64
 	for k, e := range g.m {
-		if k == OverflowKey || e.b.State() != Closed {
+		if k == OverflowKey || !e.b.isClosed() {
 			continue
 		}
 		if victim == "" || e.lastUsed < oldest || (e.lastUsed == oldest && k < victim) {

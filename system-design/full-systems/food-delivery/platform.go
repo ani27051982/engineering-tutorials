@@ -8,10 +8,14 @@
 // split by cell. A new city is a new partition: launching one moves no data
 // of the existing cities, which a hash(city) mod N layout cannot promise.
 //
-// Each partition has a home region and a standby region. Orders and
-// payments replicate synchronously to the standby (recovery point zero,
+// Each partition has a home region and a standby region. In the design, orders
+// and payments replicate synchronously to the standby (recovery point zero,
 // because losing a paid order is not acceptable); rider positions are not
-// replicated at all, since a fresh one arrives within seconds.
+// replicated at all, since a fresh one arrives within seconds. The code here
+// models the routing switch and what it does to positions and timers: before
+// and after a failover it is the same Engine in the same process, nothing is
+// copied, and nothing detects an outage by itself (SetRegion and Failover are
+// called by the drill and the tests).
 //
 // Author: Animesh Kumar Dubey
 
@@ -108,7 +112,7 @@ func (p *Platform) LaunchCity(s CitySpec) *Engine {
 	cfg := p.cfg
 	cfg.Seed = s.Seed
 	e := NewEngine(s.Name, s.Code, cfg, EngineDeps{Catalogue: p.Cat, Gateway: p.Gateway, Clock: p.Clock, Metrics: p.Metrics,
-		Logger: p.Log, Cache: p.Cache})
+		Logger: p.Log})
 	SeedCity(p.Cat, e, s)
 	p.mu.Lock()
 	p.engines[s.Code] = e
@@ -179,29 +183,36 @@ func (p *Platform) Partitions() []Partition {
 	return out
 }
 
-// SetRegion marks a region up or down.
+// SetRegion marks a region up or down. When it comes back, the cities that
+// are still active in it get their timers restarted before they serve again.
 func (p *Platform) SetRegion(region string, up bool) {
 	p.mu.Lock()
+	defer p.mu.Unlock()
+	if up && !p.regionUp[region] {
+		for c, pt := range p.parts {
+			if pt.Active == region {
+				p.engines[c].AfterOutage()
+			}
+		}
+	}
 	p.regionUp[region] = up
-	p.mu.Unlock()
 }
 
 // Failover moves every partition active in a down region to its standby
-// and returns the moved city codes. Rider positions start empty there.
+// and returns the moved city codes. Rider positions start empty there, and
+// the timers restart before the routing table sends the first request or tick.
 func (p *Platform) Failover(region string) []string {
 	p.mu.Lock()
+	defer p.mu.Unlock()
 	var moved []string
 	for _, c := range sortedKeys(p.parts) {
 		pt := p.parts[c]
 		if pt.Active == region && p.regionUp[pt.Standby] {
+			p.engines[c].ResetRiderIndex()
+			p.engines[c].AfterOutage()
 			pt.Active = pt.Standby
 			moved = append(moved, c)
 		}
-	}
-	engines := p.engines
-	p.mu.Unlock()
-	for _, c := range moved {
-		engines[c].ResetRiderIndex()
 	}
 	return moved
 }

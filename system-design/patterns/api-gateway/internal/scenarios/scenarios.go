@@ -470,7 +470,12 @@ func Resilience() map[string]any {
 	s.Note = "POST is not idempotent: no retry"
 	out["post_not_retried"] = map[string]any{"step": s, "upstream_calls": r.svc.Orders.Calls.Load()}
 
-	r.svc.Orders.Faults.FailNext(1)
+	// A good call in between, so that the three failures of this example are
+	// not three in a row (that would open the orders breaker). The counter
+	// starts again: the next number is the calls of the keyed POST alone.
+	do(r.g.Handler(), "GET", "/api/v1/orders?user=7", tok, "")
+	r.svc.Orders.Calls.Store(0)
+	r.svc.Orders.Faults.FailNext(2)
 	s = r.step("POST", "/api/v1/orders", "alice", tok, `{"user":"7","total_cents":500}`, "Idempotency-Key", "order-1")
 	s.Note = "POST with an Idempotency-Key may be retried"
 	out["post_with_key_retried"] = map[string]any{"step": s, "upstream_calls": r.svc.Orders.Calls.Load(), "orders_created": r.svc.Orders.Created.Load()}

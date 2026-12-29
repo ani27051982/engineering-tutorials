@@ -96,6 +96,8 @@ type Request struct {
 	enqueued time.Time
 	held     bool // counted in the tenant table
 	queued   bool
+	startBy  time.Time // the last moment it can start and still meet its deadline
+	heapPos  int       // place in the Core's deadline heap plus one (0: not in it)
 }
 
 // Enqueued is when the request entered the queue (zero if it never waited).

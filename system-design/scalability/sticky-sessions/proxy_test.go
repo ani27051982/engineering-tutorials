@@ -41,6 +41,23 @@ func TestClientIPTrustsForwardedForOnlyFromLoopback(t *testing.T) {
 	}
 }
 
+// Bug: only the first X-Forwarded-For line was read. A hop that adds a line of
+// its own leaves the client's line first, so the client chose its address.
+func TestClientIPReadsEveryForwardedForLine(t *testing.T) {
+	pool, _ := testPool(2)
+	p, err := NewProxy(ProxyConfig{Method: SessionHash{}, Pool: pool, TrustForwardedFor: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := httptest.NewRequest("GET", "/", nil)
+	r.RemoteAddr = "127.0.0.1:5000"
+	r.Header.Add("X-Forwarded-For", "6.6.6.6")     // written by the client
+	r.Header.Add("X-Forwarded-For", "203.0.113.9") // written by the hop
+	if got := p.clientIP(r); got != "203.0.113.9" {
+		t.Fatalf("client address %s, want the one of the last line", got)
+	}
+}
+
 func TestNewProxyNeedsAStickTable(t *testing.T) {
 	if _, err := NewProxy(ProxyConfig{Method: SessionHash{}, Pool: NewPool(nil, nil)}); err == nil {
 		t.Fatal("a pool without a stick table was accepted")

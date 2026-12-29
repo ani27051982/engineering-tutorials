@@ -7,6 +7,8 @@ package gateway
 
 import (
 	"errors"
+	"net/url"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -91,7 +93,11 @@ func TestCompileRejectsBadConfigs(t *testing.T) {
 		{Upstreams: ups, Routes: []RouteSpec{{Name: "x", PathPrefix: "/x", Upstream: "ghost"}}},
 		{Upstreams: ups, Routes: []RouteSpec{{Name: "x", PathPrefix: "/x", Upstream: "a"}, {Name: "x", PathPrefix: "/y", Upstream: "a"}}},
 		{Upstreams: ups, Routes: []RouteSpec{{Name: "x", PathPrefix: "/x", Upstream: "a"}, {Name: "y", PathPrefix: "/x/", Upstream: "a"}}},
-		{Upstreams: append(ups, ups[0]), Routes: nil},
+		{Upstreams: append(ups, ups[0]), Routes: []RouteSpec{{Name: "x", PathPrefix: "/x", Upstream: "a"}}},
+		{Upstreams: ups, Routes: nil}, // every request would be a 404
+		{Upstreams: ups, Routes: []RouteSpec{{Name: "x", PathPrefix: "/x", Upstream: "a", Methods: []string{"GET", "PUT"}},
+			{Name: "y", PathPrefix: "/x", Upstream: "a", Methods: []string{"put", "get"}}}}, // the same methods in another order
+		{Upstreams: ups, Routes: []RouteSpec{{Name: "x", PathPrefix: "/x//y", Upstream: "a"}}}, // could never match
 		{Upstreams: ups, Routes: []RouteSpec{{Name: "agg", PathPrefix: "/p", Aggregate: []PartSpec{{Name: "p", Upstream: "ghost", Path: "/"}}}}},
 	}
 	for i, c := range bad {
@@ -147,5 +153,58 @@ func TestRouterReloadIsAtomicAndVersioned(t *testing.T) {
 	wg.Wait()
 	if misses != 0 || r.Reloads() != 198 || r.Load().Version != 199 {
 		t.Fatalf("misses %d reloads %d version %d", misses, r.Reloads(), r.Load().Version)
+	}
+}
+
+func TestUnsafePathsAreFound(t *testing.T) {
+	for target, want := range map[string]bool{
+		"/":                         false,
+		"/api/v1/users/7":           false,
+		"/api/v1/users/7/":          false,
+		"/a..b/.hidden/...":         false, // dots inside a name are fine
+		"/a%20b/caf%C3%A9":          false,
+		"/a/%252e%252e/b":           false, // a name that contains a percent sign
+		"http://shop.example.com":   false, // absolute form without a path
+		"/pub/../admin/secret":      true,
+		"/pub/..":                   true,
+		"/pub/./x":                  true,
+		"/pub/%2e%2e/admin/secret":  true,
+		"/pub/%2E./admin/secret":    true,
+		"/pub/..;x=1/admin/secret":  true, // some servers cut ";x=1" off first
+		"/pub/..%2fadmin%2fsecret":  true,
+		"/pub/a%2Fb":                true,
+		"/pub/..%5cadmin":           true,
+		"/pub/a%5Cb":                true,
+		"//admin/secret":            true,
+		"/pub//admin":               true,
+		"/pub/7//":                  true,
+		"*":                         true,
+		"http://shop.example.com//": true,
+	} {
+		u, err := url.ParseRequestURI(target)
+		if err != nil {
+			t.Fatalf("%s: %v", target, err)
+		}
+		if got := UnsafePath(u); got != want {
+			t.Errorf("UnsafePath(%s) = %v, want %v", target, got, want)
+		}
+	}
+}
+
+func TestAllowedMethodsOfEveryMatchingRoute(t *testing.T) {
+	tbl, err := Compile(Config{Version: 1, Upstreams: []UpstreamSpec{{Name: "a", URL: "http://a"}}, Routes: []RouteSpec{
+		{Name: "read", PathPrefix: "/w", Methods: []string{"get"}, Upstream: "a"},
+		{Name: "write", PathPrefix: "/w/x", Methods: []string{"PUT", "POST"}, Upstream: "a"},
+		{Name: "wild", Host: "*.example.com", PathPrefix: "/w", Methods: []string{"PATCH"}, Upstream: "a"},
+		{Name: "host", Host: "a.example.com", PathPrefix: "/w", Methods: []string{"OPTIONS"}, Upstream: "a"},
+		{Name: "other", PathPrefix: "/other", Methods: []string{"DELETE"}, Upstream: "a"},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for host, want := range map[string]string{"api.local": "GET POST PUT", "a.example.com:80": "GET OPTIONS PATCH POST PUT"} {
+		if got := strings.Join(tbl.AllowedMethods(host, "/w/x/1"), " "); got != want {
+			t.Errorf("%s: %q, want %q", host, got, want)
+		}
 	}
 }

@@ -58,3 +58,29 @@ func TestShardHandlerRedirectsAStaleWrite(t *testing.T) {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 }
+
+func TestShardHandlerRefusesAKeyOfAnotherNode(t *testing.T) {
+	c := NewCluster(NewMembership(50, Nodes("a", "b")...), 1, true)
+	owners, _ := c.Membership().View().ReadOwners("user-1", 1)
+	other := map[string]string{"a": "b", "b": "a"}[owners[0]]
+	h := NewShardHandler(c, other)
+	for _, method := range []string{"GET", "PUT"} { // version 1 is current
+		rec := shardCall(h, method, "/kv/user-1", "1", `{"value":"v","seq":1}`)
+		var body MisdirectedResponse
+		if rec.Code != http.StatusMisdirectedRequest || json.Unmarshal(rec.Body.Bytes(), &body) != nil ||
+			len(body.Owners) != 1 || body.Owners[0] != owners[0] {
+			t.Fatalf("%s: %d %s", method, rec.Code, rec.Body)
+		}
+	}
+}
+
+func TestShardHandlerRefusesBigAndTrailingBodies(t *testing.T) {
+	h := NewShardHandler(NewCluster(NewMembership(50, Nodes("a")...), 1, true), "a")
+	big := `{"value":"` + strings.Repeat("x", 1<<16) + `","seq":1}`
+	if rec := shardCall(h, "PUT", "/kv/k", "1", big); rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("big: %d", rec.Code)
+	}
+	if rec := shardCall(h, "PUT", "/kv/k", "1", `{"value":"v","seq":1} {"value":"w","seq":2}`); rec.Code != 400 {
+		t.Fatalf("two values: %d", rec.Code)
+	}
+}

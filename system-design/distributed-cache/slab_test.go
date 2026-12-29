@@ -196,3 +196,15 @@ func TestSnapshotIsMostRecentFirstAndApplyKeepsExpiry(t *testing.T) {
 		t.Fatalf("err %v keys %d", err, other.Stats().Keys)
 	}
 }
+
+func TestMemoryLimitBelowOnePageStillHoldsItems(t *testing.T) {
+	for _, limit := range []int64{512 << 10, 1000, 1} {
+		s := NewMemoryStore(MemoryConfig{MaxBytes: limit}, nil)
+		if err := s.Put("k", "v", 1, 0); err != nil {
+			t.Fatalf("%d bytes: %v", limit, err)
+		}
+		if st := s.Stats(); st.ChunkBytes > st.MaxBytes {
+			t.Fatalf("stats %+v", st)
+		}
+	}
+}

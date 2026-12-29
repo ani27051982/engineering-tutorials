@@ -5,7 +5,7 @@
       "guard": false,
       "real_articles_fetched": 20,
       "skipped_by_reason": {
-        "page-limit": 1
+        "page-limit": 3
       }
     },
     {

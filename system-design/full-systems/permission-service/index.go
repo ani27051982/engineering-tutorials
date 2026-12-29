@@ -43,8 +43,19 @@ type Index struct {
 	nested   map[Subject]map[Subject]spans
 	children map[Subject]map[Subject]bool // the newest group-in-group tuples
 	parents  map[Subject]map[Subject]bool // the same, upside down
+	over     []entryEnd                   // entries that have ended, oldest first
 	touched  int64
 	rebuilds int
+}
+
+// entryEnd notes that one entry ended at a version: direct[user][group], or
+// nested[outer][group] if there is no user. As in Tuples, cleaning works
+// through these notes and not through the whole index.
+type entryEnd struct {
+	at    Version
+	user  Object
+	outer Subject
+	group Subject
 }
 
 // NewIndex creates an index that is not ready before its first Pump.
@@ -57,6 +68,7 @@ func NewIndex(schema *Schema, clock Clock) *Index {
 func (x *Index) reset() {
 	x.direct, x.nested = map[Object]map[Subject]spans{}, map[Subject]map[Subject]spans{}
 	x.children, x.parents = map[Subject]map[Subject]bool{}, map[Subject]map[Subject]bool{}
+	x.over = nil
 }
 
 // Stop makes the index stop following the log, as if its process were gone.
@@ -73,8 +85,9 @@ func (x *Index) setStopped(s bool) {
 }
 
 // Pump follows the log. The first time, and whenever the log no longer
-// reaches back to where the index is, it is rebuilt from a dump of a
-// replica.
+// reaches back to where the index is, it is rebuilt from a dump of the
+// replica from. A replica that is no further than the index cannot help:
+// then the index waits for one that is.
 func (x *Index) Pump(main *Main, from *Replica) {
 	x.mu.Lock()
 	defer x.mu.Unlock()
@@ -85,7 +98,7 @@ func (x *Index) Pump(main *Main, from *Replica) {
 		x.rebuild(from.tuples.Dump())
 	}
 	tail, err := main.Follow(x.applied, max(x.Lag, from.Lag))
-	if errors.Is(err, ErrLogGone) {
+	if errors.Is(err, ErrLogGone) && from.tuples.Head() > x.applied {
 		x.rebuild(from.tuples.Dump())
 		return
 	}
@@ -124,6 +137,9 @@ func (x *Index) change(v Version, c Change) {
 	}
 	if sub.Relation == "" {
 		x.set(entry(x.direct, sub.Object), group, v, c.Add)
+		if !c.Add {
+			x.over = append(x.over, entryEnd{at: v, user: sub.Object, group: group})
+		}
 		return
 	}
 	above := reachable(x.parents, group) // group and everything that contains it
@@ -140,8 +156,8 @@ func (x *Index) change(v Version, c Change) {
 	}
 	// A nested group may still be inside through another path, so after a
 	// removal the sets above are computed again instead of subtracted.
-	delete(x.children[group], sub)
-	delete(x.parents[sub], group)
+	unlink(x.children, group, sub)
+	unlink(x.parents, sub, group)
 	for a := range above {
 		still := map[Subject]bool{}
 		for child := range x.children[a] {
@@ -152,6 +168,7 @@ func (x *Index) change(v Version, c Change) {
 		for d, s := range x.nested[a] {
 			if s.open() && !still[d] {
 				x.set(x.nested[a], d, v, false)
+				x.over = append(x.over, entryEnd{at: v, outer: a, group: d})
 			}
 		}
 	}
@@ -179,6 +196,13 @@ func entry[K, S comparable, V any](m map[K]map[S]V, k K) map[S]V {
 	return m[k]
 }
 
+// unlink removes m[k][s], and m[k] with it if that was the last one.
+func unlink(m map[Subject]map[Subject]bool, k, s Subject) {
+	if delete(m[k], s); len(m[k]) == 0 {
+		delete(m, k)
+	}
+}
+
 // reachable returns start and all it leads to. Groups that contain each
 // other are no problem: every group is visited once.
 func reachable(edges map[Subject]map[Subject]bool, start Subject) map[Subject]bool {
@@ -201,15 +225,24 @@ func (x *Index) clean(h Version) {
 		return
 	}
 	x.base = h
-	for k, m := range x.direct {
-		if cleanSpans(m, h) == 0 {
-			delete(x.direct, k)
+	n := 0
+	for ; n < len(x.over) && x.over[n].at <= h; n++ {
+		if e := x.over[n]; e.user.Type != "" {
+			forgetEntry(x.direct, e.user, e.group, h)
+		} else {
+			forgetEntry(x.nested, e.outer, e.group, h)
 		}
 	}
-	for k, m := range x.nested {
-		if cleanSpans(m, h) == 0 {
-			delete(x.nested, k)
-		}
+	clear(x.over[:n])
+	x.over = x.over[n:]
+}
+
+// forgetEntry drops the ranges of m[k][s] that ended at or before h.
+func forgetEntry[K comparable](m map[K]map[Subject]spans, k K, s Subject, h Version) {
+	if left := m[k][s].since(h); len(left) > 0 {
+		m[k][s] = left
+	} else if delete(m[k], s); len(m[k]) == 0 {
+		delete(m, k)
 	}
 }
 

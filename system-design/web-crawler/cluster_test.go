@@ -1,5 +1,5 @@
 // Unit tests for cluster.go: rendezvous ownership, a cluster crawl through
-// a join and a crash with nothing lost or fetched twice, fencing of a cut
+// a join and a crash with nothing lost or committed twice, fencing of a cut
 // off node, politeness under host and URL partitioning, and retries.
 //
 // Author: Animesh Kumar Dubey
@@ -327,5 +327,27 @@ func TestOverloadedHostIsRetriedAfterRetryAfterThenGivenUp(t *testing.T) {
 	}
 	if gap := p1[2].Sub(p1[1]); gap < 20*time.Second || gap > 24*time.Second+100*time.Millisecond {
 		t.Fatalf("gap after the 429: %v (fetches %v)", gap, d.fetches)
+	}
+}
+
+// A host that moves to a joining node takes its back-off along, so a server
+// that is struggling does not get the full rate from its new owner.
+func TestHandOffKeepsTheBackOff(t *testing.T) {
+	c := NewCluster(ClusterConfig{Nodes: []string{"n1"}, ExpectedURLs: 100}, t0)
+	c.Seed([]string{"http://a.test/1"}, t0)
+	l, _ := c.Next("n1", t0)
+	if err := c.Complete(l, Outcome{Status: 503, Latency: time.Millisecond}, t0); err != nil {
+		t.Fatal(err)
+	}
+	for i := 2; c.Owner("a.test") == "n1"; i++ {
+		if err := c.Join(fmt.Sprintf("n%d", i), t0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if d := c.nodes[c.Owner("a.test")].polite.Delay("a.test"); d != 2*time.Second {
+		t.Fatalf("the new owner's delay is %v, want the doubled 2 s", d)
+	}
+	if _, ok := c.nodes["n1"].polite.hosts["a.test"]; ok {
+		t.Fatal("the old owner still holds the host's state")
 	}
 }

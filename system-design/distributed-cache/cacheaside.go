@@ -7,6 +7,7 @@ package dcache
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 	"time"
 )
@@ -14,6 +15,11 @@ import (
 // ErrNotFound is returned by SlowDB and CacheAside for a key that does not
 // exist in the database.
 var ErrNotFound = errors.New("dcache: not found")
+
+// ErrNotInvalidated is returned by CacheAside.Update when the row was
+// written but the cache could not be told. The update itself succeeded: do
+// not repeat or undo it. A cached older value can be served until its TTL.
+var ErrNotInvalidated = errors.New("dcache: row saved, but the cached copy was not invalidated")
 
 // SlowDB is a fake database whose every call costs Latency. The cost is
 // paid through an injected Sleep function: tests pass a FakeClock's
@@ -120,7 +126,8 @@ type AsideStats struct {
 // rejected as stale.
 //
 // The cache is an optimisation, never a dependency: if the cluster cannot
-// be reached, reads fall through to the database.
+// be reached, reads fall through to the database. An update during such an
+// outage saves the row but cannot invalidate (ErrNotInvalidated).
 type CacheAside struct {
 	cache Cache
 	db    *SlowDB
@@ -173,10 +180,13 @@ func (a *CacheAside) fill(key, value string, version uint64) {
 }
 
 // Update writes key to the database and invalidates the cached copy with
-// a tombstone at the new row version.
+// a tombstone at the new row version. Its only error is ErrNotInvalidated.
 func (a *CacheAside) Update(key, value string) error {
 	version := a.db.Put(key, value)
-	return a.cache.DeleteAt(key, version)
+	if err := a.cache.DeleteAt(key, version); err != nil {
+		return fmt.Errorf("%w: %w", ErrNotInvalidated, err)
+	}
+	return nil
 }
 
 // Stats returns a snapshot of the counters.

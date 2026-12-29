@@ -86,12 +86,13 @@ type Platform struct {
 	ctx       context.Context
 	cancel    context.CancelFunc
 	tasks     sync.WaitGroup
-	storeURL  string
 
 	mu        sync.Mutex
 	cells     map[string]*Cell
+	storeURL  string
 	storeKill func()
 	release   *Release
+	planning  bool   // a release is being planned, and release is still the last one
 	version   string // for new cells: the last release that went through
 }
 
@@ -105,7 +106,7 @@ func NewPlatform(cfg Config) (*Platform, error) {
 	p.Logins, p.Operators = NewLogins(cfg.LoginKeys, cfg.Clock), NewLogins(cfg.OperatorKeys, cfg.Clock)
 	p.Mover = p.NewMover("mover-1", cfg.Mover)
 	p.Placer = &Placer{clock: cfg.Clock, store: p.storeCaller(cfg.ControlKeys), cells: signer{cfg.ControlKeys, cfg.Clock}, net: cfg.Network,
-		grow: func(context.Context) error { return p.AddCell() }}
+		count: func() int { return len(p.CellNames()) }, grow: p.grow}
 	if err := p.StartStore(); err != nil {
 		return nil, err
 	}
@@ -120,7 +121,11 @@ func NewPlatform(cfg Config) (*Platform, error) {
 
 func (p *Platform) storeCaller(ring *KeyRing) caller {
 	return caller{signer: signer{ring, p.clock}, to: storeName, transport: p.cfg.Network, timeout: time.Second,
-		urls: func() []string { return []string{p.storeURL} }}
+		urls: func() []string {
+			p.mu.Lock()
+			defer p.mu.Unlock()
+			return []string{p.storeURL}
+		}}
 }
 
 // NewMover creates another mover. The journal keeps them apart.
@@ -144,6 +149,22 @@ func (p *Platform) background(f func(ctx context.Context)) {
 func (p *Platform) AddCell() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	return p.addCell()
+}
+
+// grow adds a cell if there are still only known ones. Several sign-ups may
+// find all cells full at the same moment, and one new cell is enough.
+func (p *Platform) grow(known int) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if len(p.cells) > known {
+		return nil
+	}
+	return p.addCell()
+}
+
+// addCell needs the lock.
+func (p *Platform) addCell() error {
 	name := fmt.Sprintf("cell-%d", len(p.cells)+1)
 	c, err := newCell(CellConfig{Name: name, Servers: p.cfg.Servers, Version: p.version, Defects: p.cfg.Defects, Lab: p.cfg.Lab,
 		Restart: p.cfg.Restart, Work: p.cfg.Work}, p.clock, p.cfg.Network, p.cfg.HopKeys, p.cfg.ControlKeys, p.cfg.Log)
@@ -218,15 +239,18 @@ func (p *Platform) NewRouter(name string) *Router {
 }
 
 // Run starts the sweeper, which finishes abandoned moves and deletes the
-// rows of customers that have left.
+// rows of customers that have left. Moves that keep a customer waiting have a
+// task of their own.
 func (p *Platform) Run() {
-	p.background(func(ctx context.Context) {
-		every(ctx, p.clock, p.cfg.Sweep, func() {
-			if _, err := p.Mover.Sweep(ctx); err != nil && ctx.Err() == nil {
-				p.cfg.Log.Warn("sweep", "error", err)
-			}
+	for _, waiting := range []bool{true, false} {
+		p.background(func(ctx context.Context) {
+			every(ctx, p.clock, p.cfg.Sweep, func() {
+				if _, err := p.Mover.sweep(ctx, waiting); err != nil && ctx.Err() == nil {
+					p.cfg.Log.Warn("sweep", "error", err)
+				}
+			})
 		})
-	})
+	}
 }
 
 // Stop ends the background work and closes every port.
@@ -273,19 +297,28 @@ func (f fleet) Health(ctx context.Context, cell string, since time.Time) (Health
 // StartRelease plans a release and carries it out in the background. There
 // is one release at a time.
 func (p *Platform) StartRelease(version string) error {
+	if !name.MatchString(version) {
+		return fmt.Errorf("%w: bad version", ErrBadRequest)
+	}
 	p.mu.Lock()
-	busy := p.release != nil && !p.release.isOver()
+	busy := p.planning || p.release != nil && !p.release.isOver()
+	p.planning = p.planning || !busy
 	p.mu.Unlock()
 	if busy {
 		return fmt.Errorf("%w: a release is running", ErrState)
 	}
+	// The plan asks every cell, and the lock is free meanwhile. planning keeps
+	// the place.
 	r, err := NewRelease(p.ctx, p.clock, fleet{p}, version, p.cfg.Release)
+	p.mu.Lock()
+	p.planning = false
+	if err == nil {
+		p.release = r
+	}
+	p.mu.Unlock()
 	if err != nil {
 		return err
 	}
-	p.mu.Lock()
-	p.release = r
-	p.mu.Unlock()
 	p.background(func(ctx context.Context) {
 		err := r.Run(ctx)
 		if err == nil && !r.Failed() {
@@ -326,8 +359,9 @@ func (p *Platform) Handler(r *Router) http.Handler {
 		p.WriteMetrics(w)
 	})
 	mux.HandleFunc("POST /ops/{do}", func(w http.ResponseWriter, req *http.Request) {
+		id, do := p.cfg.NewID(), req.PathValue("do")
 		token, _ := strings.CutPrefix(req.Header.Get("Authorization"), "Bearer ")
-		_, err := p.Operators.Open(token)
+		who, err := p.Operators.Open(token)
 		var body []byte
 		if err == nil {
 			body, err = readBody(w, req, maxOrder)
@@ -338,10 +372,17 @@ func (p *Platform) Handler(r *Router) http.Handler {
 		}
 		var out any
 		if err == nil {
-			out, err = p.operate(req.Context(), req.PathValue("do"), q)
+			out, err = p.operate(req.Context(), do, q)
 		}
+		status, reason := http.StatusOK, ""
 		if err != nil {
-			writeError(w, err, "")
+			status, reason = ReasonOf(err).Status, ReasonOf(err).Reason
+		}
+		p.cfg.Log.Info("operator", "request_id", id, "operator", who, "do", do, "customer", q.Customer, "cell", q.Cell, "version", q.Version,
+			"status", status, "reason", reason, "error", err)
+		w.Header().Set(headerRequestID, id)
+		if err != nil {
+			writeError(w, err, id)
 			return
 		}
 		writeJSON(w, http.StatusOK, out)
@@ -356,7 +397,9 @@ func (p *Platform) operate(ctx context.Context, do string, q opsRequest) (any, e
 		e, err := p.Placer.Add(ctx, q.Customer, q.Size)
 		return SignUp{e, p.Logins.Issue(q.Customer, loginTTL)}, err
 	case "move":
-		return p.Mover.Move(ctx, q.Customer, q.Cell)
+		// Not ctx: an operator who presses Ctrl-C must not stop the mover while
+		// the customer is fenced.
+		return p.Mover.Move(p.ctx, q.Customer, q.Cell)
 	case "release":
 		return ok, p.StartRelease(q.Version)
 	case "state":

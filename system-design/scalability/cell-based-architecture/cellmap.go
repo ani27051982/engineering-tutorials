@@ -1,6 +1,6 @@
 // The map: which cell has which customer. Everything a router believes comes
 // from here, so a router looks at a new map with suspicion: a map that is
-// not signed, cannot be read, is empty, is older than the current one or
+// not signed, cannot be read, is empty, is not newer than the current one or
 // names a cell that it does not describe is refused, and the router goes on
 // with the one it has.
 //
@@ -25,18 +25,29 @@ type Entry struct {
 	Epoch uint64 `json:"epoch"`
 }
 
-// Map is the whole map in one version.
+// Map is the whole map in one version. Versions count the changes that one
+// map store has made. A store that starts from nothing counts from 1 again,
+// so it also has a generation, and a later generation beats any version.
+// Without it, a router with a copy on disk from the last store would wait for
+// a version that the new one may reach much later, or never.
 type Map struct {
-	Version   uint64              `json:"version"`
-	Cells     map[string][]string `json:"cells"` // name to server URLs
-	Customers map[string]Entry    `json:"customers"`
+	Generation uint64              `json:"generation"`
+	Version    uint64              `json:"version"`
+	Cells      map[string][]string `json:"cells"` // name to server URLs
+	Customers  map[string]Entry    `json:"customers"`
+}
+
+// newer reports whether a map comes after the one of that generation and
+// version.
+func (m Map) newer(generation, version uint64) bool {
+	return m.Generation > generation || m.Generation == generation && m.Version > version
 }
 
 // check reports what is wrong with a map that would follow the current one.
-func (m Map) check(current uint64) error {
+func (m Map) check(current Map) error {
 	switch {
-	case m.Version <= current:
-		return fmt.Errorf("version %d is not newer than %d", m.Version, current)
+	case !m.newer(current.Generation, current.Version):
+		return fmt.Errorf("version %d of store %d is not newer than %d of store %d", m.Version, m.Generation, current.Version, current.Generation)
 	case len(m.Cells) == 0 || len(m.Customers) == 0:
 		return errors.New("the map is empty")
 	}
@@ -78,10 +89,14 @@ type MapCache struct {
 	mu      sync.RWMutex
 	m       Map
 	hints   map[string]Entry // newer than m, learned from cells
+	unsaved []byte           // the map in use, if the copy on disk is older
 	refused int
 	last    string // why the last refused map was refused
 	source  string // "map store" or "disk"
 }
+
+// errNotSaved means that the map is in use and its copy on disk is old.
+var errNotSaved = errors.New("the copy of the map on disk could not be written")
 
 // NewMapCache creates a cache and loads the copy at path, if there is a good
 // one.
@@ -96,10 +111,28 @@ func NewMapCache(ring *KeyRing, path string) *MapCache {
 // Offer checks a map from the map store, uses it and writes it to disk. A
 // refused map changes nothing.
 func (c *MapCache) Offer(text []byte) error {
-	if err := c.accept(text, "map store"); err != nil || c.path == "" {
+	if err := c.accept(text, "map store"); err != nil {
 		return err
 	}
-	return replaceFile(c.path, text)
+	return c.save()
+}
+
+// save writes the map in use to disk, unless it is there already. After an
+// error the next call tries again. A router calls it from one task only.
+func (c *MapCache) save() error {
+	c.mu.RLock()
+	text := c.unsaved
+	c.mu.RUnlock()
+	if c.path == "" || text == nil {
+		return nil
+	}
+	if err := replaceFile(c.path, text); err != nil {
+		return fmt.Errorf("%w: %v", errNotSaved, err)
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.unsaved = nil
+	return nil
 }
 
 func (c *MapCache) accept(text []byte, source string) error {
@@ -107,16 +140,20 @@ func (c *MapCache) accept(text []byte, source string) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if err == nil {
-		err = m.check(c.m.Version)
+		err = m.check(c.m)
 	}
 	if err != nil {
 		c.refused++
 		c.last = err.Error()
 		return fmt.Errorf("map refused: %w", err)
 	}
+	if source != "disk" {
+		c.unsaved = text
+	}
+	another := m.Generation != c.m.Generation // whose epochs have nothing to do with ours
 	c.m, c.source = m, source
 	for customer, h := range c.hints {
-		if h.Epoch <= m.Customers[customer].Epoch {
+		if another || h.Epoch <= m.Customers[customer].Epoch {
 			delete(c.hints, customer)
 		}
 	}
@@ -181,17 +218,18 @@ func (c *MapCache) Lookup(customer string) (e Entry, urls []string, err error) {
 
 // MapStatus describes a router's map.
 type MapStatus struct {
-	Version   uint64 `json:"version"`
-	Source    string `json:"source"`
-	Customers int    `json:"customers"`
-	Cells     int    `json:"cells"`
-	Refused   int    `json:"refused"`
-	Last      string `json:"last_refusal,omitempty"`
+	Generation uint64 `json:"generation"`
+	Version    uint64 `json:"version"`
+	Source     string `json:"source"`
+	Customers  int    `json:"customers"`
+	Cells      int    `json:"cells"`
+	Refused    int    `json:"refused"`
+	Last       string `json:"last_refusal,omitempty"`
 }
 
 // Status returns the state of the cache.
 func (c *MapCache) Status() MapStatus {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
-	return MapStatus{c.m.Version, c.source, len(c.m.Customers), len(c.m.Cells), c.refused, c.last}
+	return MapStatus{c.m.Generation, c.m.Version, c.source, len(c.m.Customers), len(c.m.Cells), c.refused, c.last}
 }

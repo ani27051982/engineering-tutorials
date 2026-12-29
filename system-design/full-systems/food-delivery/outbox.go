@@ -193,7 +193,7 @@ func (c *CacheInvalidator) Name() string { return "menu-cache-invalidator" }
 
 // Handle invalidates on item events.
 func (c *CacheInvalidator) Handle(e Event) {
-	if e.Type != "item.sold_out" || !c.Inbox.First(e.ID) {
+	if (e.Type != "item.sold_out" && e.Type != "item.available") || !c.Inbox.First(e.ID) {
 		return
 	}
 	c.Cache.Invalidate(e.Data["restaurant_id"])

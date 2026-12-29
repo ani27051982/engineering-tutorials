@@ -7,8 +7,8 @@ Little's law: wait = queue depth / throughput (measured -1: the message was lost
   t=20 s  depth  10270  predicted wait  10270 ms  measured  10476.4 ms  memory  10.0 MB
   t=25 s  depth  12820  predicted wait  12820 ms  measured     -1.0 ms  memory  12.5 MB
   t=30 s  depth  15175  predicted wait  15175 ms  measured     -1.0 ms  memory  14.8 MB
-  unbounded            delivered  54963 of 90195, lost  23908, crashes 1 (first at 32.3 s), goodput 10-30 s 1000/s, sends per message 0.92
-  with_client_retries  delivered  28552 of 90195, lost  59921, crashes 6 (first at 11.5 s), goodput 10-30 s  398/s, sends per message 1.44
+  unbounded            delivered  54963 of 90195, lost  23908, crashes 1 (first at 32.3 s), goodput 10-30 s 1000/s, sends per message 1.00
+  with_client_retries  delivered  28552 of 90195, lost  59921, crashes 6 (first at 11.5 s), goodput 10-30 s  398/s, sends per message 3.27
 
 == 2. bounded queues: blocking propagates upstream, drops lose data
 entry, enrich and sink queues of 4 (block); producer 1 msg/tick; ingest and enrich move 1 msg/tick; sink writes 1 every 3rd tick
@@ -60,11 +60,12 @@ subscriber buffer 4, request(4) then request(2) after every 2 processed; publish
   tick 18  subscriber processes item 9        credits 2  buffer 1  processed 9
   tick 20  subscriber processes item 10       credits 2  buffer 0  processed 10
 1 KiB messages, 40 ms round trip, receiver processes 1,000 msg/s, WINDOW_UPDATE once half the window is consumed, 10 s
-  window  16 KiB: bound window/RTT  400 msg/s, measured  332.8 msg/s, 416 WINDOW_UPDATEs, peak receiver buffer  16
-  window  32 KiB: bound window/RTT  800 msg/s, measured  570.8 msg/s, 356 WINDOW_UPDATEs, peak receiver buffer  32
-  window  64 KiB: bound window/RTT 1000 msg/s, measured  887.6 msg/s, 277 WINDOW_UPDATEs, peak receiver buffer  64
-  window 128 KiB: bound window/RTT 1000 msg/s, measured  998.0 msg/s, 155 WINDOW_UPDATEs, peak receiver buffer 128
-  window 256 KiB: bound window/RTT 1000 msg/s, measured  998.0 msg/s,  77 WINDOW_UPDATEs, peak receiver buffer 256
+  bound: the smaller of window/RTT and what the receiver can process
+  window  16 KiB: bound  400 msg/s, measured  332.8 msg/s, 416 WINDOW_UPDATEs, peak receiver buffer  16
+  window  32 KiB: bound  800 msg/s, measured  570.8 msg/s, 356 WINDOW_UPDATEs, peak receiver buffer  32
+  window  64 KiB: bound 1000 msg/s, measured  887.6 msg/s, 277 WINDOW_UPDATEs, peak receiver buffer  64
+  window 128 KiB: bound 1000 msg/s, measured  998.0 msg/s, 155 WINDOW_UPDATEs, peak receiver buffer 128
+  window 256 KiB: bound 1000 msg/s, measured  998.0 msg/s,  77 WINDOW_UPDATEs, peak receiver buffer 256
   bandwidth-delay product for 1,000 msg/s at 40 ms: 40 messages
 
 == 4. rate control: AIMD at the producer, 429 + Retry-After at the edge

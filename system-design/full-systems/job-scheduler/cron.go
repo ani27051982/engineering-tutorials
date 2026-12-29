@@ -21,8 +21,9 @@
 //     the first occurrence. An interval job runs at both, so "every hour"
 //     still means every real hour.
 //
-// This is how Vixie cron behaves; other schedulers differ (some skip the
-// missing time entirely), which is why the policy is written down.
+// This is close to what cronie does (it also treats a job whose minute field
+// starts with `*` as an interval job); other schedulers differ (some skip
+// the missing time entirely), which is why the policy is written down.
 //
 // Author: Animesh Kumar Dubey
 
@@ -32,7 +33,6 @@ import (
 	"errors"
 	"fmt"
 	"math/bits"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -217,158 +217,86 @@ func (s *Schedule) matchDay(d time.Time) bool {
 	return domOK || dowOK
 }
 
-// maxSearchDays bounds the search: "0 0 29 2 *" can be 8 years away
-// (2096 to 2104), so 9 years covers every expression that ever fires.
-const maxSearchDays = 366 * 9
+// searchYears bounds the search. A leap day falls on a given weekday every
+// 28 years, or 40 across a century without a leap day, so 41 years covers
+// every expression that ever fires ("0 0 29 2 */7": 2032, 2060, ...).
+const searchYears = 41
 
-// walk calls fn for every matching wall-clock time (as a naive UTC time)
-// from start on, in order, until fn returns false.
-func (s *Schedule) walk(start time.Time, fn func(c time.Time) bool) {
-	day := time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, time.UTC)
-	for i := 0; i < maxSearchDays; i++ {
-		d := day.AddDate(0, 0, i)
-		if !s.matchDay(d) {
+// firstMatch returns the first matching wall-clock time in [from, to), as a
+// naive UTC time (the wall clock's digits read as if they were UTC).
+func (s *Schedule) firstMatch(from, to time.Time) (time.Time, bool) {
+	day := time.Date(from.Year(), from.Month(), from.Day(), 0, 0, 0, 0, time.UTC)
+	for ; day.Before(to); day = day.AddDate(0, 0, 1) {
+		if !s.matchDay(day) {
 			continue
 		}
 		for hb := s.hours; hb != 0; hb &= hb - 1 { // visit only the set bits
-			hourStart := d.Add(time.Duration(bits.TrailingZeros64(hb)) * time.Hour)
-			if hourStart.Add(time.Hour).Before(start) {
+			hour := day.Add(time.Duration(bits.TrailingZeros64(hb)) * time.Hour)
+			if !hour.Add(time.Hour).After(from) {
 				continue
 			}
 			for mb := s.minutes; mb != 0; mb &= mb - 1 {
-				minStart := hourStart.Add(time.Duration(bits.TrailingZeros64(mb)) * time.Minute)
-				if minStart.Add(time.Minute).Before(start) {
+				minute := hour.Add(time.Duration(bits.TrailingZeros64(mb)) * time.Minute)
+				if !minute.Add(time.Minute).After(from) {
 					continue
 				}
 				for sb := s.seconds; sb != 0; sb &= sb - 1 {
-					c := minStart.Add(time.Duration(bits.TrailingZeros64(sb)) * time.Second)
-					if c.Before(start) {
-						continue
-					}
-					if !fn(c) {
-						return
+					if c := minute.Add(time.Duration(bits.TrailingZeros64(sb)) * time.Second); !c.Before(from) {
+						return c, c.Before(to)
 					}
 				}
 			}
 		}
 	}
-}
-
-// civil is the wall-clock time of t in loc, as a naive UTC time.
-func civil(t time.Time, loc *time.Location) time.Time {
-	l := t.In(loc)
-	return time.Date(l.Year(), l.Month(), l.Day(), l.Hour(), l.Minute(), l.Second(), 0, time.UTC)
-}
-
-// offsetsNear returns the distinct UTC offsets (seconds east) loc uses within
-// a day either side of t. Real zones never change offset twice in 52 hours.
-func offsetsNear(t time.Time, loc *time.Location) []int {
-	if loc == time.UTC {
-		return []int{0}
-	}
-	var out []int
-	for _, d := range []time.Duration{-26 * time.Hour, 0, 26 * time.Hour} {
-		_, off := t.Add(d).In(loc).Zone()
-		dup := false
-		for _, o := range out {
-			dup = dup || o == off
-		}
-		if !dup {
-			out = append(out, off)
-		}
-	}
-	return out
-}
-
-func spread(offs []int) time.Duration {
-	lo, hi := offs[0], offs[0]
-	for _, o := range offs {
-		lo, hi = min(lo, o), max(hi, o)
-	}
-	return time.Duration(hi-lo) * time.Second
-}
-
-// resolve turns a wall-clock time into the instants it denotes in loc
-// under the daylight-saving rules above (zero, one or two instants).
-func (s *Schedule) resolve(c time.Time, loc *time.Location) []time.Time {
-	if loc == time.UTC {
-		return []time.Time{c} // no daylight saving in UTC
-	}
-	offs := offsetsNear(c, loc)
-	var out []time.Time
-	for _, off := range offs {
-		inst := c.Add(-time.Duration(off) * time.Second)
-		if civil(inst, loc).Equal(c) {
-			dup := false
-			for _, o := range out {
-				dup = dup || o.Equal(inst)
-			}
-			if !dup {
-				out = append(out, inst)
-			}
-		}
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Before(out[j]) })
-	switch {
-	case len(out) == 0 && s.hourStar:
-		return nil // the wall time never happens; an interval job has no run in it
-	case len(out) == 0:
-		return []time.Time{gapEnd(c, loc, offs)}
-	case len(out) > 1 && !s.hourStar:
-		return out[:1] // a fixed-time job runs at the first of the two
-	}
-	return out
-}
-
-// gapEnd is the first instant whose wall clock is later than c, for a wall
-// time c that falls in a spring-forward gap: the moment the gap ends.
-func gapEnd(c time.Time, loc *time.Location, offs []int) time.Time {
-	lo, hi := offs[0], offs[0]
-	for _, o := range offs {
-		lo, hi = min(lo, o), max(hi, o)
-	}
-	a := c.Add(-time.Duration(hi) * time.Second).Unix() // wall clock before c
-	b := c.Add(-time.Duration(lo) * time.Second).Unix() // wall clock after c
-	for b-a > 1 {
-		mid := a + (b-a)/2
-		if civil(time.Unix(mid, 0), loc).After(c) {
-			b = mid
-		} else {
-			a = mid
-		}
-	}
-	return time.Unix(b, 0).UTC()
+	return time.Time{}, false
 }
 
 // Next returns the first fire time strictly after `after`, in loc (nil
 // means UTC). It returns the zero time if the expression never fires.
+//
+// Between two clock changes wall time runs in step with real time, so Next
+// goes from one change to the next and asks each stretch for its first
+// matching wall time. The two rules at the top of this file apply where two
+// stretches meet: what the clock skips and what it shows twice.
 func (s *Schedule) Next(after time.Time, loc *time.Location) time.Time {
 	if loc == nil {
 		loc = time.UTC
 	}
-	after = after.Truncate(time.Second)
-	// A later instant can have an earlier wall-clock time (fall back), so
-	// start the walk one offset change before the wall time of `after`.
-	start := civil(after, loc).Add(-spread(offsetsNear(after, loc)))
-	var best, bestCivil time.Time
-	var bestSpread time.Duration
-	found := false
-	s.walk(start, func(c time.Time) bool {
-		if found && c.After(bestCivil.Add(bestSpread)) {
-			return false // no later wall time can map to an earlier instant
+	from := after.Truncate(time.Second).Add(time.Second).UTC()
+	limit := from.AddDate(searchYears, 0, 0)
+	wall := func(t time.Time, zoneAt time.Time) time.Time { // the wall clock at t if the offset of zoneAt applied
+		_, offset := zoneAt.In(loc).Zone()
+		return t.Add(time.Duration(offset) * time.Second)
+	}
+	for from.Before(limit) {
+		start, end := from.In(loc).ZoneBounds()
+		start, end = start.UTC(), end.UTC()
+		last := end.IsZero() || end.After(limit)
+		if last {
+			end = limit
 		}
-		for _, inst := range s.resolve(c, loc) {
-			if inst.After(after) && (!found || inst.Before(best)) {
-				best, found = inst, true
-				bestCivil, bestSpread = civil(best, loc), spread(offsetsNear(best, loc))
+		first, stop := wall(from, from), wall(end, from)
+		if !s.hourStar && !start.IsZero() {
+			// After a fall back the clock shows an hour again: a fixed-hour
+			// job already had it, so begin where the stretch before ended.
+			if shown := wall(start, start.Add(-time.Second)); first.Before(shown) {
+				first = shown
 			}
 		}
-		return true
-	})
-	if !found {
-		return time.Time{}
+		if c, ok := s.firstMatch(first, stop); ok {
+			return from.Add(c.Sub(wall(from, from)))
+		}
+		if last {
+			break
+		}
+		if !s.hourStar { // a time in the gap runs once, when the gap ends
+			if _, ok := s.firstMatch(stop, wall(end, end)); ok {
+				return end
+			}
+		}
+		from = end
 	}
-	return best.UTC()
+	return time.Time{}
 }
 
 // Times returns up to limit fire times in (after, until].
@@ -389,10 +317,14 @@ func (s *Schedule) Times(after, until time.Time, loc *time.Location, limit int) 
 // "0 0 30 2 *" (February 30th).
 var ErrNeverFires = errors.New("the cron expression never fires")
 
-// LoadZone loads an IANA time zone name ("" means UTC).
+// LoadZone loads an IANA time zone name ("" means UTC). It refuses "Local",
+// which Go accepts as the zone of the machine: a job must not depend on it.
 func LoadZone(name string) (*time.Location, error) {
 	if name == "" || name == "UTC" {
 		return time.UTC, nil
+	}
+	if name == "Local" {
+		return nil, errors.New("unknown time zone Local")
 	}
 	return time.LoadLocation(name)
 }

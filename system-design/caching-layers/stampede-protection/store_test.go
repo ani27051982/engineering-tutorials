@@ -238,3 +238,27 @@ func TestRingAddMovesAboutOneNth(t *testing.T) {
 		t.Fatalf("moved %d of 10000", moved)
 	}
 }
+
+func TestSweepRemovesExpiredEntriesAndIdleGuards(t *testing.T) {
+	s := NewStore(2)
+	s.Put("short", entryAt(1, 0, time.Second, time.Second))
+	s.Put("long", entryAt(1, 0, time.Hour, time.Hour))
+	s.Invalidate("gone", 5, 9)
+	if e, g := s.Sweep(Epoch.Add(2*time.Second), time.Minute); e != 1 || g != 0 || s.Len() != 1 {
+		t.Fatalf("first sweep removed %d entries and %d guards, %d entries left", e, g, s.Len())
+	}
+	// Until the guard has been idle for a minute, it still stops an old write.
+	if r := s.Put("gone", entryAt(4, 0, time.Minute, time.Minute)); r != OlderVersion {
+		t.Fatalf("old write after a sweep: %s", r)
+	}
+	s.Sweep(Epoch.Add(3*time.Second), time.Minute)                       // "gone" is idle again from here
+	if _, g := s.Sweep(Epoch.Add(62*time.Second), time.Minute); g != 1 { // "short"
+		t.Fatalf("%d guards removed, want 1", g)
+	}
+	if _, g := s.Sweep(Epoch.Add(63*time.Second), time.Minute); g != 1 { // "gone", but not "long", which is cached
+		t.Fatalf("%d guards removed, want 1", g)
+	}
+	if r := s.Put("long", entryAt(0, 0, time.Minute, time.Minute)); r != OlderVersion {
+		t.Fatalf("the guard of a cached key is gone: %s", r)
+	}
+}

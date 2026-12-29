@@ -31,8 +31,8 @@
 <rect x="410" y="435" width="192" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="506" y="476" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stick table</text>
 <text x="506" y="501" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">session -&gt; owner,</text>
-<text x="506" y="525" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">secondary; idle</text>
-<text x="506" y="549" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout, size cap</text>
+<text x="506" y="525" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">secondary, epoch;</text>
+<text x="506" y="549" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one move at a time</text>
 <rect x="624" y="435" width="206" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="727" y="476" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pool</text>
 <text x="727" y="501" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">up / down / draining /</text>
@@ -84,7 +84,7 @@
 <text x="1250" y="779" font-size="16" fill="#4b5563" xml:space="preserve">the newest writes).</text>
 <text x="1250" y="807" font-size="16" fill="#4b5563" xml:space="preserve">Headers from the proxy: X-Request-Id, X-Session-Id,</text>
 <text x="1250" y="829" font-size="16" fill="#4b5563" xml:space="preserve">X-Sticky-Owner, X-Sticky-Secondary, X-Sticky-From (previous</text>
-<text x="1250" y="851" font-size="16" fill="#4b5563" xml:space="preserve">owner) and X-Sticky-From-Replica.</text>
+<text x="1250" y="851" font-size="16" fill="#4b5563" xml:space="preserve">owner), X-Sticky-Epoch and others.</text>
 <rect x="20" y="940" width="1760" height="200" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="38" y="968" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Observability and operations</text>
 <rect x="40" y="990" width="410" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
@@ -101,11 +101,11 @@
 <text x="885" y="1026" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin</text>
 <text x="885" y="1051" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /admin/nodes, POST /admin/drain,</text>
 <text x="885" y="1075" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /admin/connections,</text>
-<text x="885" y="1099" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /push/{user}</text>
+<text x="885" y="1099" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /push/{user}; keep it private</text>
 <rect x="1250" y="990" width="510" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1505" y="1038" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Backend GET /metrics</text>
 <text x="1505" y="1063" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">session lookups by source (local, pulled,</text>
-<text x="1505" y="1087" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replica, new, lost), cache hits</text>
+<text x="1505" y="1087" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replica, new, lost, unavailable), cache hits</text>
 <polyline points="284,210 400,210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="410,210 395.4,216.5 395.4,203.5" fill="#646e7d"/>
 <polyline points="284,505 326,505 326,255 400,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

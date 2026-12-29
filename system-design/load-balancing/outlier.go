@@ -1,7 +1,8 @@
 // Envoy-style outlier detection: eject a backend after consecutive 5xx, or
 // when its success rate is a statistical outlier, or when its failure
-// percentage is above a threshold, never ejecting more than a set share
-// of the pool, with ejection times that grow for repeat offenders.
+// percentage is above a threshold, never ejecting more than a set share of
+// the pool (though always allowing one), with ejection times that grow for
+// repeat offenders.
 //
 // Author: Animesh Kumar Dubey
 
@@ -35,6 +36,10 @@ type OutlierConfig struct {
 	// its success rate is below mean - StdevFactor * stdev of all such
 	// backends, provided at least SuccessRateMinimumHosts qualify.
 	// StdevFactor 0 disables the check.
+	//
+	// The check is relative, as in Envoy: it has no lower bar. When every
+	// other backend is at 100% the standard deviation is tiny, and a single
+	// error in the interval is enough to eject a healthy backend.
 	SuccessRateMinimumHosts  int
 	SuccessRateRequestVolume int
 	SuccessRateStdevFactor   float64
@@ -123,6 +128,24 @@ func NewOutlierDetector(cfg OutlierConfig, now Clock, backends ...*Backend) *Out
 		o.host(b)
 	}
 	return o
+}
+
+// Remove forgets b, for a backend that has left the pool. A backend that is
+// not removed still counts when MaxEjectionPercent is applied, so the
+// ghosts of old deploys would raise the number of live backends that may go.
+func (o *OutlierDetector) Remove(b *Backend) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if _, ok := o.hosts[b]; !ok {
+		return
+	}
+	delete(o.hosts, b)
+	for i, x := range o.order {
+		if x == b {
+			o.order = append(o.order[:i], o.order[i+1:]...)
+			break
+		}
+	}
 }
 
 // OnEject registers a callback (metrics, logs) called for every ejection.

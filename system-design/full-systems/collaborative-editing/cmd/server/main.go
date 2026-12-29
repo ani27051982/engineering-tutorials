@@ -17,7 +17,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -71,7 +70,11 @@ func run(addr string, nodes int, ttl time.Duration, ackBeforeLog bool, snapEvery
 	if err != nil {
 		return err
 	}
-	hs := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	// The API sets its own deadline for request bodies. ReadTimeout would
+	// also end long-polls, which wait longer than any request may take to
+	// arrive. WriteTimeout covers the longest wait plus the answer.
+	hs := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 2 * time.Minute,
+		WriteTimeout: collab.MaxWait + 15*time.Second, MaxHeaderBytes: 64 << 10}
 	fmt.Printf("collaborative editing on http://%s (%d document servers, lease TTL %s, ack-before-log %v); try GET /docs/welcome with X-User: alice\n",
 		ln.Addr(), nodes, ttl, ackBeforeLog)
 	errc := make(chan error, 1)
@@ -81,10 +84,11 @@ func run(addr string, nodes int, ttl time.Duration, ackBeforeLog bool, snapEvery
 		return err
 	case <-ctx.Done():
 	}
+	srv.Stop() // waiting long-polls and streams answer now
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := hs.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
+	if err := hs.Shutdown(shutdownCtx); err != nil {
+		_ = hs.Close() // a request is still open after 5 s: cut it off
 	}
 	fmt.Println("bye")
 	return nil

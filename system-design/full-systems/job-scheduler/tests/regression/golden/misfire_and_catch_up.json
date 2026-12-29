@@ -1,4 +1,17 @@
 {
+  "one_at_a_time": {
+    "policy": "fire_all",
+    "runs_after_recovery": [
+      "10:15:00 (catch-up, started 11:08:00)",
+      "10:30:00 (catch-up, started 11:13:00)",
+      "10:45:00 (catch-up, started 11:18:00)",
+      "11:00:00 (catch-up, started 11:23:00)"
+    ],
+    "missed_times_dropped": 0,
+    "next_fire": "11:45:00",
+    "late_but_not_misfired": "11:30:00 started 11:33:00, 180 s late, a normal run"
+  },
+  "one_at_a_time_setup": "the same job with misfire fire_all, concurrency forbid and runs of 5 minutes: the missed times wait in line behind each other, and so does 11:15, which is on time but finds the job behind",
   "policies": [
     {
       "policy": "fire_once_now",

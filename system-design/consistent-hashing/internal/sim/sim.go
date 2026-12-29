@@ -13,7 +13,9 @@
 // Each node is a FIFO queue in front of Workers servers: a request starts
 // when a worker is free and is rejected (counted as an error) if it would
 // wait longer than Timeout, the way a client gives up. A node that crashes
-// fails everything it was serving.
+// fails everything it was serving and leaves the ring in the same instant.
+// A real failure detector needs seconds for that, and until then every
+// request for the dead node fails or has to go to a replica.
 //
 // Author: Animesh Kumar Dubey
 package sim
@@ -53,7 +55,8 @@ type Config struct {
 	Keys     int           // key universe
 	ZipfS    float64       // Zipf exponent (> 1): larger means hotter top keys
 	// WriteFraction of requests are writes. A write touches every copy:
-	// all replicas, or all salted copies of a hot key.
+	// all replicas, all salted copies of a hot key, or, under bounded load,
+	// the copies that displaced reads left on other nodes, which it deletes.
 	WriteFraction float64
 	Workers       int           // per node
 	MeanService   time.Duration // exponential
@@ -91,6 +94,10 @@ type Result struct {
 	HotKeysSalted    int            `json:"hot_keys_salted"`
 	WorkPerRequest   float64        `json:"work_per_request"`
 	WorkByNode       map[string]int `json:"work_by_node"`
+	// UnreleasedLoad is the bounded-load work still counted once every
+	// request is finished. Anything but 0 is a leak that raises the cap of
+	// every node for good. It is a check on the simulation, not a result.
+	UnreleasedLoad int `json:"-"`
 	// PerSecondP99Ms and PerSecondMisses are the p99 latency of the
 	// requests that arrived in each second, and the cache misses in it:
 	// the timeline that shows what a membership change costs.
@@ -103,6 +110,7 @@ type unit struct {
 	node     string
 	cacheKey string
 	bounded  bool
+	drop     bool // delete the node's copy instead of using it
 }
 
 // placer routes keys for one scheme.
@@ -343,6 +351,16 @@ func Run(cfg Config) Result {
 				res.Displaced++
 			}
 			units = append(units, unit{node: n, cacheKey: key, bounded: true})
+			if a.write {
+				// Displaced reads left copies elsewhere, and this write
+				// makes them stale: each is deleted, one piece of work on
+				// its node (outside the cap, it cannot go anywhere else).
+				for _, other := range sortedNames(members) {
+					if other != n && cache[other][key] {
+						units = append(units, unit{node: other, cacheKey: key, drop: true})
+					}
+				}
+			}
 		case cfg.HotKey == "replicas":
 			reps, _ := ring.Replicas(key, min(cfg.Replicas, ring.Len()))
 			if a.write {
@@ -380,13 +398,6 @@ func Run(cfg Config) Result {
 		for _, u := range units {
 			windows[w].work[u.node]++
 			res.WorkByNode[u.node]++
-			svc := a.service
-			if !cache[u.node][u.cacheKey] {
-				svc += cfg.MissPenalty
-				cache[u.node][u.cacheKey] = true
-				res.CacheMisses++
-				windows[w].misses++
-			}
 			ws := workers[u.node]
 			best := 0
 			for j := range ws {
@@ -402,11 +413,31 @@ func Run(cfg Config) Result {
 				}
 				continue
 			}
+			svc := a.service
+			switch {
+			case u.drop:
+				delete(cache[u.node], u.cacheKey)
+			case !cache[u.node][u.cacheKey]:
+				svc += cfg.MissPenalty
+				cache[u.node][u.cacheKey] = true
+				res.CacheMisses++
+				windows[w].misses++
+			}
 			ws[best] = start + svc
 			finish = max(finish, ws[best])
 			heap.Push(pending, completion{at: ws[best], node: u.node, req: i, bounded: u.bounded})
 		}
 		latency[i] = finish - a.at
+	}
+
+	// Finish what is still running, so nothing may be left on the counters.
+	for _, c := range *pending {
+		if c.bounded {
+			_ = bl.Release(c.node)
+		}
+	}
+	if bl != nil {
+		res.UnreleasedLoad = bl.InFlight()
 	}
 
 	// Collect.
@@ -457,6 +488,15 @@ func Run(cfg Config) Result {
 	return res
 }
 
+func sortedNames(set map[string]bool) []string {
+	out := make([]string, 0, len(set))
+	for n := range set {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
+}
+
 func round(v float64, places int) float64 {
 	p := math.Pow(10, float64(places))
 	return math.Round(v*p) / p
@@ -473,7 +513,7 @@ func RunAll(cfgs []Config) []Result {
 
 // Base is the workload shared by every configuration: 5 nodes with 4
 // workers and 2 ms mean service time (2,000 requests/s each, 10,000 in
-// all), 5,000 requests/s for 30 s over 50,000 keys with Zipf exponent
+// all), 5,500 requests/s for 30 s over 50,000 keys with Zipf exponent
 // 1.1, a 10 ms miss penalty and a 250 ms timeout.
 func Base() Config {
 	return Config{

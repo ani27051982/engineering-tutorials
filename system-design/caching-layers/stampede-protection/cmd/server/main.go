@@ -11,8 +11,9 @@
 // (&instance=N picks the app instance, round robin otherwise), GET /metrics,
 // GET /health, and the admin routes POST /admin/expire?key=K,
 // /admin/flush, /admin/write?key=K, /admin/db?latency_ms=&fail=,
-// /admin/lock?latency_ms=&timeout_ms=. One JSON log line per request.
-// Ctrl-C drains in-flight requests before exiting.
+// /admin/lock?latency_ms=&timeout_ms= (no login: keep it on loopback). One
+// JSON log line per GET /items request. Ctrl-C drains in-flight requests
+// before exiting.
 //
 // Author: Animesh Kumar Dubey
 package main
@@ -41,13 +42,16 @@ func main() {
 	ttl := flag.Duration("ttl", 30*time.Second, "soft TTL of every cached value")
 	dbLatency := flag.Duration("db-latency", 200*time.Millisecond, "cost of one recompute (database read)")
 	lockLatency := flag.Duration("lock-latency", 0, "round trip to the lease service")
-	lockTimeout := flag.Duration("lock-timeout", 0, "give up on a lease call after this and recompute without a lease (0: wait)")
+	lockTimeout := flag.Duration("lock-timeout", 500*time.Millisecond, "give up on a lease call after this and recompute without a lease (0: wait)")
 	quiet := flag.Bool("quiet", false, "do not log every request")
 	flag.Parse()
 
 	logOut := io.Writer(os.Stdout)
 	if *quiet {
 		logOut = io.Discard
+	}
+	if *lockTimeout == 0 {
+		*lockTimeout = -1 // to the service, 0 means its default
 	}
 	svc, err := sp.NewService(sp.ServiceConfig{Instances: *instances, Shards: *shards, TTL: *ttl, DBLatency: *dbLatency,
 		LockLatency: *lockLatency, LockTimeout: *lockTimeout, Logger: slog.New(slog.NewJSONHandler(logOut, nil)),
@@ -62,6 +66,19 @@ func main() {
 	}
 }
 
+// slack is how much longer than one recompute the server gives a client to
+// send its request, and later to take its answer.
+const slack = 5 * time.Second
+
+// newServer sets a limit on every wait for a client. WriteTimeout must be
+// longer than a recompute, because a joined request may wait for a whole
+// load before the first byte of its answer goes out.
+func newServer(svc *sp.Service, slack time.Duration) *http.Server {
+	read := svc.LoadTimeout() + slack
+	return &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: read,
+		WriteTimeout: read + svc.LoadTimeout() + slack, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 16 << 10}
+}
+
 func serve(addr string, svc *sp.Service, instances int, ttl, dbLatency time.Duration) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -69,7 +86,7 @@ func serve(addr string, svc *sp.Service, instances int, ttl, dbLatency time.Dura
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	srv := newServer(svc, slack)
 	fmt.Printf("stampede-protection service on http://%s (%d app instances, TTL %v, recompute %v); GET /items/{key}?mode=..., GET /metrics\n",
 		ln.Addr(), instances, ttl, dbLatency)
 	errc := make(chan error, 1)
@@ -79,7 +96,9 @@ func serve(addr string, svc *sp.Service, instances int, ttl, dbLatency time.Dura
 		return err
 	case <-ctx.Done():
 	}
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	// Long enough for a client that never sends the rest of its request to
+	// run into ReadTimeout first.
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), srv.ReadTimeout+slack)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err

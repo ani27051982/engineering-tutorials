@@ -208,8 +208,8 @@ func OTTransform() map[string]any {
 	rec("alice types e", must(c.Local(ins(4, 4, "e"))))
 	rec("alice types f", must(c.Local(ins(5, 5, "f"))))
 	rec("bob's X at 0 arrives as rev 1", must(c.Receive(1, "bob", 1, ins(3, 0, "X"))))
-	rec("alice's d comes back as rev 2 (the ack)", must(c.Receive(2, "alice", o1.Seq, collab.Op{})))
-	rec("ack of ef as rev 3", must(c.Receive(3, "alice", o1.Seq+1, collab.Op{})))
+	rec("alice's d comes back as rev 2 (the ack)", must(c.Receive(2, "alice", o1.Seq, ins(4, 4, "d"))))
+	rec("ack of ef as rev 3", must(c.Receive(3, "alice", o1.Seq+1, ins(5, 5, "ef"))))
 
 	// Random concurrent editing through the real server and clients.
 	converged, transforms, ops := 0, 0, 0

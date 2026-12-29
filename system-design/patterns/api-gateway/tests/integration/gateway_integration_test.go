@@ -9,8 +9,10 @@
 package integration
 
 import (
+	"bufio"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -204,10 +206,10 @@ func TestSlowUpstreamIsIsolated(t *testing.T) {
 		t.Fatalf("hanging orders: %d", resp.StatusCode)
 	}
 	// Three timed-out attempts opened the breaker: the next call fails fast.
-	start := time.Now()
+	calls := s.svc.Orders.Calls.Load()
 	resp, _ = s.get(t, "/api/v1/orders?user=1", tok)
-	if resp.StatusCode != 503 || resp.Header.Get("X-Gateway-Error") != "breaker_open" || time.Since(start) > 50*time.Millisecond {
-		t.Fatalf("expected a fast 503 breaker_open, got %d %q after %v", resp.StatusCode, resp.Header.Get("X-Gateway-Error"), time.Since(start))
+	if resp.StatusCode != 503 || resp.Header.Get("X-Gateway-Error") != "breaker_open" || s.svc.Orders.Calls.Load() != calls {
+		t.Fatalf("expected a 503 breaker_open without a call to orders, got %d %q after %d calls", resp.StatusCode, resp.Header.Get("X-Gateway-Error"), s.svc.Orders.Calls.Load()-calls)
 	}
 	// The healthy route is untouched.
 	if resp, _ := s.get(t, "/api/v1/users/1", tok); resp.StatusCode != 200 {
@@ -248,5 +250,149 @@ func TestRealLoadRunIsCorrect(t *testing.T) {
 	}
 	if err := res.Check(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// sendRaw writes one request byte for byte (net/http's client would clean the
+// path) and reads the answer.
+func sendRaw(t *testing.T, s *stack, request string) (int, http.Header) {
+	t.Helper()
+	conn, err := net.Dial("tcp", s.front.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(20 * time.Second))
+	if _, err := io.WriteString(conn, request); err != nil {
+		t.Fatal(err)
+	}
+	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatalf("%q: %v", strings.SplitN(request, "\r\n", 2)[0], err)
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, resp.Body)
+	return resp.StatusCode, resp.Header
+}
+
+// strictUpstream points every route at a service of the test's own.
+func strictUpstream(t *testing.T, h http.HandlerFunc) func(*gw.Options, *gw.Config) {
+	t.Helper()
+	up := httptest.NewServer(h)
+	t.Cleanup(func() { up.CloseClientConnections(); up.Close() })
+	return func(_ *gw.Options, c *gw.Config) {
+		for i := range c.Upstreams {
+			c.Upstreams[i].URL = up.URL
+		}
+	}
+}
+
+func TestPublicRouteCannotReachAnotherPath(t *testing.T) {
+	var mu sync.Mutex
+	var seen []string
+	s := newStack(t, strictUpstream(t, func(_ http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		seen = append(seen, r.RequestURI)
+		mu.Unlock()
+	}))
+	for _, target := range []string{"/api/v1/catalog/../../admin", "/api/v1/catalog/%2e%2e/users/7", "/api/v1/catalog/..%2fusers%2f7", "/api/v1/catalog/a%2Fb",
+		"/api/v1/catalog/..%5cusers", "/api/v1/catalog//users", "//api/v1/catalog/1", "/api/v1/catalog/..;/users"} {
+		code, hdr := sendRaw(t, s, "GET "+target+" HTTP/1.1\r\nHost: x\r\n\r\n")
+		if code != 400 || hdr.Get("X-Gateway-Error") != "bad_path" {
+			t.Errorf("%s: %d %q", target, code, hdr.Get("X-Gateway-Error"))
+		}
+	}
+	if code, _ := sendRaw(t, s, "GET /api/v1/catalog/a%20b HTTP/1.1\r\nHost: x\r\n\r\n"); code != 200 {
+		t.Errorf("ordinary path: %d", code)
+	}
+	if got := strings.Join(seen, " "); got != "/items/a%20b" {
+		t.Errorf("the service saw %q", got)
+	}
+}
+
+func TestClientThatNeverSendsItsBodyIsLetGo(t *testing.T) {
+	s := newStack(t, func(o *gw.Options, _ *gw.Config) { o.BodyTimeout = 100 * time.Millisecond })
+	for target, want := range map[string]int{
+		"/api/v1/catalog/sku-1": 408, // public: no token needed to try it
+		"/api/v1/users/7":       401, // refused without looking at the body
+		"/nope":                 404,
+		"/health":               200,
+	} {
+		code, _ := sendRaw(t, s, "GET "+target+" HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\n")
+		if code != want {
+			t.Errorf("%s: %d, want %d", target, code, want)
+		}
+	}
+	if n := s.svc.Catalog.Calls.Load(); n != 0 {
+		t.Errorf("%d upstream calls for a request that never arrived whole", n)
+	}
+}
+
+// The deadline for the request body must not end a slow answer.
+func TestBodyTimeoutDoesNotCutTheAnswer(t *testing.T) {
+	s := newStack(t, func(o *gw.Options, c *gw.Config) {
+		o.BodyTimeout = time.Second
+		c.Routes[0].TimeoutMs, c.Routes[0].TryTimeoutMs = 15_000, 15_000
+	})
+	s.svc.Users.Faults.SetDelay(1500 * time.Millisecond)
+	req, _ := http.NewRequest("PUT", s.front.URL+"/api/v1/users/7", strings.NewReader(`{"name":"Seven"}`))
+	req.Header.Set("Authorization", "Bearer "+s.token(t, "alice"))
+	resp, err := s.client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("answer after 1.5 s: %d", resp.StatusCode)
+	}
+}
+
+func TestUpstreamThatStallsInTheMiddleOpensTheBreaker(t *testing.T) {
+	point := strictUpstream(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", "100")
+		_, _ = w.Write([]byte("partial"))
+		w.(http.Flusher).Flush()
+		<-r.Context().Done()
+	})
+	s := newStack(t, func(o *gw.Options, c *gw.Config) {
+		point(o, c)
+		o.Breaker = gw.BreakerConfig{ConsecutiveFailures: 3, Window: 20, MinCalls: 10, FailureRatio: 0.5, OpenFor: time.Minute, HalfOpenProbes: 1}
+		for i := range c.Routes {
+			c.Routes[i].TryTimeoutMs, c.Routes[i].Retries = 500, 0
+		}
+	})
+	for i := 0; i < 3; i++ {
+		resp, err := s.client.Get(s.front.URL + "/api/v1/catalog/sku-1")
+		if err == nil {
+			_, err = io.ReadAll(resp.Body)
+			resp.Body.Close()
+		}
+		if err == nil {
+			t.Fatal("the client cannot tell that its answer is incomplete")
+		}
+	}
+	if st := s.g.Upstream("catalog").Breaker.State(); st != gw.Open {
+		t.Errorf("breaker %v after three stalled answers", st)
+	}
+	if n := s.g.M.UpstreamAttempts.Value("catalog", "timeout"); n != 3 {
+		t.Errorf("attempts counted as timeout: %v", n)
+	}
+	if n := s.g.Upstream("catalog").Bulkhead.InUse(); n != 0 {
+		t.Errorf("%d bulkhead slots still taken", n)
+	}
+}
+
+func TestProtocolUpgradeIsNotPassedOn(t *testing.T) {
+	s := newStack(t, strictUpstream(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Upgrade") == "" {
+			return
+		}
+		w.Header().Set("Connection", "Upgrade")
+		w.Header().Set("Upgrade", "websocket")
+		w.WriteHeader(http.StatusSwitchingProtocols)
+	}))
+	code, _ := sendRaw(t, s, "GET /api/v1/catalog/1 HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n")
+	if n := s.g.Upstream("catalog").Bulkhead.InUse(); code != 200 || n != 0 {
+		t.Fatalf("%d, and %d bulkhead slots are gone for good", code, n)
 	}
 }

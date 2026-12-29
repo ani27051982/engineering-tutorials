@@ -8,7 +8,7 @@
 //
 // Two answers of a cell make it act by itself:
 //
-//	moved   the map is old: get the new one and try again, once
+//	moved   the map is old: believe the cell and try the next one
 //	paused  the customer is being switched: hold the request for a moment
 //
 // Author: Animesh Kumar Dubey
@@ -103,13 +103,21 @@ func (r *Router) Refresh(ctx context.Context) error {
 		r.refreshed.Add(1)
 		r.refreshing.Store(false)
 	}()
-	text, err := controlCall[[]byte](ctx, r.store, "map", storeCall{After: r.Maps.Status().Version})
-	if err == nil && len(text) > 0 {
+	have := r.Maps.Status()
+	text, err := controlCall[[]byte](ctx, r.store, "map", storeCall{Generation: have.Generation, After: have.Version})
+	switch {
+	case err != nil:
+	case len(text) > 0:
 		err = r.Maps.Offer(text)
+	default:
+		err = r.Maps.save() // if the disk was full the last time
 	}
 	r.stats.refresh(err)
-	if err != nil {
-		r.log.Warn("no new map, going on with the last one", "version", r.Maps.Status().Version, "error", err)
+	switch {
+	case errors.Is(err, errNotSaved):
+		r.log.Warn("the new map is in use, but a restart would not find it", "version", r.Maps.Status().Version, "error", err)
+	case err != nil:
+		r.log.Warn("no new map, going on with the last one", "version", have.Version, "error", err)
 	}
 	return err
 }
@@ -148,6 +156,7 @@ type answer struct {
 	kind   string // content type
 	body   []byte
 	cell   string // that gave the answer or should have
+	reason string // for the log and the metrics, if a cell has refused
 }
 
 // ServeHTTP handles one public request.
@@ -163,7 +172,7 @@ func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 	start, id := r.clock.Now(), r.newID()
 	customer, out, err := r.route(w, req, id)
-	status, reason := out.status, ""
+	status, reason := out.status, out.reason
 	if err != nil {
 		status, reason = ReasonOf(err).Status, ReasonOf(err).Reason
 	}
@@ -288,7 +297,8 @@ func (r *Router) forward(req *http.Request, body []byte, customer, id string) (o
 // the server. Sending it to the next one would kill that one too.
 func (r *Router) ask(ctx context.Context, req *http.Request, body []byte, customer, id string, e Entry, urls []string) (out answer, err error) {
 	b := r.breaker(e.Cell)
-	if !b.allow() {
+	turn, ok := b.allow()
+	if !ok {
 		return out, ErrCellDown
 	}
 	limited, cancel := r.clock.WithTimeout(ctx, r.cfg.Timeout)
@@ -300,18 +310,18 @@ func (r *Router) ask(ctx context.Context, req *http.Request, body []byte, custom
 	}
 	switch {
 	case ctx.Err() != nil:
-		b.done(false, false) // the client has gone; that says nothing about the cell
+		b.done(turn, false, false) // the client has gone; that says nothing about the cell
 		return out, ErrDeadline
 	case neverSent(err):
-		b.done(false, true)
+		b.done(turn, false, true)
 		return out, fmt.Errorf("%w: %v", ErrCellDown, err)
 	case errors.Is(err, context.DeadlineExceeded):
-		b.done(false, true)
+		b.done(turn, false, true)
 		return out, ErrDeadline
 	default:
 		// Also a broken connection: one server has stopped, and the cell has
 		// others. If all are gone, the next call finds out.
-		b.done(true, true)
+		b.done(turn, true, true)
 		return out, err
 	}
 }
@@ -324,9 +334,17 @@ func (r *Router) call(ctx context.Context, req *http.Request, body []byte, custo
 	if req.URL.RawQuery != "" {
 		to += "?" + req.URL.RawQuery
 	}
-	hop, err := http.NewRequestWithContext(ctx, req.Method, to, bytes.NewReader(body))
+	method := req.Method
+	if method == http.MethodHead {
+		// The answer to a HEAD has no body, and "moved" and "paused" are in the
+		// body. So the cell is asked for everything, and Go's server leaves the
+		// body out on the way to the client.
+		method = http.MethodGet
+	}
+	hop, err := http.NewRequestWithContext(ctx, method, to, bytes.NewReader(body))
 	if err != nil {
-		return out, fmt.Errorf("%w: %v", ErrBadRequest, err)
+		// err holds the whole address, and where a cell runs is nobody's business.
+		return out, fmt.Errorf("%w: the path or the query cannot be read", ErrBadRequest)
 	}
 	hop.Header.Set(headerRequestID, id)
 	hop.Header.Set(headerCustomer, customer)
@@ -350,6 +368,9 @@ func (r *Router) call(ctx context.Context, req *http.Request, body []byte, custo
 		if err := refused(text); errors.Is(err, ErrMoved) || errors.Is(err, ErrPaused) {
 			return out, err
 		}
+	}
+	if status >= 400 {
+		out.reason = ReasonOf(refused(text)).Reason
 	}
 	return out, nil
 }

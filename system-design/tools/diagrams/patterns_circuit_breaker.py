@@ -38,32 +38,33 @@ def _bar(c: Canvas, x, y, w, h, kind, label, size=15):
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
     c = Canvas(1075, "Circuit breaker: one product API instance and its dependency",
-               "patterns/circuit-breaker/ (Go, standard library). Each client instance has its own breakers; "
-               "the load balancer ejects bad hosts.")
+               "patterns/circuit-breaker/ (Go, standard library). Each client instance has its own breakers. "
+               "The server has no load balancer.")
     red = PAL["red"][0]
     cl = box(c, 20, 185, 230, 300, "Callers", ["web, mobile,", "other services"], "gray")
     zone(c, 310, 130, 1300, 945, "Product API instance (service.go), one of N", "blue")
     hd = box(c, 335, 185, 765, 300, "HTTP handler", ["GET /price, /stock, /recommendations", "request id, one JSON log line"], "blue")
     fb = box(c, 845, 185, 1275, 300, "Fallback chain (fallback.go)", ["cache (max 5 min stale) -> degraded", "-> default -> error"],
              "purple")
-    ca = box(c, 335, 370, 1275, 475, "Caller (retry.go): retry loop outside, retry budget 10%",
+    ca = box(c, 335, 370, 1275, 475, "Caller (retry.go): retry loop outside, retry budget 10% + 5/s",
              ["for each attempt: breaker.Acquire -> call with per-attempt timeout -> permit.Done(err)"], "purple")
     zone(c, 335, 550, 1275, 745, "Breaker group (group.go): one breaker per host + method + route template", "teal", size=18)
     keys = [("GET /stock/{sku}", "closed"), ("GET /recs/{user}", "half_open"), ("GET /price/{sku}", "open")]
     kb = [box(c, x0, 595, x0 + 280, 720, k, [st.replace("_", "-"), "window + thresholds"], STATE_KIND[st],
               title_size=19, line_size=17) for x0, (k, st) in zip((360, 665, 970), keys)]
-    mt = box(c, 335, 820, 765, 920, "GET /metrics, GET /breakers", ["state gauges, calls, transitions,", "p50/p95/p99"],
+    mt = box(c, 335, 820, 765, 920, "GET /metrics, GET /breakers", ["state gauges, calls, transitions,", "latency histograms"],
              "gray", title_size=19, line_size=17)
     ck = box(c, 845, 820, 1275, 920, "Clock (clock.go)", ["wall clock in production,", "manual clock in tests and the simulation"],
              "gray", title_size=19, line_size=17)
-    zone(c, 1400, 310, 1780, 945, "Dependency (downstream.go)", "gray")
-    lb = box(c, 1425, 365, 1755, 480, "Load balancer / sidecar", ["outlier ejection (outlier.go):", "5 x 5xx -> out 30 s x n"],
-             "teal", title_size=19, line_size=17)
-    hosts = [box(c, 1505, y0, 1755, y0 + 84, name, [note], kind, title_size=19, line_size=17)
-             for y0, name, kind, note in [(550, "host-1", "green", "healthy"), (656, "host-2", "green", "healthy"),
-                                          (762, "host-3", "red", "ejected for now")]]
-    c.text(1425, 870, "A fake service, called over loopback", 17, color=QUIET)
-    c.text(1425, 893, "HTTP; tests bind port 0.", 17, color=QUIET)
+    dp = box(c, 1400, 345, 1780, 500, "Dependency (downstream.go)",
+             ["one fake HTTP server, no hosts behind;", "each route: ok, slow or fail", "over loopback, tests bind port 0"], "gray",
+             title_size=19, line_size=17)
+    # Not part of the running service, so it is drawn apart, with dashed links.
+    zone(c, 1400, 590, 1780, 945, "Example 6 only, not in the server", "teal", size=18)
+    lb = box(c, 1425, 635, 1755, 750, "Load balancer (outlier.go)", ["outlier ejection:", "5 failures in a row -> out 30 s x n"],
+             "teal", title_size=19, line_size=16)
+    ok = box(c, 1425, 820, 1580, 920, "4 hosts", ["healthy"], "green", title_size=19, line_size=17)
+    bad = box(c, 1600, 820, 1755, 920, "host-3", ["ejected"], "red", title_size=19, line_size=17)
 
     c.arrow([(cl.x1, cl.cy), (hd.x0, hd.cy)])
     c.text_c(270, 224, "HTTP", 18, color=QUIET)
@@ -74,18 +75,21 @@ def architecture() -> Canvas:
     c.text(432, 501, "Acquire, then Done(err)", 18, color=QUIET)
     c.arrow([(1200, kb[2].y0), (1200, ca.y1)], dash=True, color=red)
     c.text(1188, 501, "rejected: ErrOpen, not retried", 18, color=red, anchor="r")
-    c.arrow([(ca.x1, 422), (lb.x0, 422)])
+    c.arrow([(ca.x1, 422), (dp.x0, 422)])
     c.text_c(1350, 400, "attempt", 18, color=QUIET)
-    for h in hosts[:2]:
-        c.arrow([(1476, lb.y1), (1476, h.cy), (h.x0, h.cy)])
-    c.arrow([(1448, lb.y1), (1448, hosts[2].cy), (hosts[2].x0, hosts[2].cy)], dash=True, color=red)
+    c.arrow([(dp.cx, dp.y1), (dp.cx, 590)], dash=True, color=PAL["teal"][0])
+    c.text(dp.cx - 12, 522, "a real one:", 16, color=QUIET, anchor="r")
+    c.text(dp.cx - 12, 544, "many hosts", 16, color=QUIET, anchor="r")
+    c.arrow([(ok.cx, lb.y1), (ok.cx, ok.y0)])
+    c.arrow([(bad.cx, lb.y1), (bad.cx, bad.y0)], dash=True, color=red)
     c.arrow([(mt.cx, 745), (mt.cx, mt.y0)], dash=True)
     c.text(mt.cx + 12, 773, "state, counts", 18, color=QUIET)
     c.arrow([(ck.cx, 745), (ck.cx, ck.y0)])
     c.text(ck.cx + 12, 773, "Now()", 18, color=QUIET)
     legend(c, [("blue", "request path"), ("purple", "fallback, retries"), ("teal", "breakers, ejection"),
                ("green", "closed, healthy"), ("amber", "half-open"), ("red", "open, ejected"),
-               ("gray", "callers, clock, metrics"), ("arrow", "call"), ("dash-red", "refused, no traffic"), ("dash", "state read")])
+               ("gray", "callers, dependency, clock, metrics"), ("arrow", "call"), ("dash-red", "refused, no traffic"), ("dash", "state read"),
+               ("dash-teal", "not in the server: a real dependency")])
     return c
 
 
@@ -103,7 +107,7 @@ def _state_panel(c: Canvas) -> None:
     c.arrow([(cl.x1, 280), (op.x0, 280)], "failure or slow rate >= threshold", at=(455, 262), label_size=15)
     c.arrow([(op.cx, op.y1), (op.cx, 470), (ho.x1, 470)], "open time over", at=(735, 445), label_size=15)
     c.arrow([(ho.x0, 470), (cl.cx, 470), (cl.cx, cl.y1)], "probes pass", at=(240, 445), label_size=15)
-    c.arrow([(ho.cx + 60, ho.y0), (ho.cx + 60, 320), (op.x0, 320)], "a probe fails: open x2", at=(530, 380),
+    c.arrow([(ho.cx + 60, ho.y0), (ho.cx + 60, 320), (op.x0, 320)], "bad probes >= threshold: open x2", at=(530, 380),
             label_size=15)
     y = 548
     c.text(40, y, "Trace:", 16, bold=True)

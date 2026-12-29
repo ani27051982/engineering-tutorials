@@ -16,6 +16,7 @@ package lb
 
 import (
 	"errors"
+	"math/rand/v2"
 	"net/url"
 	"sync/atomic"
 )
@@ -32,7 +33,8 @@ var ErrNoBackend = errors.New("lb: no alive backend")
 // proxy updates it around every request.
 type Backend struct {
 	// Name identifies the backend in logs, tests and the consistent-hash ring.
-	// It must be unique within a pool.
+	// It must be unique within a pool; Proxy.AddBackend refuses a second
+	// backend with the same name.
 	Name string
 	// Weight is the relative capacity used by weighted strategies. Values
 	// below 1 are treated as 1 so that a misconfigured backend still gets
@@ -96,6 +98,17 @@ type Strategy interface {
 	Name() string
 	// Pick returns the chosen backend or ErrNoBackend.
 	Pick(key string, alive func(*Backend) bool) (*Backend, error)
+}
+
+// randomOr returns rng, or a randomly seeded source when rng is nil. It must
+// not be a fixed seed: a fleet of proxies that all make the same "random"
+// choices sends its probes, retries and picks to the same backends at the
+// same moment, which is what the randomness is there to prevent.
+func randomOr(rng *rand.Rand) *rand.Rand {
+	if rng == nil {
+		return rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
+	}
+	return rng
 }
 
 // isAlive applies the nil-means-everything convention in one place.

@@ -71,7 +71,7 @@
         2
       ],
       "phase": "balanced by leader count",
-      "ticks_to_transfer": 27,
+      "ticks_to_transfer": 12,
       "transfers": 3,
       "writes_per_group": [
         84,
@@ -94,7 +94,7 @@
       }
     },
     {
-      "busiest_node_share": 0.343,
+      "busiest_node_share": 0.344,
       "failed": 0,
       "hot_group": 11,
       "leader_counts": {
@@ -117,7 +117,7 @@
         2
       ],
       "phase": "balanced by measured load",
-      "ticks_to_transfer": 45,
+      "ticks_to_transfer": 12,
       "transfers": 4,
       "writes_per_group": [
         84,

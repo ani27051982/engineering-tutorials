@@ -83,8 +83,12 @@ func (r *KeyRing) Add(id string, secret []byte) error {
 		return fmt.Errorf("%s key %q: the id must be a simple name and the secret at least %d bytes", r.purpose, id, minSecret)
 	}
 	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.keys[id] != nil {
+		// Replacing it would make everything signed with the old one invalid.
+		return fmt.Errorf("%s key %q is listed twice", r.purpose, id)
+	}
 	r.keys[id] = append([]byte(nil), secret...)
-	r.mu.Unlock()
 	return nil
 }
 

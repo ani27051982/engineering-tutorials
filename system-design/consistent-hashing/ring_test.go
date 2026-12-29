@@ -7,6 +7,7 @@ package chash
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -201,5 +202,19 @@ func TestSharesSumToTheWholeRing(t *testing.T) {
 	}
 	if got := NewRing(3, "b", "a").Nodes(); got[0] != "a" || got[1] != "b" {
 		t.Fatalf("Nodes not sorted: %v", got)
+	}
+}
+
+func TestNodeNamesMustBeShortPrintableText(t *testing.T) {
+	r := NewRing(1)
+	for _, bad := range []string{"a\x00x", "a\nb", "\u0085", "a\xff", strings.Repeat("n", MaxNodeName+1)} {
+		if err := r.Add(bad); !errors.Is(err, ErrBadNodeName) {
+			t.Fatalf("%q: %v", bad, err)
+		}
+	}
+	for _, good := range []string{"10.0.0.7:6379", "zone a/node 1", "k\u00f6ln", strings.Repeat("n", MaxNodeName)} {
+		if err := r.Add(good); err != nil {
+			t.Fatalf("%q: %v", good, err)
+		}
 	}
 }

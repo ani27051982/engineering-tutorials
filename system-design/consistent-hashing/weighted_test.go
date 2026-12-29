@@ -213,3 +213,32 @@ func TestWeightedRendezvousIsProportionalAndMinimal(t *testing.T) {
 		t.Fatalf("empty: %v", err)
 	}
 }
+
+// Two nodes in one zone with no rack given used to share one rack "z1/".
+func TestNodeWithoutARackIsItsOwnRack(t *testing.T) {
+	r := NewRing(50)
+	_ = r.AddNode(Node{Name: "x", Zone: "z1"})
+	_ = r.AddNode(Node{Name: "y", Zone: "z1"})
+	if reps, err := r.ReplicasAcross("k", 2, LevelRack); err != nil || len(reps) != 2 {
+		t.Fatalf("%v %v", reps, err)
+	}
+	if _, err := r.ReplicasAcross("k", 2, LevelZone); !errors.Is(err, ErrTooFewDomains) {
+		t.Fatalf("one zone holds two copies: %v", err)
+	}
+}
+
+// Points 9948 and 10142 of node-1321 share a hash. Going from weight 64 to
+// 63 drops the second; dropping by hash value took the first away as well.
+func TestSetWeightKeepsAPointThatSharesItsHashWithADroppedOne(t *testing.T) {
+	const name = "node-1321"
+	if Hash32(name+"#9948") != Hash32(name+"#10142") {
+		t.Fatal("the two points no longer collide; the test needs another pair")
+	}
+	r, fresh := NewRing(160), NewRing(160)
+	_ = r.AddNode(Node{Name: name, Weight: 64})
+	_ = r.SetWeight(name, 63)
+	_ = fresh.AddNode(Node{Name: name, Weight: 63})
+	if len(r.points) != len(fresh.points) || len(r.points) != 160*63 {
+		t.Fatalf("%d points after SetWeight, %d on a fresh ring", len(r.points), len(fresh.points))
+	}
+}

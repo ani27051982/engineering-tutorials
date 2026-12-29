@@ -3,7 +3,7 @@
 // Reads are what replicas are for, but a replica answers as of what it has
 // applied, so every routing policy is a consistency choice:
 //
-//	primary     strong (linearizable while the primary holds its lease); no read scaling
+//	primary     strong: sees every acknowledged write (and may see one whose commit still waits); no read scaling
 //	any-replica eventual: round robin over every replica, however far behind
 //	lag-aware   bounded staleness: skip replicas lagging more than LagThreshold
 //	session     read-your-writes: a replica must have applied the session's last write LSN
@@ -13,6 +13,10 @@
 //
 // When no replica qualifies, the read goes to the primary (a fallback,
 // counted), so the guarantee holds and the cost shows up as primary load.
+// If the primary itself is behind the session's LSN, a failover lost writes
+// the session has seen, and the read fails (ErrSessionAhead) instead of
+// going back in time. The token has no epoch, so this shows only until the
+// new primary's LSN has passed the token.
 //
 // Author: Animesh Kumar Dubey
 
@@ -52,6 +56,11 @@ func ParsePolicy(s string) (Policy, error) {
 
 // ErrNoNode means no node can serve the read (no primary during a failover).
 var ErrNoNode = errors.New("repl: no node can serve this read")
+
+// ErrSessionAhead means the primary's LSN is below the session's token: the
+// failover lost writes this session made or read. The client must drop its
+// token and read again.
+var ErrSessionAhead = errors.New("repl: the session's LSN is newer than the primary: writes it saw were lost in a failover")
 
 // Session is what a client carries between requests.
 type Session struct {
@@ -121,7 +130,7 @@ func (rt *Router) Pick(view []NodeStatus, primary string, p Policy, s *Session) 
 		if v.ID == primary && v.Role == "primary" && v.Up {
 			prim = &view[i]
 		}
-		if v.Up && v.Role == "replica" {
+		if v.Up && v.Role == "replica" && !v.Forked {
 			replicas = append(replicas, v)
 		}
 	}
@@ -130,6 +139,12 @@ func (rt *Router) Pick(view []NodeStatus, primary string, p Policy, s *Session) 
 			return Decision{Reason: reason + "; no primary right now"}, ErrNoNode
 		}
 		return Decision{Node: prim.ID, Fallback: fallback, Reason: reason}, nil
+	}
+	sessionPrimary := func(reason string, need uint64) (Decision, error) {
+		if prim != nil && prim.Applied < need {
+			return Decision{Reason: fmt.Sprintf("%s, and the primary is only at %d", reason, prim.Applied)}, ErrSessionAhead
+		}
+		return toPrimary(reason, true)
 	}
 	pick := func(ok func(NodeStatus) bool) (NodeStatus, bool) {
 		var cands []NodeStatus
@@ -162,13 +177,13 @@ func (rt *Router) Pick(view []NodeStatus, primary string, p Policy, s *Session) 
 		if r, ok := pick(func(r NodeStatus) bool { return fresh(r) && r.Applied >= s.WriteLSN }); ok {
 			return Decision{Node: r.ID, Reason: fmt.Sprintf("applied %d >= session write LSN %d", r.Applied, s.WriteLSN)}, nil
 		}
-		return toPrimary(fmt.Sprintf("no replica has applied the session's write LSN %d", s.WriteLSN), true)
+		return sessionPrimary(fmt.Sprintf("no replica has applied the session's write LSN %d", s.WriteLSN), s.WriteLSN)
 	case PolicyLSNFloor:
 		need := max(s.WriteLSN, s.Floor)
 		if r, ok := pick(func(r NodeStatus) bool { return fresh(r) && r.Applied >= need }); ok {
 			return Decision{Node: r.ID, Reason: fmt.Sprintf("applied %d >= session floor %d", r.Applied, need)}, nil
 		}
-		return toPrimary(fmt.Sprintf("no replica has applied the session's floor LSN %d", need), true)
+		return sessionPrimary(fmt.Sprintf("no replica has applied the session's floor LSN %d", need), need)
 	case PolicyPinned:
 		for _, r := range replicas {
 			if r.ID == s.Pin {

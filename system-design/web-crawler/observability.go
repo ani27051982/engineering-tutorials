@@ -56,6 +56,8 @@ func NewCrawlMetrics() *CrawlMetrics {
 		Retries:       r.NewCounterVec("crawler_retries_total", "URLs re-queued after an overload answer or an error.", "status"),
 		FetchDuration: r.NewHistogram("crawler_fetch_duration_seconds", "Time one fetch took.", nil),
 	}
+	// The sizes are copies the coordinator stores around every batch: the
+	// frontier and the seen set belong to its goroutine.
 	gauge := func(name, help string, v *atomic.Int64) {
 		r.NewGaugeFunc(name, help, nil, func() map[string]float64 {
 			return map[string]float64{JoinLabelValues(): float64(v.Load())}
@@ -135,11 +137,14 @@ func (r *statusRecorder) WriteHeader(code int) {
 	r.ResponseWriter.WriteHeader(code)
 }
 
+// maxRequestIDLen bounds the client's X-Request-Id, which goes into the log.
+const maxRequestIDLen = 64
+
 // ServeHTTP implements http.Handler.
 func (s *StatusServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	id := r.Header.Get("X-Request-Id")
-	if id == "" {
+	if id == "" || len(id) > maxRequestIDLen {
 		id = NewRequestID()
 	}
 	w.Header().Set("X-Request-Id", id)
@@ -147,11 +152,13 @@ func (s *StatusServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	route := r.Method + " " + r.URL.Path
 	switch {
 	case r.Method != http.MethodGet:
-		route = r.Method + " other"
+		route = "other" // not the method: any token is one, and each new label lives for ever
 		http.Error(rec, "method not allowed", http.StatusMethodNotAllowed)
 	case r.URL.Path == "/metrics":
 		rec.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-		s.Metrics.Registry.WritePrometheus(rec)
+		// Render first, then write: WritePrometheus holds a metric's lock
+		// while it writes, so a slow reader would stop the crawl's counters.
+		_, _ = rec.Write([]byte(s.Metrics.Registry.String()))
 	case r.URL.Path == "/healthz":
 		_, _ = rec.Write([]byte("ok\n"))
 	case r.URL.Path == "/status":

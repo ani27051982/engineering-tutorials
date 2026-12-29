@@ -26,6 +26,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -264,12 +265,12 @@ func (s *Service) Get(ctx context.Context, r *Region, p Protection, key string, 
 	committed, _ := s.main.Read(key)
 	answer := func(row Row, source, why string, mainPos int64) (Answer, error) {
 		s.reads.Inc(r.Name(), source)
-		if row.Version == 0 {
-			return Answer{}, ErrNotFound
-		}
 		stale := row.Version < committed.Version
 		if stale {
 			s.staleReads.Inc(r.Name(), source)
+		}
+		if row.Version == 0 { // an old answer too, if the main region has the row
+			return Answer{}, ErrNotFound
 		}
 		return Answer{Key: key, Value: row.Value, Version: row.Version, Region: r.Name(), Source: source, Why: why,
 			Token: NextToken(token, row.Version, mainPos), Stale: stale}, nil
@@ -293,6 +294,9 @@ func (s *Service) Get(ctx context.Context, r *Region, p Protection, key string, 
 		row, asOf := r.ReadLocal(key)
 		s.cfg.Sleep(ctx, s.cfg.DBLatency)
 		s.fill(r, row, asOf)
+		if r.IsMain() { // the one local copy that knows the last commit
+			return answer(row, SourceLocal, why, asOf)
+		}
 		return answer(row, SourceLocal, why, -1)
 	}
 	s.mainReads.Inc(r.Name(), d.Why)
@@ -351,8 +355,9 @@ func (s *Service) Put(ctx context.Context, r *Region, p Protection, key, value s
 		commit()
 	} else if reached, err := s.callMain(ctx, r, commit); err != nil {
 		if reached {
+			r.LoseAnswer(t, s.clock.Now())
 			s.writes.Inc(r.Name(), "unknown")
-			return Answer{}, ErrUnknownOutcome // the marker stays: the row may have changed
+			return Answer{}, ErrUnknownOutcome
 		}
 		r.AbortWrite(t)
 		s.writes.Inc(r.Name(), "refused")
@@ -432,7 +437,24 @@ func (s *Service) Handler() http.Handler {
 		s.WarmFrom(r.Name(), s.regions[from])
 		return fmt.Sprintf("%s warms up from %q", r.Name(), from)
 	}))
-	return mux
+	return s.recovered(mux)
+}
+
+// recovered turns a panic in a handler into a logged 500. Without it the
+// client would only see its connection close.
+func (s *Service) recovered(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		defer func() {
+			if p := recover(); p != nil {
+				s.httpReqs.Inc("panic", "500")
+				s.cfg.Logger.Error("panic", "method", req.Method, "path", req.URL.Path, "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusInternalServerError)
+				fmt.Fprintln(w, `{"error":"internal error"}`)
+			}
+		}()
+		next.ServeHTTP(w, req)
+	})
 }
 
 func (s *Service) adminStream(r *Region, q *query) string {
@@ -502,26 +524,34 @@ func (q *query) boolean(name string) *bool {
 	return &b
 }
 
+// maxLag bounds lag_ms. A much larger number would not fit a Duration and
+// would come out as a negative lag.
+const maxLag = 24 * time.Hour
+
 func (q *query) millis(name string) *time.Duration {
 	v := q.values.Get(name)
 	if v == "" {
 		return nil
 	}
-	ms, err := strconv.Atoi(v)
-	if err != nil || ms < 0 {
+	ms, err := strconv.ParseInt(v, 10, 64)
+	if err != nil || ms < 0 || ms > maxLag.Milliseconds() {
 		q.err = fmt.Errorf("bad %s %q", name, v)
 	}
 	d := time.Duration(ms) * time.Millisecond
 	return &d
 }
 
-// maxValue bounds the body of a PUT.
-const maxValue = 64 << 10
+// maxValue bounds the body of a PUT, and maxRequestID the client's own
+// request id, which is copied into the answer and the log.
+const (
+	maxValue     = 64 << 10
+	maxRequestID = 128
+)
 
 func (s *Service) handleItem(w http.ResponseWriter, req *http.Request) {
 	start := time.Now()
 	id := req.Header.Get("X-Request-Id")
-	if id == "" {
+	if id == "" || len(id) > maxRequestID {
 		id = fmt.Sprintf("xr-%08d", s.ids.Add(1))
 	}
 	w.Header().Set("X-Request-Id", id)
@@ -548,11 +578,17 @@ func (s *Service) handleItem(w http.ResponseWriter, req *http.Request) {
 // badRequest marks an error that the client caused.
 type badRequest struct{ error }
 
+// Unwrap lets statusOf see what the error is about.
+func (b badRequest) Unwrap() error { return b.error }
+
 func statusOf(err error) int {
 	var bad badRequest
+	var tooLarge *http.MaxBytesError
 	switch {
 	case err == nil:
 		return http.StatusOK
+	case errors.As(err, &tooLarge):
+		return http.StatusRequestEntityTooLarge
 	case errors.As(err, &bad):
 		return http.StatusBadRequest
 	case errors.Is(err, ErrNotFound):
@@ -580,7 +616,7 @@ func (s *Service) serveItem(w http.ResponseWriter, req *http.Request, region, ke
 	if err != nil {
 		return Answer{}, badRequest{err}
 	}
-	if req.Method == http.MethodGet {
+	if req.Method != http.MethodPut { // GET, and HEAD, which the router sends to the GET route
 		return s.Get(req.Context(), r, p, key, token, req.URL.Query().Get("strict") == "1")
 	}
 	value, err := io.ReadAll(http.MaxBytesReader(w, req.Body, maxValue))

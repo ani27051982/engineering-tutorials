@@ -7,6 +7,7 @@
 package scheduler
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -41,15 +42,19 @@ func (r *Registry) register(c collector) {
 }
 
 // WritePrometheus writes every metric in the text exposition format
-// (https://prometheus.io/docs/instrumenting/exposition_formats/).
+// (https://prometheus.io/docs/instrumenting/exposition_formats/). It
+// renders into memory first: writing straight to a slow client would hold a
+// metric's lock, and every run that updates that metric would wait for it.
 func (r *Registry) WritePrometheus(w io.Writer) {
 	r.mu.Lock()
 	items := append([]collector(nil), r.items...)
 	r.mu.Unlock()
 	sort.SliceStable(items, func(i, j int) bool { return items[i].metricName() < items[j].metricName() })
+	var buf bytes.Buffer
 	for _, c := range items {
-		c.write(w)
+		c.write(&buf)
 	}
+	_, _ = w.Write(buf.Bytes())
 }
 
 // String returns the whole exposition, handy in tests and logs.
@@ -318,11 +323,11 @@ type Metrics struct {
 	FireRejected   *CounterVec // reason: fenced, stale_job, gone
 	MisfiredTimes  *CounterVec // policy, action (fired, skipped)
 	LeaseEvents    *CounterVec // event: acquired, lost, released
-	RunsStarted    *CounterVec // tenant
+	RunsStarted    *CounterVec // tenant (the first 200, then "other")
 	Attempts       *CounterVec // outcome: ok, error, timeout, lease_expired, cancelled
 	RunsFinished   *CounterVec // state
 	Retries        *CounterVec // (no labels)
-	Effects        *CounterVec // result: applied, deduplicated
+	Effects        *CounterVec // result: applied, deduplicated, refused (stale run lease)
 	StaleCompletes *CounterVec // (no labels): a worker whose lease had moved on reported back
 	Lateness       *Histogram  // first start minus planned time, seconds
 	RunDuration    *Histogram  // seconds
@@ -340,11 +345,11 @@ func NewMetrics() *Metrics {
 		FireRejected:   r.NewCounterVec("scheduler_fire_rejected_total", "Fire commits the database refused, by reason (fenced = stale lease token).", "reason"),
 		MisfiredTimes:  r.NewCounterVec("scheduler_misfired_times_total", "Fire times later than the misfire threshold, by policy and what happened to them.", "policy", "action"),
 		LeaseEvents:    r.NewCounterVec("scheduler_lease_events_total", "Partition lease events, by event.", "event"),
-		RunsStarted:    r.NewCounterVec("runs_started_total", "Runs started for the first time, by tenant.", "tenant"),
+		RunsStarted:    r.NewCounterVec("runs_started_total", "Runs started for the first time, by tenant (tenants after the first 200 count as other).", "tenant"),
 		Attempts:       r.NewCounterVec("run_attempts_total", "Finished attempts, by outcome.", "outcome"),
 		RunsFinished:   r.NewCounterVec("runs_finished_total", "Runs that reached a final state, by state.", "state"),
 		Retries:        r.NewCounterVec("run_retries_total", "Attempts scheduled again after a failure (with backoff)."),
-		Effects:        r.NewCounterVec("effects_total", "Side effects by result: applied once, or deduplicated by the execution record.", "result"),
+		Effects:        r.NewCounterVec("effects_total", "Side effects by result: applied, deduplicated by the execution record, or refused (stale run lease).", "result"),
 		StaleCompletes: r.NewCounterVec("stale_completions_total", "Completions from a worker whose lease had expired or moved on (ignored)."),
 		Lateness:       r.NewHistogram("run_lateness_seconds", "Lateness: first start of a run minus its planned time.", LatenessBuckets),
 		RunDuration:    r.NewHistogram("run_duration_seconds", "Duration of finished attempts.", nil),

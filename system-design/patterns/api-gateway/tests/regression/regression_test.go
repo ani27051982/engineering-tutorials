@@ -70,6 +70,9 @@ func TestLoadTestHeadlines(t *testing.T) {
 	if nopool, pool := f(g.Instances[2], "overhead_p50_ms"), f(g.Instances[1], "overhead_p50_ms"); nopool <= pool {
 		t.Errorf("no pooling should add overhead: %v vs %v", nopool, pool)
 	}
+	if lost, failed := f(g.Instances[3], "lost_to_instance_crash"), f(g.Instances[3], "error_pct"); lost <= 0 || failed >= 5 {
+		t.Errorf("one crash of four: %v requests lost, %v%% errors, want some and under 5%%", lost, failed)
+	}
 	if acc := f(g.RateLimits[1], "rate_limit_accuracy"); acc < 3.5 {
 		t.Errorf("local buckets on 4 instances should let about 4x through, got %v", acc)
 	}

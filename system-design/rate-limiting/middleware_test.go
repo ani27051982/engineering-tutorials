@@ -5,8 +5,10 @@
 package ratelimit
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -89,5 +91,59 @@ func TestMiddlewareSendsIETFRateLimitHeaders(t *testing.T) {
 	}
 	if w.Header().Get("Retry-After") != "" {
 		t.Fatal("Retry-After on an allowed response")
+	}
+}
+
+// sleepLog is a clock that records how long it was asked to wait.
+type sleepLog struct {
+	*FakeClock
+	slept []time.Duration
+}
+
+func (s *sleepLog) Sleep(ctx context.Context, d time.Duration) error {
+	s.slept = append(s.slept, d)
+	return ctx.Err()
+}
+
+// The leaky bucket's whole point is a steady output: behind the middleware an
+// admitted request must wait its Delay before the handler runs.
+func TestMiddlewareHoldsQueuedRequestsForTheirDelay(t *testing.T) {
+	clk := &sleepLog{FakeClock: NewFakeClock(t0)}
+	h := Middleware(NewLeakyBucket(3, 1, clk), nil, ok)
+	for i := 0; i < 3; i++ {
+		if w := serve(h, "1.2.3.4:1", nil); w.Code != 200 {
+			t.Fatalf("request %d: %d", i, w.Code)
+		}
+	}
+	if want := []time.Duration{time.Second, 2 * time.Second}; !reflect.DeepEqual(clk.slept, want) {
+		t.Fatalf("waited %v, want %v (the first request goes at once)", clk.slept, want)
+	}
+}
+
+// A client that leaves while it is queued must not reach the handler.
+func TestMiddlewareDropsAQueuedRequestWhoseClientLeft(t *testing.T) {
+	ran := 0
+	h := Middleware(NewLeakyBucket(3, 0.001, SystemClock{}), nil, // the second request would wait 1,000 s
+		http.HandlerFunc(func(http.ResponseWriter, *http.Request) { ran++ }))
+	serve(h, "1.2.3.4:1", nil)
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.RemoteAddr = "1.2.3.4:1"
+	ctx, cancel := context.WithCancel(r.Context())
+	cancel()
+	h.ServeHTTP(httptest.NewRecorder(), r.WithContext(ctx))
+	if ran != 1 {
+		t.Fatalf("the handler ran %d times, want 1", ran)
+	}
+}
+
+// plainClock has no Sleep, so the bucket waits on a real timer.
+type plainClock struct{ now time.Time }
+
+func (c plainClock) Now() time.Time { return c.now }
+
+func TestLeakyBucketWaitUsesARealTimerWithoutASleeper(t *testing.T) {
+	l := NewLeakyBucket(1, 1, plainClock{t0})
+	if err := l.Wait(context.Background(), time.Microsecond); err != nil {
+		t.Fatal(err)
 	}
 }

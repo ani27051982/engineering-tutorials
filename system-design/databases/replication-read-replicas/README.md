@@ -40,8 +40,9 @@ A single primary is a limit in three ways:
 1. **Reads.** Most applications read far more than they write. In the
    read-heavy simulation below, one node with 16 workers serves 8,000
    reads per second at 2 ms each; at 38,000 reads per second it sheds 60,475
-   reads in 2 s and its write p99 rises from 1.2 ms to 51 ms because reads
-   and writes queue for the same workers.
+   reads in 2 s. Reads and writes queue for the same workers, so 80% of the
+   writes find the queue full and are dropped too, and the p99 of those that
+   get through rises from 1.2 ms to 51 ms.
 2. **Durability and availability.** A write is safe once it is on disk on
    one machine. If that machine is lost, so is the write, and nothing can be
    written until a new primary exists.
@@ -56,7 +57,7 @@ Replicas fix all three, and each fix brings its own problem:
 * a **commit** is only as durable as the copies that existed when the
   client was told it committed;
 * a **failover** needs someone to decide that the primary is gone, pick the
-  replica with the most data, and make sure the old primary can never
+  replica with the newest data, and make sure the old primary can never
   accept another write (it may only be cut off from the network, or paused
   by a long garbage collection, not dead).
 
@@ -94,15 +95,16 @@ Do not reach for replicas when:
 * `GET /kv/{key}?consistency=strong|session|any`: `strong` reads the
   primary; `session` reads any replica that has applied at least the
   session's LSN (read-your-writes and monotonic reads); `any` reads the
-  least-loaded replica within the lag threshold.
+  replicas within the lag threshold in turn (round robin).
 * `GET /replicas` lists every node with its role, epoch, flushed and
   applied LSN, and lag in bytes and seconds.
 * The primary holds a lease; when it expires a replica is promoted, the
-  epoch goes up, and the old primary can no longer commit anything.
+  epoch goes up, and the old primary can no longer commit anything, also
+  not a write it had already taken.
 * A replica that was down catches up from WAL, or from a snapshot plus WAL
   when the WAL it needs was already removed.
 * `GET /metrics` in Prometheus format; one JSON log line with a request id
-  per request.
+  per `/kv`, `/replicas` and `/admin` request.
 
 **Non-functional**
 
@@ -113,8 +115,10 @@ Do not reach for replicas when:
   replicas at 2 ms per read, no reads shed.
 * Zero acknowledged writes lost on failover with semisync or quorum when
   replicas are in the same region; zero split-brain writes with fencing on.
-* Failover under 2 s with a 2 s lease (simulation: first write on the new
-  primary 1.52 s after the crash), about 0.5 s with a 500 ms lease.
+* Failover in at most about 2.05 s with a 2 s lease (the lease plus the 50
+  ms promotion, when the crash comes right after a renewal; simulation:
+  first write on the new primary 1.52 s after the crash), about 0.5 s with
+  a 500 ms lease.
 * Replication lag p99 under 5 ms inside a region, under 50 ms across an
   ocean (35 ms one way).
 * Deterministic tests: virtual clock, fixed seeds, no sleeps; HTTP tests on
@@ -137,8 +141,10 @@ flowchart LR
     R1 -.->|ack flushed LSN| P
     R2 -.-> P
     R3 -.-> P
-    P -->|WAL| E1[(eu-1 relay<br/>eu-west-1)]
-    E1 -->|WAL| E2[(eu-2, eu-3)]
+    subgraph EU[Example 5 only, not in the HTTP service]
+        E1[(eu-1 relay<br/>eu-west-1)] -->|WAL| E2[(eu-2, eu-3)]
+    end
+    P -->|WAL| E1
     K[Coordinator<br/>lease, epochs<br/>failover.go] -.->|lease| P
     K -.->|promote| R1
 ```
@@ -192,7 +198,8 @@ primary. Then:
 * **quorum**: wait for `(n + 1) / 2` of the n direct replicas (1 of 1, 1 of
   2, 2 of 3, 4 of 7), counted from the configuration, not from whoever is
   connected right now. No fallback: without a majority the write times out
-  and the client cannot know whether it committed.
+  and the client cannot know whether it committed. Relayed (cascading)
+  replicas are not members and never vote.
 
 **Shipping and applying.** After each flush the primary sends the new
 records to every connected replica in batches (one network message, FIFO
@@ -204,7 +211,7 @@ apply thread. Reads on a replica see what it has applied.
 
 | Policy | Rule | Prevents |
 |---|---|---|
-| `primary` (strong) | Always the primary | Every anomaly, at the primary's cost |
+| `primary` (strong) | Always the primary | Missing an acknowledged write, at the primary's cost |
 | `any-replica` | Round robin | Nothing |
 | `lag-aware` (any) | Skip replicas whose lag is over the threshold | Very old reads; still stale within the threshold |
 | `session` | Only replicas that applied at least the session's last write LSN, else the primary | Stale read after your own write |
@@ -214,25 +221,76 @@ apply thread. Reads on a replica see what it has applied.
 The session token is just a number: the client sends back the
 `X-Session-LSN` it got, and the server never keeps session state.
 
+Two limits of these promises:
+
+* **A strong read is not linearizable.** The primary applies a record when
+  its own flush is done, before the replicas have answered. A strong read
+  sees every acknowledged write, but it can also return a quorum write that
+  is still waiting, that then times out and is gone after a failover.
+* **A session ends at a failover that loses its write.** If the token is
+  above the new primary's LSN, a session read fails (`409` in the API,
+  `ErrSessionAhead`) rather than go back in time: the client must drop the
+  token, read again, and decide what to do about its lost write. The token
+  has no epoch, so once other writes have pushed the new primary past it,
+  nobody notices any more. A quorum write is not lost this way.
+
 **Failover** ([failover.go](failover.go)). The coordinator grants the
 primary a 2 s lease and the primary renews it every 667 ms. The primary
-stops taking writes 200 ms before its lease ends if it could not renew (it
-uses its own clock, so the margin covers clock drift). When the lease runs
-out, the coordinator picks the reachable replica with the most WAL, bumps
-the epoch, and promotes it; it replays its backlog (50 ms plus the apply
-time) and starts writing at the epoch's fork point. Every WAL batch carries
-an epoch and every replica refuses batches from an older epoch, so a
-deposed primary that wakes up cannot get its writes acknowledged. When it
-reconnects it learns the new epoch, steps down, and **rewinds**: it undoes
-every record after the fork point using the before images (those are the
-writes lost), then streams from the new primary.
+stops taking writes, and acknowledges none it still has in flight, 200 ms
+before its lease ends if it could not renew (it uses its own clock, so the
+margin covers clock drift). When the lease runs out, the coordinator picks
+the reachable node with the newest WAL, bumps the epoch, and promotes it;
+it replays its backlog (50 ms plus the apply time) and starts writing at
+the epoch's fork point. Every WAL batch carries an epoch and every replica
+refuses batches from an older epoch, so nothing a deposed primary still
+sends gets into a newer timeline. When it reconnects it learns the new
+epoch, steps down, and **rewinds**: it undoes every record after the fork
+point using the before images (those are the writes lost), then streams
+from the new primary.
+
+Three rules keep a quorum write through any number of failovers in a row:
+
+* **Newest epoch first, then most WAL.** Bytes alone are not enough: an old
+  primary that wrote a lot on its own has more WAL than the replicas that
+  hold a later primary's quorum writes, and would throw those away. Raft
+  compares logs in the same order.
+* **Enough members must answer.** A quorum write is on a majority of the
+  members, so any `m - m/2` of the m members (2 of 3, 2 of 4, 3 of 5)
+  include one that has it. With fewer, nobody is promoted, unless the last
+  primary itself answers: it has every write. That is also how a primary
+  gets its lease back after it rebooted, or was cut off, while no replica
+  was up: it takes a new lease in a new epoch.
+* **The fork point follows the whole history.** Each epoch remembers which
+  epoch it continues and from which LSN, so a node that was away for
+  several failovers rewinds to the last point its WAL shares with the
+  current timeline. LSNs alone cannot tell: two different records can end
+  at the same byte.
+
+A relay that rewinds, gets a snapshot or restarts makes the replicas behind
+it shake hands again, since they may hold the same forked records.
+
+**Manual promotion** (`Promote`, `POST /admin/promote`) is a planned
+switchover while the primary is up: it steps down in the same instant, and
+commits it had in flight get an unknown outcome. It is refused (`409`)
+while a primary that cannot be reached may still hold its lease, and for a
+replica that lacks acknowledged writes of the primary or, when the primary
+is gone, WAL that another reachable node has. Once the old primary is
+gone it is the operator's way out: it does not ask for enough members, so
+it can lose a quorum write that only the missing nodes had.
 
 **Catch-up.** A returning replica says "I have up to LSN x". If the
 primary still has the WAL after x, it streams it. If not (the retention
 limit removed it), it sends a snapshot of its engine at LSN y, keeps the
 WAL after y pinned while the snapshot is in flight, then streams from y. A
-replication slot keeps WAL for every known replica instead, at the cost of
-unbounded disk.
+node that must rewind further back than its own WAL reaches gets a snapshot
+too: the before images it needs are gone. Until the snapshot is installed,
+the node's acknowledgements do not count: it may still be applying old WAL
+that is not on the timeline. A replication slot keeps WAL for
+every replica the primary knows instead, at the cost of unbounded disk.
+Slots live on the primary: here they do not survive a failover or a restart
+of the primary, so a replica that is down across one may still need a
+snapshot (PostgreSQL can copy logical slots to a standby since version 17;
+for physical slots the tools around it, such as Patroni, do the work).
 
 ## Worked examples
 
@@ -326,10 +384,12 @@ The async trace with fencing:
 Fencing does not save the async writes the cut-off primary acknowledged
 before its lease ran out (it cannot know it is cut off), but it stops it at
 1,800 ms, 200 ms before anyone else can be elected, so there is never a
-moment with two primaries taking writes. Semisync behaves like async here
-because it fell back after its 100 ms ack timeout (all 360 were
-`degraded`). Quorum never acknowledges anything without a majority, with or
-without fencing; turning fencing off only removes the refusal.
+moment with two primaries taking writes. (The trace counts 363 lost
+records: the 360 of the table and 3 from the last instant before the cut.)
+Semisync behaves like async here because it fell back after its 100 ms ack
+timeout (all 360 were `degraded`). Quorum never acknowledges anything
+without a majority, with or without fencing; turning fencing off only
+removes the refusal.
 
 ### 4. Catch-up after an outage (`catch_up.json`)
 
@@ -373,10 +433,10 @@ lag on the relayed replicas.
 
 | shard | keys | share of writes |
 |---|---|---|
-| shard-0 | 2,485 | 21% |
-| shard-1 | 2,391 | 34.3% (holds the hot key) |
-| shard-2 | 2,149 | 13.2% |
-| shard-3 | 2,975 | 24.9% |
+| shard-0 | 2,485 | 22.6% |
+| shard-1 | 2,391 | 35.8% (holds the hot key) |
+| shard-2 | 2,149 | 14.7% |
+| shard-3 | 2,975 | 26.9% |
 
 The hot key `user:00000` alone is 15.1% of all traffic, and it lives on one
 shard. Adding shard-4 moved 2,215 keys (22.2%, 97,460 bytes copied through
@@ -438,12 +498,12 @@ versions, so check the version you run.
 |---|---|---|
 | async | Lowest commit latency (0.94 ms p50); a slow or failed replica never blocks writes | Writes acknowledged in the last moment before a crash are lost (example 1; 141 in the cross-region failover simulation) |
 | semisync (1 ack) | No loss when the primary alone fails; one round trip | Falls back to async when replicas are slow or gone, and is then as lossy as async (example 3); a slow replica adds latency until the timeout |
-| quorum | No loss while a majority survives; no fallback, so no silent downgrade | Latency of the k-th fastest replica (2.54 ms p50 with 3); writes stop without a majority; a cross-region voter puts the ocean in every commit (74.71 ms) |
+| quorum | No loss through any number of automatic failovers; no fallback, so no silent downgrade | Latency of the k-th fastest replica (2.54 ms p50 with 3); writes stop without a majority; a cross-region voter puts the ocean in every commit (74.71 ms) |
 | Reads from replicas | Read capacity grows with replicas | Stale reads; the application must say what it needs (`strong`, `session`, `any`) |
-| Session token | Read-your-writes and monotonic reads without server state | Some reads fall back to the primary (47 of 14,497 in the routing simulation); the client must keep and send the token |
+| Session token | Read-your-writes and monotonic reads without server state | Some reads fall back to the primary (47 of 14,497 in the routing simulation); the client must keep and send the token; a failover that loses the session's write ends the guarantee |
 | Short lease | Faster failover (0.5 s vs 1.5 s) | More false failovers on a slow network or a long pause |
 | Snapshot catch-up | Bounded WAL on the primary | Copying the whole database when a replica was away too long |
-| Replication slots | Never need a snapshot | Unbounded WAL if a replica never returns |
+| Replication slots | No snapshot after an outage, as long as the primary stays the same | Unbounded WAL if a replica never returns |
 | Cascading | Fewer bytes over the expensive link; less work for the primary | One more hop of lag, and the relay is a single point of failure for its children |
 
 **Physical vs logical replication.** This lesson ships physical changes in
@@ -457,8 +517,8 @@ major versions (for upgrades with almost no downtime), into a different
 schema or another system (change data capture), and the target can be
 writable. It costs more CPU to decode, does not replicate DDL or sequences
 by default in PostgreSQL, has no built-in failover of its replication
-position in older versions, and a large transaction is only shipped when
-it commits. Use physical replication for standbys and read replicas of the
+position in older versions, and, in older versions or with streaming
+switched off, ships a large transaction only when it commits. Use physical replication for standbys and read replicas of the
 same database, logical for upgrades, partial copies and feeding other
 systems.
 
@@ -491,23 +551,38 @@ systems.
 
 ## Failure modes
 
-* **The primary crashes.** Writes fail (`503`, `Retry-After`) until the
-  lease runs out and a replica is promoted. Async writes the replicas had
-  not received are lost; writes in flight at the crash have an unknown
-  outcome (the client must retry idempotently or read back).
+* **The primary crashes.** Writes and `strong` reads fail (`503`,
+  `Retry-After`) until the lease runs out and a replica is promoted. `any`
+  and `session` reads can fail too, with every replica healthy: if the dead
+  primary (or the one being promoted) has a commit that the replicas lack,
+  their lag grows past the 1 s threshold, and there is no primary to fall
+  back to (up to 559 reads in the failover simulation; none with a 500 ms
+  lease). Async writes the replicas had not received are lost; writes in
+  flight at the crash have an unknown outcome (the client must retry
+  idempotently or read back).
+* **The new primary crashes during its promotion.** The lease watch covers
+  the promotion as well, so the next lease ends and somebody else is
+  promoted. If the node is back before that, it replays its backlog first.
 * **The primary is cut off but alive.** It keeps accepting writes until it
   self-fences at its lease margin; those writes (async, or semisync after
   fallback) are lost when it rewinds. Quorum writes time out instead.
 * **A long pause** (garbage collection, a stalled VM). On waking, the
-  primary's lease is gone; if it ships anything, replicas refuse batches
-  from the old epoch (`TestPausedPrimaryIsFencedByEpochWhenItWakesUp`).
+  primary's lease is gone: a write it took before the pause gets an unknown
+  outcome (`504`), not an acknowledgement, and if it ships anything,
+  replicas refuse batches from the old epoch
+  (`TestPausedPrimaryIsFencedByEpochWhenItWakesUp`).
 * **A replica falls far behind** (a slow disk, a long query on it, a
   network partition). The lag-aware router stops sending it reads; session
   reads fall back to the primary; if it is behind the WAL retention, it
   needs a snapshot.
 * **All replicas are down.** Async keeps working with no redundancy;
   semisync waits for the ack timeout and degrades; quorum stops accepting
-  writes.
+  writes. If the primary loses its lease meanwhile (a reboot), it gets a new
+  one as soon as it is back.
+* **More than half of the members are gone, the last primary among them.**
+  No automatic failover: the nodes that are left may lack a quorum write.
+  Writes stay refused until enough members are back or an operator promotes
+  a node and accepts the loss.
 * **The coordinator is unreachable.** No failover can happen, and in a
   lease design the primary cannot renew its lease either, so it fences
   itself (exactly what happens to the cut-off primary in example 3): a
@@ -530,8 +605,11 @@ systems.
 
 * **Reads scale with replicas, writes do not.** Every replica applies
   every write. From 0 to 7 replicas, reads served go from 7,957 to 38,438
-  per second while the write rate is the same 2,000 per second (5% of
-  40,000), and the WAL shipped grows linearly with replicas.
+  per second. The write load is the same 2,000 per second (5% of 40,000) in
+  every row, and one replica is enough to take it all; more replicas do not
+  raise what the primary could take. Without a replica the reads crowd the
+  writes out: only 412 per second get through and 3,236 of 4,060 are
+  dropped. The WAL shipped grows linearly with replicas.
 * **Past one primary's write capacity, shard.** Each shard is its own
   replication group with its own primary, lease and epochs
   ([shard.go](shard.go)). Keys go to shards on a consistent-hash ring, so
@@ -539,12 +617,14 @@ systems.
   ideal is 20%), versus 79.8% for `hash mod N` (example 6,
   `TestAddShardBackfillsMovedKeysToTheNewGroupsReplicas`).
 * **Moving keys safely.** `AddShard` copies the moved keys through the new
-  shard's primary, lets them replicate, and only then flips the ring, so a
-  read routed to the new shard never misses (production systems add a
+  shard's primary, waits until every node of the new shard has applied them,
+  and only then flips the ring, so a read routed to the new shard never
+  misses. It changes nothing if the shard exists already or its replicas
+  cannot catch up. (Production systems add a
   phase where both shards take writes, or block writes to moving keys for
-  a moment).
+  a moment.)
 * **Hot keys** do not spread: one key with 15.1% of traffic makes its
-  shard take 34.3% of writes. Replicas spread its reads; its writes need
+  shard take 35.8% of writes. Replicas spread its reads; its writes need
   a different key design (split the key, batch updates).
 * **Cascading** keeps the primary's fan-out constant as replicas grow:
   every relay serves a few replicas.
@@ -553,9 +633,9 @@ systems.
 
 | Data or request | Model chosen | Why | Anomaly the alternative allows, and the test |
 |---|---|---|---|
-| A write acknowledged in `quorum` mode | Durable while a majority survives | Losing an acknowledged write is the worst outcome for money or orders | async loses the write acknowledged at the crash (`TestAsyncLosesAcknowledgedWritesOnFailoverSemiSyncAndQuorumDoNot`, example 1) |
-| `consistency=strong` | Read from the current primary: every acknowledged write is visible | Checkout, permission changes | A replica answers a value older than one already acknowledged (`TestStaleReadAfterWriteWithAnyReplicaButNotWithSessionToken`) |
-| `consistency=session` | Read-your-writes and monotonic reads per client | Profiles, carts, anything a user just changed | Reading your own write back as the old value; going back in time (`TestGoingBackInTimeAcrossReplicasAndHowPinningAndFloorsPreventIt`, routing simulation: 115 and 227 violations with any-replica, 0 and 0 with the floor) |
+| A write acknowledged in `quorum` mode | Durable through failovers: on a majority, and only a node that has it can be elected | Losing an acknowledged write is the worst outcome for money or orders | async loses the write acknowledged at the crash (`TestAsyncLosesAcknowledgedWritesOnFailoverSemiSyncAndQuorumDoNot`, example 1; `TestRandomFaultsNeverLoseAQuorumWriteOrLeaveTwoVersions`) |
+| `consistency=strong` | Read from the current primary: every acknowledged write is visible (so may be one that is not committed yet) | Checkout, permission changes | A replica answers a value older than one already acknowledged (`TestStaleReadAfterWriteWithAnyReplicaButNotWithSessionToken`) |
+| `consistency=session` | Read-your-writes and monotonic reads per client | Profiles, carts, anything a user just changed | Reading your own write back as the old value; going back in time (`TestGoingBackInTimeAcrossReplicasAndHowPinningAndFloorsPreventIt`, routing simulation: 115 and 227 violations with any-replica, 0 and 0 with the floor). After a failover that lost the write: an error, not an old value (`TestSessionReadFailsWhenAFailoverLostWhatTheSessionSaw`) |
 | `consistency=any` | Bounded staleness (lag threshold, 1 s) | Listings, counts, feeds | Unbounded staleness behind a stuck replica (`TestLagAwareSkipsALaggingReplicaAndFallsBackToThePrimary`) |
 | Primary ownership | One writer per epoch, enforced by lease and epoch checks | Prevents split brain | Two primaries both acknowledging writes (`TestSplitBrainWithoutFencing`, `TestPartitionedPrimaryFencesItselfBeforeTheNewOneIsElected`) |
 
@@ -563,17 +643,20 @@ systems.
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
-| Primary crash | Lease not renewed (coordinator); `repl_node_up` 0 | Promote the replica with most WAL, epoch + 1 | `TestPrimaryCrashPromotesTheReplicaWithMostWAL`, `TestPrimaryCrashFailsOverAndWritesResume` (integration) |
+| Primary crash | Lease not renewed (coordinator); `repl_node_up` 0 | Promote the node with the newest epoch, then the most WAL; epoch + 1 | `TestPrimaryCrashPromotesTheReplicaWithMostWAL`, `TestRegression_ElectionPrefersTheNewestEpochOverTheMostWAL`, `TestPrimaryCrashFailsOverAndWritesResume` (integration) |
+| New primary crashes while it is promoted | Its lease is not renewed | The lease watch runs during the promotion too: elect again, or replay the backlog if it is back in time | `TestRegression_ACrashDuringThePromotionElectsAgain`, `TestRegression_ARestartDuringThePromotionStillReplaysTheBacklog` |
 | Crash while a group commit is flushing | Commits with no outcome | Resolve every pending commit with an error on crash | `TestRegression_CommitsInAFlushAtCrashTimeAreResolved` |
 | Primary cut off from the coordinator | Renewal fails; the primary's own lease clock | Self-fence at lease end minus the margin; refuse writes | `TestPartitionedPrimaryFencesItselfBeforeTheNewOneIsElected`, `TestPartitionedPrimaryIsFencedAndRejoins` (integration) |
-| Old primary wakes from a pause | Replica sees a batch with an older epoch | Refuse it; the old primary steps down | `TestPausedPrimaryIsFencedByEpochWhenItWakesUp`, `TestEpochFencingRejectsAnOldEpochBatchEvenWithMatchingLSN` |
-| Old primary has a divergent tail | Handshake: its LSN is past the new epoch's fork point | Rewind with before images, count acknowledged writes lost | `TestRestartedOldPrimaryRewindsItsForkedTailAndCountsLostWrites`, `repl_rewound_records_total{kind="acked"}` |
+| Old primary wakes from a pause | Replica sees a batch with an older epoch | Refuse it; the old primary acknowledges nothing more and steps down | `TestRegression_APrimaryPastItsLeaseAcknowledgesNothing`, `TestPausedPrimaryIsFencedByEpochWhenItWakesUp`, `TestEpochFencingRejectsAnOldEpochBatchEvenWithMatchingLSN` |
+| Old primary has a divergent tail | Handshake: LSN and epoch of its last record against the epoch history | Rewind with before images (a snapshot if they are gone), count acknowledged writes lost; the replicas behind it follow | `TestRestartedOldPrimaryRewindsItsForkedTailAndCountsLostWrites`, `TestRegression_TheForkPointLooksAtEveryLaterEpoch`, `TestRegression_ARelayThatRewindsTakesItsChildrenWithIt`, `repl_rewound_records_total{kind="acked"}` |
 | Quorum with replicas unreachable | Acks missing after the ack timeout | Time out; never count connected replicas as the quorum | `TestQuorumCommitFailsWithoutAMajority`, `TestRegression_QuorumCountsConfiguredReplicasNotConnectedOnes` |
 | Semisync replicas slow or gone | `repl_semisync_degraded` 1 | Fall back to async, recover when a replica catches up | `TestSemiSyncFallsBackToAsyncWhenNoReplicaAnswersAndRecovers`, `TestRegression_DegradedSemisyncCommitsAreCountedAsCommits` |
 | Replica lagging | `repl_lag_seconds`, `repl_lag_bytes` | Router skips it; session reads fall back to the primary | `TestLagAwareSkipsALaggingReplicaAndFallsBackToThePrimary`, `TestSessionFallsBackToPrimaryUntilAReplicaHasTheWrite` |
-| Pinned replica fails | Read error on the pinned node | Re-pin; the LSN floor keeps reads monotonic | `TestPinningBreaksWhenThePinnedReplicaFailsButTheFloorHolds` |
-| Replica returns after WAL was recycled | `ErrWALRecycled` at handshake | Snapshot plus pinned WAL; or a replication slot | `TestReplicaCatchesUpFromWALOrFromSnapshot`, `TestRetentionRecyclesOldWALButNotWhatTheNodeStillNeeds` |
-| No replica reachable at election | No candidate | Stay without a primary; reads with `strong` fail, writes 503 | `TestManualPromotionAndNoPrimaryWhenNoReplicaIsReachable`, `TestNoPrimaryDuringFailoverMeansStrongReadsFail` |
+| Pinned replica fails | Node status: down | Re-pin; the LSN floor keeps reads monotonic | `TestPinningBreaksWhenThePinnedReplicaFailsButTheFloorHolds` |
+| Replica returns after WAL was recycled | It asks for an LSN before the oldest WAL kept (handshake); `ErrWALRecycled` while shipping | Snapshot plus pinned WAL; or a replication slot | `TestReplicaCatchesUpFromWALOrFromSnapshot`, `TestRetentionRecyclesOldWALButNotWhatTheNodeStillNeeds` |
+| Nobody, or too few members, reachable at election | Answers to the coordinator | Stay without a primary; reads with `strong` fail, writes 503 | `TestRegression_NoElectionWhenAQuorumWriteMayBeMissing`, `TestManualPromotionAndNoPrimaryWhenNoReplicaIsReachable`, `TestNoPrimaryDuringFailoverMeansStrongReadsFail` |
+| The primary's lease lapsed while no replica was up | Lease expired, the last holder answers | It gets a new lease in a new epoch | `TestRegression_ThePrimaryCanWinItsLeaseBack` |
+| An operator promotes the wrong node or too early | Lease of the old primary, WAL of the reachable nodes | Refuse with `409` | `TestRegression_ManualPromotionNeverMakesTwoPrimariesOrDropsAcknowledgedWrites` |
 | Repeated failovers | Event count grows per failover | One lease-check chain per coordinator | `TestRegression_RepeatedFailoversKeepOneLeaseCheckChain` |
 | In-flight WAL from a crashed primary | Replica receives data the new primary lacks | A crashed process sends nothing more | `TestRegression_ACrashedPrimarySendsNoMoreWAL` |
 
@@ -589,18 +672,21 @@ service exposes at `GET /metrics`:
 | `repl_lag_bytes{node}`, `repl_lag_seconds{node}` | gauge | Replication lag against the primary |
 | `repl_applied_lsn{node}`, `repl_wal_retained_bytes{node}` | gauge | Progress and WAL kept per node |
 | `repl_node_up{node,role}`, `repl_epoch`, `repl_failovers_total` | gauge, gauge, counter | Topology |
+| `repl_accepts_writes{node}` | gauge | 1 if the node takes writes now: role primary and inside its lease |
 | `repl_semisync_degraded`, `repl_semisync_fallbacks_total` | gauge, counter | Semisync running as async |
 | `repl_fenced_total{kind}` | counter | Writes refused past the lease, WAL batches refused for an old epoch |
 | `repl_rewound_records_total{kind}` | counter | Records undone on rewind; `kind="acked"` is acknowledged writes lost |
 | `repl_catchups_total{method}`, `repl_wal_shipped_bytes_total` | counter | WAL or snapshot catch-ups; replication traffic |
 | `repl_reads_total{consistency,served_by}`, `repl_stale_reads_total{consistency}` | counter | Who served reads; reads older than the primary at that moment |
-| `repl_pending_commits` | gauge | Commits waiting for a flush or acks |
-| `http_requests_total{route,code}`, `http_request_duration_seconds{route}` | counter, histogram | What clients received |
+| `repl_pending_commits` | gauge | Commits waiting for replica acks |
+| `http_requests_total{route,code}`, `http_request_duration_seconds{route}` | counter, histogram | What clients of `/kv`, `/replicas` and `/admin` received |
 
-Every request logs one JSON line (`log/slog`) with `request_id` (the
-client's `X-Request-Id` or a generated `rr-00000001`), route, status,
+Every `/kv`, `/replicas` and `/admin` request logs one JSON line
+(`log/slog`) with `request_id` (the client's `X-Request-Id`, if it has at
+most 64 characters, or a generated `rr-00000001`), route, status,
 duration, and the commit mode, node and LSN for writes or the consistency,
-node and version for reads.
+node and version for reads. `/health`, `/metrics` and requests that match no
+route (`404`, `405`) are neither logged nor counted.
 
 **SLIs, SLOs and alerts**
 
@@ -613,8 +699,12 @@ node and version for reads.
 | Stale reads with `consistency=any` | < 5% of reads | Ratio over 10% for 15 min (a replica is stuck under the threshold) |
 | Failover time | < 3 s | `repl_failovers_total` increased: notify, and investigate the cause |
 | Durability mode | Semisync never degraded for long | `repl_semisync_degraded == 1` for 1 min |
-| WAL retention headroom | A replica that is down can still catch up from WAL | `repl_wal_retained_bytes` over 80% of the limit, or slot WAL over a disk budget |
-| Split brain | Never two nodes with role primary that are up | `count(repl_node_up{role="primary"} == 1) > 1` |
+| WAL retention headroom | A replica that is down can still catch up from WAL | `max(repl_lag_bytes)` over 80% of the limit (`-wal-retain`; a full WAL itself is normal), or with slots `repl_wal_retained_bytes` over a disk budget |
+| Split brain | Never two nodes that accept writes | `sum(repl_accepts_writes) > 1`: page |
+
+Two nodes that are up with role `primary` are not a split brain yet: a
+cut-off primary keeps its role, fenced by its lease, until the network heals
+and it learns about the new epoch.
 
 ### 5. Load test
 
@@ -648,12 +738,15 @@ replicas, while with 3 the second ack is the faster of two.
 
 **Read scaling**: 40,000 ops/s, 5% writes, lag-aware router.
 
-| configuration | reads served/s | shed | read p50 ms | read p99 ms | write p99 ms |
-|---|---|---|---|---|---|
-| primary only | 7957 | 60475 | 51.98 | 52.00 | 51.16 |
-| 1 replica | 8000 | 60876 | 51.95 | 52.00 | 1.19 |
-| 3 replicas | 24000 | 28876 | 51.90 | 52.00 | 1.19 |
-| 7 replicas | 38438 | 0 | 2.00 | 2.00 | 1.19 |
+| configuration | reads served/s | shed | read p50 ms | read p99 ms | writes/s | writes dropped | write p99 ms |
+|---|---|---|---|---|---|---|---|
+| primary only | 7957 | 60475 | 51.98 | 52.00 | 412 | 3236 | 51.16 |
+| 1 replica | 8000 | 60876 | 51.95 | 52.00 | 2025 | 0 | 1.19 |
+| 3 replicas | 24000 | 28876 | 51.90 | 52.00 | 2025 | 0 | 1.19 |
+| 7 replicas | 38438 | 0 | 2.00 | 2.00 | 2025 | 0 | 1.19 |
+
+Without a replica, reads and writes wait in one queue and 80% of the writes
+are dropped; the write p99 of 51 ms is that of the 20% that got through.
 
 **Stale reads by routing policy**: 8,000 ops/s, 10% writes, 1,000 hot keys,
 100 sessions that re-read their own writes; replica-1 in the primary's
@@ -676,19 +769,23 @@ never heard of). The violations are what each policy promises to avoid.
 **Failover**: 5,000 ops/s, 80% writes; the primary crashes 1 s after
 warm-up; clients retry refused writes with jittered backoff.
 
-| configuration | acked writes lost | elected after ms | first new write ms | refused, retried | unknown outcome | write p99 ms |
-|---|---|---|---|---|---|---|
-| async, 3 replicas | 0 | 1466.67 | 1517.24 | 56291 | 4 | 1603.80 |
-| semisync, 3 replicas | 0 | 1466.67 | 1518.67 | 57730 | 7 | 1616.57 |
-| quorum, 3 replicas | 0 | 1466.67 | 1519.47 | 56805 | 10 | 1613.03 |
-| async, 3 replicas in another region | 141 | 1466.67 | 1517.24 | 56291 | 4 | 1603.80 |
-| quorum, 3 replicas, lease 500 ms | 0 | 466.67 | 519.40 | 12277 | 10 | 603.50 |
+| configuration | acked writes lost | elected after ms | first new write ms | refused, retried | unknown outcome | write p99 ms | reads refused |
+|---|---|---|---|---|---|---|---|
+| async, 3 replicas | 0 | 1466.67 | 1517.24 | 56291 | 4 | 1603.80 | 61 |
+| semisync, 3 replicas | 0 | 1466.67 | 1518.67 | 57730 | 7 | 1616.57 | 53 |
+| quorum, 3 replicas | 0 | 1466.67 | 1519.47 | 56805 | 10 | 1613.03 | 480 |
+| async, 3 replicas in another region | 141 | 1466.67 | 1517.24 | 56291 | 4 | 1603.80 | 559 |
+| quorum, 3 replicas, lease 500 ms | 0 | 466.67 | 519.40 | 12277 | 10 | 603.50 | 0 |
 
 Async lost nothing with replicas in the same region in this run: they get
 the WAL within a fraction of a millisecond of the flush, so the window is
 tiny (example 1 hits it on purpose). With replicas 35 ms away, 141
 acknowledged writes were lost. The lease is the failover time: a 500 ms
-lease cuts it to a third, at the price of more false failovers.
+lease cuts it to a third, at the price of more false failovers. "Reads
+refused" are lag-aware reads: when the crashed primary, or the one being
+promoted, has a commit that the other replicas lack, they all count as
+lagging once it is 1 s old, and no primary can stand in. A failover in
+half a second never gets that far.
 
 **Real HTTP run (machine-dependent sample)**: 16 concurrent sessions x 250
 requests per mode against the service on 127.0.0.1 (1 primary + 3
@@ -709,8 +806,11 @@ OK: every request answered, session reads never went back in time, and the metri
 Over ten runs in a row on that machine, async ranged from 8,793 to 18,879
 requests per second and quorum from 5,235 to 12,027; every run had 0
 errors and 0 session violations. In async mode some session reads go to
-the primary because no replica has applied the write yet; with semisync
-and quorum a replica already has it when the client gets its token.
+the primary because no replica has applied the write yet. With semisync and
+quorum a replica has flushed it, and normally applied it too (20 us), before
+its ack reaches the client; nothing guarantees that (PostgreSQL's
+`remote_apply` does), and the router falls back to the primary if not. The
+64 reads missing in the brackets are `404`s of keys not written yet.
 
 ### 6. Capacity planning
 
@@ -726,7 +826,7 @@ and quorum a replica already has it when the client gets its token.
 * **WAL retention.** At least the longest replica outage you want to
   survive without a snapshot x WAL rate: 1 hour x 1.13 MB/s = 4 GB.
   Snapshot time = data size / bandwidth; WAL must be kept for at least
-  that long too.
+  that long too. The service keeps 4 MB per node (`-wal-retain`).
 * **Apply throughput.** A replica applies on one thread: 20 us per record
   is 50,000 records per second. A primary writing faster than that makes
   every replica fall behind forever (parallel apply by key or by
@@ -755,18 +855,24 @@ replicas in one process, simulated network and disks on the wall clock):
 
 | Method and path | Answers |
 |---|---|
-| `PUT /kv/{key}?mode=async\|semisync\|quorum` | Body is the value (64 KB at most). `200 {"key","lsn","epoch","mode","acks","degraded","node","commit_ms"}` and header `X-Session-LSN`. `503` + `Retry-After` when there is no primary or it is fenced (safe to retry); `504` when the outcome is unknown (quorum timeout, crash during the commit); `400` for a bad mode, token or value |
-| `GET /kv/{key}?consistency=strong\|session\|any` | `200 {"key","value","found","version_lsn","node","role","node_applied_lsn","consistency","stale","session_lsn"}` with headers `X-Served-By` and `X-Session-LSN`; `404` with `"found":false` for a key never written; `503` when no node can serve it. Default: `session` if `X-Session-LSN` is sent, else `any` |
-| `GET /replicas` | Primary, epoch, default mode, `semisync_degraded`, and every node with role, zone, epoch, flushed and applied LSN, `lag_bytes`, `lag_seconds`, `wal_start_lsn`, rows |
+| `PUT /kv/{key}?mode=async\|semisync\|quorum` | Body is the value (64 KB at most). `200 {"key","lsn","epoch","mode","acks","degraded","node","commit_ms"}` and header `X-Session-LSN`. `503` + `Retry-After` when there is no primary or it is fenced (safe to retry); `504` when the outcome is unknown (quorum timeout, crash or lost lease during the commit); `400` for a bad mode or token or a body that was cut off; `413` for a larger value |
+| `GET /kv/{key}?consistency=strong\|session\|any` | `200 {"key","value","found","version_lsn","node","role","node_applied_lsn","consistency","stale","session_lsn"}` with headers `X-Served-By` and `X-Session-LSN`; `"fallback":true` when the primary stood in for a replica; `404` with `"found":false` for a key the serving node does not have (with `any` it may exist elsewhere: then `"stale":true`); `409` when a failover lost what the session's token stands for; `503` when no node can serve it. Default: `session` if `X-Session-LSN` is sent, else `any` |
+| `GET /replicas` | Primary, epoch, default mode, `semisync_degraded`, and every node with role, zone, epoch, flushed and applied LSN, `lag_bytes`, `lag_seconds`, `wal_start_lsn`, rows, `accepts_writes`, and `forked` until a node with other records has rewound |
 | `GET /metrics`, `GET /health` | Prometheus text; `ok` |
 | `POST /admin/crash?node=N`, `/admin/restart?node=N` | Crash or restart a node (`primary`, `replica-1`, ...) |
 | `POST /admin/partition?node=N`, `/admin/heal` | Cut a node off from every other node and the coordinator; heal |
-| `POST /admin/delay?node=N&apply_delay_ms=500` | Make a replica apply late |
-| `POST /admin/promote?node=N` | Manual promotion |
+| `POST /admin/delay?node=N&apply_delay_ms=500` | Make a replica apply late (an hour at most) |
+| `POST /admin/promote?node=N` | Manual promotion; `409` while the old primary may still take writes, or if N lacks acknowledged writes (or WAL) that a reachable node has |
 
 Request headers: `X-Session-LSN` (the token), `X-Request-Id` (echoed,
 otherwise generated). Flags: `-addr` (default `127.0.0.1:18116`),
-`-replicas`, `-mode`, `-lease`, `-lag-threshold`, `-quiet`.
+`-replicas` (1 at least), `-mode`, `-lease`, `-lag-threshold`,
+`-wal-retain` (bytes of WAL per node, default 4 MB), `-quiet`. A request
+must arrive within 15 s, its headers within 5 s and 16 KB.
+
+There is no login: anyone who reaches the port can read, write and crash
+nodes. A real system checks the user, and keeps `/admin` on an internal
+address.
 
 The library without HTTP:
 
@@ -788,7 +894,7 @@ Commands run from this folder (Go 1.22 or newer, no dependencies outside
 the standard library; the folder is its own Go module):
 
 ```bash
-make test       # unit, integration and regression tests (about 40 s)
+make test       # unit, integration and regression tests (one to two minutes)
 make run        # the service on http://127.0.0.1:18116 (Ctrl-C drains and stops)
 make demo       # the six examples and an HTTP walkthrough that checks itself
 make run-all    # the demo, then a smoke check of the server on 127.0.0.1:18116
@@ -817,7 +923,8 @@ sleep 3; curl -i -X PUT 'http://127.0.0.1:18116/kv/cart:7?mode=semisync' --data-
 curl -s http://127.0.0.1:18116/metrics | grep -E '^repl_(commits_total|failovers_total|epoch|stale_reads_total|lag_seconds)'
 ```
 
-Real output (headers trimmed):
+Real output (some headers, and the answers of `/replicas`, `/admin` and the
+async `PUT`, left out):
 
 ```
 HTTP/1.1 200 OK
@@ -843,7 +950,10 @@ repl_commits_total{mode="quorum",result="committed"} 1
 repl_commits_total{mode="semisync",result="committed"} 1
 repl_epoch 2
 repl_failovers_total 1
-repl_lag_seconds{node="replica-2"} 3.055817919
+repl_lag_seconds{node="primary"} 0.019643702
+repl_lag_seconds{node="replica-1"} 0
+repl_lag_seconds{node="replica-2"} 3.130018627
+repl_lag_seconds{node="replica-3"} 0
 repl_stale_reads_total{consistency="any"} 1
 ```
 
@@ -862,28 +972,42 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 ```
 
 * **Unit** (`wal_test.go`, `cluster_test.go`, `failover_test.go`,
-  `router_test.go`, `shard_test.go`, `metrics_test.go`,
-  [internal/sim](internal/sim/sim_test.go)): LSNs as byte offsets, reading
+  `chaos_test.go`, `router_test.go`, `shard_test.go`, `service_test.go`,
+  `metrics_test.go`, `cmd/server/main_test.go`, [internal/sim](internal/sim/sim_test.go)): LSNs as byte offsets, reading
   from an LSN, retention and recycled WAL, rewind with before images,
   snapshots; async, semisync and quorum acks, group commit, lag in bytes
   and seconds, semisync fallback and recovery, quorum timeout, cascading;
-  promotion of the replica with most WAL, lost writes per mode, rewind
+  promotion of the replica with the newest WAL, lost writes per mode, rewind
   counting acknowledged writes, self-fencing of a partitioned primary,
   split brain without fencing, a paused primary fenced by epoch, catch-up
   from WAL, snapshot or slot, manual promotion; every routing anomaly and
-  the policy that prevents it; the ring and adding a shard; metrics
-  format; and that the simulation is deterministic and backs every claim
+  the policy that prevents it, and the session read that fails after a
+  failover lost its write; the ring and adding a shard, also with slow
+  replicas; a panic in a handler, a slow scraper and a client that stops in
+  the middle of a request; metrics format; and that the simulation is deterministic and backs every claim
   above on a shorter run.
+* **Random faults** ([chaos_test.go](chaos_test.go), part of the unit
+  tests): 250 seeded runs of writes in every mode while nodes crash,
+  restart, pause and are cut off between any two events, with several
+  failovers in a row, relays behind relays and a tiny WAL. It checks after
+  every step that at most one node accepts writes and only one per epoch,
+  that every write a quorum acknowledged is on the primary, and that a node
+  with lag 0 has the primary's data; and at the end that writes are back
+  once a majority is up. A failure names its seed, and the seed gives the
+  same run again.
 * **Integration** ([tests/integration](tests/integration/service_integration_test.go),
   build tag `integration`): a quorum write and the session token, session,
   strong and default reads, 404; a stale read from delayed replicas and the
   session read that avoids it, with the stale-read counter; a primary crash
   with 503 + `Retry-After` until the new primary takes writes, and the old
   primary rejoining as a replica; a partitioned primary fenced and
-  rejoining; bad requests and admin errors; request ids in headers and
+  rejoining; one writer at a time during a partition, a promotion refused
+  with `409`, and a session told that its write is lost; a value that was
+  cut off; the bound on the WAL; bad requests and admin errors; request ids in headers and
   JSON logs; metrics that add up; and a short concurrent real-HTTP run in
   every mode.
-* **Regression** ([tests/regression](tests/regression/regression_test.go),
+* **Regression** ([regression_test.go](tests/regression/regression_test.go),
+  [failover_regression_test.go](tests/regression/failover_regression_test.go),
   build tag `regression`): the six examples and the four simulations
   compared with [golden/](tests/regression/golden), plus named bugs found
   while writing this lesson: commits in a flush at crash time never
@@ -893,7 +1017,15 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   failover, degraded semisync commits not counted by the load test, and
   the simulation checking a session's reads against its newest write
   instead of the token it routed with; and a guard that cascaded replicas
-  never vote in a quorum.
+  never vote in a quorum. The second file holds the bugs that a random
+  search and a review found: no election after a crash during a promotion, an election
+  by bytes alone, one without enough members, a fork point that looked at
+  one epoch only, a primary that could not win its lease back, a backlog
+  skipped after a restart, relays that forgot their children or left them
+  with forked records, an acknowledgement after the lease, a manual
+  promotion that made two primaries, a snapshot counted as an
+  acknowledgement before it arrived, a replica that acknowledged old WAL
+  while it waited for a snapshot, and a few smaller ones.
 
 ## Further reading
 

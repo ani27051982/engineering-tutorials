@@ -1,7 +1,9 @@
 // Cart pricing: food subtotal, packaging, tax, a delivery fee by distance
 // with a surge multiplier, and a coupon. Every amount is integer paise and
-// every rounding is explicit, so the quote the customer saw and the amount
-// charged are the same number.
+// every rounding is explicit, so the same cart at the same surge always costs
+// the same. Surge is computed again when the order is placed, so the price can
+// have gone up since the quote: an order that carries the total the customer
+// saw (expected_total_paise) is refused instead of charged more.
 //
 // Rates are illustrative (5% tax on food, 18% on the delivery fee, Rs 25
 // for the first 3 km and Rs 8 per km after that), not any company's

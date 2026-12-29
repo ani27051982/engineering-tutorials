@@ -39,7 +39,7 @@ func main() {
 	fmt.Println("== 1. deterministic simulation (virtual clock, same numbers every run)")
 	fmt.Println("workload: 30 s, 2,400 req/s from 2,000 clients (40% catalog, 25% user, 15% orders, 10% profile fan-out,")
 	fmt.Println("5% PUT user, 5% POST orders) + one abusive client at 600 req/s over 64 connections; limit 100 req/s per client;")
-	fmt.Println("each instance has 2 cores at 0.5 ms of gateway CPU per request (mean) and sheds above 200 in flight")
+	fmt.Println("each instance has 2 cores at 0.5 ms of gateway CPU per request (mean) and sheds above 200 in flight (1,024 when it is alone)")
 	fmt.Println()
 	fmt.Println("a) scaling the gateway: 1 vs 4 stateless instances behind an L4 balancer")
 	fmt.Print(sim.FleetTable(sim.RunAll(sim.Fleet())))

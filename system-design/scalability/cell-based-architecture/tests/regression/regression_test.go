@@ -26,6 +26,7 @@ import (
 	"tutorials/system-design/scalability/cell-based-architecture/internal/scenarios"
 	"tutorials/system-design/scalability/cell-based-architecture/internal/shopper"
 	"tutorials/system-design/scalability/cell-based-architecture/internal/sim"
+	"tutorials/system-design/scalability/cell-based-architecture/internal/vclock"
 	"tutorials/system-design/scalability/cell-based-architecture/internal/vnet"
 )
 
@@ -480,6 +481,162 @@ func TestRegression_GoodHoursHideACellThatFailsLate(t *testing.T) {
 	r := sim.RunRollout(sim.ReleaseCase{Name: "late", FailPct: 3, After: 100 * time.Minute}, 10, false, 30*time.Minute, 1)
 	if r.FoundMin < 100 || r.FoundMin > 115 {
 		t.Errorf("found after %v minutes: %+v", r.FoundMin, r)
+	}
+}
+
+// The server is started again with the same key for the map and the same
+// folder. The store counts from 1 again and reaches the very version that the
+// router finds on its disk, with the addresses of last time. If only the
+// version counts, the router waits for a newer one and calls dead ports.
+func TestRegression_RestartedStoreLooksOlderThanTheCopyOnDisk(t *testing.T) {
+	keys, err := cells.ParseKeys("map", "k1:"+strings.Repeat("ab", 16))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	for start := 1; start <= 2; start++ {
+		clock := vclock.New()
+		network := vnet.New(clock, 0)
+		_ = clock.Sleep(context.Background(), time.Duration(start)*time.Hour)
+		for i := 0; i < 20*start; i++ { // other ports than last time
+			if _, _, err := network.Listen("", http.NotFoundHandler()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		p, err := cells.NewPlatform(cells.Config{Clock: clock, Network: network, Cells: 2, Dir: dir, MapKeys: keys})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := p.Placer.Add(context.Background(), "acme", 1); err != nil {
+			t.Fatal(err)
+		}
+		r := p.NewRouter("router-1")
+		if start == 2 && r.Maps.Status().Source != "disk" {
+			t.Fatalf("no copy on disk: %+v", r.Maps.Status())
+		}
+		if err := r.Refresh(context.Background()); err != nil {
+			t.Error(err)
+		}
+		door, _, err := network.Listen("", r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := &shopper.Shopper{Customer: "acme", Login: p.Logins.Issue("acme", time.Hour), Base: func() string { return door }, Net: network, Clock: clock}
+		if a := s.Do(context.Background(), http.MethodPost, "/v1/orders", "k", `{"item":"x","cents":1}`); a.Status != 201 {
+			t.Errorf("start %d: %d %s, map %+v", start, a.Status, a.Body, r.Maps.Status())
+		}
+		p.Stop()
+		clock.Run()
+	}
+}
+
+// Two movers die: one in the middle of a long copy, and one while a customer
+// is fenced, when the sweeper is busy with that copy already. A sweeper that
+// takes the moves one after the other lets the second customer wait for it.
+func TestRegression_FencedCustomerWaitsForTheCopyOfSomebodyElse(t *testing.T) {
+	w, door := world(t, cells.Config{Sweep: 100 * time.Millisecond, Mover: cells.MoverConfig{Page: 1}}, 5)
+	w.SignUp(1, "filler", "big") // big lives next to acme
+	db := w.Owner("big")
+	for i := 0; i < 5000; i++ {
+		if _, _, err := db.Create(cells.Call{Customer: "big", Epoch: 1}, fmt.Sprint("k", i), "x", 1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	die := func(customer, after string) {
+		dead := errors.New("dead")
+		_, err := w.NewMover("m", cells.MoverConfig{Hook: func(p cells.Progress) error {
+			if p.Call == after {
+				return dead
+			}
+			return nil
+		}}).Move(w.Ctx, customer, "cell-2")
+		if !errors.Is(err, dead) {
+			t.Fatal(err)
+		}
+	}
+	w.Do(func() { die("big", "stage") })
+	w.Run()
+	w.Do(func() {
+		_ = w.Clock.Sleep(w.Ctx, 2*time.Second)
+		if m, _ := w.Store.Move(1); m.Term != 2 {
+			t.Fatalf("nobody has taken over the long copy yet: %+v", m)
+		}
+		die("acme", "fence")
+		s := w.Shopper("acme", door)
+		took, ok := s.Order(w.Ctx, "waits", 1)
+		if !ok || took > 1500*time.Millisecond { // the lease is one second
+			t.Errorf("acme waited %v, refused %v", took, s.Refused)
+		}
+	})
+	if m, _ := w.Store.Move(1); m.State != cells.Copying {
+		t.Errorf("the long copy is over already, so this test proves nothing: %+v", m)
+	}
+}
+
+// The customer is served by the new cell and only the rows are left to
+// delete. The lease ended with the switch, so a sweeper may take that over
+// from the mover. The mover must not report the finished move as an error.
+func TestRegression_FinishedMoveIsReportedAsAnError(t *testing.T) {
+	w, _ := world(t, cells.Config{Safety: 10 * time.Millisecond}, 5)
+	w.Do(func() {
+		m, err := w.NewMover("slow", cells.MoverConfig{Hook: func(p cells.Progress) error {
+			if p.Move.State == cells.Cleaning && p.Call == "advance" {
+				_ = w.Clock.Sleep(w.Ctx, 20*time.Millisecond)
+				if n, err := w.Mover.Sweep(w.Ctx); n != 1 || err != nil {
+					t.Errorf("%d %v", n, err)
+				}
+			}
+			return nil
+		}}).Move(w.Ctx, "acme", "cell-2")
+		if err != nil || m.State != cells.Cleaning {
+			t.Errorf("%+v %v", m, err)
+		}
+	})
+	if m, _ := w.Store.Move(1); m.State != cells.Done || state(w, "cell-2") != cells.Active {
+		t.Errorf("%+v, target %q", m, state(w, "cell-2"))
+	}
+}
+
+// acme has left cell 1, and a move back is called off. A router that has slept
+// since the beginning asks cell 1. If the copy has taken the place of the
+// forwarding address, nobody can tell it where acme is.
+func TestRegression_MoveBackThatIsCalledOffLosesTheAddress(t *testing.T) {
+	w, door := world(t, cells.Config{Router: cells.RouterConfig{Poll: time.Hour}}, 5)
+	w.Do(func() {
+		if _, err := w.Mover.Move(w.Ctx, "acme", "cell-2"); err != nil {
+			t.Fatal(err)
+		}
+		w.Net.Judge = func(r *http.Request) vnet.Fault { return vnet.Fault{LoseRequest: inner(r, "changes")} }
+		if _, err := w.Mover.Move(w.Ctx, "acme", "cell-1"); !errors.Is(err, cells.ErrCalledOff) {
+			t.Fatal(err)
+		}
+		w.Net.Judge = nil
+		w.StopStore()
+		if total, status := w.Shopper("acme", door).Total(w.Ctx); status != 200 || total.Orders != 5 {
+			t.Errorf("%d %+v", status, total)
+		}
+	})
+}
+
+// The operator presses Ctrl-C right after the fence. The move belongs to the
+// platform and not to that one request, so it goes on.
+func TestRegression_OperatorWhoLeavesStopsTheMover(t *testing.T) {
+	stop, leave := context.WithCancel(context.Background())
+	w, door := world(t, cells.Config{Mover: cells.MoverConfig{Hook: func(p cells.Progress) error {
+		if p.Call == "fence" {
+			leave()
+		}
+		return nil
+	}}}, 5)
+	req, err := http.NewRequestWithContext(stop, http.MethodPost, door+"/ops/move", strings.NewReader(`{"customer":"acme","cell":"cell-2"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+w.Operators.Issue("operator", time.Hour))
+	answer := httptest.NewRecorder()
+	w.Do(func() { w.Handler(w.Routers[0]).ServeHTTP(answer, req) })
+	if answer.Code != 200 || stop.Err() == nil || state(w, "cell-2") != cells.Active || state(w, "cell-1") != cells.Moved {
+		t.Errorf("%d %s: source %q, target %q", answer.Code, answer.Body, state(w, "cell-1"), state(w, "cell-2"))
 	}
 }
 

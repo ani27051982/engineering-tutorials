@@ -9,15 +9,19 @@
 //
 // Cells are assigned to shards by a table that starts as a hash of the
 // cell's 5 km block (its 5-character geohash prefix), so neighbouring cells
-// share a shard and "riders within 3 km" reads 2 to 4 shards instead of all
-// of them. The table can be changed: a hot cell (the business district at
-// 20:00) can be moved to the least loaded shard by Rebalance, which plain
-// hash(cell) mod N cannot do.
+// share a shard and "riders within 3 km" reads about 5 of 16 shards instead
+// of all of them. The table can be changed: a hot cell (the business district
+// at 20:00) can be moved to the least loaded shard by Rebalance, which plain
+// hash(cell) mod N cannot do. The server never calls Rebalance; the partition
+// simulation does, and production would run it from a load monitor.
 //
 // Positions are ephemeral (a fresh one arrives in 5 s), so the index lives
 // in memory; updates carry a per-rider sequence number and an older update
 // that arrives late (reordered by the network) is dropped instead of moving
-// the rider back.
+// the rider back. An app that restarts and counts from 1 again would be
+// ignored until it passed its old number, so a lower number is accepted once
+// the stored position is older than SeqRestartAfter: by then no newer ping is
+// coming from the old count.
 //
 // Author: Animesh Kumar Dubey
 
@@ -29,6 +33,11 @@ import (
 	"sync"
 	"time"
 )
+
+// SeqRestartAfter is how old a stored position must be before a lower
+// sequence number counts as an app that restarted. It is shorter than the
+// 90 s after which a silent rider loses the order.
+const SeqRestartAfter = 60 * time.Second
 
 // RiderPos is the last known position of a rider.
 type RiderPos struct {
@@ -50,6 +59,7 @@ type riderShard struct {
 type riderMeta struct {
 	cell string
 	seq  int64
+	at   time.Time // when that sequence number arrived
 }
 
 type metaStripe struct {
@@ -117,12 +127,13 @@ func (idx *RiderIndex) shardForLocked(cell string) int {
 func (idx *RiderIndex) Shards() int { return len(idx.shards) }
 
 // Update records a position. It returns false if the update is older than
-// the last one seen for the rider (dropped).
+// the last one seen for the rider (dropped), unless that one is so old that
+// the app must have restarted its count.
 func (idx *RiderIndex) Update(id string, p Point, seq int64, now time.Time) bool {
 	st := idx.meta[hash32(id)%16]
 	st.mu.Lock()
 	m, known := st.m[id]
-	if known && seq <= m.seq {
+	if known && seq <= m.seq && now.Sub(m.at) < SeqRestartAfter {
 		st.mu.Unlock()
 		idx.statMu.Lock()
 		idx.Stale++
@@ -130,7 +141,7 @@ func (idx *RiderIndex) Update(id string, p Point, seq int64, now time.Time) bool
 		return false
 	}
 	cell := Cell(p)
-	st.m[id] = riderMeta{cell: cell, seq: seq}
+	st.m[id] = riderMeta{cell: cell, seq: seq, at: now}
 	// Holding the stripe lock while touching shards keeps one rider's updates
 	// in order; different riders proceed in parallel.
 	idx.mu.RLock()
@@ -142,8 +153,7 @@ func (idx *RiderIndex) Update(id string, p Point, seq int64, now time.Time) bool
 	if known && (oldShard != newShard || m.cell != cell) {
 		s := idx.shards[oldShard]
 		s.mu.Lock()
-		delete(s.riders, id)
-		delete(s.cells[m.cell], id)
+		s.dropLocked(id, m.cell)
 		s.mu.Unlock()
 	}
 	s := idx.shards[newShard]
@@ -164,6 +174,16 @@ func (idx *RiderIndex) Update(id string, p Point, seq int64, now time.Time) bool
 	return true
 }
 
+// dropLocked takes a rider out of a cell. An empty cell goes too: positions
+// come from the riders' phones, so the cells ever seen have no bound.
+func (s *riderShard) dropLocked(id, cell string) {
+	delete(s.riders, id)
+	delete(s.cells[cell], id)
+	if len(s.cells[cell]) == 0 {
+		delete(s.cells, cell)
+	}
+}
+
 // Remove forgets a rider (went offline).
 func (idx *RiderIndex) Remove(id string) {
 	st := idx.meta[hash32(id)%16]
@@ -173,26 +193,32 @@ func (idx *RiderIndex) Remove(id string) {
 	if !ok {
 		return
 	}
+	// The table stays locked until the shard is done: Rebalance could move the
+	// cell in between, and the rider would stay listed in its new shard.
 	idx.mu.RLock()
+	defer idx.mu.RUnlock()
 	s := idx.shards[idx.shardForLocked(m.cell)]
-	idx.mu.RUnlock()
 	s.mu.Lock()
-	delete(s.riders, id)
-	delete(s.cells[m.cell], id)
+	s.dropLocked(id, m.cell)
 	s.mu.Unlock()
-	st.m[id] = riderMeta{cell: "", seq: m.seq} // keep the sequence: a late old update stays dropped
+	st.m[id] = riderMeta{cell: "", seq: m.seq, at: m.at} // keep the sequence: a late old update stays dropped
 }
 
-// Get returns a rider's last position.
+// Get returns a rider's last position. It holds the rider's stripe lock to
+// the end, as Update does: a ping that crosses a cell border takes the rider
+// out of one shard before it puts them into the next, and a read in between
+// would call a rider lost who is pinging all the time.
 func (idx *RiderIndex) Get(id string) (RiderPos, bool) {
 	st := idx.meta[hash32(id)%16]
 	st.mu.Lock()
+	defer st.mu.Unlock()
 	m, ok := st.m[id]
-	st.mu.Unlock()
 	if !ok || m.cell == "" {
 		return RiderPos{}, false
 	}
-	s := idx.shards[idx.ShardFor(m.cell)]
+	idx.mu.RLock()
+	defer idx.mu.RUnlock()
+	s := idx.shards[idx.shardForLocked(m.cell)]
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	p, ok := s.riders[id]
@@ -206,12 +232,13 @@ func (idx *RiderIndex) Get(id string) (RiderPos, bool) {
 // of shards it had to read.
 func (idx *RiderIndex) Nearby(p Point, radiusKm float64) ([]RiderPos, int) {
 	byShard := map[int][]string{}
+	cells := CellsWithin(p, radiusKm)
 	idx.mu.RLock()
-	for _, c := range CellsWithin(p, radiusKm) {
+	defer idx.mu.RUnlock()
+	for _, c := range cells {
 		s := idx.shardForLocked(c)
 		byShard[s] = append(byShard[s], c)
 	}
-	idx.mu.RUnlock()
 	var out []RiderPos
 	for s, cells := range byShard {
 		sh := idx.shards[s]
@@ -236,7 +263,7 @@ func (idx *RiderIndex) Clear() {
 	for _, st := range idx.meta {
 		st.mu.Lock()
 		for id, m := range st.m {
-			st.m[id] = riderMeta{seq: m.seq}
+			st.m[id] = riderMeta{seq: m.seq, at: m.at}
 		}
 		st.mu.Unlock()
 	}

@@ -42,6 +42,23 @@ func main() {
 	run(*addr, *seed, *crashEvery, *writeEvery, *tick, nil)
 }
 
+// commitTimeout is how long a request waits for its commit or read round.
+const commitTimeout = 2 * time.Second
+
+// newServer sets the time limits a server on a real network needs: without
+// them a client that sends half a request, or never reads its answer, holds a
+// connection and a goroutine for ever.
+func newServer(h http.Handler) *http.Server {
+	return &http.Server{
+		Handler:           h,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second, // counted from the header: ReadTimeout plus commitTimeout and a margin
+		IdleTimeout:       90 * time.Second,
+		MaxHeaderBytes:    16 << 10,
+	}
+}
+
 // run starts the cluster and its servers and ticks until stop is closed
 // (main passes nil: it runs until Ctrl-C).
 func run(addr string, seed uint64, crashEvery, writeEvery, tick time.Duration, stop <-chan struct{}) {
@@ -61,8 +78,8 @@ func run(addr string, seed uint64, crashEvery, writeEvery, tick time.Duration, s
 		if err != nil {
 			log.Fatal(err)
 		}
-		h := election.NewNodeServer(c, id, election.NodeServerOptions{Timeout: 2 * time.Second, Logger: logger})
-		srv := &http.Server{Handler: h}
+		h := election.NewNodeServer(c, id, election.NodeServerOptions{Timeout: commitTimeout, Logger: logger})
+		srv := newServer(h)
 		go func() {
 			if err := srv.Serve(ln); err != http.ErrServerClosed {
 				log.Fatal(err)
@@ -86,14 +103,14 @@ func run(addr string, seed uint64, crashEvery, writeEvery, tick time.Duration, s
 		case <-ticker.C:
 		}
 		c.Tick()
-		events := c.Events()
-		for _, e := range events[seen:] {
+		var events []election.Event
+		events, seen = c.EventsSince(seen)
+		for _, e := range events {
 			switch e.Kind {
 			case "leader", "step-down", "crash", "restart", "truncate", "snapshot", "install-snapshot":
 				log.Printf("tick %5d  node %d  %-16s term %d  %s", e.Tick, e.Node, e.Kind, e.Term, e.Detail)
 			}
 		}
-		seen = len(events)
 		if crashEvery > 0 && time.Since(lastCrash) >= crashEvery {
 			if id, _, ok := c.Leader(); ok {
 				if crashed != 0 {

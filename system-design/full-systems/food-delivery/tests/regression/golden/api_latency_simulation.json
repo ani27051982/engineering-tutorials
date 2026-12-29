@@ -150,5 +150,5 @@
       "even_l2_shard_pct": 12.5
     }
   ],
-  "workload": "4,000 requests/s for 60 s over 8 API nodes; mix 30% search, 35% menu, 20% tracking, 10% quote, 5% place order; database pool 20 connections, 30 ms a query (x5 for 1%); one viral restaurant takes 8% of menu reads; menu TTL 10 s"
+  "workload": "4,000 requests/s for 60 s over 8 API nodes; mix 50% menu, 20% search, 20% tracking, 6% quote, 4% place order; database pool 20 connections, 30 ms a query (x5 for 1%); one viral restaurant takes about 11.5% of menu reads; menu TTL 10 s"
 }

@@ -49,6 +49,9 @@ def _sim_panel(c: Canvas) -> None:
         yy = 284 + i * 88
         reach = (f"20,000 new pages in {r['seconds_to_20k_new_pages']:.0f} s"
                  if r["seconds_to_20k_new_pages"] else "never reaches 20,000 new pages")
+        if i == 0:
+            reach += (f"; {r['busy_slots']:g} of {wl['slots_per_node']} slots busy "
+                      f"with {wl['back_queues_per_node']} back queues")
         c.text(40, yy, f"{r['name']}: {reach}", 17, bold=True)
         kind = CONFIG_KIND[i]
         _bar(c, 40, yy + 28, 260 * r["pages_per_s"] / top, 28, kind,
@@ -56,11 +59,11 @@ def _sim_panel(c: Canvas) -> None:
         bad = r["politeness_violations"] > 0
         _bar(c, 470, yy + 28, 150 * r["politeness_violations"] / worst, 28, "red" if bad else "green",
              f"{r['politeness_violations']:,}, busiest host {r['host_max_qps']:g}/s", 15)
-        c.text(40, yy + 62, f"duplicate fetches {r['duplicate_fetches']}, lost URLs {r['lost_urls']}, "
+        c.text(40, yy + 62, f"committed twice {r['duplicate_fetches']}, lost URLs {r['lost_urls']}, "
                             f"p99 {r['p99_ms'] / 1000:.1f} s, conditional GET saved {r['saved_pct']:.0f}% of bytes",
                15, color=QUIET)
-    _para(c, 40, 644, "Past 4 nodes the big hosts are the limit: one request per crawl delay each, however many "
-                      "nodes. Hashing URLs is faster only because it breaks that rule.", 16, 830)
+    _para(c, 40, 644, "One node is limited by its back queues (hosts at once), not its slots; past 4 nodes the big "
+                      "hosts are the limit. Hashing URLs is faster only because it breaks the crawl delay.", 16, 830)
 
 
 def _timeline_panel(c: Canvas) -> None:
@@ -91,7 +94,7 @@ def _timeline_panel(c: Canvas) -> None:
     four, sixteen = rows[1], rows[2]
     _para(c, 930, 640, f"Through the crash: {four['requeued']} and {sixteen['requeued']} in-flight URLs re-queued "
                        f"(4 and 16 nodes), {four['hosts_recovered']} and {sixteen['hosts_recovered']} hosts rebuilt "
-                       "from their durable records, nothing lost or fetched twice.", 16, 830)
+                       "from their durable records, nothing lost or committed twice.", 16, 830)
 
 
 def _frontier_panel(c: Canvas) -> None:
@@ -128,8 +131,8 @@ def _frontier_panel(c: Canvas) -> None:
              f"links sent to another node {p['stats']['links_remote']}")
         c.text(40, 1108 + i * 28, s, 16, color=PAL["red" if bad else "green"][0])
     _para(c, 40, 1180, "Per-host state (queue, seen URLs, next allowed time) lives on one node, so politeness needs "
-                       "no coordination. The lease is shorter than the failure timeout and every result carries "
-                       "its owner and incarnation.", 16, 830)
+                       "no coordination. A node declared dead gets no more leases, and every result carries its "
+                       "owner and incarnation, so a late one is rejected.", 16, 830)
 
 
 def _seen_recrawl_panel(c: Canvas) -> None:
@@ -146,7 +149,7 @@ def _seen_recrawl_panel(c: Canvas) -> None:
         c.text(930, yy + 2, f"{x['bits_per_url']} bits ({x['bytes'] // 1000} KB)", 16)
         _bar(c, 1110, yy, 300 * x["measured_fp_pct"] / top, 24, "amber",
              f"{x['measured_fp_pct']:.2f}% ({x['expected_fp_pct']:.2f}%), k {x['k']}", 15)
-    c.text(930, 1040, f"Recrawl {r['days']} days, {r['budget_per_day']:,} fetches a day for 1,000 pages", 18,
+    c.text(930, 1040, f"Recrawl {r['days']} days, {r['budget_per_day']:,} fetches a day for 1,000 pages, all used", 18,
            bold=True)
     pols = r["policies"]
     best = max(p["fresh_pct"] for p in pols)
@@ -156,9 +159,12 @@ def _seen_recrawl_panel(c: Canvas) -> None:
         kind = "green" if p["fresh_pct"] == best else "gray"
         _bar(c, 1300, yy, 3 * (p["fresh_pct"] - 60), 26, kind,
              f"{p['fresh_pct']:.1f}% fresh, {p['saved_pct']:.0f}% bytes saved", 15)
-    _para(c, 930, 1188, "Bars start at 60% fresh. Visiting in proportion to the change rate is no better than "
-                        "uniform; the square root of the time between changes wins. Conditional GET turns "
-                        "unchanged pages into 300-byte 304 answers.", 16, 830)
+    steady = {s["name"]: s["fresh_pct"] for s in r["steady_state"]}
+    _para(c, 930, 1188, "Bars start at 60% fresh. With the same number of fetches the square root wins. In the long "
+                        f"run, with known rates: strictly proportional {steady['strictly proportional to change rate']}%, "
+                        f"uniform {steady['uniform']}%, square root {steady['square root of change rate']}%, "
+                        f"optimum {steady['optimum']}%. Conditional GET turns unchanged pages into 300-byte 304 "
+                        "answers.", 16, 830)
 
 
 def scaling() -> Canvas:

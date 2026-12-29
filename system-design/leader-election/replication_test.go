@@ -335,9 +335,9 @@ func TestSnapshotsCompactTheLogAndCatchUpASlowFollower(t *testing.T) {
 	if !installed {
 		t.Fatal("the slow follower was not sent a snapshot")
 	}
-	// Sessions survive compaction: a retry of an old write is still a duplicate.
-	if c.Snapshot(slow) != 0 && c.Status(slow).SnapshotIndex == 0 {
-		t.Fatal("manual snapshot")
+	// A snapshot on demand covers everything applied so far.
+	if at := c.Snapshot(slow); at != c.Status(slow).LastApplied || c.Status(slow).SnapshotIndex != at {
+		t.Fatalf("manual snapshot at %d: %+v", at, c.Status(slow))
 	}
 }
 
@@ -468,5 +468,300 @@ func TestFollowerCommitsOnlyUpToTheLastVerifiedEntry(t *testing.T) {
 	}
 	if _, ok := n.kv.Get("x"); ok {
 		t.Fatal("stale entry applied")
+	}
+}
+
+// fill proposes k writes at once on the current leader and waits until
+// every live node has applied them.
+func fill(t *testing.T, c *Cluster, k int) {
+	t.Helper()
+	id, _ := elect(t, c)
+	var last *Proposal
+	for i := 0; i < k; i++ {
+		p, err := c.Propose(id, Command{Kind: "put", Key: fmt.Sprint("fill", i%50), Value: "v"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		last = p
+	}
+	// Until the last one commits, every node agrees on an old commit index,
+	// which converge alone would take for "done".
+	if done, err := c.Await(last, 2000); !done || err != nil {
+		t.Fatalf("filling the log: %v %v", done, err)
+	}
+	converge(t, c)
+}
+
+// A new leader once took "no answer from this peer yet" for "this peer has
+// nothing" and sent every follower the log from entry 1, 64 entries per
+// heartbeat (or a snapshot). With 900 entries nothing committed for 56 more
+// ticks after it had won.
+func TestNewLeaderDoesNotResendItsWholeLog(t *testing.T) {
+	for _, snapshotEvery := range []int{0, 100} {
+		for seed := uint64(1); seed <= 5; seed++ {
+			cfg := ReplicationConfig()
+			cfg.SnapshotEvery = snapshotEvery
+			c, _ := NewCluster(five, cfg, NetConfig{MinDelay: 1, MaxDelay: 3}, seed)
+			fill(t, c, 900)
+			old, _ := elect(t, c)
+			c.Crash(old)
+			id, _ := elect(t, c)
+			won := c.Now()
+			if !c.RunUntil(500, func() bool { return c.Ready(id) }) || c.Now()-won > 10 {
+				t.Errorf("snapshot every %d, seed %d: first commit %d ticks after winning, want about one round trip", snapshotEvery, seed, c.Now()-won)
+			}
+			if sent := c.Counters(id).SnapshotsSent; sent != 0 {
+				t.Errorf("seed %d: %d snapshots sent to followers that have everything", seed, sent)
+			}
+		}
+	}
+}
+
+// Whatever does not fit in one message goes out as soon as the follower has
+// answered. It once waited for the next heartbeat, here 50 ticks away.
+func TestABurstDoesNotWaitForTheNextHeartbeat(t *testing.T) {
+	cfg := ReplicationConfig()
+	cfg.ElectionTimeoutMin, cfg.ElectionTimeoutMax, cfg.HeartbeatInterval = 150, 300, 50
+	c, _ := NewCluster(five, cfg, NetConfig{MinDelay: 1, MaxDelay: 3}, 1)
+	id, _ := elect(t, c)
+	c.RunUntil(100, func() bool { return c.Ready(id) })
+	var last *Proposal
+	for i := 0; i < 200; i++ { // four messages of at most 64 entries
+		last, _ = c.Propose(id, Command{Kind: "put", Key: fmt.Sprint("k", i), Value: "v"})
+	}
+	start := c.Now()
+	if done, err := c.Await(last, 500); !done || err != nil || c.Now()-start > 4*7 {
+		t.Fatalf("200 writes took %d ticks (%v %v), want at most four round trips", c.Now()-start, done, err)
+	}
+}
+
+// An entry that a newer leader overwrote on one node may still commit: here
+// the newer leader dies before its own entry commits, and a node that kept
+// the old entry wins. Reporting "not committed" when the entry was dropped
+// was therefore wrong.
+func TestOverwrittenEntryMayStillCommit(t *testing.T) {
+	c := newReplCluster(t, five, false, 0, 1)
+	put(t, c, "x", "1")
+	converge(t, c)
+	old, _ := elect(t, c)
+	keeper := old%5 + 1
+	var rest []int
+	for _, id := range five {
+		if id != old && id != keeper {
+			rest = append(rest, id)
+		}
+	}
+	// The write reaches one follower only.
+	c.Partition([]int{old, keeper}, rest)
+	p, err := c.Propose(old, Command{Kind: "put", Key: "x", Value: "mine"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.RunUntil(50, func() bool { return c.Status(keeper).LastLogIndex == p.Index })
+	// The other three elect a leader, which then reaches only the old one
+	// and overwrites the entry there, without a majority for its own.
+	c.RunUntil(500, func() bool { id, _, _ := c.Leader(); return id != old })
+	newer, _, _ := c.Leader()
+	c.Partition([]int{newer, old}, []int{keeper})
+	for _, id := range rest { // stop its no-op from having a majority already
+		if id != newer && c.Status(id).LastLogIndex >= p.Index {
+			t.Skip("the newer leader's entry spread too fast for this seed")
+		}
+	}
+	if !c.RunUntil(100, func() bool { es := c.LogEntries(old); return es[p.Index-1].Term > p.Term }) {
+		t.Fatal("the old leader's entry was not overwritten")
+	}
+	if done, err := p.Result(); done {
+		t.Fatalf("reported %v while the outcome is still open", err)
+	}
+	c.Crash(newer)
+	c.Crash(old)
+	c.Heal()
+	put(t, c, "y", "1")
+	c.Restart(old)
+	c.Restart(newer)
+	converge(t, c)
+	if v := c.StateMachine(old)["x"]; v != "mine" {
+		t.Fatalf("x=%q: this run did not commit the old entry", v)
+	}
+	if done, err := p.Result(); !done || err != nil {
+		t.Fatalf("the entry committed, but its proposal says done=%v err=%v", done, err)
+	}
+	assertSameStateEverywhere(t, c)
+}
+
+// A snapshot that covers an old leader's open proposals does not say whether
+// they committed, except through the client's session. "Not committed" was
+// wrong here: the write is on every node.
+func TestProposalCoveredByASnapshotIsNotReportedLost(t *testing.T) {
+	cfg := ReplicationConfig()
+	cfg.SnapshotEvery = 5
+	for seed := uint64(1); seed <= 5; seed++ {
+		c, _ := NewCluster(five, cfg, NetConfig{MinDelay: 1, MaxDelay: 3}, seed)
+		put(t, c, "a", "1")
+		converge(t, c)
+		old, _ := elect(t, c)
+		plain, _ := c.Propose(old, Command{Kind: "put", Key: "plain", Value: "v"})
+		named, _ := c.Propose(old, Command{Kind: "put", Key: "named", Value: "v", Client: "alice", Seq: 1})
+		// Wait until every follower has both writes, then cut the leader off
+		// before it hears that they do.
+		if !c.RunUntil(20, func() bool {
+			for _, id := range five {
+				if c.Status(id).LastLogIndex < named.Index {
+					return false
+				}
+			}
+			d, _ := plain.Result()
+			return !d
+		}) {
+			continue // committed already with this seed
+		}
+		c.Partition([]int{old})
+		c.RunUntil(500, func() bool { id, _, ok := c.Leader(); return ok && id != old && c.Ready(id) })
+		for i := 0; i < 12; i++ {
+			put(t, c, fmt.Sprint("later", i), "v")
+		}
+		c.Heal()
+		converge(t, c)
+		if kv := c.StateMachine(old); kv["plain"] != "v" || kv["named"] != "v" {
+			t.Fatalf("seed %d: the writes should have committed: %v", seed, kv)
+		}
+		if done, err := plain.Result(); !done || !errors.Is(err, ErrOutcomeUnknown) {
+			t.Fatalf("seed %d, no client id: done=%v err=%v", seed, done, err)
+		}
+		if done, err := named.Result(); !done || err != nil {
+			t.Fatalf("seed %d, with a session: done=%v err=%v", seed, done, err)
+		}
+		return
+	}
+	t.Fatal("no seed cut the leader off in time")
+}
+
+// dropInFlight removes the messages in flight that match (a lost packet at
+// a moment the test chooses) and returns how many there were.
+func dropInFlight(c *Cluster, match func(Envelope) bool) int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	keep, n := []Envelope{}, 0
+	for _, e := range c.net.inflight {
+		if match(e) {
+			n++
+		} else {
+			keep = append(keep, e)
+		}
+	}
+	c.net.inflight = keep
+	return n
+}
+
+// One lost snapshot message once cost a healthy leader its job: until the
+// snapshot was sent again, a whole election timeout later, the leader sent
+// that follower nothing, not even heartbeats, and CheckQuorum counted it as
+// gone.
+func TestALostSnapshotDoesNotDeposeTheLeader(t *testing.T) {
+	cfg := ReplicationConfig()
+	cfg.SnapshotEvery = 10
+	c, _ := NewCluster([]int{1, 2, 3}, cfg, NetConfig{MinDelay: 1, MaxDelay: 3}, 1)
+	put(t, c, "a", "1")
+	leader, term := elect(t, c)
+	slow, other := leader%3+1, (leader+1)%3+1
+	c.Crash(slow)
+	for i := 0; i < 30; i++ {
+		put(t, c, fmt.Sprint("k", i), "v")
+	}
+	c.Restart(slow)
+	lost := func() bool {
+		return dropInFlight(c, func(e Envelope) bool { _, ok := e.Payload.(InstallSnapshot); return ok && e.To == slow }) > 0
+	}
+	if !c.RunUntil(100, lost) {
+		t.Fatal("no snapshot was sent")
+	}
+	c.Crash(other) // from here on the leader needs the slow node for its quorum
+	c.RunUntil(300, func() bool { return c.Status(slow).SnapshotIndex > 0 })
+	if id, now, ok := c.Leader(); !ok || id != leader || now != term {
+		t.Fatalf("leader %d of term %d was replaced: %d, term %d, %v", leader, term, id, now, ok)
+	}
+}
+
+func TestSessionsTellARepeatFromABrokenRule(t *testing.T) {
+	c := newReplCluster(t, five, true, 0, 1)
+	put(t, c, "warm", "up")
+	id, _ := elect(t, c)
+	send := func(key string, seq uint64) (dup bool, err error) {
+		t.Helper()
+		p, err := c.Propose(id, Command{Kind: "put", Key: key, Value: "v", Client: "alice", Seq: seq})
+		if err != nil {
+			return false, err
+		}
+		if done, _ := c.Await(p, 100); !done {
+			t.Fatal("not finished")
+		}
+		_, err = p.Result()
+		return p.Duplicate(), err
+	}
+	for _, tc := range []struct {
+		key     string
+		seq     uint64
+		dup     bool
+		err     error
+		applied bool
+	}{
+		{"zero", 0, false, ErrNoSeq, false}, // once answered "duplicate" and thrown away
+		{"two", 2, false, nil, true},
+		{"two", 2, true, nil, true},
+		{"one", 1, false, ErrStaleSeq, false}, // once answered "duplicate" and thrown away
+		{"other", 2, false, ErrSeqReused, false},
+		{"three", 3, false, nil, true},
+	} {
+		dup, err := send(tc.key, tc.seq)
+		if dup != tc.dup || !errors.Is(err, tc.err) {
+			t.Errorf("%s seq %d: duplicate %v, error %v", tc.key, tc.seq, dup, err)
+		}
+		if _, ok := c.StateMachine(id)[tc.key]; ok != tc.applied {
+			t.Errorf("%s seq %d: applied %v", tc.key, tc.seq, ok)
+		}
+	}
+	if s := c.AppliedSeq(id, "alice"); s != 3 {
+		t.Errorf("alice's last sequence number is %d", s)
+	}
+	if s := c.AppliedSeq(99, "alice"); s != 0 {
+		t.Errorf("unknown node: %d", s)
+	}
+}
+
+// Sessions of clients that stopped writing are dropped after SessionWindow
+// entries, at the same log position on every node, also on one that was
+// restored from a snapshot. They once stayed for ever.
+func TestIdleSessionsExpireTheSameOnEveryNode(t *testing.T) {
+	cfg := ReplicationConfig()
+	cfg.SnapshotEvery, cfg.SessionWindow = 30, 100
+	c, _ := NewCluster(five, cfg, NetConfig{MinDelay: 1, MaxDelay: 3}, 1)
+	id, _ := elect(t, c)
+	slow := id%5 + 1
+	for i := 0; i < 600; i++ {
+		if i == 100 {
+			c.Crash(slow)
+		}
+		if i == 500 {
+			c.Restart(slow)
+		}
+		for _, name := range []string{fmt.Sprint("once-", i), "regular"} {
+			if _, err := c.Propose(id, Command{Kind: "put", Key: "k", Value: fmt.Sprint(i), Client: name, Seq: uint64(i + 1)}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		c.Tick()
+	}
+	converge(t, c)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	want := c.nodes[id].kv.sessions
+	if len(want) > 110 || want["regular"].Seq != 600 {
+		t.Fatalf("%d sessions kept with a window of 100 entries, regular at %d", len(want), want["regular"].Seq)
+	}
+	for _, n := range c.nodes {
+		if !reflect.DeepEqual(n.kv.sessions, want) {
+			t.Errorf("node %d keeps %d sessions, node %d %d", n.id, len(n.kv.sessions), id, len(want))
+		}
 	}
 }

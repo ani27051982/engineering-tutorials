@@ -13,11 +13,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -165,7 +167,8 @@ func TestRegression_RecomputeFromBeforeInvalidationIsFenced(t *testing.T) {
 
 // Bug: when a lease call timed out and the instance recomputed without
 // it, the lease that the service granted a moment later was never
-// released, so every other instance waited a full lease TTL next time.
+// released, so another instance that missed the key had to wait until that
+// lease expired (up to one lease TTL).
 func TestRegression_LateLeaseGrantIsReleased(t *testing.T) {
 	leases := sp.NewLeaseService()
 	clock := sp.NewManualClock(sp.Epoch)
@@ -337,5 +340,278 @@ func TestRegression_BackgroundLeasePollIsNotAWaiter(t *testing.T) {
 	}
 	if db.Queries() != 2 { // the first load and one refresh for the fleet
 		t.Fatalf("%d database reads", db.Queries())
+	}
+}
+
+func newService(t *testing.T, cfg sp.ServiceConfig) (*sp.Service, *sp.DB, *sp.ManualClock) {
+	t.Helper()
+	clock, db := sp.NewManualClock(sp.Epoch), sp.NewDB(0)
+	cfg.Clock, cfg.DB = clock, db
+	svc, err := sp.NewService(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return svc, db, clock
+}
+
+func metric(svc *sp.Service, name, filter string) float64 {
+	return sim.SumMetricWhere(svc.Registry().String(), name, filter)
+}
+
+func waitInflight(t *testing.T, db *sp.DB, n int) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	if err := db.WaitInflight(ctx, n); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Bug: the default lock timeout was "wait". With the lease service down,
+// every miss waited for the whole load timeout and then asked the database
+// with no time left: a 503 from a healthy database.
+func TestRegression_LockServiceDownWithDefaultsFailsOpen(t *testing.T) {
+	svc, db, _ := newService(t, sp.ServiceConfig{})
+	db.SetLatency(time.Millisecond)
+	svc.Lock().SetLatency(20 * time.Second)
+	it, err := svc.Get(context.Background(), sp.ModeAll, "k", 0)
+	if err != nil || it.Source != "recomputed" || db.Queries() != 1 {
+		t.Fatalf("lease service down, database healthy: %+v %v after %d reads", it, err, db.Queries())
+	}
+	if n := metric(svc, "cache_fail_open_total", ""); n != 1 {
+		t.Fatalf("fail-open counted %v times", n)
+	}
+}
+
+// Bug: when the wait for the lease service used up the load timeout, the
+// service still sent a query to the database, which could only fail, and
+// counted a database error.
+func TestRegression_NoDatabaseReadWithoutTimeLeft(t *testing.T) {
+	svc, db, _ := newService(t, sp.ServiceConfig{LockTimeout: -1, LoadTimeout: 20 * time.Millisecond})
+	svc.Lock().SetLatency(20 * time.Second)
+	if _, err := svc.Get(context.Background(), sp.ModeLease, "k", 0); err == nil {
+		t.Fatal("no error although the lease never came")
+	}
+	if db.Queries() != 0 || svc.Instances()[0].Flights() != 0 {
+		t.Fatalf("%d database reads, %d flights left", db.Queries(), svc.Instances()[0].Flights())
+	}
+}
+
+// Bug: a request that started after a write had been acknowledged joined
+// the recompute that was running since before it, and got the old value.
+func TestRegression_ReadAfterWriteDoesNotJoinTheOldFlight(t *testing.T) {
+	for _, mode := range []string{sp.ModeSingleFlight, sp.ModeLease, sp.ModeStale, sp.ModeAll} {
+		svc, db, _ := newService(t, sp.ServiceConfig{Instances: 1})
+		release := db.Hold()
+		get := func(out chan<- sp.Item) {
+			it, err := svc.Get(context.Background(), mode, "k", 0)
+			if err != nil {
+				t.Error(err)
+			}
+			out <- it
+		}
+		before, after := make(chan sp.Item, 1), make(chan sp.Item, 1)
+		go get(before)
+		waitInflight(t, db, 1)
+		if v := svc.Write("k"); v != 2 {
+			t.Fatalf("wrote version %d", v)
+		}
+		go get(after)
+		for db.Inflight() != 2 && svc.Instances()[0].Waiting() == 0 { // leads its own load, or joins the old one
+			time.Sleep(time.Millisecond)
+		}
+		release()
+		<-before // may answer v1, or v2 if the other load was stored first
+		if it := <-after; it.Version != 2 {
+			t.Errorf("%s: a read that started after the write answered v%d (%s)", mode, it.Version, it.Source)
+		}
+		if it, err := svc.Get(context.Background(), mode, "k", 0); err != nil || it.Version != 2 || it.Source != "hit" {
+			t.Errorf("%s: cached afterwards: %+v %v", mode, it, err)
+		}
+	}
+}
+
+// Bug: GET /metrics wrote each counter to the client while holding its
+// lock, so one client that stopped reading blocked every request that
+// counts something, which is every request.
+func TestRegression_SlowMetricsReaderDoesNotBlockRequests(t *testing.T) {
+	svc, _, _ := newService(t, sp.ServiceConfig{})
+	if _, err := svc.Get(context.Background(), sp.ModeAll, "k", 0); err != nil {
+		t.Fatal(err)
+	}
+	w := &stuckWriter{started: make(chan struct{}), stop: make(chan struct{}), at: `cache_requests_total{mode="all"`}
+	scraped := make(chan struct{})
+	go func() { defer close(scraped); svc.Registry().WritePrometheus(w) }()
+	<-w.started // the reader is stuck in the middle of the answer
+	done := make(chan error, 1)
+	go func() { _, err := svc.Get(context.Background(), sp.ModeAll, "k", 0); done <- err }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Error(err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("a request waits for a client that reads /metrics slowly")
+	}
+	close(w.stop)
+	<-scraped
+}
+
+// stuckWriter blocks on the first write that contains at, until stop.
+type stuckWriter struct {
+	started, stop chan struct{}
+	at            string
+	once          sync.Once
+}
+
+func (w *stuckWriter) Write(p []byte) (int, error) {
+	if strings.Contains(string(p), w.at) {
+		w.once.Do(func() { close(w.started); <-w.stop })
+	}
+	return len(p), nil
+}
+
+// Bug: recomputes without a lease were counted after they had succeeded,
+// so the counter stood still when the database failed as well.
+func TestRegression_FailOpenIsCountedWhenTheDatabaseFails(t *testing.T) {
+	svc, db, _ := newService(t, sp.ServiceConfig{LockTimeout: time.Millisecond})
+	svc.Lock().SetLatency(20 * time.Second)
+	db.SetFailing(true)
+	for i := 0; i < 3; i++ {
+		if _, err := svc.Get(context.Background(), sp.ModeLease, "k", i); err == nil {
+			t.Fatal("no error from a failing database")
+		}
+	}
+	if n := metric(svc, "cache_fail_open_total", `mode="lease"`); n != 3 {
+		t.Fatalf("%v fail-open loads counted, want 3", n)
+	}
+	if n := metric(svc, "cache_recomputes_total", ""); n != 0 {
+		t.Fatalf("%v recomputes counted although none returned a value", n)
+	}
+}
+
+// Bug: an entry left the cache only when the same key was read again, and
+// the guards against old writes never did, so requests for ever new keys
+// filled the memory.
+func TestRegression_DistinctKeysDoNotFillTheMemory(t *testing.T) {
+	svc, _, clock := newService(t, sp.ServiceConfig{})
+	for i := 0; i < 5000; i++ {
+		if _, err := svc.Get(context.Background(), sp.ModeSingleFlight, fmt.Sprintf("random-%d", i), 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	svc.Close()
+	for i := 0; i < 3; i++ { // the TTL ends, then the guards have been idle for long enough
+		clock.Advance(10 * time.Minute)
+		if _, err := svc.Get(context.Background(), sp.ModeSingleFlight, "other", 0); err != nil {
+			t.Fatal(err)
+		}
+		svc.Close()
+	}
+	if n := svc.Store().Len(); n > 1 {
+		t.Fatalf("%d entries still held long after their TTL", n)
+	}
+	if entries, guards := svc.Store().Sweep(clock.Now(), 0); entries != 0 || guards != 0 {
+		t.Fatalf("the service had left %d entries and %d guards", entries, guards)
+	}
+}
+
+// Bug: the request that recomputed a value answered only after its lease
+// had travelled back to the lease service.
+func TestRegression_LeaderDoesNotWaitForTheReleaseOfItsLease(t *testing.T) {
+	svc, db, _ := newService(t, sp.ServiceConfig{})
+	unhold := db.Hold()
+	done := make(chan error, 1)
+	go func() { _, err := svc.Get(context.Background(), sp.ModeLease, "k", 0); done <- err }()
+	waitInflight(t, db, 1) // the lease is granted
+	svc.Lock().SetLatency(time.Minute)
+	unhold()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the answer waits for the lease service")
+	}
+}
+
+// Bug: in mode xfetch, a failed early recompute was answered with the
+// value that was still fresh, but labelled stale_if_error.
+func TestRegression_FailedEarlyRecomputeAnswersAFreshHit(t *testing.T) {
+	svc, db, clock := newService(t, sp.ServiceConfig{})
+	unhold := db.Hold()
+	got := make(chan sp.Item, 1)
+	go func() { it, _ := svc.Get(context.Background(), sp.ModeXFetch, "k", 0); got <- it }()
+	waitInflight(t, db, 1)
+	clock.Advance(time.Second) // the recompute takes 1 s, so XFetch starts early enough to see
+	unhold()
+	if it := <-got; it.Source != "recomputed" {
+		t.Fatalf("%+v", it)
+	}
+	db.SetFailing(true)
+	clock.Advance(30*time.Second - time.Nanosecond) // the soft TTL has 1 ns left
+	before := db.Queries()
+	it, err := svc.Get(context.Background(), sp.ModeXFetch, "k", 0)
+	if err != nil || db.Queries() == before {
+		t.Fatalf("no early recompute: %+v %v", it, err)
+	}
+	if it.Source != "hit" {
+		t.Fatalf("a value inside its TTL was labelled %s", it.Source)
+	}
+}
+
+// Bug: Put looked up the shard of a key, and AddShard could move the key to
+// another shard before Put wrote. The entry was then stored on a shard that
+// no longer owned it, where Invalidate could not find it, and came back as
+// an old value when the shards changed again.
+func TestRegression_ShardAddedDuringAWriteStrandsNoEntry(t *testing.T) {
+	const keys = 50
+	for round := 0; round < 200; round++ { // the old code failed in about 1 round of 100
+		store := sp.NewStore(2)
+		var wg sync.WaitGroup
+		stop := make(chan struct{})
+		for g := 0; g < 8; g++ {
+			wg.Add(1)
+			go func(g int) {
+				defer wg.Done()
+				for i := g; ; i++ {
+					select {
+					case <-stop:
+						return
+					default:
+						store.Put(fmt.Sprintf("k%d", i%keys), sp.Entry{Version: 1, FreshUntil: at(time.Minute)})
+					}
+				}
+			}(g)
+		}
+		for store.Len() < keys { // every key is cached and being written
+			time.Sleep(10 * time.Microsecond)
+		}
+		store.AddShard("shard-2")
+		close(stop)
+		wg.Wait()
+		reachable := 0
+		for i := 0; i < keys; i++ {
+			if _, ok := store.Peek(fmt.Sprintf("k%d", i)); ok {
+				reachable++
+			}
+		}
+		if store.Len() != reachable {
+			t.Fatalf("round %d: %d entries stored, only %d on the shard that owns them", round, store.Len(), reachable)
+		}
+	}
+}
+
+// Bug: the load timeout stayed at 5 s whatever the database latency was,
+// so with a recompute of 6 s every read failed, and from 1.25 s on a
+// waiter ran out of time before it could recompute without the lease.
+func TestRegression_LoadTimeoutLeavesRoomForASlowDatabase(t *testing.T) {
+	for _, latency := range []time.Duration{200 * time.Millisecond, 1250 * time.Millisecond, 6 * time.Second} {
+		svc, _, _ := newService(t, sp.ServiceConfig{DBLatency: latency})
+		leaseWait := 2 * max(time.Second, 2*latency) // LeaseMaxWait
+		if got := svc.LoadTimeout(); got < 5*time.Second || got < leaseWait+latency {
+			t.Errorf("recompute %v: load timeout %v is shorter than a lease wait of %v and the recompute", latency, got, leaseWait)
+		}
 	}
 }

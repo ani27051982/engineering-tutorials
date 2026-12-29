@@ -12,16 +12,17 @@
 //
 //	POST /admin/sink?slots=5&latency_ms=50&pause=true|false
 //
-// to slow the fake sink down. One JSON log line per request (with its
-// request id). Ctrl-C stops taking events, drains the pipeline (up to
-// 10 s) and exits.
+// to slow the fake sink down. One JSON log line per POST /events (with its
+// request id). Ctrl-C stops taking events (requests that are being answered
+// get up to 5 s), drains the pipeline (up to 10 s) and exits; with accepted
+// events still queued after that, it says how many are lost and exits with
+// status 1.
 //
 // Author: Animesh Kumar Dubey
 package main
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -58,8 +59,8 @@ func main() {
 	flag.IntVar(&o.stage, "stage", 128, "enrich and sink queue capacity")
 	flag.IntVar(&o.spillCap, "spill-cap", 10000, "messages the spill file may hold (policy spill)")
 	flag.StringVar(&o.spillDir, "spill-dir", "", "directory for the spill file (default: a temporary directory)")
-	flag.DurationVar(&o.submitWait, "submit-wait", 200*time.Millisecond, "how long a blocked request waits for room before 503")
-	flag.Float64Var(&o.edgeRate, "edge-rate", 1000, "events per second per tenant at the edge; 0 turns the limit off")
+	flag.DurationVar(&o.submitWait, "submit-wait", 200*time.Millisecond, "how long a blocked request waits for room, all its events together, before 503")
+	flag.Float64Var(&o.edgeRate, "edge-rate", 400, "events per second per tenant at the edge; 0 turns the limit off (keep the sum over the busy tenants below what the sink can write)")
 	flag.Float64Var(&o.edgeBur, "edge-burst", 500, "largest burst per tenant at the edge")
 	flag.BoolVar(&o.quiet, "quiet", false, "do not log every request")
 	flag.Parse()
@@ -67,6 +68,47 @@ func main() {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(1)
 	}
+}
+
+// The server's time limits. Without them a client that sends half a request
+// and stops keeps its connection and goroutine for as long as it likes.
+const (
+	readTimeout  = 10 * time.Second // headers and body
+	idleTimeout  = 2 * time.Minute  // between two requests on one connection
+	closeTimeout = 5 * time.Second  // on Ctrl-C, for requests being answered
+	drainTimeout = 10 * time.Second // after that, for the pipeline
+)
+
+func newHTTPServer(h http.Handler, submitWait time.Duration) *http.Server {
+	return &http.Server{
+		Handler:           h,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       readTimeout,
+		// Runs from the end of the headers: the body, the wait for room and
+		// 10 s for the client to take the answer.
+		WriteTimeout:   readTimeout + submitWait + 10*time.Second,
+		IdleTimeout:    idleTimeout,
+		MaxHeaderBytes: 16 << 10,
+	}
+}
+
+// shutdown stops taking requests, then drains the pipeline. The two steps
+// have a budget each: a client that never finishes its request must not use
+// up the time that accepted events need.
+func shutdown(srv *http.Server, svc *bp.Service, closeWait, drainWait time.Duration) error {
+	ctx, cancel := context.WithTimeout(context.Background(), closeWait)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		fmt.Println("closing connections that did not finish:", err)
+		_ = srv.Close()
+	}
+	ctx, cancel = context.WithTimeout(context.Background(), drainWait)
+	defer cancel()
+	if err := svc.Drain(ctx); err != nil {
+		return fmt.Errorf("accepted events are lost: %w", err)
+	}
+	fmt.Println("drained, bye")
+	return nil
 }
 
 func run(o options) error {
@@ -123,7 +165,7 @@ func run(o options) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	srv := newHTTPServer(svc.Handler(), o.submitWait)
 	edge := "off"
 	if o.edgeRate > 0 {
 		edge = fmt.Sprintf("%.0f/s per tenant, burst %.0f", o.edgeRate, o.edgeBur)
@@ -137,15 +179,5 @@ func run(o options) error {
 		return err
 	case <-ctx.Done():
 	}
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
-	if err := svc.Drain(shutdownCtx); err != nil {
-		fmt.Println("stopping with messages still queued:", err)
-		return nil
-	}
-	fmt.Println("drained, bye")
-	return nil
+	return shutdown(srv, svc, closeTimeout, drainTimeout)
 }

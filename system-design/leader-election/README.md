@@ -11,7 +11,7 @@ production systems use: the bully algorithm, Raft-style elections with terms
 over a simulated network with partitions and message loss, and leases on a
 lock service with fencing tokens. Every node serves its own view over HTTP.
 The [Going deeper](#going-deeper-running-it-at-scale) section then puts the
-leader to work: Raft log replication into a key-value store, PreVote, three
+leader to work: Raft log replication into a key-value store, PreVote, four
 kinds of reads and their anomalies, snapshots, membership changes, Multi-Raft
 and a load test.
 
@@ -98,8 +98,9 @@ Three designs, one package:
   wins; any message with a higher term makes the receiver step down.
 * **Leases with fencing tokens** ([lease.go](lease.go)): nodes race to
   acquire a lock with a TTL from a lock service; the holder leads while it
-  keeps renewing. Each change of holder increments a fencing token, and the
-  storage rejects writes carrying a token older than the newest it has seen.
+  keeps renewing. Each new lease (not a renewal) increments a fencing token,
+  and the storage rejects writes carrying a token older than the newest it
+  has seen.
 
 ### A Raft election and a partition
 
@@ -166,15 +167,15 @@ sequenceDiagram
 | 3 | Randomized timeouts and message loss | [raft.go](raft.go) | With the same timeout on every node (15-16 ticks) **none of 50** clusters ever elects a leader: all five become candidates together and split the vote forever. 15-17 ticks: 45.1 ticks on average; 15-30: 22.5. Dropping 10%, 30%, 50% of messages slows the first election to 24.3, 36.0, 78.9 ticks, with **zero** terms that had two leaders ([raft_timeout_spread.json](tests/regression/golden/raft_timeout_spread.json), [raft_message_loss.json](tests/regression/golden/raft_message_loss.json)). |
 | 4 | Partitions, higher term wins, CheckQuorum | [raft.go](raft.go) | Leader 4 and node 5 cut off from 1, 2, 3: the majority elects node 2 in term 3. With CheckQuorum, node 4 steps down 15 ticks after the split; without it, node 4 still believes it leads term 1 until the heal, when the first higher-term message deposes it ([raft_partition.json](tests/regression/golden/raft_partition.json)). |
 | 5 | Leases with fencing tokens | [lease.go](lease.go) | The timeline above. Unfenced storage ends with A's late value `A-2 (late)` overwriting B's (split brain); fenced storage rejects it and keeps `B-1` ([lease_fencing.json](tests/regression/golden/lease_fencing.json)). |
-| 6 | Log replication on the elected leader | [raftlog.go](raftlog.go), [kv.go](kv.go) | `balance=100` committed in term 1 survives two leader crashes (new leaders 5 and 3, 34 ticks each); a deposed leader's uncommitted `x=never-committed` is overwritten by the new leader's `x=fresh` when the partition heals ([raft_log_replication.json](tests/regression/golden/raft_log_replication.json)). Details in [Going deeper](#going-deeper-running-it-at-scale). |
+| 6 | Log replication on the elected leader | [raftlog.go](raftlog.go), [kv.go](kv.go) | `balance=100` committed in term 1 survives two leader crashes (new leaders 5 and 3 win 25 and 24 ticks after the crash); a deposed leader's uncommitted `x=never-committed` is overwritten by the new leader's `x=fresh` when the partition heals ([raft_log_replication.json](tests/regression/golden/raft_log_replication.json)). Details in [Going deeper](#going-deeper-running-it-at-scale). |
 | + | Status endpoint per node | [status.go](status.go), [cmd/demo](cmd/demo/main.go) | `GET /status` returns each node's role, term, vote and believed leader ([status_http.json](tests/regression/golden/status_http.json)); `GET /metrics` and `/kv/{key}` are in Going deeper. |
 
 One thing the partition run shows that is worth knowing: in the
-CheckQuorum run node 5, alone in the minority, keeps timing out and raising
+CheckQuorum run node 5, in the minority with node 4, keeps timing out and raising
 its term to 5. When the partition heals its higher term deposes the healthy
 leader 2 and forces a new election (node 5 wins term 6). Real Raft
 implementations avoid this with **PreVote**: a node first asks whether it
-*could* win before incrementing its term. Examples 1 to 5 run with
+*could* win before incrementing its term. Examples 2 to 4 start from
 `DefaultRaftConfig()`, which leaves PreVote off so the disruption is
 visible; `ReplicationConfig()` turns it on, and the Going deeper section
 shows the same rejoin with and without it.
@@ -231,16 +232,20 @@ HTTP, one server per node ([status.go](status.go)):
 
 | Request | Response |
 |---|---|
-| `GET /status` on a Raft node | `200 {"id","up","role","term","voted_for","leader","tick"}` with `Cache-Control: no-store` |
+| `GET /status` on a Raft node | `200 {"id","up","role","term","voted_for","leader","tick"}` with `Cache-Control: no-store`; also `last_log_index`, `commit_index`, `last_applied` and `snapshot_index` once they are not 0 |
 | `GET /status` on a lease node | `200 {"id","leader","token","lock_holder","lease_expires_in_ms"}` |
 | `GET /healthz` | `200 ok` |
 | `GET /metrics` on a Raft node | Prometheus text: term, role, leader, log positions, elections, snapshots, append round trip and commit latency histograms, API counters |
-| `PUT /kv/{key}` (body = value), `DELETE /kv/{key}` | `200 {"index","term","duplicate"}` once committed; `421` with `X-Raft-Leader` on a follower; `503` if the entry was overwritten; `504` if not committed in time; `400` for a bad `X-Seq` |
-| `GET /kv/{key}?consistency=linearizable\|lease\|leader-local\|follower` | `200 {"node","key","mode","value","found","applied_index","tick"}`, `404` if absent, `421` if the mode needs the leader |
-| Headers | `X-Client-Id` and `X-Seq` make a write idempotent; `X-Request-Id` is echoed (or generated) and logged |
+| `PUT /kv/{key}` (body = value), `DELETE /kv/{key}` | `200 {"index","term","duplicate"}` once committed; `421` with `X-Raft-Leader` on a node that knows another leader; `503` if no leader is known, the node is down or handing over leadership, or the entry was overwritten (not committed); `504` if it is not known whether the write committed (not in time, or a snapshot replaced that part of the log); `413` for a value over 1 MiB; `400` for a value that is not UTF-8 text, or if `X-Client-Id` (at most 128 bytes) and `X-Seq` (a number from 1) do not come together; `409` and `422` for a sequence number used wrongly (section 2) |
+| `GET /kv/{key}?consistency=linearizable\|lease\|leader-local\|follower` | `200 {"node","key","mode","value","found","applied_index","tick"}`, `404` if absent, `421` if the mode needs the leader and this node knows it; `503` if no leader is known, the node is down, its lease has expired or a new leader has not committed its first entry yet; `504` if the heartbeat round was not confirmed in time; `400` for an unknown mode |
+| Headers | `X-Client-Id` and `X-Seq` make a write idempotent, for a client that sends one write at a time with growing numbers; `X-Request-Id` is echoed (or generated if it is missing or over 128 bytes) and logged |
 
 During a partition nodes may disagree; a client looking for the leader
 should trust the answer with the highest term.
+
+The API has no login: whoever reaches the port may read, write and use any
+`X-Client-Id`. A real system checks who the caller is and ties the client id
+to that caller.
 
 Go package `election` (module `tutorials/system-design/leader-election`):
 
@@ -249,14 +254,14 @@ Go package `election` (module `tutorials/system-design/leader-election`):
 | `NewBully(ids...)`: `Elect`, `ElectWithin`, `Fail`, `Recover`, `Leader`, `Alive` | Bully algorithm with the full message log (`BullyResult`). |
 | `NewNetwork(NetConfig, rng)`: `Send`, `Deliver`, `Partition`, `Heal`, `SetDropPermille`, `Stats` | Discrete-time network with delays, drops and partitions. |
 | `NewCluster(ids, RaftConfig, NetConfig, seed)`: `Tick`, `Run`, `RunUntil`, `Crash`, `Restart`, `Partition`, `Heal`, `SetDropPermille` | A Raft-election cluster. |
-| `Cluster.Leader`, `Leaders`, `LeadersByTerm`, `Status`, `Statuses`, `Events`, `NetStats` | Observing it: the safety check is "every term in `LeadersByTerm` has one leader". |
+| `Cluster.Leader`, `Leaders`, `LeadersByTerm`, `Status`, `Statuses`, `Events`, `EventsSince`, `NetStats` | Observing it: the safety check is "every term in `LeadersByTerm` has one leader". |
 | `DefaultRaftConfig()` | Timeout 15-30 ticks, heartbeat 5, CheckQuorum on. |
 | `NewLockService(clock)`: `Acquire`, `Renew`, `Release`, `Current` | Lock with leases and fencing tokens; `ErrLockHeld`, `ErrLeaseLost`, `ErrBadTTL`. |
 | `NewLeaseNode(id, svc, clock, ttl)`: `Step`, `IsLeader`, `Token`, `Resign`, `Write`, `Status` | A candidate that leads while it holds the lease. |
 | `NewFencedStorage()`, `NewUnfencedStorage()` | Storage with and without the token check (`ErrFenced`). |
 | `StatusHandler`, `RaftStatusHandler`, `LeaseStatusHandler` | The HTTP status endpoint. |
 | `NewFakeClock`, `SystemClock` | Injected time for leases. |
-| `ReplicationConfig()`; `Cluster.Propose`, `Await`, `Ready`, `LogEntries`, `StateMachine`, `Snapshot`, `Counters` | Log replication with PreVote, leader no-op and snapshots; `Proposal.Result` reports commit or `ErrLost`. |
+| `ReplicationConfig()`; `Cluster.Propose`, `Await`, `Ready`, `LogEntries`, `StateMachine`, `Snapshot`, `Counters` | Log replication with PreVote, leader no-op and snapshots; `Proposal.Result` reports commit, `ErrLost` (will never commit) or `ErrOutcomeUnknown`. |
 | `Cluster.Read`, `ReadNow` with `ReadLinearizable`, `ReadLease`, `ReadLeaderLocal`, `ReadFollower` | The four read modes (`ErrLeaseExpired`, `NotLeaderError`). |
 | `Cluster.AddServer`, `RemoveServer`, `Members`, `TransferLeadership` | Single-server membership changes (`ErrConfigChangeInProgress`) and leadership transfer. |
 | `NewMultiRaft(nodes, groups, ...)`: `GroupOf`, `Propose`, `PlanByCount`, `PlanByLoad`, `Rebalance` | One Raft group per hash range, with leader rebalancing. |
@@ -279,8 +284,8 @@ Go package `election` (module `tutorials/system-design/leader-election`):
 |---|---|---|---|---|
 | Bully | Reliable failure detection, ordered IDs | Yes, on any partition | One timeout + O(N^2) messages worst case | No notion of a stale leader; highest ID always wins, even if it is flaky |
 | Raft-style election | A majority of nodes reachable | No: one leader per term; a minority cannot elect | One election timeout (150-300 ms typical) + one vote round | A stale leader can *believe* it leads until it hears a higher term (fix: CheckQuorum, and leader leases only with bounded clock drift) |
-| Lease on a lock service | A highly available lock service (itself usually Raft or Paxos) | Without fencing, yes: a paused holder acts after its lease ended | Up to one TTL | Correctness depends on clocks and pauses unless the resource checks fencing tokens |
-| Lease + fencing tokens | A resource that can compare tokens | No, for that resource | Up to one TTL | Every resource the leader touches must check the token |
+| Lease on a lock service | A highly available lock service (itself usually Raft or Paxos) | Without fencing, yes: a paused holder acts after its lease ended | Up to one TTL plus the interval at which standbys try | Correctness depends on clocks and pauses unless the resource checks fencing tokens |
+| Lease + fencing tokens | A resource that can compare tokens | No, for that resource | The same | Every resource the leader touches must check the token |
 
 | Raft setting | Lower | Higher |
 |---|---|---|
@@ -291,7 +296,7 @@ Go package `election` (module `tutorials/system-design/leader-election`):
 | Read mode | Latency | Can be stale? |
 |---|---|---|
 | ReadIndex (linearizable) | One heartbeat round | No |
-| Leader lease | Local | Only if clocks drift more than the margin or PreVote is off |
+| Leader lease | Local | Only if clocks drift more than the margin, or voters may elect a new leader while they still hear the old one (PreVote off) |
 | Leader-local | Local | Yes, from a deposed leader |
 | Follower | Local, any replica | Yes, by however far it lags |
 
@@ -308,9 +313,10 @@ timeout 150-300 ms, heartbeat every 50 ms, lease TTL 10 s renewed every 3 s.
   run; 22.5 ticks = 225 ms for the very first election on average).
 * With 30% message loss the average first election took 36 ticks (360 ms)
   and the slowest of 50 took 125 ticks: loss costs time, never safety.
-* Lease failover: up to the TTL (10 s) after the last renewal, plus one
-  acquire. Shorter TTLs fail over faster but make a slow renewal look like
-  a dead leader.
+* Lease failover: nobody tells a standby that the lease ended, it only
+  tries every 3 s. So take-over comes up to the TTL plus one interval, about
+  13 s, after the last renewal. Shorter TTLs fail over faster but make a slow
+  renewal look like a dead leader.
 * Clock drift: a lease holder that wants to act without fencing must stop
   before `TTL - max drift - max pause`, and pauses have no upper bound,
   which is why fencing, not timing, is the real protection.
@@ -340,8 +346,8 @@ timeout 150-300 ms, heartbeat every 50 ms, lease TTL 10 s renewed every 3 s.
   divergent followers, compacted logs, duplicate retries, stale reads):
   the full table is in [Going deeper](#3-failure-handling).
 * **Paused leader (GC, VM migration) with leases:** it wakes after its lease
-  expired and believes it still leads; fencing tokens make the storage
-  reject its writes (`TestLeaseFencingStopsPausedLeader`, and over HTTP in
+  expired and sends the write that it decided on while it still led; fencing
+  tokens make the storage reject it (`TestLeaseFencingStopsPausedLeader`, and over HTTP in
   `TestLeaseFencingOverHTTP`). The Raft term is a natural fencing token too
   (`TestRaftTermAsFencingToken`).
 * **Bully under partition:** two leaders. Not fixable within bully; it is
@@ -370,7 +376,9 @@ Raft runs with: PreVote, a no-op entry from every new leader, and snapshots.
 The replication rules, as the code implements them:
 
 * **AppendEntries consistency check.** Every AppendEntries carries the
-  index and term of the entry just before the new ones. A follower whose
+  index and term of the entry just before the new ones, and at most 64
+  entries; the next batch follows as soon as the follower has confirmed one
+  (`TestABurstDoesNotWaitForTheNextHeartbeat`). A follower whose
   log has no entry with that term at that index refuses, and says where its
   log diverges (`ConflictIndex`), so the leader jumps back to that point
   instead of one entry per round trip. An entry that conflicts with a new
@@ -380,23 +388,30 @@ The replication rules, as the code implements them:
   that entry is from the leader's own term (the "Figure 8" rule of the Raft
   paper). Older entries commit with it. A new leader appends a no-op at
   once so that this happens without waiting for a client write.
+* **A new leader assumes that followers are up to date.** It starts each
+  follower at the end of its own log and backs up only if the consistency
+  check fails. An empty `matchIndex` means "not heard from yet", not "has
+  nothing": a leader that starts from entry 1 instead sends everybody the
+  whole log (or a snapshot) after every election, and the outage grows with
+  the log (`TestNewLeaderDoesNotResendItsWholeLog`).
 * **Votes need an up-to-date log.** A node refuses its vote to a candidate
   whose last entry has a lower term, or the same term and a lower index.
   Together with commit by majority, this is why a committed entry is in the
   log of every future leader.
 * **Apply in order.** Committed entries are applied to the key-value store
-  in log order on every node. A write carries a client id and a sequence
-  number, and the store keeps the last sequence number per client, so a
-  retried write is applied once.
+  in log order on every node. A write may carry a client id and a sequence
+  number, and the store keeps the last write per client, so a retried write
+  is applied once.
 
 From [raft_log_replication.json](tests/regression/golden/raft_log_replication.json):
 `balance=100` is committed by leader 4 in term 1 at tick 29. Leader 4
-crashes and 34 ticks later node 5 wins term 2; leader 5 crashes and node 3
-wins term 3. A linearizable read on each new leader still returns `100`, and all
+crashes and 25 ticks later node 5 wins term 2; leader 5 crashes and 24
+ticks later node 3 wins term 3. Each has committed its no-op 29 ticks after
+the crash and answered a linearizable read after 34. A linearizable read on each new leader still returns `100`, and all
 five state machines end identical. In the second run leader 4 is cut off
 with `x=never-committed` at index 3 of its log. The majority elects node 5
 (term 2), which commits its no-op and `x=fresh` at indexes 3 and 4. When
-the partition heals, node 4 steps down at tick 339, and at tick 342 the
+the partition heals, node 4 steps down at tick 339, and at tick 351 the
 consistency check makes it drop the uncommitted entry and take the new
 leader's: its proposal fails with "entry overwritten by a newer leader, not
 committed", which the API turns into a 503 that the client may retry.
@@ -430,10 +445,10 @@ ranges, TiKV regions, YugabyteDB tablets. [shards.go](shards.go) does this:
   3 nodes, 12 groups, 3,000 writes with 30% on one key, so group 11 gets
   1,019. As elected, node 3 leads 5 groups and does 55.9% of the writes.
   `PlanByCount` (equal leader counts, what count-based balancers do) makes
-  it 4 / 4 / 4 with 3 transfers in 27 ticks, but node 2 now has the hot
+  it 4 / 4 / 4 with 3 transfers in 12 ticks, but node 2 now has the hot
   group plus three others: 52.4%. `PlanByLoad` (busiest group first, to the
   least loaded node) gives node 2 the hot group alone and spreads the rest:
-  950 / 1,019 / 1,031, at most **34.3%**, with 4 transfers in 45 ticks. A
+  950 / 1,019 / 1,031, at most **34.4%**, with 4 transfers in 12 ticks. A
   key hotter than one node can serve cannot be fixed by moving leaders;
   real systems split the range (CockroachDB's load-based splitting) and, for
   one hot key, cache or batch it in front of the store.
@@ -443,14 +458,22 @@ ranges, TiKV regions, YugabyteDB tablets. [shards.go](shards.go) does this:
 **Writes are linearizable:** a write is acknowledged only after it is
 committed (stored on a majority) and applied, and a committed entry is
 never lost while a majority survives. Writes are **exactly once** for
-clients that retry with the same `X-Client-Id` and `X-Seq` (the sessions
-are part of the snapshot). **Reads** are what the client asks for, and the
+clients that retry with the same `X-Client-Id` and `X-Seq` and keep one
+rule: one write at a time, with numbers that grow. The store remembers only
+the last write of each client (its session, which is part of the snapshot).
+A write that breaks the rule is refused, never taken for a repeat: `409` if a
+newer write of the client was applied before it, `422` if the number was used
+for a different write (`TestSessionsTellARepeatFromABrokenRule`). A session
+is dropped once its client has not written for 100,000 log entries
+(`SessionWindow`), at the same entry on every node, or the table would grow
+for ever. So a client must stop retrying before that many other writes have
+gone by: 100 s at 1,000 writes/s. **Reads** are what the client asks for, and the
 cheaper modes are weaker:
 
 | Read mode (`?consistency=`) | Guarantee | Cost | Anomaly, and the test that shows it |
 |---|---|---|---|
-| `linearizable` (ReadIndex, the default) | Linearizable: sees every write acknowledged before the read started | One heartbeat round to a majority (batched: one round serves every read waiting) | None. A leader cut off from the majority never confirms the round and the read times out (504) instead of answering: `TestStaleLeaderReadIndexNeverAnswersStale`, `TestRegression_ReadIndexOnACutOffLeaderNeverAnswers` |
-| `lease` | Linearizable if no new leader can be elected while the lease runs and clocks drift less than the margin | Nothing: answered locally | The lease runs until `ElectionTimeoutMin - 1` ticks after the newest heartbeat that a majority acknowledged was sent. Without PreVote a follower that times out can be elected inside that window, and the old leader serves `x=1` after `x=2` committed: `TestLeaseReadWithoutPreVoteCanBeStale`. With PreVote the same timing is safe, because voters refuse while they still hear the old leader: `TestLeaseReadWithPreVoteIsSafe` |
+| `linearizable` (ReadIndex, the default) | Linearizable: sees every write acknowledged before the read started | One heartbeat round to a majority (batched: one round serves every read waiting) | None. A leader cut off from the majority never confirms the round, so the read fails instead of answering (503 once CheckQuorum makes the leader step down, else 504 when the time is up): `TestStaleLeaderReadIndexNeverAnswersStale`, `TestRegression_ReadIndexOnACutOffLeaderNeverAnswers` |
+| `lease` | Linearizable if no new leader can be elected while the lease runs and clocks drift less than the margin | Nothing: answered locally | The lease runs until `ElectionTimeoutMin - 1` ticks after the newest heartbeat that a majority acknowledged was sent. Without PreVote a follower that times out can be elected inside that window, and the old leader serves `x=1` after `x=2` committed: `TestLeaseReadWithoutPreVoteCanBeStale`. With PreVote the same timing is safe, because a voter that heard a leader within `ElectionTimeoutMin` refuses the pre-vote (`TestLeaseReadWithPreVoteIsSafe`) and also ignores the real vote request, which may arrive after the old leader was heard again (`TestLeaseReadsWithAFlappingLeaderAreNeverStale`). A leader that sent `TimeoutNow` asked for its own replacement, so it answers no more lease reads in that term (`TestNoLeaseReadsAfterAskingAnotherNodeToTakeOver`) |
 | `leader-local` | None beyond "this node thinks it leads" | Nothing | A deposed leader that does not know it yet (CheckQuorum off) serves an old value: the leader-local row of [raft_reads.json](tests/regression/golden/raft_reads.json) |
 | `follower` | Eventually consistent: a prefix of the committed log, possibly old | Nothing, and it scales with replicas | A follower cut off from the leader keeps returning `x=1` after the majority committed `x=2`: `TestFollowerReadIsStaleWhileItLags` |
 
@@ -465,18 +488,19 @@ what follower reads with "closed timestamps" generalise.
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Leader crashes | Followers hear no AppendEntries for an election timeout | Election (log must be up to date to win), no-op commit, clients follow the `X-Raft-Leader` hint and retry with the same `X-Seq` | `TestCommittedEntrySurvivesLeaderCrashes`, `TestLeaderCrashDuringHTTPWrites` (integration) |
-| Deposed leader holds uncommitted entries | AppendEntries consistency check fails on its log after the heal | Conflicting suffix truncated and replaced; its proposal fails with `ErrLost` (503), never reported as committed | `TestUncommittedEntryOfDeposedLeaderIsOverwritten`, `TestRegression_OverwrittenProposalWasReportedCommitted` |
+| Deposed leader holds uncommitted entries | AppendEntries consistency check fails on its log after the heal | Conflicting suffix truncated and replaced. Its proposal fails with `ErrLost` (503) once another entry has committed in its place, never before (`TestOverwrittenEntryMayStillCommit`), and is never reported as committed | `TestUncommittedEntryOfDeposedLeaderIsOverwritten`, `TestRegression_OverwrittenProposalWasReportedCommitted` |
+| A snapshot replaces the part of the log that holds an open proposal | The old leader receives InstallSnapshot past that index | The client's session in the snapshot tells whether the write took effect; without a client id the answer is `ErrOutcomeUnknown` (504), not "not committed" | `TestProposalCoveredByASnapshotIsNotReportedLost` |
 | New leader commits an old-term entry by counting replicas | Cannot be detected afterwards: a later leader may overwrite it | Count only current-term entries; the no-op commits the rest | `TestLeaderCommitsOnlyCurrentTermEntriesByCounting` |
 | Follower missed writes or has a divergent log | Consistency check refuses with a `ConflictIndex` hint | Leader moves `nextIndex` back to the hint and resends | `TestLogRepairAfterAFollowerMissedWrites`, `TestFollowerRejectsGapAndConflictWithHints` |
 | Follower would commit entries it has not verified | Its log may still hold a stale tail past the last entry the leader sent | Commit index = min(leader commit, last new entry) | `TestFollowerCommitsOnlyUpToTheLastVerifiedEntry`, `TestRegression_FollowerCommittedAStaleTail` |
 | Message loss, delay, reordering | Missing or failed AppendEntries replies | Resent on the next heartbeat; duplicates are idempotent | `TestReplicationUnderMessageLossStaysConsistent`, `TestChaosAcknowledgedWritesAreNeverLost` (12 seeds of random crashes, restarts, partitions and 5% loss) |
-| Follower so far behind that its entries were compacted | `nextIndex` at or below the leader's snapshot index | InstallSnapshot, at most once per election timeout until acknowledged | `TestSnapshotsCompactTheLogAndCatchUpASlowFollower`, `TestRegression_SnapshotIsNotResentWithEveryHeartbeat` |
+| Follower so far behind that its entries were compacted | `nextIndex` at or below the leader's snapshot index | InstallSnapshot, at most once per election timeout until acknowledged; empty heartbeats in between, so that a lost snapshot does not make the follower time out | `TestSnapshotsCompactTheLogAndCatchUpASlowFollower`, `TestRegression_SnapshotIsNotResentWithEveryHeartbeat`, `TestALostSnapshotDoesNotDeposeTheLeader` |
 | Node restarts | Its in-memory state is gone | Rebuilt from snapshot plus log; grants no pre-vote for one election timeout | `TestRestartRebuildsStateFromSnapshotAndLog`, `TestRegression_RestartedNodeGrantsNoPreVoteForAnElectionTimeout` |
 | Partitioned node rejoins with a high term | Its pre-vote requests are refused | PreVote: the term is raised only after a pre-vote majority | `TestPreVoteRejoiningNodeDoesNotDisrupt`, `TestWithoutPreVoteRejoiningNodeForcesAnElection` |
 | Client retries a write that did commit | Same (client, seq) in the session table | Applied once, reported as `duplicate` | `TestRetriedWriteAppliesOnce`, `TestRegression_SnapshotKeepsClientSessions` |
-| Leader cut off serves a read | ReadIndex heartbeat round gets no majority | Read times out; the client asks another node | `TestRegression_ReadIndexOnACutOffLeaderNeverAnswers` |
+| Leader cut off serves a read | ReadIndex heartbeat round gets no majority | Read fails (503 or 504); the client asks another node | `TestRegression_ReadIndexOnACutOffLeaderNeverAnswers` |
 | Two membership changes overlap (two disjoint majorities) | An uncommitted configuration entry exists | One server at a time, the next only after the last committed (`ErrConfigChangeInProgress`) | `TestRegression_SecondMembershipChangeIsRefusedUntilTheFirstCommits`, `TestMembershipGrowAndShrinkOneAtATime` |
-| Removed node keeps campaigning | It is not in the configuration | Non-members never campaign; PreVote stops one that does not know it was removed | `TestRemovedNodeCannotDisruptWithPreVote` |
+| Removed node keeps campaigning | It is not in the configuration | Non-members never campaign once their removal has committed (before that, such a node may be the only one that can win); PreVote stops one that does not know it was removed | `TestRemovedNodeCannotDisruptWithPreVote`, `TestNodeWithItsOwnUncommittedRemovalStillCampaigns` |
 | Leadership transfer to a dead node | Target not elected within an election timeout | Transfer abandoned, the leader takes writes again | `TestTransferToADeadNodeIsAbandoned` |
 
 Membership changes follow the single-server rule (Raft thesis 4.1): adding
@@ -513,7 +537,7 @@ plus Raft's own series. Every node serves them at `GET /metrics`:
 | `raft_snapshots_taken_total`, `raft_snapshots_sent_total`, `raft_entries_truncated_total` | counter | Compaction, slow followers, and uncommitted entries thrown away |
 | `raft_append_rtt_seconds` | histogram | Leader only: AppendEntries round trip per follower reply |
 | `raft_commit_latency_seconds` | histogram | Leader only: from append to commit, per entry |
-| `raft_kv_requests_total{op,code}` | counter | API requests: `put`, `delete`, `get_<mode>`; 421 is a redirect, not an error |
+| `raft_kv_requests_total{op,code}` | counter | API requests: `put`, `delete`, `get_<mode>`, `get_invalid`; 421 is a redirect to a known leader, not an error; without a known leader the answer is 503 |
 | `raft_kv_request_duration_seconds` | histogram | API latency, waiting for commit or the read round included |
 
 [metrics_http.json](tests/regression/golden/metrics_http.json) is the scrape
@@ -532,9 +556,9 @@ index the write got:
 
 | SLI | PromQL | SLO |
 |---|---|---|
-| Write availability | `1 - sum(rate(raft_kv_requests_total{op=~"put\|delete",code=~"5.."}[5m])) / sum(rate(raft_kv_requests_total{op=~"put\|delete"}[5m]))` | 99.95% over 30 days (a failover costs about 0.4 s of writes, section 5) |
+| Write availability | `1 - sum(rate(raft_kv_requests_total{op=~"put\|delete",code=~"5.."}[5m])) / sum(rate(raft_kv_requests_total{op=~"put\|delete"}[5m]))` | 99.95% over 30 days (a failover costs about 0.2 s of writes, section 5) |
 | Commit latency | `histogram_quantile(0.99, sum by (le) (rate(raft_commit_latency_seconds_bucket[5m])))` on the leader | p99 under 50 ms in one zone, 99% of 5-minute windows |
-| Has a leader | `sum(raft_role{role="leader"} * raft_up)` per cluster | 1 for 99.99% of minutes |
+| Has a leader | `sum(raft_role{role="leader"} * ignoring(role) raft_up)` per cluster | 1 for 99.99% of minutes |
 | Replication lag | `max(raft_commit_index) - min(raft_applied_index)` per cluster | under 1,000 entries |
 
 **Alerts that page:** no leader for 1 minute; only a bare majority of nodes
@@ -542,8 +566,8 @@ up for 10 minutes (one more failure stops all writes); the write
 availability error budget burning 14.4 times too fast over both 1 h and
 5 min. **Tickets, not pages:** more than 3 leader changes in an hour
 (flapping, usually a slow disk or network); one node's
-`raft_elections_started_total` rising while the others' stay flat (it
-cannot hear the leader); `raft_snapshots_sent_total` rising (a follower
+`raft_prevotes_started_total` rising while the others' stay flat (it
+cannot hear the leader; with PreVote it starts no elections); `raft_snapshots_sent_total` rising (a follower
 keeps falling behind the log); any `raft_entries_truncated_total` increase
 outside a known failover; p99 commit latency over the SLO for 15 minutes.
 
@@ -565,22 +589,32 @@ are checked by `TestGoldenFiles/load_test_simulation`:
 | 3 nodes | 29,995 | 0.00% | 999.8 | 4.98 | 6.76 | 7.70 | 0 ms | 2.69 |
 | 5 nodes | 29,995 | 0.00% | 999.8 | 5.31 | 6.74 | 7.33 | 0 ms | 5.40 |
 | 7 nodes | 29,995 | 0.00% | 999.8 | 5.42 | 6.72 | 6.99 | 0 ms | 8.09 |
-| 3 nodes, 5% loss, leader crash | 29,977 | 0.00% | 999.2 | 5.41 | 8.95 | 106.52 | 367 ms | 2.27 |
-| 5 nodes, 5% loss, leader crash | 29,961 | 0.00% | 998.7 | 5.63 | 7.91 | 87.99 | 346 ms | 4.95 |
-| 7 nodes, 5% loss, leader crash | 29,913 | 0.00% | 997.1 | 5.69 | 7.63 | 126.19 | 400 ms | 7.67 |
+| 3 nodes, 5% loss, leader crash | 29,984 | 0.00% | 999.5 | 5.40 | 8.76 | 12.94 | 193 ms | 2.44 |
+| 5 nodes, 5% loss, leader crash | 29,966 | 0.00% | 998.9 | 5.61 | 7.76 | 9.97 | 171 ms | 5.12 |
+| 7 nodes, 5% loss, leader crash | 29,953 | 0.00% | 998.4 | 5.68 | 7.54 | 9.79 | 233 ms | 7.78 |
 
 How to read it: a commit needs a majority, so it waits for the fastest
 replies and more nodes barely change the median (4.98 to 5.42 ms) while the
 tail even shrinks (more replies to pick the fastest majority from). The
 cost of more nodes is messages: about 1.35 per follower per commit. A
-leader crash costs one election timeout plus a vote round, 346 to 400 ms
-with no leader, and the writes caught in that window are the p99. No write
-was lost or applied twice and all state machines end identical (0 safety
-violations, checked by the simulation). Messages per commit go down in the
-crash runs because a crashed node receives nothing; the leader still sends
-the dead node about one snapshot per election timeout until it comes back
-(67 in the 3-node run), which is why real systems keep a tail of entries
-after a snapshot and back off on unreachable peers.
+leader crash costs one election timeout, a vote round and the round that
+commits the new leader's first entry: 171 to 233 ms without a commit, of
+which all but 4 to 8 ms are without a leader. The writes caught in that
+window are under 1% of all, so they lie above the p99 and show in the slowest
+write: 255 to 315 ms. All acknowledged writes are on every node, none was
+applied twice and all state machines end identical (the simulation compares
+each acknowledged write with every node at the end). Messages per commit go
+down in the crash runs because the dead node sends no replies for 10 s, and
+neither does a node that a message did not reach; the messages sent to them
+still count. The new leader has never heard from the dead node, so it sends it
+each new entry once and repairs nothing until the node is back and reports how
+far it is; then one or more snapshots bring it up to date (3 sent in the
+3-node run). A follower that dies while the leader lives is different: the
+leader repeats what it has not acknowledged with every heartbeat, and once
+those entries are compacted, a snapshot per election timeout (76 in
+[raft_snapshots_membership.json](tests/regression/golden/raft_snapshots_membership.json)).
+That is why real systems keep a tail of entries after a snapshot and back off
+on unreachable peers.
 
 The second part is a short real HTTP run: three nodes ticking every 1 ms
 in real time, one `NewNodeServer` per node on a random loopback port (port
@@ -610,17 +644,19 @@ Raft group of 5 nodes in three zones:
 | State size | 10 M keys x 1 KB = 10 GB; sending a snapshot at 1 Gbit/s takes about 80 s, and a new or lagging node is not useful until it finishes (etcd suggests staying under 8 GB) |
 | Heartbeats | 4 followers x 20/s = 80 messages/s, negligible next to replication |
 | Reads | 200,000 reads/s: lease reads are local; ReadIndex batches all reads waiting for one heartbeat round, so its cost is per round, not per read |
-| Failover | About 0.4 s with no writes (section 5); a 99.95% monthly budget (21.6 min) allows thousands of failovers, so the budget is spent by slow elections and flapping, not by single crashes |
+| Failover | About 0.2 to 0.3 s with no writes (section 5); a 99.95% monthly budget (21.6 min) allows thousands of failovers, so the budget is spent by slow elections and flapping, not by single crashes |
 | Commit latency across zones | One cross-zone round trip (1 to 2 ms) plus one fsync: p99 under 10 ms is realistic, 50 ms is the SLO with margin |
 
 **What changes at 10x** (200,000 writes/s): one leader would need over 6
 Gbit/s of egress and every node 220 MB/s of log, so a single group no
 longer fits. Split the data into Multi-Raft groups (section 1), 50 to 100
 groups on 10 to 20 nodes, with a placement driver that balances leaders
-and replicas by measured load and splits hot ranges. Heartbeats now
-matter: 10,000 groups x 2 followers x 20 heartbeats/s = 400,000 messages/s,
-so heartbeats between the same pair of nodes are coalesced and idle groups
-stop heartbeating (CockroachDB's quiescence). Many groups share one disk,
+and replicas by measured load and splits hot ranges. Heartbeats still cost
+little: 100 groups x 2 followers x 20 heartbeats/s = 4,000 messages/s. Systems
+that keep ranges small have thousands of groups, and there they matter:
+10,000 groups make 400,000 messages/s, so heartbeats between the same pair of
+nodes are coalesced and idle groups stop heartbeating (CockroachDB's
+quiescence). Many groups share one disk,
 so the log becomes one shared write-ahead log per node.
 
 **What changes at 100x** (2 M writes/s, several regions): a group whose
@@ -643,9 +679,9 @@ make run        # go run ./cmd/demo (Ctrl-C to stop); one JSON log line per /kv 
 curl http://127.0.0.1:18010/status
 curl http://127.0.0.1:18010/metrics
 curl -i -X PUT -d blue http://127.0.0.1:18010/kv/color
-#   421 with X-Raft-Leader: 4 if node 1 does not lead: repeat on the leader's port from the start-up log
+#   421 with e.g. X-Raft-Leader: 4 if node 1 does not lead: repeat on the leader's port from the start-up log
 curl -X PUT -H 'X-Client-Id: me' -H 'X-Seq: 1' -d blue http://127.0.0.1:<leader port>/kv/color
-#   {"duplicate":false,"index":2,"term":1}   (send it again: "duplicate":true, applied once)
+#   {"duplicate":false,"index":14,"term":1}   (the index depends on when you ask; send it again: "duplicate":true, applied once)
 curl http://127.0.0.1:<leader port>/kv/color                         # ReadIndex (linearizable)
 curl 'http://127.0.0.1:18010/kv/color?consistency=follower'          # any node, may be stale
 make run-all    # builds bin/demo, starts it, waits up to 20 s for 127.0.0.1:18010/metrics, checks it, prints OK and stops it
@@ -674,10 +710,13 @@ make load-test          # simulation table plus a real HTTP run on port 0
   Replication: `replication_test.go` (commit and apply on every node,
   committed entries surviving leader crashes, a deposed leader's entry
   overwritten, the current-term commit rule, conflict hints and log repair,
-  loss, idempotent retries, snapshots and restart, a 12-seed chaos test),
-  `reads_test.go` (the stale read of each weak mode), `membership_test.go`
-  (PreVote, membership changes, leadership transfer) and `shards_test.go`
-  (routing and rebalancing).
+  loss, bursts, a new leader that does not resend its log, idempotent
+  retries and expiring sessions, snapshots and restart, a 12-seed chaos test),
+  `reads_test.go` (the stale read of each weak mode, lease reads while the
+  leader's connection flaps), `membership_test.go` (PreVote, membership
+  changes, leadership transfer) and `shards_test.go` (routing and
+  rebalancing). `status_test.go` also checks what the API refuses, and that a
+  slow `/metrics` reader does not stop the cluster.
 * Integration ([tests/integration](tests/integration/election_integration_test.go),
   build tag `integration`): one HTTP status server per Raft node on
   127.0.0.1, queried while the cluster runs; a partition seen through the

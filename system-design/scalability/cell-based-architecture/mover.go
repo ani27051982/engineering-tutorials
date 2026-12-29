@@ -41,6 +41,7 @@ type MoverConfig struct {
 	Page    int           // rows per call (500)
 	Gap     int           // changes left when the switch may start (20)
 	Rounds  int           // of following the log before giving up (200)
+	Again   int           // copies from the start, because the log was too short, before giving up (3)
 	Tries   int           // of each call (3)
 	Backoff time.Duration // between two tries (20 ms)
 	Timeout time.Duration // of one call (1 s)
@@ -53,7 +54,7 @@ type MoverConfig struct {
 
 func (c MoverConfig) withDefaults() MoverConfig {
 	c.Page, c.Gap, c.Rounds, c.Tries = orDefault(c.Page, 500), orDefault(c.Gap, 20), orDefault(c.Rounds, 200), orDefault(c.Tries, 3)
-	c.Backoff, c.Timeout = orDefault(c.Backoff, 20*time.Millisecond), orDefault(c.Timeout, time.Second)
+	c.Again, c.Backoff, c.Timeout = orDefault(c.Again, 3), orDefault(c.Backoff, 20*time.Millisecond), orDefault(c.Timeout, time.Second)
 	return c
 }
 
@@ -87,6 +88,7 @@ type journey struct {
 	urls   map[string][]string
 	copied int
 	gap    int
+	again  int       // copies that had to start over
 	renew  time.Time // when half of the lease is over
 	asked  bool      // the map store has been asked to switch, so perhaps it has
 }
@@ -113,17 +115,30 @@ func (mv *Mover) Move(ctx context.Context, customer, to string) (Move, error) {
 // Sweep looks through the journal for moves whose mover has gone, and for
 // rows that may be deleted by now, and brings them to an end. It returns how
 // many moves it worked on.
-func (mv *Mover) Sweep(ctx context.Context) (n int, err error) {
+func (mv *Mover) Sweep(ctx context.Context) (int, error) {
+	a, err1 := mv.sweep(ctx, true)
+	b, err2 := mv.sweep(ctx, false)
+	return a + b, errors.Join(err1, err2)
+}
+
+// sweep does half of it: either the moves that keep a customer waiting, which
+// take a few calls each, or the others, which may take minutes. The platform
+// runs the halves next to each other, so that nobody waits for the copy of
+// somebody else.
+func (mv *Mover) sweep(ctx context.Context, waiting bool) (n int, err error) {
 	moves, err := controlCall[[]Move](ctx, mv.store, "moves", storeCall{})
 	if err != nil {
 		return 0, err
 	}
 	for _, m := range moves {
 		now := mv.clock.Now()
-		if now.Before(m.Lease) || (m.State == Cleaning && now.Before(m.CleanAt)) {
+		if m.State.waiting() != waiting || now.Before(m.Lease) || (m.State == Cleaning && now.Before(m.CleanAt)) {
 			continue
 		}
 		taken, e := controlCall[Move](ctx, mv.store, "take-over", storeCall{ID: m.ID, Mover: mv.Name})
+		if errors.Is(e, ErrState) {
+			continue // somebody else was quicker
+		}
 		if e == nil {
 			n++
 			_, e = mv.travel(ctx, taken)
@@ -135,14 +150,21 @@ func (mv *Mover) Sweep(ctx context.Context) (n int, err error) {
 	return n, err
 }
 
+// goodbye is how long a mover that has to stop may take to give up its lease.
+const goodbye = time.Second
+
 // travel works on a move from wherever the journal says it is.
 func (mv *Mover) travel(ctx context.Context, m Move) (Move, error) {
 	j := &journey{Mover: mv, ctx: ctx, urls: map[string][]string{}}
 	j.take(m)
 	err := j.run()
 	if err != nil && !errors.Is(err, errStopped) && !errors.Is(err, ErrCalledOff) {
-		// Tried once, for the good case that only a cell is down.
-		_, _ = controlCall[Move](ctx, mv.store, "let-go", storeCall{ID: j.m.ID, Term: j.m.Term})
+		// Tried once, for the good case that only a cell is down. If the mover
+		// was told to stop, ctx is over, and this last call is still worth it:
+		// a customer may be waiting for the next mover.
+		last, cancel := mv.clock.WithTimeout(context.WithoutCancel(ctx), goodbye)
+		_, _ = controlCall[Move](last, mv.store, "let-go", storeCall{ID: j.m.ID, Term: j.m.Term})
+		cancel()
 	}
 	level := slog.LevelInfo
 	if err != nil {
@@ -189,7 +211,11 @@ func (j *journey) run() error {
 			if j.clock.Now().Before(j.m.CleanAt) {
 				return nil
 			}
-			err = j.clean()
+			// The lease ended when the cleaning began, so a sweeper may have taken
+			// over since. Then it does the rest; the customer has been moved.
+			if err = j.clean(); errors.Is(err, ErrStaleMover) {
+				return nil
+			}
 		case Aborting:
 			return j.undo()
 		default: // Done
@@ -246,6 +272,9 @@ func (j *journey) ask(cell, op string, q step) (out copied, err error) {
 		j.step++
 		q.Token = Token{j.m.ID, j.m.Term, j.step}
 		out, err = controlCall[copied](j.ctx, c, op, q)
+		if err == nil && op == "changes" {
+			j.gap = len(out.Rows) + out.More // before the hook looks at it
+		}
 		return err
 	})
 	return out, err
@@ -338,7 +367,6 @@ func (j *journey) catchUp(enough func(changes copied) bool) (at uint64, err erro
 		if err != nil {
 			return 0, err
 		}
-		j.gap = len(changes.Rows) + changes.More
 		if err := j.send(at, changes.End, changes.Rows); err != nil {
 			return 0, err
 		}
@@ -357,6 +385,9 @@ func (j *journey) follow() error {
 	}
 	_, err := j.catchUp(func(copied) bool { return j.gap <= j.cfg.Gap })
 	if errors.Is(err, ErrLogGone) {
+		if j.again++; j.again > j.cfg.Again {
+			return fmt.Errorf("%w: the copy takes longer than the log reaches back", ErrState)
+		}
 		return j.write(Copying) // start over with a new snapshot
 	}
 	if err != nil {

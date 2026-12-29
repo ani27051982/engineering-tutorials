@@ -65,7 +65,7 @@ def architecture() -> Canvas:
         ("Admin API", ["PUT /admin/routes", "POST /admin/keys/", "rotate"], "gray")], xs)
     b1 = row(462, 586, [
         ("1. Request id", ["X-Request-Id: keep", "a safe one or", "make one"], "blue"),
-        ("2. Route match", ["host, then longest", "path prefix", "(routes.go)"], "blue"),
+        ("2. Route match", ["refuse unsafe paths;", "host, then longest", "prefix (routes.go)"], "blue"),
         ("3. Auth", ["HMAC token", "checked locally", "(auth.go)"], "purple"),
         ("4. Rate limit", ["token bucket", "per client", "(ratelimit.go)"], "amber")], xs)
     # Row 2 runs right to left so the chain reads as one snake.
@@ -112,7 +112,7 @@ def architecture() -> Canvas:
     c.arrow([(admin.x0, 265), (keys.x1, 265)], color=purple)
     c.arrow([(admin.cx, admin.y0), (admin.cx, 178), (router.cx, 178), (router.cx, router.y0)], color=purple)
     c.text(xs[1] + w + 30, 790, "A step can also answer at the edge: a cache hit, or", 17, color=PAL["red"][0])
-    c.text(xs[1] + w + 30, 812, "401, 404, 405, 413, 429, 499, 502, 503, 504", 17, color=PAL["red"][0])
+    c.text(xs[1] + w + 30, 812, "400, 401, 404, 405, 408, 413, 429, 499, 500, 502, 503, 504", 17, color=PAL["red"][0])
     legend(c, [("blue", "routing, body limit"), ("purple", "auth"), ("amber", "rate limit"), ("green", "cache"),
                ("red", "failure handling"), ("teal", "forward, services"), ("gray", "client, admin, metrics"),
                ("arrow", "request"), ("arrow-blue", "read per request"), ("arrow-purple", "admin change"),

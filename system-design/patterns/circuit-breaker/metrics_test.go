@@ -9,6 +9,7 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCounterVecAndPrometheusFormat(t *testing.T) {
@@ -137,5 +138,40 @@ func TestGaugeWithoutLabels(t *testing.T) {
 	r.NewGaugeFunc("inflight", "In flight.", nil, func() map[string]float64 { return map[string]float64{"": 3} })
 	if !strings.Contains(r.String(), "\ninflight 3\n") {
 		t.Fatal(r.String())
+	}
+}
+
+// blockedWriter stands for a scraper that stops reading.
+type blockedWriter struct{ entered, release chan struct{} }
+
+func (b *blockedWriter) Write(p []byte) (int, error) {
+	select {
+	case b.entered <- struct{}{}:
+	default:
+	}
+	<-b.release
+	return len(p), nil
+}
+
+// Bug: metrics were written to the client while their lock was held, so one
+// scraper that stopped reading blocked every request that counts something.
+func TestSlowScraperDoesNotBlockCounting(t *testing.T) {
+	r := NewRegistry()
+	c := r.NewCounterVec("a_total", "A.")
+	h := r.NewHistogram("b_seconds", "B.", nil)
+	bw := &blockedWriter{entered: make(chan struct{}, 1), release: make(chan struct{})}
+	defer close(bw.release)
+	go r.WritePrometheus(bw)
+	<-bw.entered
+	done := make(chan struct{})
+	go func() {
+		c.Inc()
+		h.Observe(1)
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(20 * time.Second):
+		t.Fatal("Inc waits for a scraper that does not read")
 	}
 }

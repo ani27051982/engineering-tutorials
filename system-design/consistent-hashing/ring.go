@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strconv"
 	"sync"
+	"unicode"
+	"unicode/utf8"
 )
 
 // ErrEmptyRing is returned when a lookup is made on a ring with no nodes.
@@ -20,8 +22,30 @@ var ErrEmptyRing = errors.New("chash: ring has no nodes")
 // caller believe a key is stored three times when it is stored twice.
 var ErrTooFewNodes = errors.New("chash: fewer nodes than requested replicas")
 
-// ErrBadNodeName is returned when a node name is empty.
-var ErrBadNodeName = errors.New("chash: node name must not be empty")
+// ErrBadNodeName is returned when a node name is empty, longer than
+// MaxNodeName bytes, not UTF-8, or holds a control character.
+var ErrBadNodeName = errors.New("chash: node name must be 1 to 128 bytes of text without control characters")
+
+// ErrRingFull is returned when a node would push the ring past the limit on
+// its points (RouterConfig.MaxPoints).
+var ErrRingFull = errors.New("chash: the ring has no room for the points of another node")
+
+// MaxNodeName is the longest node name accepted, in bytes. Names become
+// metric labels and log fields, so they must stay short and printable.
+const MaxNodeName = 128
+
+// validName reports whether name can be used for a node.
+func validName(name string) bool {
+	if name == "" || len(name) > MaxNodeName || !utf8.ValidString(name) {
+		return false
+	}
+	for _, c := range name {
+		if unicode.IsControl(c) {
+			return false
+		}
+	}
+	return true
+}
 
 // ErrDuplicateNode is returned when adding a node that is already present.
 var ErrDuplicateNode = errors.New("chash: node already present")
@@ -61,7 +85,7 @@ type Ring struct {
 
 // NewRing creates a ring with vnodes virtual nodes per physical node and
 // adds the given nodes. Values below 1 become 1 (a plain, lumpy ring).
-// Empty names and duplicates are skipped.
+// Bad names (ErrBadNodeName) and duplicates are skipped.
 func NewRing(vnodes int, nodes ...string) *Ring {
 	if vnodes < 1 {
 		vnodes = 1
@@ -85,7 +109,7 @@ func (r *Ring) Version() uint64 {
 // VNodes returns the number of virtual nodes per physical node.
 func (r *Ring) VNodes() int { return r.vnodes }
 
-// Add places node on the ring. It returns ErrBadNodeName for an empty name
+// Add places node on the ring. It returns ErrBadNodeName for a bad name
 // and ErrDuplicateNode (changing nothing) if the node is already present.
 // Checking and adding under one lock is what lets the router answer 409
 // to exactly one of two racing requests to add the same node.
@@ -97,20 +121,25 @@ func (r *Ring) Add(node string) error {
 // of 0 means 1; weights above MaxWeight are refused (ErrBadWeight). The
 // node gets vnodes x weight points named "<node>#0", "<node>#1", ..., so a
 // weight-1 node sits exactly where Add would put it.
-func (r *Ring) AddNode(n Node) error {
-	if n.Name == "" {
-		return ErrBadNodeName
+func (r *Ring) AddNode(n Node) error { return r.addNodeWithin(n, 0) }
+
+// addNodeWithin is AddNode with a limit on the points of the whole ring
+// (0 means no limit). The limit is checked under the same lock as the add,
+// so two adds at once cannot both slip under it.
+func (r *Ring) addNodeWithin(n Node, maxPoints int) error {
+	if err := n.validate(); err != nil {
+		return err
 	}
 	if n.Weight == 0 {
 		n.Weight = 1
-	}
-	if n.Weight < 0 || n.Weight > MaxWeight {
-		return ErrBadWeight
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.nodes[n.Name] {
 		return ErrDuplicateNode
+	}
+	if maxPoints > 0 && len(r.points)+r.vnodes*n.Weight > maxPoints {
+		return ErrRingFull
 	}
 	r.nodes[n.Name] = true
 	r.specs[n.Name] = n
@@ -265,6 +294,11 @@ func (r *Ring) NextPoints(key string, n int) []string {
 func (r *Ring) SharesPPM() map[string]int {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
+	return r.sharesPPM()
+}
+
+// sharesPPM is SharesPPM for callers that hold the lock.
+func (r *Ring) sharesPPM() map[string]int {
 	out := map[string]int{}
 	n := len(r.points)
 	if n == 0 {

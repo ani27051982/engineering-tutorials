@@ -112,3 +112,34 @@ func TestStaleCacheSizeCap(t *testing.T) {
 		t.Fatal("c")
 	}
 }
+
+// A 404 removes the cached value, and an answer that was already on its way
+// when the 404 arrived must not bring it back.
+func TestLateAnswerDoesNotUndoANotFound(t *testing.T) {
+	clock := NewManualClock(Epoch)
+	f := &Fallback[int]{Cache: NewStaleCache[int](time.Minute, 0, clock)}
+	ctx := context.Background()
+	answer := func(v int, err error) func(context.Context) (int, error) {
+		return func(context.Context) (int, error) { return v, err }
+	}
+	gone := NotAFailure(&StatusError{Code: 404})
+	_, _ = f.Get(ctx, "k", answer(1999, nil))
+	clock.Advance(time.Second)
+	_, _ = f.Get(ctx, "k", func(context.Context) (int, error) {
+		clock.Advance(time.Second)
+		_, _ = f.Get(ctx, "k", answer(0, gone)) // asked later, answered sooner
+		return 1999, nil
+	})
+	if a, err := f.Get(ctx, "k", answer(0, errTest)); err == nil {
+		t.Fatalf("a deleted product came back from the cache: %+v", a)
+	}
+	clock.Advance(time.Second)
+	_, _ = f.Get(ctx, "k", answer(2499, nil)) // the product exists again
+	if a, err := f.Get(ctx, "k", answer(0, errTest)); err != nil || a.Value != 2499 {
+		t.Fatalf("%+v %v", a, err)
+	}
+	_, _ = f.Get(ctx, "k", answer(0, NotAFailure(&StatusError{Code: 403})))
+	if a, err := f.Get(ctx, "k", answer(0, errTest)); err != nil || a.Value != 2499 {
+		t.Fatalf("only 404 and 410 say the value is gone: %+v %v", a, err)
+	}
+}

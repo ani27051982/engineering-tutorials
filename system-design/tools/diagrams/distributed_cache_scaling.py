@@ -55,7 +55,7 @@ def _sim_panel(c: Canvas) -> None:
     rf1, sync = rows[0], rows[2]
     _para(c, 40, 644,
           f"RF 1: the crashed node's keys all miss at once and the database refuses {rf1['errors']:,} requests. "
-          f"RF 2: replicas serve them; async loses the queued updates ({rows[1]['stale_reads']} stale reads), "
+          f"RF 2: replicas serve them; async loses the queued updates ({rows[1]['stale_reads']} stale reads follow), "
           f"sync loses {sync['stale_reads']}.",
           16, 830)
 
@@ -171,8 +171,8 @@ def _failure_panel(c: Canvas) -> None:
             s = "no fencing: two primaries; the old one's flush overwrote the new primary's write"
             kind = "red"
         c.text(930, yy, s, 16, color=PAL[kind][0])
-    _para(c, 930, 1210, "The 1.5 s lease ends before the 2 s dead timeout, so the old primary stops accepting "
-                        "writes before anyone is promoted.", 16, 830)
+    _para(c, 930, 1210, "The 1.5 s lease normally ends before the 2 s dead timeout; if it still runs, the coordinator "
+                        "waits. So the old primary stops accepting writes before anyone is promoted.", 16, 830)
 
 
 def scaling() -> Canvas:

@@ -96,7 +96,7 @@ Recommendation by situation:
 | Ordinary web or API traffic, state fits in Redis or a database | Stateless with round robin (no affinity) | Simplest to scale, deploy and fail over; pays one store round trip per request |
 | Large per-user cache, state can be rebuilt | HMAC cookie affinity, no replica | 80.1% cache hit against 62.2% for round robin at the same memory; a crash only costs a cold cache |
 | In-memory carts or editing sessions that must survive a crash | HMAC cookie plus sync replica plus migration | 0 carts lost in the load test; one extra write per write |
-| WebSocket, SSE or gRPC streams | Cookie or consistent hash plus a connection table and a max drain time | The socket is the affinity; deploys are bounded by the drain deadline |
+| WebSocket, SSE or gRPC streams | Cookie or consistent hash plus a connection table and a max drain time | The socket is the affinity; deploys are bounded by the drain deadline (this proxy does all of it for HTTP Upgrade connections, see [Draining](#draining) for the others) |
 | Non-HTTP TCP, no cookie possible | Source IP hash (consistent if the pool changes often) | The only key available; watch for NAT skew |
 | Few very heavy users or tenants | Consistent hash with bounded loads (c = 1.25) | Caps any backend at 1.25 times the average; some requests run away from home |
 | Pool changes often (autoscaling) | Consistent hash plus migration | Moves only about 1/(N+1) of users on each change |
@@ -107,11 +107,11 @@ Recommendation by situation:
 | Functional | Non-functional |
 |---|---|
 | Route every request of a session to the same backend while it is up | Every user reads their own writes in the real HTTP run (checked on every request), 0 non-200 |
-| Five methods: source IP hash (optional /24 prefix like NGINX `ip_hash`), HMAC cookie, session id mod N, consistent hash (160 points per node), consistent hash with bounded loads (cap c x average) | Load spread reported per method as CV and max/avg; bounded loads keeps max/avg at or under c (1.25 by default) |
-| Signed cookie: `v1.<key id>.<primary>.<secondary>.<expiry>.<MAC>`, key rotation, sliding expiry | A forged, extended or truncated cookie never picks a backend; MAC checked in constant time |
-| On a crash: mark down on the first refused connection, retry once at the session's secondary | No session lost on a single crash with synchronous replication and migration (0 of 247 in the example, 0 of 20,000 users in the load test) |
-| Move the session with the user when the backend changes (pull from the previous owner or its replica holder) | A late or duplicated replica copy never overwrites a newer one (versioned) |
-| Drain: no new sessions, existing ones stay until idle or a maximum drain time, then long-lived connections are closed with a goodbye | Drain ends at the deadline at the latest (90 s and 600 s in the example) |
+| Five methods: source IP hash (in the library optionally by /24 prefix like NGINX `ip_hash`), HMAC cookie, session id mod N, consistent hash (160 points per node), consistent hash with bounded loads (cap c x average) | Load spread reported per method as CV and max/avg; bounded loads keeps max/avg at or under c (1.25 by default) |
+| Signed cookie: `v1.<key id>.<primary>.<secondary>.<expiry>.<MAC>`, sliding expiry, key rotation (in the library) | A forged, extended or truncated cookie never picks a backend; MAC checked in constant time |
+| On a crash: mark down on the first refused connection, retry once at the session's secondary | No session lost on a single crash with synchronous replication and migration (0 of 247 in the example, 0 of 20,000 users in the load test); [when a cart can still be lost](#when-a-cart-can-still-be-lost) lists the rest |
+| Move the session with the user when the backend changes (pull from the previous owner or its replica holder) | Parallel or failed requests during a move lose nothing; a late or duplicated copy never overwrites a newer one (epoch and version) |
+| Drain: no new sessions, existing ones stay until idle or a maximum drain time, then long-lived connections are closed with a goodbye | Drain ends at the deadline at the latest (90 s and 600 s in the example), also when the backend goes down and comes back meanwhile |
 | Routing table for long-lived connections; `POST /push/{user}` reaches the backend holding the socket | Push reaches the right backend without a broadcast |
 | `GET /metrics`, `GET /health`, JSON log per request with request id and backend | Deterministic tests: injected clocks, seeded random sources, a virtual-clock simulation; all HTTP tests on port 0 |
 
@@ -122,15 +122,16 @@ Recommendation by situation:
 The proxy ([proxy.go](proxy.go)) gives every new visitor a random 128-bit
 session id in an `sid` cookie, asks the affinity method
 ([affinity.go](affinity.go)) for a decision (which node serves the request,
-which node owns the state, which node is its secondary, and why), records
+which node owns the state, which node is its secondary, and why), looks up
 the session in the stick table ([sticktable.go](sticktable.go)) and
 forwards the request with headers that tell the backend where the session
-lived before. The pool ([pool.go](pool.go)) tracks each backend's state
+lived before. Once the backend has answered, the table records where the
+session lives now. The pool ([pool.go](pool.go)) tracks each backend's state
 (up, down, draining, drained) and requests in flight. A backend
 ([backend.go](backend.go)) keeps sessions in a versioned store
 ([session.go](session.go)) and a per-user LRU cache ([cache.go](cache.go)).
-After a write (and after a session moved in) it copies the session to its
-secondary, synchronously or asynchronously. When a session arrives that
+After a write (and after a session moved in, or when its secondary changed)
+it copies the session to its secondary, synchronously or asynchronously. When a session arrives that
 lived elsewhere, it pulls it from the previous owner, or from that owner's
 replica holder if the owner is gone. Long-lived connections go through the
 proxy as an HTTP Upgrade and are recorded in the connection table
@@ -167,7 +168,8 @@ sequenceDiagram
     P->>P: mark b1 down, route again: failover to b4
     P->>B4: forward (X-Sticky-From: b1, X-Sticky-Owner: b4)
     B4->>B4: b1 unreachable, local replica found (version 2): promote, copy to new secondary
-    B4-->>P: 200 {"backend":"b4","source":"replica","version":2}
+    B4-->>P: 200 {"backend":"b4","source":"replica","version":2}, X-Sticky-State
+    P->>P: stick table: owner b4, copy on b3
     P-->>U: 200, Set-Cookie lb = v1.k1.b4.b3..., X-Sticky-Reason: failover
 ```
 
@@ -178,17 +180,19 @@ sequenceDiagram
 ### The affinity methods
 
 Every method returns a `Decision{Node, Owner, Secondary, Home, Reason}`.
-`Reason` is what the metrics and logs show: `hash`, `cookie`, `new`,
-`failover` (the home node is down), `draining` (the home node is draining
-and this is a new session), `spill` (bounded loads sent it elsewhere),
-`tampered`, `expired`, `malformed`, `no_backend`.
+`Reason` is what the metrics and logs show: `round_robin`, `hash`, `cookie`,
+`new`, `failover` (the home node is down, or with the cookie has finished
+draining), `draining` (the home node is draining and this is a new
+session), `spill` (bounded loads sent it elsewhere), `tampered`, `expired`,
+`malformed`, `no_backend`.
 
 * **Round robin** is the baseline: no affinity, perfect spread, so the
   state must live in a shared store (the simulation charges 1 ms per store
   access).
 * **Source IP hash**: `hash(ip) mod N`, then the next index if that node is
   down. No cookie needed, works for any TCP protocol, but everyone behind
-  one address shares one backend. With `Prefix24` only the first three
+  one address shares one backend. With `Prefix24` (a library option, not
+  offered by the server's flags) only the first three
   octets are hashed, as NGINX `ip_hash` does for IPv4, so a whole /24 shares
   a backend (two NAT addresses in the same /24 made one backend carry
   2.61 times the average in the example).
@@ -212,7 +216,10 @@ and this is a new session), `spill` (bounded loads sent it elsewhere),
   (highest `hash(session, node)` among the other nodes), so a crashed node's
   sessions spread over all survivors instead of doubling one neighbour.
   Existing sessions never move when the pool grows; only new ones use the
-  new node.
+  new node. The MAC stops a made-up, edited or extended pin. It does not
+  stop a client from asking again without a cookie until round robin gives
+  it the backend it wants, and the pin is not tied to one session id: if
+  that matters to you, put the session id into the MAC's input too.
 
 ### Draining
 
@@ -220,36 +227,132 @@ and this is a new session), `spill` (bounded loads sent it elsewhere),
 sessions the stick table says are active on it and gets no new ones, and
 it never becomes anyone's secondary. The health loop ends the drain when
 the node has no active session and no request in flight (`empty`), or at
-the deadline (`deadline`). Then the node is `drained`, its long-lived
-connections get `bye: draining` and are closed, and any session still on
-it moves on its next request (the new owner pulls it, because the drained
-process is still running). Long-lived connections never go idle, so in
-practice they decide how long a drain takes.
+the deadline (`deadline`). A node that goes down and comes back during a
+drain is still draining, and its deadline still holds. Then the node is
+`drained`, its long-lived connections get `bye: draining` and are closed
+(all at the same time, each with 1 s to take the line, so one client that
+does not read holds up nobody; the health loop asks again until none is
+left), and any session still on it moves on its next request (the new owner
+pulls it, because the drained process is still running). Long-lived
+connections never go idle, so in practice they decide how long a drain takes.
+
+The connection table, `push` and the goodbye are for HTTP Upgrade
+connections (WebSocket style). Server-sent events pass through the proxy
+piece by piece as they arrive, and an open event stream counts as a request
+in flight, so a drain waits for it; but it is not in the connection table
+and nobody ends it at the deadline: it breaks when the process stops. gRPC
+does not work through this proxy, because it needs HTTP trailers, which are
+not passed on.
 
 ### Moving state: migration and replication
 
-The stick table remembers each session's owner and secondary. When a
-request's owner differs from where the session lived, the proxy sends
-`X-Sticky-From` (previous owner) and `X-Sticky-From-Replica` (its
-secondary). The new owner tries the previous owner first, then the replica
-holder, with `GET /internal/sessions/{sid}?take=1` (take, so the old copy
-is deleted and cannot be read stale later), keeps the newer of what it
-pulled and any local copy, and then copies the session to its own
-secondary. Replica copies carry a version and are applied only if newer, so
-late or duplicated copies are ignored. Async replication waits a lag (50 ms
-in the server, 200 ms in the simulation) before sending: a crash inside the
-lag loses those writes.
+The stick table remembers each session's owner, its secondary, and the last
+state that was answered to the user. A session moves when a request goes to
+another owner than the last one (or to the same one after it restarted
+empty). Two tabs, a page that loads two things or a broken upload can
+hit the proxy at exactly that moment, so a move follows three rules:
+
+* **A session moves alone.** Requests to the session's owner run side by
+  side. A request that moves the session waits until the ones under way are
+  done, and the ones after it wait until it is done (at most 5 s, then `503`
+  with `Retry-After`). Otherwise the second of two parallel requests would
+  find nothing on the new owner, start an empty cart, and one of the two
+  carts would be lost. A request to open a long-lived connection waits in the
+  same way, because until the backend has answered it may turn out to be an
+  ordinary request; the connection itself moves nothing.
+* **A move counts when the new owner has answered.** Until then the table
+  keeps the old places. If the request fails, the session stays where it was
+  and the table also notes where a copy may be by now. The proxy reads the
+  request body before it touches the session, so an upload that breaks off
+  moves nothing.
+* **Every move gets a higher epoch.** Copies are ordered by epoch first and
+  by version second, so a request that an old owner still finishes late can
+  never win over what the new owner wrote.
+
+The new owner is told the previous owner (`X-Sticky-From`), the holder of
+its replica (`X-Sticky-From-Replica`), other nodes that may have a copy
+(`X-Sticky-Also`), the state the user saw last (`X-Sticky-Want`) and its
+epoch (`X-Sticky-Epoch`). It asks the previous owner first and then, until
+it has a copy that is new enough, the others, with
+`GET /internal/sessions/{sid}?take=1`. "Take" means that the old owner
+hands the session over and keeps its copy only as a replica, in case the
+answer gets lost. The new owner keeps the newest copy, its own included, and
+copies it to its own secondary. A refused connection means that the process
+is gone and its memory with it, so the next place is asked. A node that is
+slow or answers an error may still have the cart: then the user gets `503`
+with `Retry-After`, and nothing is changed, instead of an empty cart.
+
+A copy that was made is checked on every request, also on reads: if the
+secondary crashed, restarted or was drained since, the owner copies the
+session to the new one. Asynchronous replication waits a lag (50 ms in the
+server, 200 ms in the simulation) before sending: a crash inside the lag
+loses those writes. The table forgets the older places of a session only when
+a copy of its newest state has arrived.
+
+Backends keep a session for 24 h after its last request, and the stick table
+its place just as long (`SessionTTL`). That is longer than the cookie lives
+(8 h), so a user who comes back with an expired cookie still has the cart.
+An empty session is not stored at all (a crawler costs no memory), and a
+backend that holds 1,000,000 sessions (`MaxSessions`) refuses to start
+another cart with `503` rather than drop one.
+
+### When a cart can still be lost
+
+With synchronous replication and migration a cart that has been answered to
+its user lives in two memories, the owner's and the secondary's. **The loss
+of any one backend costs nothing**, whether it crashes, restarts or is
+drained and stopped, and whatever the user's requests do at that moment.
+Memory is still not a database. An acknowledged item is gone when:
+
+* **the owner and the secondary are both lost before the user's next
+  request.** The second copy is made again by a request, not in the
+  background, and only once the proxy knows that the first one is gone (a
+  refused connection, or the health check that runs every second). This is
+  not only a double crash: a rolling deploy that replaces two backends one
+  after the other empties the carts of idle users who lived on just these
+  two;
+* **there was no second copy.** With only one backend up, or a secondary
+  that is full or did not take the copy within 2 s, the write is
+  acknowledged all the same (`sticky_backend_replication_total` counts it
+  with an outcome other than `ok`), and
+  until a later request makes the copy, one crash is enough. Round robin
+  names no secondary at all, which is why it needs a shared store;
+* **the proxy forgot the place and the session has to move.** The stick
+  table is in the proxy's memory: a restart of the proxy empties it, and its
+  size cap (`MaxSticks`) drops the least recently seen entries. A session
+  that still goes to its old owner or its secondary finds its cart; one that
+  goes elsewhere, because the pool changed, does not;
+* **the network lies.** A backend that cannot be connected to is taken for
+  dead. If it is only cut off, the copy on the secondary takes over, and it
+  has every item; but a cart without a second copy starts again;
+* **nobody used it for 24 h**, or for 12 h and then the owner is lost: reads
+  refresh the copy on the secondary only when half of its life is over.
+
+With asynchronous replication add the writes inside the lag before a crash,
+and with no replication every cart on the backend that is lost. Without
+migration a cart is lost whenever its session moves to a node that has no
+copy. A session also keeps only its newest 20 items (`MaxItems`).
+If this list is too long for your data, keep it in a store
+([stateless-services](../stateless-services/)) and use affinity only for the
+cache.
+
+These rules are checked by random searches during development (thousands of
+runs with parallel requests, moves, crashes of owners and secondaries,
+drains, false alarms and lost answers) and by
+`TestNoAcknowledgedWriteIsLostInRandomRounds` in the integration tests.
 
 ### What the user sees when the backend switches
 
 | Situation | Without replica or migration | With sync replica and migration |
 |---|---|---|
-| Backend crashes | Empty cart (the session is new on the failover node) | Cart intact, one slower request (refused connection plus retry) |
+| Backend crashes | Empty cart (`lost`: the failover node has nothing) | Cart intact, one slower request (refused connection plus retry) |
 | Backend crashes, async replica | | The last writes within the lag are missing (11 of 247 users in the example saw 2 items instead of 3) |
 | Crashed backend comes back (ring methods send the user home) | Empty cart again, even if the failover node had it | Cart intact, pulled back from the failover node |
 | Node added (ring or mod N) | Moved users lose their cart | Cart intact, pulled on the first request (1 transfer each) |
-| Cookie tampered or expired | Placed as new: empty cart | Cart intact, pulled from where the stick table says it lives |
-| Drain deadline passes | Session on the drained node is gone when the process stops | Moved on the next request; connections reconnect elsewhere |
+| Cookie tampered or expired | Placed as new: empty cart, unless it lands on the same backend | Cart intact, pulled from where the stick table says it lives (for 24 h after the last request) |
+| Drain deadline passes | Session on the drained node is gone when the process stops | Moved on the next request, from the drained node or, once that has stopped, from the secondary; connections reconnect elsewhere |
+| Two requests at the moment of a move | The second one can find an empty cart | It waits for the move, then sees the cart |
+| Previous owner slow or answering errors | Empty cart | `503` with `Retry-After`; the next try finds the cart |
 
 ## Worked examples
 
@@ -310,7 +413,7 @@ treated like a forgery (`tampered`), a crash of b3 fails over to the
 secondary named in the cookie (`failover`, cookie rewritten to
 `v1.k2.b4.b1...`), and during a drain of b4 the existing session stays on
 b4 while a brand new client goes to b1. The edit to `b1` landed on b4: a
-client cannot choose its backend.
+client cannot forge or edit a pin.
 
 ### 3. Consistent hashing with bounded loads (`bounded_loads.json`)
 
@@ -344,6 +447,9 @@ empty (the ring sends its users home: switch back). 247 users lived on b2.
 | sync replica, migration | 247 / 0 / 0 | 247 / 0 |
 | sync replica, no migration | 247 / 0 / 0 | 0 / 247 |
 
+"Intact after switch back" compares with what the user saw after the
+failover: the 11 stale carts of the async row stay at 2 items for good.
+
 One user of each row:
 
 ```json
@@ -370,7 +476,7 @@ sends users home to an empty process. Replica copies applied out of order:
 
 4 backends, cookie affinity; 800 users arrive over the first 60 s and send
 a request every 5 s for an exponentially distributed session length (mean
-120 s); 80 of them (selected by hash) also hold a long-lived connection;
+120 s); 71 of them (selected by hash) also hold a long-lived connection;
 b3 drains at 30 s; idle timeout 30 s.
 
 | max drain | ended by | after | sessions left on b3 | moved on next request | lost | connections reconnected |
@@ -381,9 +487,10 @@ b3 drains at 30 s; idle timeout 30 s.
 At 30 s b3 had 99 active sessions and 9 connections. Ordinary sessions
 leave as they end (98 at 40 s, 69 at 90 s, 52 at 120 s), but the 9
 connections never go idle, so even 10 minutes is not enough for the drain
-to end `empty`: it ends at the deadline either way. The six sessions of
-the 90 s run that ended between the deadline and their next request needed
-no move.
+to end `empty`: it ends at the deadline either way. Six of the 52 sessions
+left in the 90 s run sent no further request, so they needed no move: five
+had ended before the deadline and were only waiting out the 30 s idle
+timeout, one ended before its next request.
 
 ### 6. Who moves when b5 joins (`rebalancing.json`)
 
@@ -447,20 +554,22 @@ each product before relying on a detail.
 | Who decides | Hash (mod N or ring): every proxy computes the same answer, no shared table | Cookie: the client carries the decision, existing users never move | Cookie, with the stick table used only to find where state lived |
 | Pool change | Mod N: simplest, moves ~N/(N+1) | Ring: moves ~1/(N+1); cookie: moves no one, new node fills slowly | Ring for hashing, cookie by default |
 | Hot users | Plain affinity: one node overloaded | Bounded loads: cap at c x average, some requests run away from home | c = 1.25 when chosen; spills operate at the owner |
-| State on crash | No replica: lose 1/N of sessions | Sync replica: one extra write per write, nothing lost | Sync in the server (async and none selectable) |
+| State on crash | No replica: lose 1/N of sessions | Sync replica: one extra write per write, one crash loses nothing | Sync in the server (async and none selectable) |
 | Replication timing | Async: fast writes, loses the lag | Sync: slower writes, consistent | Sync; the async anomaly is a test |
 | Moving state | No migration: moved users start over | Pull on move: one transfer per moved user | Migration on |
-| Cookie safety | Plain backend name: clients pick backends | HMAC with key rotation and expiry | HMAC-SHA256, 2 keys during rotation, 8 h sliding |
+| Cookie safety | Plain backend name: clients pick backends | HMAC with key rotation and expiry | HMAC-SHA256, 8 h sliding; 2 keys during a rotation in the library, one key in the server |
 | Drain time | Short: fast deploys, sessions moved early | Long: fewer moves, slow deploys held up by connections | 60 s default, `max` per call |
 
 ## Back-of-the-envelope
 
 * **Stick table memory.** A 32-character session id, two node names, a
-  timestamp, a list element and a map entry: about 200 bytes. 1 million
-  active sessions is about 200 MB per proxy instance; cap it (`MaxSticks`)
-  and let the cookie carry the routing so the table is only needed to find
-  where state lived. The idle timeout (30 min in the cluster, 30 s in the
-  demo server) bounds it too.
+  timestamp, epochs and counters, a list element and a map entry: about 300
+  bytes (measured). An entry stays for 24 h after the session's last request,
+  so 1 million sessions a day is about 300 MB per proxy instance; cap it
+  (`MaxSticks`, default 1 million) and let the cookie carry the routing so
+  the table is only needed to find where state lived. The idle timeout
+  (30 min in the cluster, 30 s in the demo server) only decides which
+  sessions count as active for a drain.
 * **Cookie.** `v1.k1.b1.b4.1797590111.VmD2fyUjxgt4XC_c7aYYMs` is 45 bytes,
   sent on every request. Verifying it is one HMAC-SHA256 over 22 bytes:
   around a microsecond.
@@ -474,7 +583,8 @@ each product before relying on a detail.
 * **Rebalancing.** Adding 1 node to N moves N/(N+1) users with mod N (80%
   for 4 to 5), 1/(N+1) with a ring (20%), none with a cookie. With
   migration each move is one pull (2 ms in the simulation) on the user's
-  next request: 1,778 transfers in the load test for the ring.
+  next request: 923 carts pulled in the load test for the ring (users who
+  only read have none).
 * **Hot NAT address.** A share s of users behind one address puts at least
   s of the load on one of N nodes: with s = 30% and N = 4 that node carries
   at least 1.2 times the average, and with uneven users it measured 2.4 to
@@ -488,20 +598,26 @@ each product before relying on a detail.
 
 | What goes wrong | What the code does |
 |---|---|
-| Backend crashes | First refused connection marks it down; the request is retried once where the method now sends it (the secondary) |
+| Backend crashes | First refused connection marks it down; the request is retried once where the method now sends it (the secondary). The same for opening a long-lived connection and for a spilled request whose owner is gone |
+| Secondary crashes, restarts or is drained | The next request, a read too, copies the session to the new secondary |
+| Request fails while its session moves | The session stays where it was; nothing is recorded until the new owner has answered |
+| Previous owner is slow or answers an error | `503` with `Retry-After`, nothing changed; no empty cart |
 | Backend hangs | Response header timeout (5 s) answers 504; the health loop takes it out when `/health` fails |
 | Crash inside the async lag | Stale cart from the replica; counted as `source="replica"`, the newest writes are gone |
 | Crashed node comes back empty | Health loop marks it up; ring users go home and the session is pulled back from the failover node |
 | One NAT address or one heavy user | Load CV and per-backend p99 show it; cookie or bounded loads spread it |
 | Forged, extended or truncated cookie | MAC or parse fails; placed as new, `sticky_cookie_rejected_total` counts it, state pulled from the stick table's owner |
-| Signing key rotated | Old key verifies until removed; cookies reissued under the new key past half the TTL |
+| Signing key rotated | Library (`CookieCodec` with two keys): old key verifies until removed; cookies reissued under the new key past half the TTL. The server takes one key: changing `STICKY_COOKIE_SECRET` makes every cookie `tampered`, and as the restart also empties the memory of its backends, every cart is gone |
 | Node added | Cookie: nobody moves; ring: 1/(N+1) move and pull their state |
 | Draining node holds connections | Max drain deadline, `bye: draining`, connections reconnect elsewhere |
-| Stale or duplicate replica copy | Version check, ignored |
+| Stale or duplicate replica copy | Epoch and version check, ignored |
+| Backend breaks off in the middle of an answer | The proxy cuts the client's connection too, so half an answer never looks like a whole one |
+| Body too large or too slow | Over 1 MiB: `413`; not complete within 10 s: `408` |
+| Client of a long-lived connection does not read | Closed after 1 s without progress at the backend, 2 s at the proxy |
 | Spill under bounded loads | Served elsewhere, state read and written at the owner |
-| Client spoofs `X-Forwarded-For` | Trusted only from loopback, and only the last (hop-appended) entry |
+| Client spoofs `X-Forwarded-For` | Trusted only from loopback, and only the last (hop-appended) entry of the last line |
 | Every backend down | 503 with `Retry-After`; `/health` answers 503 |
-| Proxy restarts | The stick table is in memory and is lost: the cookie still routes, hash methods recompute, but the proxy no longer knows where a moved session lived (not covered by a test; see 10x below) |
+| Proxy restarts | The stick table is in memory and is lost: the cookie still routes, hash methods recompute, but the proxy no longer knows where a session lived, so one that has to move at that time is `new` and empty (not covered by a test; see 10x below) |
 
 ## Going deeper: running it at scale
 
@@ -518,26 +634,33 @@ is a hot partition; bounded loads caps it at c x average, sharding that
 user's work is the next step. **Rebalancing:** a ring moves 1/(N+1) of
 users on a change and the state moves with them (migration); a cookie
 moves nobody, so new capacity only helps new users, and hot existing users
-stay hot until their cookies expire. **Proxy tier:** hash methods need no
+stay hot for as long as they stay active (the expiry slides), until their
+backend is drained or dies. **Proxy tier:** hash methods need no
 shared state between proxy instances (each computes the same ring), and
-the cookie carries the decision with the client, so proxies scale out
-freely; only the stick table (where state lived) is per instance. At more
-than one proxy, either share it (HAProxy synchronises stick tables with
-`peers`), or rely on the cookie's secondary as the fallback location, which
-this code already does. **Long-lived connections** need the routing table
+the cookie carries the decision with the client, so routing scales out
+freely; only the stick table (where state lived) is per instance. With the
+cookie, users may switch between two proxies
+(`TestUsersMaySwitchBetweenTwoProxies`): the pin names the owner and the
+secondary, and a proxy whose epoch is behind catches up. But "a session
+moves alone" holds inside one proxy only. Two proxies that move the same
+session at the same moment, or that disagree about which backends are up,
+can still lose a write, so for carts share the table (HAProxy synchronises
+stick tables with `peers`) or send each session through one proxy.
+**Long-lived connections** need the routing table
 to be shared or queryable across proxies for `push` to work (see 10x).
 
 ### 2. Consistency choices
 
-Session state here is single-owner, so there is no write conflict; the
-consistency question is what a user reads after the owner changes.
+Session state here has a single owner, and a session moves alone, so there
+is no write conflict; the consistency question is what a user reads after
+the owner changes.
 
 | Setup | Guarantee | Anomaly |
 |---|---|---|
 | No replica | Read your writes while the owner lives | A crash or move loses the cart (lost) |
 | Async replica | Read your writes while the owner lives | A crash loses the writes inside the lag (stale) |
 | Sync replica, no migration | Survives one crash | Losing it again on switch back (lost) |
-| Sync replica plus migration | Read your writes across one crash, drains and rebalancing | Two failures inside one write (owner and secondary) still lose it |
+| Sync replica plus migration | Read your writes across the loss of one backend, drains and rebalancing | Owner and secondary both lost before the user's next request ([the whole list](#when-a-cart-can-still-be-lost)) |
 | Shared store (round robin) | Read your writes always, if the store is consistent | Every request pays a store round trip (p50 3.12 ms against 1 ms) |
 
 The real HTTP run checks read-your-writes on every request (the version a
@@ -547,18 +670,26 @@ user reads equals the writes acknowledged to it).
 
 | failure | how detected | mitigation | test |
 |---|---|---|---|
-| Backend crash | Refused connection on the next request; health check within 1 s; `sticky_backend_down_total{cause}` | Mark down, retry once at the secondary, promote the replica | `TestCrashFailoverByReplicationMode`, `make run-all`, `failover_and_replication` |
+| Backend crash | Refused connection on the next request; health check within 1 s; `sticky_backend_down_total{cause}` | Mark down, retry once at the secondary, promote the replica | `TestCrashFailoverByReplicationMode`, `TestConnectionOpensElsewhereAfterACrash`, `make run-all`, `failover_and_replication` |
+| Spill whose owner has crashed | The spill node answers with `X-Sticky-Owner-Down`; `sticky_backend_down_total{cause="refused"}` | Mark the owner down, route once more | `TestSpillWithADeadOwnerFailsOver` |
+| Parallel requests during a move | Would be silent: an acknowledged item is missing | A session moves alone, epochs | `TestParallelRequestsDuringAMoveKeepEveryWrite`, `TestIgnoredUpgradeIsAnOrdinaryRequest`, `TestSessionMovesAlone`, `TestLateOwnerCannotOverwrite` |
+| Upload breaks off or backend fails during a move | `400`, `502`, `504` | The move is recorded only after an answer | `TestBrokenUploadDoesNotMoveTheSession`, `TestFailedMoveIsNotRecorded` |
+| Previous owner slow or answering errors | `503`; lookups `source="unavailable"` | No empty cart; the client tries again | `TestFailedHandOverIsTriedAgain` |
+| Secondary lost, then the owner | Was silent: the cart had one copy | The next request copies it to the new secondary | `TestLostSecondaryIsReplacedOnTheNextRead` |
+| User idle for hours | None | Place and session are kept for 24 h | `TestIdleUserFindsTheCartAgain`, `TestBackendsForgetOldSessions` |
 | Crash inside async lag | Backend lookups `source="replica"` with older versions; stale reads in the simulation | Sync replication for state that matters | `TestAsyncReplicaCanBeStale`, `state_simulation` |
 | Restarted node, empty | Health check marks it up | Ring users go home and pull their state back | `TestSwitchBackAfterRestartPullsTheSession` |
 | Moved session only read, then owner crashes | Was silent: the moved session had one copy | Copy to the secondary after every move, not only after writes | `TestRegression_MovedSessionIsReplicatedEvenWithoutAWrite` |
 | Hot NAT address | `sticky_load_cv`, per-backend p99 | Cookie or session id affinity; bounded loads | `TestSourceIPHashFromForwardedFor`, `load_and_cache`, `TestSourceIPHashIsTheMostUneven` |
 | Hot user | `sticky_backend_inflight`, spills in routing reasons | Bounded loads, spill at the owner | `TestBoundedSpillServesElsewhereButKeepsStateAtTheOwner`, `bounded_loads` |
 | Forged cookie | `sticky_cookie_rejected_total{reason="tampered"}` | HMAC, constant-time compare, placed as new | `TestTamperedCookieIsIgnoredAndCounted`, `TestCookieRejectsEveryEdit`, `TestRegression_CookieMACCoversExpiry` |
-| Key rotation | Rejections with unknown key rise | Two keys verify during a TTL | `TestCookieKeyRotation`, `cookie_hmac` |
+| Key rotation (library) | Rejections with reason `tampered` rise when the old key goes too early | Two keys verify during a TTL | `TestCookieKeyRotation`, `cookie_hmac` |
 | Drain held by connections | `sticky_drains_total{reason="deadline"}`, `sticky_open_connections` | Max drain, goodbye line, reconnect | `TestDrainKeepsExistingAvoidsNewAndClosesConnections`, `drain_and_connections` |
+| Client that does not read | None needed: writes have a deadline | Its connection is closed after 1 s; the others get their messages and goodbye | `TestClientThatDoesNotReadHoldsUpNobody`, `TestBackendClosesAClientThatDoesNotRead` |
+| Draining backend misses a health check | `sticky_backend_state` | It goes on draining when it is back | `TestDrainSurvivesABlip` |
 | Node added | `sticky_session_moves_total`, transfers | Migration pulls state | `TestAddingANodeMovesOnlyItsShare`, `rebalancing` |
-| Reordered replica copies | Version check | Apply only newer | `TestRegression_StaleReplicaDoesNotOverwriteNewerSession` |
-| Spoofed client address | None needed: not trusted | Trust `X-Forwarded-For` from loopback only, last entry | `TestClientIPTrustsForwardedForOnlyFromLoopback`, `TestRegression_ForwardedForUsesTheTrustedHopsEntry` |
+| Reordered replica copies | Epoch and version check; `replication_total{outcome="refused"}` | Apply only newer | `TestRegression_StaleReplicaDoesNotOverwriteNewerSession`, `TestOldCopyDoesNotBlockTheNewOne` |
+| Spoofed client address | None needed: not trusted | Trust `X-Forwarded-For` from loopback only, last entry of the last line | `TestClientIPTrustsForwardedForOnlyFromLoopback`, `TestClientIPReadsEveryForwardedForLine`, `TestRegression_ForwardedForUsesTheTrustedHopsEntry` |
 | All backends down | `/health` 503, `sticky_requests_total{backend="none"}` | 503 with `Retry-After` | `TestNoBackendAnswers503` |
 
 ### 4. Observability
@@ -567,7 +698,10 @@ Proxy metrics (`GET /metrics` on 18133):
 
 * `sticky_requests_total{backend,code}` and
   `sticky_request_duration_seconds{backend}` (histogram): rate, errors and
-  p50/p95/p99 **per backend**, which is where affinity problems show.
+  p50/p95/p99 **per backend**, which is where affinity problems show. A
+  long-lived connection and an event stream are counted, but their duration
+  is not in the histogram: it says how long the user stayed, not how slow
+  the backend was.
 * `sticky_routing_decisions_total{method,reason}`: the share of `failover`,
   `spill`, `new`, `tampered`. A retried request is routed twice and counted
   twice.
@@ -580,8 +714,12 @@ Proxy metrics (`GET /metrics` on 18133):
 
 Backend metrics (each backend's own `/metrics`):
 `sticky_backend_session_lookups_total{source}` (local, pulled, replica,
-new, lost), `sticky_backend_cache_total{result}`,
-`sticky_backend_replication_total{mode,outcome}`, `sticky_backend_sessions{kind}`.
+new, lost, unavailable), `sticky_backend_cache_total{result}`,
+`sticky_backend_replication_total{mode,outcome}` (ok, failed, refused by a
+secondary that is full or has something newer, dropped at shutdown),
+`sticky_backend_sessions{kind}`. `lost` can only count carts that the proxy
+remembers: after a restart of the proxy a cart that is not found counts as
+`new`.
 
 One JSON log line per request, with the session id hashed:
 
@@ -593,16 +731,18 @@ One JSON log line per request, with the session id hashed:
 
 | SLI | SLO |
 |---|---|
-| Sessions lost: `lookups{source="lost"}` / lookups of existing sessions | Under 0.01% per day (0 with sync replicas outside double failures) |
+| Sessions lost: `lookups{source="lost"}` / lookups of existing sessions | Under 0.01% per day (0 with sync replicas while [none of these](#when-a-cart-can-still-be-lost) happens) |
 | Affinity kept: requests with reason `cookie` or `hash` / requests of existing sessions | Over 99% outside deploys |
-| p99 per backend, through the proxy | Each backend within 2 times the fleet p99 |
+| p99 per backend, through the proxy | Each backend within 2 times the median of the backends' p99s |
 | Load spread: max/avg of requests per backend over 5 minutes | Under 1.5 (under c with bounded loads) |
 | Drain time | 95% of drains end within the configured max |
 
 **Alerts.** **Page:** `lookups{source="lost"}` rate above 0.1% of lookups
 for 5 minutes (state is being lost: replication broken or several nodes
 down); fewer than 2 backends up. **Ticket:** one backend's p99 above 2
-times the fleet p99 for 15 minutes (a hot spot: NAT or heavy user); max/avg
+times the median of the backends' p99s for 15 minutes (a hot spot: NAT or
+heavy user; do not compare with the p99 of all requests together, because a
+hot backend that serves most of them sets it); max/avg
 above 1.5 for 30 minutes; `cookie_rejected{reason="tampered"}` above 1% of
 cookie requests (a key rotation done wrong, or someone probing); drains
 ending by `deadline` more than half the time (connections hold deploys);
@@ -624,33 +764,39 @@ requests fail, its memory is gone) and b5 joins empty at 60 s. These
 numbers are the same on every run and are checked by
 `TestGoldenFiles/load_test_simulation` and `state_simulation`.
 
-Every row uses a sync replica and migration. `CV` and `max/avg` are
-requests per backend from 0 to 30 s; `moved` is the share of users active
-before b5 joined whose state owner changed; `b5 %` is b5's share of
-requests from 60 to 90 s.
+Every row except round robin, whose state is in the shared store, uses a
+sync replica and migration. `CV` and `max/avg` are requests per backend
+from 0 to 30 s; `moved` is the share of the users seen both before and after
+b5 joined (without those last seen on the crashed b2) whose state owner
+changed; `b5 %` is b5's share of requests from 60 to 90 s. A spilled request
+pays the round trip to its owner; the owner's own work for it is not
+modelled, so the bounded row is a little too good.
 
 | configuration | req/s | errors | p50 ms | p95 ms | p99 ms | CV | max/avg | hit % | lost | moved | b5 % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | round robin + shared store | 1996.7 | 0.002% | 3.12 | 11.14 | 14.99 | 0.000 | 1.000 | 60.8% | 0 | 75.1% | 25.0% |
-| source IP hash | 1996.7 | 0.001% | 5.82 | 50.50 | 239.01 | 0.806 | 2.389 | 73.6% | 0 | 40.5% | 15.2% |
-| cookie (HMAC) | 1996.7 | 0.000% | 1.00 | 8.50 | 9.29 | 0.273 | 1.458 | 75.3% | 0 | 0.0% | 1.2% |
-| session id hash (mod N) | 1996.7 | 0.002% | 1.50 | 10.98 | 20.78 | 0.161 | 1.187 | 75.3% | 0 | 69.6% | 14.1% |
+| source IP hash | 1996.7 | 0.001% | 5.98 | 53.62 | 239.01 | 0.806 | 2.389 | 73.6% | 0 | 40.5% | 15.2% |
+| cookie (HMAC) | 1996.7 | 0.000% | 1.00 | 8.50 | 9.30 | 0.273 | 1.458 | 75.3% | 0 | 0.0% | 1.2% |
+| session id hash (mod N) | 1996.7 | 0.002% | 1.50 | 10.90 | 20.52 | 0.161 | 1.187 | 75.3% | 0 | 69.6% | 14.1% |
 | consistent hash | 1996.7 | 0.001% | 1.00 | 8.50 | 10.50 | 0.181 | 1.300 | 76.1% | 0 | 22.0% | 26.6% |
-| consistent hash, bounded 1.25 | 1996.7 | 0.001% | 1.50 | 10.00 | 12.50 | 0.120 | 1.186 | 69.6% | 0 | 22.0% | 26.1% |
+| consistent hash, bounded 1.25 | 1996.7 | 0.002% | 1.50 | 10.00 | 10.50 | 0.120 | 1.187 | 69.7% | 0 | 22.0% | 26.1% |
 
 p50/p95/p99 per backend for source IP hashing: b1 1.00 / 8.50 / 10.50 ms,
-b2 1.00 / 8.50 / 8.50, b3 1.00 / 8.50 / 10.50, **b4 9.89 / 103.22 /
+b2 1.00 / 8.50 / 8.50, b3 1.00 / 8.50 / 10.50, **b4 10.09 / 115.54 /
 245.52** (105,046 requests, the NAT address), b5 1.00 / 10.50 / 10.50. For
 the cookie every backend stays under 9.6 ms at p99, and b5 gets only 708
 requests (1.2%): new users only.
 
-What it shows: source IP hashing is the one method that breaks the latency
-SLO, on one backend. The cookie has the best tail and moves nobody, but
-leaves the new node almost idle for the rest of the run. Mod N spreads
-best by CV and moves 69.6% of users when b5 joins (5,562 transfers). The
-ring moves 22%. Bounded loads has the lowest CV (0.120) but spills 18% of
-requests (32,933 remote operations at the owner), which costs cache hits
-(69.6%) and median latency. Round robin pays a store round trip on every
+What it shows: source IP hashing breaks the latency SLO on one backend, by
+far (b4 has 23 times the median of the backends' p99s, which is 10.50 ms).
+Mod N breaks it too: it spreads better than the ring and the cookie before
+the crash (CV 0.161), but then gives all of b2's users to its neighbour b3
+(CV 0.521 from 30 to 60 s, p99 35.25 ms on b3, 3.4 times the median), and it
+moves 69.6% of users when b5 joins (2,956 carts pulled). The cookie has the
+best tail and moves nobody, but leaves the new node almost idle for the rest
+of the run. The ring moves 22%. Bounded loads has the lowest CV of the
+affinity methods (0.120) but spills 18% of requests (33,115 remote
+operations at the owner), which costs cache hits (69.7%) and median latency. Round robin pays a store round trip on every
 request (p50 3.12 ms). The errors are the few requests queued on b2 when it
 crashed.
 
@@ -659,13 +805,16 @@ crashed.
 | configuration | errors | lost | stale | transfers | moved | p99 ms |
 |---|---|---|---|---|---|---|
 | ring, no replica, no migration | 0.001% | 1589 | 0 | 0 | 22.0% | 8.89 |
-| ring, no replica, migration | 0.001% | 773 | 0 | 1737 | 22.0% | 10.00 |
-| ring, async replica, migration | 0.001% | 5 | 15 | 1776 | 22.0% | 10.00 |
-| ring, sync replica, migration | 0.001% | 0 | 0 | 1778 | 22.0% | 10.50 |
-| mod N, sync replica, no migration | 0.002% | 2055 | 1 | 0 | 69.6% | 17.54 |
+| ring, no replica, migration | 0.001% | 773 | 0 | 816 | 22.0% | 10.00 |
+| ring, async replica, migration | 0.001% | 5 | 15 | 921 | 22.0% | 10.00 |
+| ring, sync replica, migration | 0.001% | 0 | 0 | 923 | 22.0% | 10.50 |
+| mod N, sync replica, no migration | 0.002% | 1967 | 1 | 0 | 69.6% | 17.55 |
 
 `lost` counts users with a non-empty cart who found it empty; `stale`
-counts users who read an older cart than was acknowledged. Migration alone
+counts users who read an older cart than was acknowledged; `transfers` counts
+carts pulled from another backend (empty sessions are not stored, so they
+are not pulled). The 5 lost carts of the async row had all their writes
+inside the lag. Migration alone
 halves the loss (moves at the new node are saved, the crash still loses
 b2's carts); only sync replication plus migration loses nothing, for
 0.5 ms more p99.
@@ -707,13 +856,16 @@ integration tests.
 ### 6. Capacity planning
 
 * **Backends.** Size for the hottest backend, not the average: with
-  affinity the hottest one carries max/avg times the mean (1.3 to 1.5 for
-  session-based methods here, 2.4 for source IP). With bounded loads at
+  affinity the hottest one carries max/avg times the mean (1.2 to 1.7 for
+  session-based methods here with all backends up, up to 2.1 after a crash
+  and a new node; 2.4 to 2.6 for source IP). With bounded loads at
   c = 1.25 size each backend for 1.25 times the mean.
-* **Memory per backend.** Active sessions per backend x session size x 2
-  (owned plus the replicas it holds for others). 1 million active sessions
-  of 4 KB on 20 backends: 50,000 x 4 KB x 2 = 400 MB each, plus the user
-  cache.
+* **Memory per backend.** Sessions with something in them that were used in
+  the last 24 h (`SessionTTL`), per backend, x session size x 2 (owned plus
+  the replicas it holds for others). 1 million such sessions of 4 KB on 20
+  backends: 50,000 x 4 KB x 2 = 400 MB each, plus the user cache. The
+  previous owner of a moved session keeps its copy as well until 24 h after
+  the move. `MaxSessions` is the cap.
 * **Crash headroom.** When a node dies its sessions spread over the
   survivors (rendezvous-chosen secondaries spread them evenly): each
   survivor needs N/(N-1) of normal capacity, 33% headroom at 4 nodes, 5% at
@@ -724,20 +876,25 @@ integration tests.
   per backend).
 * **Network.** Replication: writes/s x session size (800 KB/s at 2,000
   req/s, 20% writes and 2 KB). Migration: moved users x session size per
-  scale event (1,778 x 2 KB = 3.5 MB for the ring).
-* **Proxy.** Stick table about 200 bytes per active session; connection
-  table about 100 bytes per open connection; one HMAC per request.
+  scale event (923 x 2 KB = 1.8 MB for the ring).
+* **Proxy.** Stick table about 300 bytes per session of the last 24 h;
+  connection table about 500 bytes per open connection, plus the goroutines
+  and copy buffers of each one, which are the real limit; one HMAC per
+  request.
 * **Deploys.** Rolling restart time = backends / batch size x max drain.
   20 backends, 2 at a time, 90 s: 15 minutes; long-lived connections will
   be cut at the deadline, so clients must reconnect with backoff and
-  jitter.
+  jitter. Carts of idle users do not move during a drain. A deploy that
+  replaces the owner and then the secondary of a cart before its user comes
+  back loses it: before you stop a backend, copy the sessions it owns to
+  another one (not built here), or keep carts that must survive in a store.
 
 **What changes at 10x and 100x**
 
 | | 1x (today) | 10x | 100x |
 |---|---|---|---|
 | Backends | 4 | 40: crash headroom drops to 3%; the ring moves 2.5% per added node | 400: deploys and crashes are continuous; cookie affinity leaves new nodes idle for hours, prefer a ring with bounded loads |
-| Proxies | 1 | Several: stick table per instance; share it (HAProxy `peers`) or rely on the cookie's secondary | A proxy fleet: no shared table; routing must be computable (ring) and state location must be findable without it (consistent ring for state, or a session directory) |
+| Proxies | 1 | Several: stick table per instance; share it (HAProxy `peers`) or send each session through one proxy | A proxy fleet: no shared table; routing must be computable (ring) and state location must be findable without it (consistent ring for state, or a session directory) |
 | Hot users and NAT | A 30% NAT is one backend | Source IP is unusable; bounded loads for heavy users | Shard heavy tenants explicitly; bounded loads plus per-tenant limits |
 | Session state | Memory plus sync replica | Same, watch replica traffic and memory x 2 | Move durable state to a shared store and keep only a cache on the backend (the stateless road, [stateless-services](../stateless-services/)); affinity becomes a cache optimisation |
 | Long-lived connections | Routing table in the proxy | Several proxies: the table must be shared, or push goes through a pub/sub bus that every backend subscribes to | Millions of sockets: dedicated connection gateways and a presence service mapping user to gateway, as in [chat-app](../../chat-app/) |
@@ -752,10 +909,10 @@ ports):
 
 | Method and path | Answers |
 |---|---|
-| `GET /session` | The session as the backend sees it: `{"backend":"b1","owner":"b1","source":"local","version":2,"items":["book","pen"],"cache":"hit"}`. `source` is `local`, `pulled`, `replica`, `new` or `lost` |
+| `GET /session` | The session as the backend sees it: `{"backend":"b1","owner":"b1","source":"local","version":2,"items":["book","pen"],"cache":"hit"}`. `source` is `local`, `pulled`, `replica`, `new` or `lost`. `503` with `Retry-After` if a backend that may hold the cart does not answer |
 | `POST /session/items?item=book` | Adds an item; same answer with the new version |
-| `GET /stream?user=alice` with `Connection: Upgrade`, `Upgrade: sticky-echo` | `101 Switching Protocols`; each line sent comes back as `b1: line`; pushes arrive as `push: message` |
-| `POST /push/{user}` | Body is the message; delivered to the backend holding the user's connection: `{"user":"alice","delivered_via":{"b1":1}}`, or `404` |
+| `GET /stream?user=alice` with `Connection: Upgrade`, `Upgrade: sticky-echo` | `101 Switching Protocols`; each line sent (up to 64 KB) comes back as `b1: line`; pushes arrive as `push: message` |
+| `POST /push/{user}` | Body is the message, a single line of at most 4,096 bytes; delivered by the backend holding the user's connections: `{"user":"alice","delivered_via":{"b1":1}}`, the number of connections that took it per backend. `404` if the user has none, `502` if none took it, `400` for a line break inside, `413` if it is too long |
 | `GET /admin/nodes` | Method and every backend: state, URL, requests in flight, active sessions |
 | `POST /admin/drain?node=b2&max=30s` | Starts a drain (`409` if the node is not up) |
 | `GET /admin/connections` | Open long-lived connections per backend |
@@ -763,24 +920,45 @@ ports):
 | `GET /metrics` | Prometheus text format |
 | `POST /admin/kill?node=b1`, `POST /admin/restart?node=b1`, `POST /admin/add` | Server binary only: stop a backend abruptly (memory lost), start it again empty, add a backend |
 
-Response headers: `X-Request-Id` (propagated if the client sends one),
-`X-Backend` (the backend that served it), `X-Sticky-Reason`. Cookies: `sid`
-(session id, `HttpOnly`, `SameSite=Lax`) and `lb` (the signed pin). Errors:
-`503` with `Retry-After` when no backend is up, `502` when a backend fails,
-`504` when it does not answer headers within 5 s.
+Everything else is forwarded, except paths under `/internal`, `/admin`,
+`/push` and `/metrics`, which get `404`.
+
+Response headers: `X-Request-Id` (propagated if the client sends one of at
+most 64 characters); on answers that come from a backend also `X-Backend`
+(the backend that served it) and `X-Sticky-Reason`. Cookies: `sid` (session
+id, `HttpOnly`, `SameSite=Lax`) and `lb` (the signed pin). A client's `sid`
+of up to 128 letters, digits, `-` and `_` is taken as it is, also one that
+the client made up, so an application with a login must give the user a new
+session id at login. Errors: `503` with `Retry-After` when no backend is up
+or the session is busy moving, `502` when a backend fails, `504` when it does
+not answer headers within 5 s, `413` for a body over 1 MiB (the proxy holds
+the body in memory, so that it can send it again after a refused
+connection), `408` when the body takes more than 10 s. After a `502` or `504`
+to a write nobody knows whether the item was added, and sending it again may
+add it twice: a shop that minds needs an idempotency key, which this lesson
+does not have.
+
+**There is no login anywhere in this lesson.** Whoever reaches the admin
+routes can drain every backend. The demo server puts everything on one
+loopback address; in a real deployment serve `proxy.PublicHandler()` (the
+traffic and `/health`) to clients and `proxy.AdminHandler()` (`/metrics`,
+`/admin`, `/push`) on a private address, as in the example below.
 
 Backend-internal routes (called by the proxy and by other backends):
 `GET /internal/sessions/{sid}` (`?take=1` hands it over),
 `PUT /internal/sessions/{sid}` (a replica copy), `POST /internal/op` (a
 spilled request's operation at the owner),
-`POST /internal/close-connections` (drain finished).
+`POST /internal/close-connections` (drain finished). They trust their
+caller. The proxy never forwards them; a real backend must serve them on a
+private listener or ask for a shared secret.
 
 Flags: `-addr` (default `127.0.0.1:18133`), `-method`
 (`round-robin`, `source-ip`, `cookie`, `session-hash`, `consistent-hash`,
 `bounded`; default `cookie`), `-bound 1.25`, `-backends 4`, `-replication
 none|async|sync` (default `sync`), `-no-migrate`, `-quiet`. The cookie key
-comes from `STICKY_COOKIE_SECRET`; without it a fixed demo key is used, so
-set it in any real deployment. The demo server trusts `X-Forwarded-For`
+comes from `STICKY_COOKIE_SECRET`; without it a fixed demo key is used, with
+a warning, so set it in any real deployment. There are no flags for a second
+key (rotation) and for `Prefix24`; the library has both. The demo server trusts `X-Forwarded-For`
 from loopback so that curl can play clients behind different addresses.
 
 The library:
@@ -791,8 +969,22 @@ m, _ := sticky.NewMethod("cookie", 0, codec)       // or "consistent-hash", "bou
 pool := sticky.NewPool(nil, sticky.NewStickTable(30*time.Minute, 1_000_000))
 pool.Add("b1", "http://10.0.0.1:8080")
 proxy, _ := sticky.NewProxy(sticky.ProxyConfig{Method: m, Pool: pool, Migrate: true})
-http.ListenAndServe(":8080", proxy.Handler())
+go func() { // health checks and drains
+	for range time.Tick(time.Second) {
+		proxy.CheckHealth(context.Background())
+	}
+}()
+serve := func(addr string, h http.Handler) error {
+	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 2 * time.Minute}
+	return srv.ListenAndServe()
+}
+go serve("10.0.0.9:9090", proxy.AdminHandler()) // private: anyone who reaches it can drain backends
+log.Fatal(serve(":8080", proxy.PublicHandler()))
 ```
+
+`NewMethod` refuses an empty signing key. The proxy sets a deadline for each
+request body itself (10 s, `BodyTimeout`), so the server needs no
+`ReadTimeout`.
 
 ## How to run
 
@@ -800,11 +992,11 @@ Commands run from this folder (Go 1.22 or newer, no dependencies outside
 the standard library; the folder is its own Go module):
 
 ```bash
-make test       # unit, integration and regression tests (about 10 s)
+make test       # unit, integration and regression tests (under a minute on 4 cores)
 make run        # the proxy on http://127.0.0.1:18133 with 4 backends (Ctrl-C stops it)
 make demo       # the six examples and a walkthrough against the real proxy
 make run-all    # the demo, then a smoke check of the server on 127.0.0.1:18133
-make load-test  # the simulation tables and a real HTTP run (about 7 s)
+make load-test  # the simulation tables and a real HTTP run (about 10 s)
 ```
 
 `make run-all` runs the demo, builds the server, starts it, waits for
@@ -820,8 +1012,7 @@ With `make run` running, in another terminal:
 H=http://127.0.0.1:18133
 curl -i -c jar -b jar -X POST "$H/session/items?item=book"   # Set-Cookie sid and lb, X-Sticky-Reason: new
 curl -i -c jar -b jar -X POST "$H/session/items?item=pen"    # same X-Backend, version 2, cache hit
-curl -s -X POST "$H/admin/kill?node=b1"                      # use the X-Backend you got
-curl -i -c jar -b jar "$H/session"                           # failover to the secondary, source replica, version 2
+curl -s -X POST "$H/admin/kill?node=b1"; curl -i -c jar -b jar "$H/session"   # use the X-Backend you got; failover to the secondary, source replica, version 2
 curl -s "$H/admin/nodes"
 curl -s -X POST "$H/admin/drain?node=b2&max=30s"
 curl -s -X POST "$H/admin/restart?node=b1"; curl -s -X POST "$H/admin/add"
@@ -829,7 +1020,10 @@ for ip in 198.51.100.7 198.51.100.7 203.0.113.9; do curl -s -H "X-Forwarded-For:
 curl -s "$H/metrics" | grep -E '^sticky_(requests_total|routing_decisions_total|backend_state|retries_total)'
 ```
 
-Real output of the read after killing b1:
+The kill and the read are on one line on purpose: health checks run every
+second, and if you wait longer, the health check finds the crash first.
+Then `/metrics` shows `cause="health_check"` and no retry. Real output of the
+read after killing b1:
 
 ```
 HTTP/1.1 200 OK
@@ -859,7 +1053,7 @@ sticky_routing_decisions_total{method="cookie",reason="new"} 1
 ## Tests
 
 ```
-make test-unit          # go vet (all build tags) + *_test.go next to each file + internal/sim + internal/scenarios
+make test-unit          # go vet (all build tags) + *_test.go next to each file, in cmd/ and in internal/
 make test-integration   # real HTTP on 127.0.0.1 port 0: the proxy in front of real backends
 make test-regression    # golden JSON + named bug regressions
 make test               # all three
@@ -868,6 +1062,7 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 
 * **Unit** (`ring_test.go`, `cookie_test.go`, `affinity_test.go`,
   `state_test.go`, `metrics_test.go`, `proxy_test.go`,
+  `ownership_test.go`, `backend_errors_test.go`,
   [internal/sim](internal/sim/sim_test.go),
   [internal/scenarios](internal/scenarios/scenarios_test.go)): ring walks
   and shares, adding a node moves only its share against modulo's 80%,
@@ -878,7 +1073,13 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   idle timeout and size cap, the connection table, pool states and both
   ways a drain ends, replica ordering, every branch of `Resolve`, the LRU,
   the Prometheus exposition, trusted `X-Forwarded-For`, and that the
-  simulation is deterministic.
+  simulation is deterministic. `ownership_test.go` covers what keeps a cart
+  whole while its session moves (one move at a time, places kept until a
+  copy is confirmed, epochs, lifetimes and caps), `backend_errors_test.go`
+  how a backend answers bad requests and unreachable peers. The four
+  commands in `cmd/` are run too: the demo against its golden output, the
+  golden generator, the load test and the server, with the help of
+  `internal/clitest`.
 * **Integration** ([tests/integration](tests/integration/proxy_integration_test.go),
   build tag `integration`): cookie affinity, headers and the synchronous
   replica on the secondary, a tampered cookie, source IP hashing through
@@ -887,8 +1088,15 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   without migration, Upgrade echo, push and the connection table, a drain
   that keeps existing sessions, avoids new ones and closes connections at
   the deadline, a bounded-load spill that keeps state at the owner, 503
-  with no backend, `/metrics` and the JSON logs, and the real-HTTP load
-  run for two methods.
+  with no backend, `/metrics` and the JSON logs, a kept connection that
+  breaks (only reads are sent again), and the real-HTTP load run for two
+  methods.
+  [moves_integration_test.go](tests/integration/moves_integration_test.go):
+  carts through parallel requests, broken uploads, failed hand-overs, lost
+  secondaries, idle users, restarts, two proxies, and a hundred random
+  rounds with crashes. The other two files: internal and admin routes, large
+  and slow bodies, broken answers, event streams, clients that do not read,
+  odd session ids, and a full backend.
 * **Regression** ([tests/regression](tests/regression/regression_test.go),
   build tag `regression`): the six examples and two simulations compared
   with [golden/](tests/regression/golden), plus named bugs found while

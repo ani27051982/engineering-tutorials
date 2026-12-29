@@ -151,7 +151,7 @@ func Table(rs []Result) string {
 // LimitTable prints the concurrency comparison.
 func LimitTable(rs []Result) string {
 	var sb strings.Builder
-	sb.WriteString("| writer limit | limit min / avg / max | goodput 10-30 s | delivered by 90 s | p50 | p99 | reordered | backlog cleared |\n")
+	sb.WriteString("| writer limit | limit min / avg / max from 10 s to 40 s | goodput 10-30 s | delivered by 90 s | p50 | p99 | reordered | backlog cleared |\n")
 	sb.WriteString("|---|---|---|---|---|---|---|---|\n")
 	for _, r := range rs {
 		fmt.Fprintf(&sb, "| %s | %d / %.1f / %d | %.0f/s | %d of %d | %s | %s | %d | %s |\n",

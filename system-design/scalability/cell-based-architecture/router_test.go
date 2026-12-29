@@ -191,8 +191,38 @@ func TestBadQueryIsTheClientsFault(t *testing.T) {
 	req.Header.Set("Authorization", "Bearer "+l.Logins.Issue("acme", time.Hour))
 	w := httptest.NewRecorder()
 	l.r.ServeHTTP(w, req)
-	if w.Code != 400 || strings.Contains(w.Body.String(), "host-") && strings.Contains(w.Body.String(), "dial") {
+	if w.Code != 400 {
 		t.Errorf("%d %s", w.Code, w.Body)
+	}
+	for _, raw := range []string{"a=\x7f", "x#%zz"} { // what a client can write into the request line
+		req.URL.RawQuery = raw
+		w := httptest.NewRecorder()
+		l.r.ServeHTTP(w, req)
+		if w.Code != 400 || strings.Contains(w.Body.String(), "host-") || strings.Contains(w.Body.String(), "://") {
+			t.Errorf("%q tells where the cell runs: %d %s", raw, w.Code, w.Body)
+		}
+	}
+}
+
+// What the cell refuses has to show up in the metrics and in the log with its
+// reason, like the router's own refusals. A bad release is seen there first.
+func TestReasonsOfTheCellAreCounted(t *testing.T) {
+	l := newLab(t, Config{Defects: map[string]Defect{"v1": {Every: 2}}})
+	l.add("acme")
+	for i, want := range []int{201, 500} {
+		if status, text := l.call("acme", "POST", "/v1/orders", fmt.Sprint("k", i), `{"item":"x","cents":1}`); status != want {
+			t.Errorf("%d %s", status, text)
+		}
+	}
+	l.call("acme", "GET", "/v1/orders?limit=x", "", "")
+	_, _, text := l.raw("GET", l.door+"/metrics", "")
+	for _, want := range []string{`{cell="cell-1",status="201",reason=""} 1`, `{cell="cell-1",status="500",reason="internal"} 1`, `{cell="cell-1",status="400",reason="bad_request"} 1`} {
+		if !strings.Contains(text, want) {
+			t.Errorf("no %s in\n%s", want, text)
+		}
+	}
+	if !strings.Contains(l.log.String(), `"status":500,"reason":"internal"`) {
+		t.Error(l.log.String())
 	}
 }
 
@@ -257,7 +287,7 @@ func TestRefusalsSurviveAHop(t *testing.T) {
 			t.Errorf("%s: %v", x.body, err)
 		}
 	}
-	for _, bad := range []string{"", "[]", `{"item":1}`, `{"customer":"globex"}`, `{} {}`} {
+	for _, bad := range []string{"", "[]", `{"item":1}`, `{"customer":"globex"}`, `{} {}`, `{}}`, `{}] x`} {
 		if err := decode([]byte(bad), &orderRequest{}); !errors.Is(err, ErrBadRequest) {
 			t.Errorf("%q: %v", bad, err)
 		}
@@ -288,6 +318,27 @@ func TestControlCallErrors(t *testing.T) {
 	}
 }
 
+// A cut answer must not look like a damaged one: the map has outgrown the
+// limit, and somebody has to find out.
+func TestAnswerThatIsTooLong(t *testing.T) {
+	clock := vclock.New()
+	n := vnet.New(clock, 0)
+	size := maxAnswer
+	url, _, _ := n.Listen("", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(make([]byte, size)) }))
+	get := func() (int, error) {
+		r, _ := http.NewRequest("GET", url, nil)
+		_, _, body, err := send(n, r)
+		return len(body), err
+	}
+	if n, err := get(); err != nil || n != maxAnswer {
+		t.Errorf("%d bytes, %v", n, err)
+	}
+	size++
+	if n, err := get(); err != errTooLong || n != 0 {
+		t.Errorf("%d bytes, %v", n, err)
+	}
+}
+
 func TestLimiter(t *testing.T) {
 	clock := vclock.New()
 	l := &limiter{clock: clock, rate: 10, burst: 2, buckets: map[string]*bucket{}}
@@ -310,38 +361,72 @@ func TestLimiter(t *testing.T) {
 func TestBreaker(t *testing.T) {
 	clock := vclock.New()
 	b := &breaker{clock: clock, failures: 2, openFor: time.Second}
-	fail := func() { b.done(false, true) }
-	if !b.allow() {
+	turn := uint64(0) // of the last call that was admitted
+	allow := func() bool {
+		n, ok := b.allow()
+		if ok {
+			turn = n
+		}
+		return ok
+	}
+	fail := func() { b.done(turn, false, true) }
+	if !allow() {
 		t.Fatal("closed")
 	}
 	fail()
-	b.done(true, true) // an answer in between starts the count again
+	b.done(turn, true, true) // an answer in between starts the count again
 	fail()
 	if b.isOpen() {
 		t.Error("two failures, but not in a row")
 	}
 	fail()
-	if !b.isOpen() || b.allow() {
+	if !b.isOpen() || allow() {
 		t.Error("two in a row must open it")
 	}
 	_ = clock.Sleep(ctx, time.Second)
-	if !b.allow() || b.allow() {
+	if !allow() || allow() {
 		t.Error("exactly one probe")
 	}
-	b.done(false, false) // the caller of the probe left
-	if !b.isOpen() || !b.allow() {
+	b.done(turn, false, false) // the caller of the probe left
+	if !b.isOpen() || !allow() {
 		t.Error("the next call is the probe")
 	}
 	fail()
-	if b.allow() {
+	if allow() {
 		t.Error("a failed probe opens it for another second")
 	}
 	_ = clock.Sleep(ctx, time.Second)
-	if !b.allow() {
+	if !allow() {
 		t.Error("the next probe")
 	}
-	b.done(true, true)
-	if b.isOpen() || !b.allow() || !b.allow() {
+	b.done(turn, true, true)
+	if b.isOpen() || !allow() || !allow() {
 		t.Error("an answered probe closes it")
+	}
+}
+
+// A slow call from the time before the breaker opened ends while the probe is
+// on its way. It must neither let a second probe out nor close the breaker.
+func TestBreakerIgnoresStragglers(t *testing.T) {
+	for _, known := range []bool{false, true} {
+		clock := vclock.New()
+		b := &breaker{clock: clock, failures: 1, openFor: time.Second}
+		slow, _ := b.allow()
+		quick, _ := b.allow()
+		b.done(quick, false, true)
+		_ = clock.Sleep(ctx, time.Second)
+		probe, ok := b.allow()
+		if !ok {
+			t.Fatal("no probe")
+		}
+		b.done(slow, known, known)
+		if _, second := b.allow(); second || !b.isOpen() {
+			t.Errorf("answered %v: a second probe %v, open %v", known, second, b.isOpen())
+		}
+		b.done(probe, true, true)
+		b.done(slow, false, true) // and it does not open it again either
+		if b.isOpen() {
+			t.Error("the probe was answered")
+		}
 	}
 }

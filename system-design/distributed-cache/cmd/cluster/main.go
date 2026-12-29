@@ -14,15 +14,19 @@
 // replica, synchronous, replication factor 2), a coordinator publishes the
 // cluster map with an epoch and leases, a gossip failure detector declares
 // a stopped node dead, its replicas are promoted, and a new node joins
-// warm. The control plane runs on a clock that the demo can jump forward,
-// so the 2 s failure timeout does not make you wait.
+// warm. The detector is a simulation inside this process that is told which
+// node is stopped; no heartbeats go over the network. The control plane runs
+// on a clock that the demo can jump forward, so the 2 s failure timeout does
+// not make you wait.
 //
 // With -serve the part 2 nodes keep running and the map is republished
-// every 500 ms (which renews the leases). Try them:
+// every 500 ms (which renews the leases). Nothing detects failures there: a
+// node that dies stays in the map. With -no-demo (epoch 1, members a, b, c)
+// node a is the primary of user:0, so try:
 //
-//	curl -i -X PUT --data Ada 'http://127.0.0.1:18008/cache/user:1?version=1&ttl_ms=60000'
-//	curl -i http://127.0.0.1:18008/cache/user:1
-//	curl -i -H 'If-None-Match: "v1"' http://127.0.0.1:18008/cache/user:1
+//	curl -i -X PUT --data Ada 'http://127.0.0.1:18008/cache/user:0?version=1&ttl_ms=60000&epoch=1'
+//	curl -i http://127.0.0.1:18008/cache/user:0
+//	curl -i -H 'If-None-Match: "v1"' http://127.0.0.1:18008/cache/user:0
 //	curl -s http://127.0.0.1:18008/cluster/map
 //	curl -s http://127.0.0.1:18008/metrics
 //
@@ -153,8 +157,11 @@ func clusterMode(addr string, demo, serve bool, logger *slog.Logger) {
 	nodes := map[string]*dcache.Node{}
 	addrs := map[string]string{}
 	members := map[string]dcache.Member{}
+	var stops []func()
+	// The coordinator's calls: they must fail well within the 1.5 s lease.
+	control := &http.Client{Timeout: time.Second}
 	start := func(name, listen string) *dcache.HTTPNode {
-		n := dcache.NewNodeWithStore(name, dcache.NewMemoryStore(dcache.MemoryConfig{MaxBytes: 16 << 20}, clock))
+		n := dcache.NewNodeWithStore(name, dcache.NewMemoryStore(dcache.MemoryConfig{MaxBytes: 16 << 20, Automove: true}, clock))
 		n.ConfigureCluster(dcache.ClusterNodeConfig{})
 		n.SetLogger(logger)
 		url, err := n.Start(listen)
@@ -162,8 +169,10 @@ func clusterMode(addr string, demo, serve bool, logger *slog.Logger) {
 			log.Fatal(err)
 		}
 		nodes[name], addrs[name] = n, url
+		// Sends replicas again what they missed while out of reach.
+		stops = append(stops, n.StartReplicationLoop(100*time.Millisecond))
 		fmt.Printf("node %s listening on %s\n", name, url)
-		return dcache.NewHTTPNode(url, nil)
+		return dcache.NewHTTPNode(url, control)
 	}
 	for i, name := range []string{"a", "b", "c"} {
 		listen := ""
@@ -173,6 +182,9 @@ func clusterMode(addr string, demo, serve bool, logger *slog.Logger) {
 		members[name] = start(name, listen)
 	}
 	defer func() {
+		for _, stop := range stops {
+			stop()
+		}
 		for _, n := range nodes {
 			_ = n.Stop()
 		}
@@ -206,13 +218,16 @@ func clusterMode(addr string, demo, serve bool, logger *slog.Logger) {
 func clusterDemo(clock *jumpClock, coord *dcache.Coordinator, nodes map[string]*dcache.Node, addrs map[string]string,
 	start func(name, listen string) *dcache.HTTPNode) {
 	client, err := dcache.NewClusterClient(dcache.ClusterClientConfig{
-		MapSource: dcache.NewHTTPNode(addrs["a"], nil).FetchMap, Clock: clock, RefreshEvery: 500 * time.Millisecond,
+		MapSource: dcache.MapFrom(nil, addrs["a"], addrs["b"], addrs["c"]), Clock: clock, RefreshEvery: 500 * time.Millisecond,
 	})
 	if err != nil {
 		log.Fatal(err)
 	}
 	const keys = 300
 	for i := 0; i < keys; i++ {
+		if i%50 == 0 {
+			coord.Publish() // the leases run in real time here
+		}
 		if err := client.SetAt(fmt.Sprintf("user:%d", i), fmt.Sprintf("row-%d", i), uint64(i+1), 10*time.Minute); err != nil {
 			log.Fatal(err)
 		}

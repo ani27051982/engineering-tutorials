@@ -10,11 +10,16 @@
 package regression
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -268,6 +273,241 @@ func TestRegression_MessagesInServiceAreNotCountedLost(t *testing.T) {
 	r := sim.Run(c)
 	if r.Lost != 0 || r.StillQueued == 0 || r.Delivered+r.StillQueued != r.Offered {
 		t.Fatalf("offered %d delivered %d still queued %d lost %d", r.Offered, r.Delivered, r.StillQueued, r.Lost)
+	}
+}
+
+// swinging is an adaptive limit at its worst: it swings between 1 and 2
+// with every sample.
+type swinging struct{ n int }
+
+func (l *swinging) Name() string          { return "swinging" }
+func (l *swinging) Current() int          { return 1 + l.n%2 }
+func (l *swinging) Update(_ bp.RTTSample) { l.n++ }
+
+// Bug: a write that timed out gave its slot back and waited for a new one,
+// and the writer put a new message into that slot. While the sink stood
+// still, every round of timeouts let more messages into memory.
+func TestRegression_TimedOutWritesDoNotLetMoreMessagesIn(t *testing.T) {
+	sink := bp.NewSink(bp.SinkConfig{Slots: 2, Base: time.Millisecond})
+	sink.Pause()
+	p, err := bp.NewPipeline(bp.PipelineConfig{EntryPolicy: bp.DropNewest, EntryCapacity: 4, StageCapacity: 3,
+		Limit: &swinging{n: 1}, Sink: sink, WriteTimeout: time.Millisecond})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Start()
+	defer p.Stop()
+	// Entry 4, enrich and sink queues 3 each, 4 held by the workers, 2 in flight.
+	const fits = 4 + 3 + 3 + 4 + 2
+	deadline := time.Now().Add(20 * time.Second)
+	for i := uint64(1); p.Snapshot().WriteRetries < 500; i++ {
+		p.Submit(context.Background(), bp.Message{ID: i}, 0)
+		if s := p.Snapshot(); s.Backlog() > fits {
+			t.Fatalf("%d messages in a pipeline with room for %d after %d retries", s.Backlog(), fits, s.WriteRetries)
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("fewer than 500 retries in 20 s")
+		}
+		time.Sleep(50 * time.Microsecond)
+	}
+}
+
+// Bug: a message whose write had timed out and that waited for a slot under
+// a smaller limit was in no queue, not in flight and not in the memory gauge.
+func TestRegression_WaitingRetriesCountAsMemory(t *testing.T) {
+	sink := bp.NewSink(bp.SinkConfig{Slots: 4, Base: time.Millisecond})
+	sink.Pause()
+	p, err := bp.NewPipeline(bp.PipelineConfig{EntryPolicy: bp.Block, Limit: bp.NewVegasLimit(4, 10), Sink: sink,
+		WriteTimeout: 2 * time.Millisecond})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Start()
+	defer p.Stop()
+	for i := uint64(1); i <= 4; i++ {
+		p.Submit(context.Background(), bp.Message{ID: i}, time.Second)
+	}
+	deadline := time.Now().Add(20 * time.Second)
+	for {
+		s := p.Snapshot()
+		if s.Limiter.Current == 1 && s.MemoryBytes == 4*bp.MessageBytes {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("limit %d, %d messages in memory by the gauge; want 1 and 4", s.Limiter.Current, s.MemoryBytes/bp.MessageBytes)
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
+// Bug: read records were cleared away only when the spill file was empty,
+// so a spill that never got quite empty filled the disk in spite of its cap.
+func TestRegression_SpillFileStaysBoundedWhenItIsNeverEmpty(t *testing.T) {
+	dir := t.TempDir()
+	fs, err := bp.NewFileStore(dir, "spill.log")
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := bp.NewSpillQueue(2, 20, fs)
+	defer q.Close()
+	payload := strings.Repeat("x", 1000)
+	next := uint64(1)
+	for id := uint64(1); id <= 10; id++ {
+		q.Offer(bp.Message{ID: id, Payload: payload})
+	}
+	for id := uint64(11); id <= 10000; id++ {
+		q.Offer(bp.Message{ID: id, Payload: payload})
+		if m, ok := q.Poll(); !ok || m.ID != next {
+			t.Fatalf("got message %d (%v), want %d", m.ID, ok, next)
+		}
+		next++
+	}
+	info, err := os.Stat(filepath.Join(dir, "spill.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 10 MB went through; at most twice the unread records plus 1 MiB stay.
+	if info.Size() > 3<<19 || info.Size() != q.DiskBytes() {
+		t.Fatalf("%d messages wait in a file of %d bytes; DiskBytes says %d", q.Len(), info.Size(), q.DiskBytes())
+	}
+}
+
+// Bug: a spilled record that could not be read stayed at the head of the
+// file, and the pipeline stood still for ever behind it. The length in front
+// of a damaged record was believed, too (up to 4 GiB of memory).
+func TestRegression_DamagedSpillRecordIsSkippedAndCounted(t *testing.T) {
+	dir := t.TempDir()
+	sink := bp.NewSink(bp.SinkConfig{Slots: 1, Base: time.Microsecond})
+	sink.Pause()
+	var mu sync.Mutex
+	dropped := map[string]int{}
+	p, err := bp.NewPipeline(bp.PipelineConfig{Spill: true, SpillDir: dir, SpillCapacity: 100, EntryCapacity: 2, StageCapacity: 1,
+		Limit: &bp.StaticLimit{N: 1}, Sink: sink, WriteTimeout: time.Minute, OnDropped: func(_ bp.Message, reason string) {
+			mu.Lock()
+			dropped[reason]++
+			mu.Unlock()
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Start()
+	defer p.Stop()
+	for i := uint64(1); i <= 40; i++ {
+		p.Submit(context.Background(), bp.Message{ID: i, Payload: "payload"}, 0)
+	}
+	// Overwrite the newest record, length included, with rubbish.
+	f, err := os.OpenFile(filepath.Join(dir, "spill.log"), os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	size, _ := f.Seek(0, io.SeekEnd)
+	if _, err := f.WriteAt(bytes.Repeat([]byte{0xff}, 100), size-100); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	sink.Resume()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := p.Drain(ctx); err != nil {
+		t.Fatal(err)
+	}
+	s := p.Snapshot()
+	mu.Lock()
+	defer mu.Unlock()
+	if s.Delivered != 39 || s.DiskLost != 1 || dropped["disk_error"] != 1 {
+		t.Fatalf("delivered %d, lost on disk %d, dropped %v; want 39, 1 and one disk_error", s.Delivered, s.DiskLost, dropped)
+	}
+}
+
+// Bug: who gets one partition more was decided by name alone, so a balanced
+// group moved a partition, and a consumer with a small name that joined
+// moved more than its share.
+func TestRegression_StickyRebalanceDoesNotDependOnNames(t *testing.T) {
+	balanced := map[string][]int{"a": {0, 1}, "b": {2, 3, 4}}
+	if next := bp.AssignSticky(balanced, 5, []string{"a", "b"}); bp.Moved(balanced, next) != 0 {
+		t.Fatalf("a balanced group moved %d partitions: %v", bp.Moved(balanced, next), next)
+	}
+	two := map[string][]int{"c2": {0, 1, 2, 3}, "c3": {4, 5, 6, 7}}
+	if three := bp.AssignSticky(two, 8, []string{"c1", "c2", "c3"}); bp.Moved(two, three) != 2 {
+		t.Fatalf("c1 joined and %d partitions moved, want 2: %v", bp.Moved(two, three), three)
+	}
+}
+
+// Bug: a limit of 0 was accepted. No write ever ran, so no RTT ever raised
+// the limit, and the pipeline took events and never wrote one.
+func TestRegression_LimitBelowOneIsRefused(t *testing.T) {
+	for _, kind := range []string{"static", "vegas", "gradient"} {
+		for _, n := range []int{0, -1} {
+			if _, err := bp.NewLimit(kind, n, 200); err == nil {
+				t.Errorf("%s limit of %d was accepted", kind, n)
+			}
+		}
+	}
+	if _, err := bp.NewLimit("vegas", 300, 200); err == nil {
+		t.Error("a start above the maximum was accepted")
+	}
+}
+
+// slowWriter is a client that has asked for something and does not read it.
+type slowWriter struct {
+	header  http.Header
+	started chan struct{}
+	release chan struct{}
+	once    sync.Once
+}
+
+func (w *slowWriter) Header() http.Header { return w.header }
+func (w *slowWriter) WriteHeader(int)     {}
+func (w *slowWriter) Write(p []byte) (int, error) {
+	w.once.Do(func() { close(w.started) })
+	<-w.release
+	return len(p), nil
+}
+
+// Bug: /metrics was written to the client with the lock of each metric
+// held, so a scraper that did not read stopped every request.
+func TestRegression_SlowScraperDoesNotStopRequests(t *testing.T) {
+	svc, err := bp.NewService(bp.ServiceConfig{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := svc.Handler()
+	svc.Metrics().Requests.Inc("/stats", "200") // something to write
+	w := &slowWriter{header: http.Header{}, started: make(chan struct{}), release: make(chan struct{})}
+	scraped := make(chan struct{})
+	go func() {
+		defer close(scraped)
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	}()
+	<-w.started
+	counted := make(chan struct{})
+	go func() {
+		defer close(counted)
+		for _, c := range []*bp.CounterVec{svc.Metrics().Requests, svc.Metrics().Edge} {
+			c.Add(1, "x", "y")
+		}
+	}()
+	select {
+	case <-counted:
+	case <-time.After(5 * time.Second):
+		t.Error("counting waits for a client that does not read /metrics")
+	}
+	close(w.release)
+	<-scraped
+}
+
+// Bug: a send while the process was down was not counted, so clients that
+// send every message once showed 0.92 sends per message.
+func TestRegression_SendsCountWhileTheProcessIsDown(t *testing.T) {
+	c := sim.Overload("unbounded", sim.Unbounded)
+	c.BaseRate, c.BurstRate = 1500, 1500
+	c.Horizon = 40 * time.Second
+	r := sim.Run(c)
+	if r.Crashes == 0 || r.DropEvents["refused_while_down"] == 0 {
+		t.Fatalf("the run was meant to crash: %+v", r.DropEvents)
+	}
+	if r.Sends != r.Offered {
+		t.Fatalf("%d sends of %d messages that are sent once each", r.Sends, r.Offered)
 	}
 }
 

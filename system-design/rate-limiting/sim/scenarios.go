@@ -178,8 +178,10 @@ const (
 // FailRow is one fail-mode configuration under a store outage.
 type FailRow struct {
 	Outcome
-	OverAdmitPct float64 `json:"over_admit_pct"` // allowed above the reference, percent of the reference
-	Opens        int     `json:"breaker_opens"`
+	OverAdmitPct       float64 `json:"over_admit_pct"`                   // allowed above the reference, percent of the reference
+	OutageOverAdmitPct float64 `json:"over_admit_during_the_outage_pct"` // the same, counted only while the store is gone
+	SlowAnswers        int64   `json:"slow_answers"`                     // store errors where a healthy store missed the timeout
+	Opens              int     `json:"breaker_opens"`
 }
 
 // FailModes runs the central GCRA through a 5 s store outage with four
@@ -204,6 +206,7 @@ func FailModes() []FailRow {
 		c := c
 		s := centralGCRA(false, false)
 		s.Name = c.name
+		s.WatchFrom, s.WatchTo = OutageFrom, OutageTo
 		var breakers []*distributed.Breaker
 		s.Guard = func(f *Fleet, i int) *distributed.Guard {
 			net := distributed.NewSimNetwork(seed + int64(i))
@@ -217,8 +220,9 @@ func FailModes() []FailRow {
 			return g
 		}
 		o := Run(s, tenants, CompareNodes, reqs, CompareDuration, seed)
-		row := FailRow{Outcome: o}
+		row := FailRow{Outcome: o, SlowAnswers: o.Timeouts}
 		row.OverAdmitPct = round1(100 * float64(o.Allowed-o.RefAllowed) / float64(max(1, o.RefAllowed)))
+		row.OutageOverAdmitPct = round1(100 * float64(o.WatchAllowed-o.WatchRef) / float64(max(1, o.WatchRef)))
 		for _, b := range breakers {
 			row.Opens += b.Opens()
 		}
@@ -400,8 +404,8 @@ func FairShare() []FairRow {
 		for _, r := range reqs {
 			clock.Advance(Start.Add(r.At).Sub(clock.Now()))
 			name := tenants[r.Tenant].Name
-			if g.Peek(name, clock.Now()).Allowed {
-				g.Commit(name, clock.Now())
+			if d, done := g.Reserve(name, clock.Now()); d.Allowed {
+				done(true)
 				if r.At >= measureFrom {
 					got[name]++
 				}

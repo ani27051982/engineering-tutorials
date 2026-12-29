@@ -58,7 +58,9 @@ def architecture() -> Canvas:
     teal = PAL["teal"][0]
     sh = box(c, 30, 200, 260, 280, "Other language", ["asks over HTTP"], "gray", title_size=21, line_size=17)
     op = box(c, 30, 300, 260, 380, "Operator", ["POST, DELETE /nodes"], "gray", title_size=21, line_size=17)
-    svc = box(c, 30, 445, 260, 525, "Service", ["embeds the Ring"], "gray", title_size=21, line_size=17)
+    svc = box(c, 30, 430, 260, 510, "Service", ["embeds a Ring"], "gray", title_size=21, line_size=17)
+    own = box(c, 30, 580, 260, 690, "Its own Ring", ["same members,", "same answers"], "amber",
+              title_size=21, line_size=17)
 
     zone(c, 340, 160, 1040, 600, "Router process  (cmd/router, router.go)", "blue")
     rt = box(c, 370, 206, 740, 356, "Router (HTTP)",
@@ -70,15 +72,16 @@ def architecture() -> Canvas:
 
     nodes = [("Node a", "owns ~25% of the ring", "green"), ("Node b", "owns ~25%", "green"),
              ("Node c", "owns ~25%", "green"), ("Node d", "owns ~25%", "green"),
-             ("Node e (joining)", "takes ~1/5 of keys", "teal")]
+             ("Node e (just added)", "takes ~1/5 of keys", "teal")]
     nb = [box(c, 1200, 160 + i * 90, 1450, 160 + i * 90 + 76, t, [s], k, title_size=20, line_size=17)
           for i, (t, s, k) in enumerate(nodes)]
-    mem = box(c, 1520, 240, 1780, 400, "Membership", ["ZooKeeper, etcd,", "Consul or gossip", "in production"],
+    mem = box(c, 1520, 240, 1780, 400, "Membership", ["ZooKeeper, etcd,", "Consul or gossip,", "not in this code"],
               "teal", line_size=17)
 
     c.arrow([(sh.x1, sh.cy), (rt.x0, sh.cy)])
     c.arrow([(op.x1, op.cy), (rt.x0, op.cy)])
-    c.arrow([(svc.x1, svc.cy), (ring.x0, svc.cy)])
+    c.arrow([(svc.cx, svc.y1), (svc.cx, own.y0)])
+    c.text(svc.cx + 14, 534, "look up", 17, color=QUIET)
     c.arrow([(rt.cx, rt.y1), (rt.cx, ring.y0)])
     c.text(rt.cx + 14, 376, "look up, add, remove", 17, color=QUIET)
     c.arrow([(ring.x1, 460), (hs.cx, 460), (hs.cx, hs.y1)])
@@ -87,6 +90,9 @@ def architecture() -> Canvas:
     for b in nb[1:4]:
         c.arrow([(1120, b.cy), (b.x0, b.cy)])
     c.text_c(890, 512, "key -> node", 17, color=QUIET)
+    # The embedded ring names the same nodes: a second line up to all four.
+    c.line([(own.x1, own.cy), (1160, own.cy), (1160, nb[0].cy)])
+    c.text_c(890, 618, "key -> node", 17, color=QUIET)
     c.arrow([(1120, 530), (1120, nb[4].cy), (nb[4].x0, nb[4].cy)], dash=True, color=teal)
     c.arrow([(mem.cx, mem.y0), (mem.cx, 126), (690, 126), (690, 160)], "members", at=(1170, 126), dash=True,
             color=teal, label_color=teal)
@@ -95,7 +101,7 @@ def architecture() -> Canvas:
     bl = box(c, 370, 740, 660, 840, "BoundedLoad", ["bounded.go:", "caps the load per node"], "gray",
              title_size=20, line_size=17)
     c.arrow([(bl.cx, bl.y0), (bl.cx, ring.y1)])
-    c.text(bl.cx + 14, 660, "walks the ring", 17, color=QUIET)
+    c.text(bl.cx + 14, 690, "walks the ring", 17, color=QUIET)
     zone(c, 720, 694, 1780, 894, "Other schemes with the same Locator interface", "gray")
     loc = box(c, 1530, 740, 1760, 840, "Locator", ["spread.go:", "Get(key) -> node"], "purple", title_size=20,
               line_size=17)
@@ -106,11 +112,11 @@ def architecture() -> Canvas:
     c.arrow([(ab[0].cx, 840), (ab[0].cx, 868), (loc.cx, 868), (loc.cx, 840)], dash=True)
     for b in ab[1:]:
         c.line([(b.cx, 840), (b.cx, 868)], dash=True)
-    c.arrow([(690, ring.y1), (690, 646), (loc.cx, 646), (loc.cx, 740)], dash=True)
+    c.arrow([(690, ring.y1), (690, 668), (loc.cx, 668), (loc.cx, 740)], dash=True)
     legend(c, [("blue", "router process, HTTP API"), ("amber", "the ring"), ("gray", "client, helper, other scheme"),
                ("purple", "interface"), ("green", "cache or storage node"), ("teal", "change / production"),
                ("arrow", "request, call"), ("dash", "implements Locator"),
-               ("dash-teal", "joining node, production membership")])
+               ("dash-teal", "added node, production membership")])
     return c
 
 

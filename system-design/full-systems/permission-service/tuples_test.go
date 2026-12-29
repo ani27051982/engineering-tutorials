@@ -4,7 +4,11 @@
 
 package permission
 
-import "testing"
+import (
+	"fmt"
+	"math/rand/v2"
+	"testing"
+)
 
 func read(t *testing.T, b Backend, v Version, q Query) Result {
 	t.Helper()
@@ -84,5 +88,45 @@ func TestDumpAndRestore(t *testing.T) {
 	}
 	if _, err := b.Read(ctx0, 1, nil); err != ErrVersionGone {
 		t.Errorf("a version from before the dump: %v", err)
+	}
+}
+
+// Clean works through notes about what has ended. After thousands of random
+// commits and cleanings, every version that is left reads as in a store that
+// was never cleaned, and nothing is kept that no such version can see.
+func TestCleanForgetsAllOfWhatNobodyMaySee(t *testing.T) {
+	r := rand.New(rand.NewPCG(3, 9))
+	kept, cleaned := NewTuples(), NewTuples()
+	for v := Version(1); v <= 3000; v++ {
+		var changes []Change
+		seen := map[Tuple]bool{}
+		for i := r.IntN(4); i >= 0; i-- {
+			sub := fmt.Sprintf("user:%d", r.IntN(4))
+			if r.IntN(3) == 0 {
+				sub = fmt.Sprintf("group:%d#member", r.IntN(3))
+			}
+			x := MustTuple(fmt.Sprintf("doc:%d#viewer@%s", r.IntN(6), sub))
+			if !seen[x] {
+				seen[x] = true
+				changes = append(changes, Change{Add: r.IntN(2) == 0, Tuple: x})
+			}
+		}
+		kept.Apply(v, changes)
+		cleaned.Apply(v, changes)
+		if r.IntN(4) == 0 {
+			cleaned.Clean(v - Version(r.IntN(30)))
+		}
+		at := cleaned.Horizon() + Version(r.IntN(int(v-cleaned.Horizon())+1))
+		for d := 0; d < 6; d++ {
+			q := Query{Set: set(t, fmt.Sprintf("doc:%d#viewer", d)), Kind: KindAll}
+			if a, b := read(t, cleaned, at, q), read(t, kept, at, q); fmt.Sprint(a.Subjects) != fmt.Sprint(b.Subjects) {
+				t.Fatalf("version %d of %d, doc:%d: %v, without cleaning %v", at, v, d, a.Subjects, b.Subjects)
+			}
+		}
+	}
+	cleaned.Clean(3000)
+	_, now := cleaned.Dump()
+	if cleaned.Ranges() != len(now) || len(cleaned.over) != 0 {
+		t.Errorf("%d ranges for %d tuples, %d notes left", cleaned.Ranges(), len(now), len(cleaned.over))
 	}
 }

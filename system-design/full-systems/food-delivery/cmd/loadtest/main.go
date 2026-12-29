@@ -43,8 +43,8 @@ func main() {
 		fmt.Println("== 1. deterministic simulations (virtual clock, same numbers every run)")
 		fmt.Println()
 		fmt.Println("dinner rush, one city, 19:00 to 21:30 IST: orders ramp 15 -> 60 a minute by 19:20, hold, fall back by 20:30; 400 restaurants;")
-		fmt.Println("kitchens slow down with load; 2% offline tablets, 2% rejections, 1% declines, 3% gateway timeouts; 0.25% of riders go silent")
-		fmt.Println("columns: assign = order ready to be pooled -> rider assigned; deliver = placed -> delivered; rider wait = minutes a rider")
+		fmt.Println("kitchens slow down with load; 2% offline tablets, 2% rejections, 1% declines, 3% gateway timeouts; a rider goes silent after 0.25% of assignments and of pickups")
+		fmt.Println("columns: assign = worth assigning (greedy: accepted; batched: 12 min before ready) -> rider assigned; accept = accepted -> rider assigned; deliver = placed -> delivered; rider wait = minutes a rider")
 		fmt.Println("waits at the restaurant; food wait = minutes ready food waits for its rider; util = mean share of riders busy 19:20 to 20:00; ETA bias = actual")
 		fmt.Println("minus promised (positive = late); <=5m = deliveries within 5 minutes of the promise")
 		var rush []sim.RushResult
@@ -53,14 +53,14 @@ func main() {
 		}
 		fmt.Print(sim.RushTable(rush))
 		fmt.Println()
-		fmt.Println("per-API latency: 4,000 req/s for 60 s, 8 API nodes, database pool 20 x 30 ms, one viral restaurant takes 8% of menu reads")
+		fmt.Println("per-API latency: 4,000 req/s for 60 s, 8 API nodes, database pool 20 x 30 ms, one viral restaurant takes about 11.5% of menu reads")
 		var api []sim.APIResult
 		for _, c := range sim.APIConfigs() {
 			api = append(api, sim.RunAPI(c))
 		}
 		fmt.Print(sim.APITable(api))
 		fmt.Println()
-		fmt.Println("overload: one node, 32 workers, limit 128 in flight, 30 s; a request older than 1 s is useless to its client")
+		fmt.Println("overload: one node, 32 workers, limit 128 in flight, 30 s; a request older than 2 s is useless to its client")
 		var shed []sim.ShedResult
 		for _, c := range sim.ShedConfigs() {
 			shed = append(shed, sim.RunShed(c))

@@ -1,6 +1,7 @@
 // Package sim runs the lesson's system for the examples and tests: World is
 // the real code on a virtual clock and network, chaos.go the property test,
-// day.go the load simulation and httprun.go a short run over real ports.
+// queue.go and size.go the models of examples 2 and 3, fleet.go the releases
+// and the load simulation, and httprun.go a short run over real ports.
 //
 // Author: Animesh Kumar Dubey
 package sim

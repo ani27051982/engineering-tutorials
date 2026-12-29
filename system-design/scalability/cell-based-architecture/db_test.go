@@ -315,6 +315,60 @@ func TestImportTwiceIsImportOnce(t *testing.T) {
 	}
 }
 
+// The worker trims with the lock held, after every few orders. If each time
+// the whole rest of the log were copied, all customers would wait for it.
+func TestTrimDoesNotCopyTheLog(t *testing.T) {
+	db := open(t, "acme", 50)
+	first := &db.log[11]
+	db.Trim(40)
+	if len(db.log) != 40 || &db.log[0] != first {
+		t.Errorf("%d records, copied to another place: %v", len(db.log), &db.log[0] != first)
+	}
+	if _, _, _, err := db.Changes("acme", db.trimmed, 100); err != nil {
+		t.Error(err)
+	}
+}
+
+// The customer has moved away, and a move back is prepared here. Until the
+// switch the forwarding address is as good as before, also if the move is
+// called off.
+func TestAddressStaysWhileACopyIsMade(t *testing.T) {
+	db := open(t, "acme", 1)
+	steps := []error{}
+	_, err := db.Fence(tok(1, 1, 1), "acme", 1)
+	steps = append(steps, err, db.Leave(tok(1, 1, 2), "acme", 2, "cell-2"))
+	old := func(when string) {
+		t.Helper()
+		_, err := db.Total(Call{"acme", 1})
+		var moved *movedError
+		if !errors.As(err, &moved) || *moved != (movedError{"cell-2", 2}) {
+			t.Errorf("%s: %v", when, err)
+		}
+	}
+	old("moved")
+	steps = append(steps, db.Stage(tok(2, 1, 1), "acme", 9), db.Stage(tok(2, 1, 2), "acme", 9)) // the first answer got lost
+	old("staged")
+	steps = append(steps, db.Import(tok(2, 1, 3), "acme", 9, 9, []Order{{Seq: 1, ID: "acme-1"}}))
+	old("filled")
+	if _, err := db.Total(Call{"acme", 3}); !errors.Is(err, ErrPaused) {
+		t.Errorf("switched and not open yet: %v", err)
+	}
+	steps = append(steps, db.Drop(tok(2, 1, 4), "acme"))
+	old("called off")
+	if o, d := db.Status("acme"); o != (Owner{State: Moved, Epoch: 2, To: "cell-2", Token: tok(2, 1, 4)}) || d.Orders != 0 {
+		t.Errorf("%+v %+v", o, d)
+	}
+	steps = append(steps, db.Stage(tok(3, 1, 1), "acme", 9), db.Activate(tok(3, 1, 2), "acme", 3, 9))
+	if o, _ := db.Status("acme"); o != (Owner{State: Active, Epoch: 3, Token: tok(3, 1, 2)}) {
+		t.Errorf("back again: %+v", o)
+	}
+	for i, err := range steps {
+		if err != nil {
+			t.Errorf("step %d: %v", i, err)
+		}
+	}
+}
+
 func TestDigestTellsCopiesApart(t *testing.T) {
 	a, b := open(t, "acme", 3), open(t, "acme", 3)
 	digest := func(db *DB) Digest { _, d := db.Status("acme"); return d }

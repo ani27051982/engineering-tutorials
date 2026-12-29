@@ -20,8 +20,11 @@ import (
 // Why: with "3 attempts per request" and no budget, a backend tier that is
 // failing because it is overloaded receives up to 3x its normal load from
 // every caller, and each layer of a deep call stack multiplies it again
-// (3 layers of 3 attempts is 27x). A budget of 20% means the extra load is
-// at most 1.2x however bad things get. This is Finagle's RetryBudget
+// (3 layers of 3 attempts is 27x). A budget of 20% means at most 1.2x the
+// normal load, plus the floor of minPerSecond retries and one stored burst,
+// however bad things get. On a quiet service the floor is the larger part: 5
+// retries per second double the load of 5 requests per second. This is
+// Finagle's RetryBudget
 // (percentCanRetry + minRetriesPerSec); Envoy's retry_budget expresses the
 // same idea as a share of active requests.
 //
@@ -119,8 +122,13 @@ func Backoff(attempt int, base, max time.Duration, rng *rand.Rand) time.Duration
 type RetryPolicy struct {
 	// MaxAttempts counts the first try too (3 = one try and two retries).
 	MaxAttempts int
-	// PerTryTimeout bounds each attempt; a slow backend costs one try, not
-	// the whole request. 0 means no per-try timeout.
+	// PerTryTimeout is how long a backend may keep one try waiting for its
+	// response headers; a slow backend costs one try, not the whole request.
+	// It pauses while the proxy waits for the client to send its body, and it
+	// ends when the headers arrive: from then on the answer goes to the
+	// client and can no longer be retried, so a long download or stream is
+	// not cut. A backend that stalls in the middle of a body is not covered.
+	// 0 means no per-try timeout.
 	PerTryTimeout time.Duration
 	// Budget caps retries to a share of requests. Nil means unlimited,
 	// which is the retry-storm configuration and is here only to compare.
@@ -136,7 +144,7 @@ type RetryPolicy struct {
 	// Sleep waits between tries. Nil means a real timer; tests inject a
 	// no-op to stay fast.
 	Sleep func(time.Duration)
-	// Rand drives the backoff jitter (nil: fixed seed).
+	// Rand drives the backoff jitter (nil: a random seed).
 	Rand *rand.Rand
 }
 

@@ -13,13 +13,16 @@ package gateway
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // AggregateResponse is what an aggregate route returns.
@@ -36,17 +39,31 @@ type partResult struct {
 }
 
 func (g *Gateway) aggregate(w http.ResponseWriter, r *http.Request, route *Route, tbl *Table) {
-	rest := url.PathEscape(route.Rest(r.URL.Path))
+	rest := route.Rest(r.URL.Path)
 	results := make([]partResult, len(route.Aggregate))
+	st := statsFrom(r.Context())
+	if st != nil {
+		st.fanout = true
+	}
+	start := time.Now()
 	var wg sync.WaitGroup
 	for i, p := range route.Aggregate {
 		wg.Add(1)
 		go func(i int, p PartSpec) {
 			defer wg.Done()
-			results[i] = g.callPart(r, tbl.upstreams[p.Upstream], strings.ReplaceAll(p.Path, "{rest}", rest))
+			defer func() { // net/http recovers only in the request's own goroutine
+				if p := recover(); p != nil {
+					g.log.Error("panic", "instance", g.opts.Instance, "part", route.Aggregate[i].Name, "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+					results[i] = partResult{reason: "panic"}
+				}
+			}()
+			results[i] = g.callPart(r, tbl.upstreams[p.Upstream], fillRest(p.Path, rest))
 		}(i, p)
 	}
 	wg.Wait()
+	if st != nil { // the parts ran side by side: count the time once
+		st.waitNanos.Add(int64(time.Since(start)))
+	}
 
 	out := AggregateResponse{Parts: map[string]json.RawMessage{}}
 	code, failedRequired := http.StatusOK, ""
@@ -74,7 +91,7 @@ func (g *Gateway) aggregate(w http.ResponseWriter, r *http.Request, route *Route
 	}
 	sort.Strings(out.Missing)
 	if failedRequired != "" {
-		if st := statsFrom(r.Context()); st != nil {
+		if st != nil {
 			st.setReason("required_part_" + failedRequired)
 		}
 	}
@@ -84,6 +101,18 @@ func (g *Gateway) aggregate(w http.ResponseWriter, r *http.Request, route *Route
 	}
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(out)
+}
+
+// fillRest puts rest, which the client chose, into a part's path. Escaped as
+// one path segment before the "?" and as one query value after it, it can
+// add neither a segment nor a parameter (7&admin=true) to the internal call.
+func fillRest(partPath, rest string) string {
+	path, query, hasQuery := strings.Cut(partPath, "?")
+	path = strings.ReplaceAll(path, "{rest}", url.PathEscape(rest))
+	if !hasQuery {
+		return path
+	}
+	return path + "?" + strings.ReplaceAll(query, "{rest}", url.QueryEscape(rest))
 }
 
 // callPart makes one GET to an upstream with the route's deadline (from

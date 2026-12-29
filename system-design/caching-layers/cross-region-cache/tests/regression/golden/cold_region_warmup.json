@@ -7,7 +7,7 @@
       "hold_off_s": 0,
       "name": "no guard",
       "read_at_ms": 250,
-      "wrong_for_s": 60
+      "wrong_for_s": 59.75
     },
     {
       "cached_version": 2,
@@ -25,7 +25,7 @@
       "hold_off_s": 2,
       "name": "hold-off 2 s, slow delete",
       "read_at_ms": 2500,
-      "wrong_for_s": 60
+      "wrong_for_s": 57.5
     },
     {
       "cached_version": 2,

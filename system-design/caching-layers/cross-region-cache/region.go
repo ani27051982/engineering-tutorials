@@ -52,7 +52,7 @@ type RegionConfig struct {
 	TTL           time.Duration // cache entries (60 s)
 	FloorTTL      time.Duration // how long a delete refuses older fills (60 s)
 	HoldOff       time.Duration // how long a delete refuses copies from another cache (0: off)
-	MarkerTTL     time.Duration // how long a write with an unknown outcome keeps its marker (30 s)
+	MarkerTTL     time.Duration // how long a write with an unknown outcome keeps its marker (30 s); longer than any write takes
 	StaleLimit    time.Duration // do not answer locally when further behind than this (0: no limit)
 	UnsafeMarkers bool          // clear a marker on any delete of its key (to show the bug)
 	PlainDeletes  bool          // deletes carry no version (to show the bug)
@@ -111,6 +111,7 @@ func (r *Region) RTT() time.Duration { return r.cfg.RTT }
 func (r *Region) Pump(now time.Time) int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.markers.Expire(now)
 	for n := 0; ; n++ {
 		c, at, ok := r.stream.Next(now)
 		if !ok {
@@ -170,13 +171,16 @@ func (r *Region) Lookup(p Protection, key string, token int64, waited time.Durat
 	if !p.Token {
 		token = 0
 	}
-	if !r.cfg.IsMain {
+	if r.cfg.IsMain {
+		// Mode main asks the database, not the cache in front of it: a commit
+		// is there a moment before its delete has reached the entry.
 		if p.AlwaysMain {
-			return Decision{Action: ActMain, Why: WhyAlways}
+			return Decision{Action: ActLocal}
 		}
-		if r.tooOld(now) {
-			return Decision{Action: ActMain, Why: WhyTooOld}
-		}
+	} else if p.AlwaysMain {
+		return Decision{Action: ActMain, Why: WhyAlways}
+	} else if r.tooOld(now) {
+		return Decision{Action: ActMain, Why: WhyTooOld}
 	}
 	if e, ok := r.cache.Get(key, now); ok && e.AsOf >= token {
 		return Decision{Action: ActCache, Entry: e}
@@ -223,14 +227,21 @@ func (r *Region) Fill(row Row, asOf int64, now time.Time) PutResult {
 	return r.cache.Put(row, asOf, now)
 }
 
-// AddFromPeer offers an entry copied from another region's cache.
+// AddFromPeer offers an entry copied from another region's cache. The copy
+// lives only for the rest of the entry's own TTL: with a new one, an old
+// value could travel from cache to cache for ever. (Here all regions read one
+// clock. Between machines, send the remaining time and not the end.)
 func (r *Region) AddFromPeer(e Entry, now time.Time) PutResult {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if e.AsOf < r.markers.Want(e.Key) {
 		return TooOld
 	}
-	return r.cache.Add(e.Row, e.AsOf, now)
+	res := r.cache.Add(e.Row, e.AsOf, now)
+	if res == Stored {
+		r.cache.EndBy(e.Key, e.ExpiresAt)
+	}
+	return res
 }
 
 // Peek returns the cached entry for key, for another region that warms its
@@ -277,14 +288,23 @@ func (r *Region) BeginWrite(p Protection, key string, now time.Time) WriteTicket
 }
 
 // AbortWrite takes the marker back when the write never reached the main
-// region. When that is not known, call nothing: the marker stays until the
-// stream or MarkerTTL settles it.
+// region. When that is not known, call LoseAnswer instead.
 func (r *Region) AbortWrite(t WriteTicket) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if t.marked {
 		r.markers.Abort(t.key, t.id)
 	}
+}
+
+// LoseAnswer handles a write that may have committed: the local entry goes,
+// because a cached value would hide the marker, and the marker stays for
+// MarkerTTL. The stream cannot end it earlier: nobody knows the position to
+// wait for.
+func (r *Region) LoseAnswer(t WriteTicket, now time.Time) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.cache.Delete(t.key, 0, now)
 }
 
 // FinishWrite handles the answer to a write that committed at pos: the

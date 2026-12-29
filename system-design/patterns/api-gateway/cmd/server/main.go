@@ -66,11 +66,14 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	syncStore := gw.NewSyncStore() // one instance here; several would share a Redis-like store
+	// The store is in this process, so nothing is shared with a second
+	// server; a real fleet would point every instance at the same Redis.
+	limiter := gw.NewSyncedLimiter("gw-1", gw.Limits{Rate: 50, Burst: 100}, gw.NewSyncStore(), 100*time.Millisecond)
+	defer limiter.StartSyncLoop()()
 	g, err := gw.New(gw.DemoConfig(urls["users"], urls["orders"], urls["catalog"]), gw.Options{
 		Instance:    "gw-1",
 		Keys:        keys,
-		Limiter:     gw.NewSyncedLimiter("gw-1", gw.Limits{Rate: 50, Burst: 100}, syncStore, time.Second),
+		Limiter:     limiter,
 		Cache:       gw.NewResponseCache(10_000, 256<<10, nil),
 		RetryBudget: gw.NewRetryBudget(0.2, 100),
 		Logger:      logger,
@@ -80,7 +83,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	srv := &http.Server{Addr: *addr, Handler: g.Handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 120 * time.Second}
+	// The gateway itself limits the time for a request body. WriteTimeout
+	// covers the other direction: a client that does not read its answer
+	// would keep an upstream's bulkhead slot. It must be longer than
+	// BodyTimeout (10 s) plus the longest route timeout.
+	srv := &http.Server{Addr: *addr, Handler: g.Handler(), ReadHeaderTimeout: 5 * time.Second,
+		WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 64 << 10}
 	fmt.Printf("API gateway on http://%s (users %s, orders %s, catalog %s)\n", *addr, urls["users"], urls["orders"], urls["catalog"])
 	fmt.Println("try: curl http://" + *addr + "/api/v1/catalog/sku-1   and   curl http://" + *addr + "/metrics")
 
@@ -102,7 +110,15 @@ func main() {
 }
 
 func applyFaults(svc *services.Set, slow, failEvery string) error {
-	for _, kv := range splitPairs(slow) {
+	slowPairs, err := splitPairs(slow)
+	if err != nil {
+		return fmt.Errorf("bad -slow: %w", err)
+	}
+	failPairs, err := splitPairs(failEvery)
+	if err != nil {
+		return fmt.Errorf("bad -fail-every: %w", err)
+	}
+	for _, kv := range slowPairs {
 		d, err := time.ParseDuration(kv[1])
 		s := svc.All()[kv[0]]
 		if err != nil || s == nil {
@@ -110,7 +126,7 @@ func applyFaults(svc *services.Set, slow, failEvery string) error {
 		}
 		s.Faults.SetDelay(d)
 	}
-	for _, kv := range splitPairs(failEvery) {
+	for _, kv := range failPairs {
 		k, err := strconv.Atoi(kv[1])
 		s := svc.All()[kv[0]]
 		if err != nil || s == nil {
@@ -121,12 +137,19 @@ func applyFaults(svc *services.Set, slow, failEvery string) error {
 	return nil
 }
 
-func splitPairs(s string) [][2]string {
+// splitPairs reads "a=1,b=2". A part without "=" is an error: skipping it
+// would start the server without the fault that was asked for.
+func splitPairs(s string) ([][2]string, error) {
 	var out [][2]string
 	for _, part := range strings.Split(s, ",") {
-		if k, v, ok := strings.Cut(strings.TrimSpace(part), "="); ok {
-			out = append(out, [2]string{k, v})
+		if part = strings.TrimSpace(part); part == "" {
+			continue
 		}
+		k, v, ok := strings.Cut(part, "=")
+		if !ok {
+			return nil, fmt.Errorf("%q: want name=value", part)
+		}
+		out = append(out, [2]string{k, v})
 	}
-	return out
+	return out, nil
 }

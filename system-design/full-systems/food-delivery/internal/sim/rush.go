@@ -2,15 +2,15 @@
 // order engine (saga, payments, timers, dispatch, ETA) with modelled
 // customers, restaurants and riders. Same seed, same numbers, every run.
 //
-// Workload: Poisson arrivals ramping from 30 to 160 orders a minute over
-// the first 20 minutes, holding until minute 60, falling to 40 by minute
+// Workload: Poisson arrivals ramping from 15 to 60 orders a minute over
+// the first 20 minutes, holding until minute 60, falling to 15 by minute
 // 90; then no new orders and the run continues until every order is
-// finished. Restaurant popularity is skewed (weight 1/rank^0.8). Kitchens
-// slow down with load (true prep = declared x (1 + 0.06 x orders in the
-// kitchen) x noise), 2% of restaurant tablets are offline, 2% of orders
-// are rejected, the gateway declines 1% and times out on 3% of first
-// attempts (a third of those after charging). 0.5% of riders go silent
-// for 15 minutes after an assignment, half of them after pickup.
+// finished. Restaurant popularity is skewed (weight 1/rank^0.6). Kitchens
+// slow down with load (true prep = declared x (1 + 0.04 x orders in the
+// kitchen, at most 15) x noise), 2% of restaurant tablets are offline, 2%
+// of orders are rejected, the gateway declines 1% and times out on 3% of
+// first attempts (two thirds of those after charging). A rider goes silent
+// for 15 minutes in 0.25% of the assignments and in 0.25% of the pickups.
 //
 // Author: Animesh Kumar Dubey
 
@@ -65,6 +65,8 @@ type RushResult struct {
 	AssignP50s         float64             `json:"assignment_latency_p50_s"`
 	AssignP95s         float64             `json:"assignment_latency_p95_s"`
 	AssignP99s         float64             `json:"assignment_latency_p99_s"`
+	SinceAcceptP50s    float64             `json:"acceptance_to_assignment_p50_s"` // the same clock for every setup
+	SinceAcceptP99s    float64             `json:"acceptance_to_assignment_p99_s"`
 	DeliveryP50m       float64             `json:"delivery_p50_min"`
 	DeliveryP95m       float64             `json:"delivery_p95_min"`
 	DeliveryP99m       float64             `json:"delivery_p99_min"`
@@ -488,6 +490,8 @@ func summarise(c RushConfig, e *fd.Engine, gw *fd.FakeGateway, idle []float64, u
 	res.AssignP50s = round1(fd.Percentile(st.AssignLatencySec, 50))
 	res.AssignP95s = round1(fd.Percentile(st.AssignLatencySec, 95))
 	res.AssignP99s = round1(fd.Percentile(st.AssignLatencySec, 99))
+	res.SinceAcceptP50s = round1(fd.Percentile(st.AssignSinceAcceptSec, 50))
+	res.SinceAcceptP99s = round1(fd.Percentile(st.AssignSinceAcceptSec, 99))
 	res.DeliveryP50m = round1(fd.Percentile(st.DeliveryMin, 50))
 	res.DeliveryP95m = round1(fd.Percentile(st.DeliveryMin, 95))
 	res.DeliveryP99m = round1(fd.Percentile(st.DeliveryMin, 99))
@@ -502,9 +506,7 @@ func summarise(c RushConfig, e *fd.Engine, gw *fd.FakeGateway, idle []float64, u
 	res.ETA = e.Calib.Stats()
 	g := gw.Totals()
 	res.DoubleCharged = g.DoubleCharged
-	if u := e.Coupons.Used("WELCOME50"); u > 1000 || u != e.Coupons.ActiveRedemptions("WELCOME50") {
-		res.CouponOveruse = u - min(u, 1000)
-	}
+	res.CouponOveruse = couponOveruse(e, "WELCOME50")
 	initial, left, held := e.Inv.Totals()
 	if left < 0 || initial != left+held {
 		res.Oversold = initial - left - held
@@ -518,6 +520,24 @@ func summarise(c RushConfig, e *fd.Engine, gw *fd.FakeGateway, idle []float64, u
 	}
 	res.MoneyBalanced = g.Captured-g.Refunded == delivered
 	return res
+}
+
+// couponOveruse counts from the orders themselves, not from the counters of
+// the coupon store that is being checked: how many live or delivered orders
+// carry the coupon beyond its total or its per-customer limit.
+func couponOveruse(e *fd.Engine, code string) int {
+	c, _ := e.Coupons.Get(code)
+	total, over, per := 0, 0, map[string]int{}
+	for _, o := range e.Orders() {
+		if o.Quote.Coupon != code || o.State == fd.Cancelled || o.State == fd.Refunded {
+			continue
+		}
+		total++
+		if per[o.CustomerID]++; c.PerCustomer > 0 && per[o.CustomerID] > c.PerCustomer {
+			over++
+		}
+	}
+	return max(over, total-c.TotalLimit, 0)
 }
 
 func mean(xs []float64) float64 {

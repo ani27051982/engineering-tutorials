@@ -66,3 +66,22 @@ func TestGCRAClockStepBackDoesNotMint(t *testing.T) {
 		t.Fatal("allowed after the clock went back")
 	}
 }
+
+// The one place where GCRA and the token bucket differ: the TAT is a moment,
+// so after a step back it lies in the future and GCRA refuses until the clock
+// has caught up. The bucket still hands out the tokens it holds. Neither
+// mints any.
+func TestGCRARefusesForTheLengthOfAClockStepBack(t *testing.T) {
+	clk := NewFakeClock(t0)
+	g, b := NewGCRA(5, 1, clk), NewTokenBucket(5, 1, clk)
+	g.Allow("k")
+	b.Allow("k")
+	clk.Advance(-time.Hour)
+	d := g.Allow("k")
+	if want := time.Hour - 3*time.Second; d.Allowed || d.RetryAfter != want {
+		t.Fatalf("GCRA after a step back of 1 h: %+v, want a refusal with RetryAfter %v", d, want)
+	}
+	if got := allowN(b, "k", 10); got != 4 {
+		t.Fatalf("the token bucket allowed %d, want the 4 tokens that were left", got)
+	}
+}

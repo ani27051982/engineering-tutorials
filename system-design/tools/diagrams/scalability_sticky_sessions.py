@@ -76,7 +76,7 @@ def architecture() -> Canvas:
         "round robin | source IP hash | HMAC cookie |", "session id mod N | consistent hash (ring),",
         "optionally with bounded loads (c x average)",
         "connection refused: mark down, route again once"], "blue", title_size=20, line_size=16)
-    st = box(c, 410, 435, 602, 575, "Stick table", ["session -> owner,", "secondary; idle", "timeout, size cap"],
+    st = box(c, 410, 435, 602, 575, "Stick table", ["session -> owner,", "secondary, epoch;", "one move at a time"],
              "blue", title_size=20, line_size=16)
     pl = box(c, 624, 435, 830, 575, "Pool", ["up / down / draining /", "drained, requests in", "flight per backend"],
              "amber", title_size=20, line_size=16)
@@ -97,7 +97,7 @@ def architecture() -> Canvas:
     _para(c, 1250, 720, "A write is applied at the owner and copied to the secondary: sync (before the answer) or "
                         "async (after it, so a crash can lose the newest writes).", 515, 16, step=22)
     _para(c, 1250, 792, "Headers from the proxy: X-Request-Id, X-Session-Id, X-Sticky-Owner, X-Sticky-Secondary, "
-                        "X-Sticky-From (previous owner) and X-Sticky-From-Replica.", 515, 16, step=22)
+                        "X-Sticky-From (previous owner), X-Sticky-Epoch and others.", 515, 16, step=22)
 
     zone(c, 20, 940, 1780, 1140, "Observability and operations", "green")
     mt = box(c, 40, 990, 450, 1120, "GET /metrics", ["requests by backend and code,", "routing reasons, p50/p95/p99 per",
@@ -105,9 +105,9 @@ def architecture() -> Canvas:
     lg = box(c, 470, 990, 690, 1120, "JSON log line", ["request id, backend,", "owner, reason, status,",
                                                        "duration; sid hashed"], "green", title_size=20, line_size=16)
     ad = box(c, 710, 990, 1060, 1120, "Admin", ["GET /admin/nodes, POST /admin/drain,", "GET /admin/connections,",
-                                                "POST /push/{user}"], "green", title_size=20, line_size=16)
+                                                "POST /push/{user}; keep it private"], "green", title_size=20, line_size=16)
     bm = box(c, 1250, 990, 1760, 1120, "Backend GET /metrics", ["session lookups by source (local, pulled,",
-                                                                "replica, new, lost), cache hits"], "green",
+                                                                "replica, new, lost, unavailable), cache hits"], "green",
              title_size=20, line_size=16)
 
     # every client request goes through the affinity method
@@ -269,8 +269,9 @@ def _moves_panel(c: Canvas) -> None:
         bad_a = r["lost_after_failover"] or r["stale_after_failover"]
         c.text(1250, y, a, 14, color=PAL["red"][0] if bad_a else PAL["green"][0])
         c.text(1500, y, b, 14, color=PAL["red"][0] if r["lost_after_switch_back"] else PAL["green"][0])
-    _para(c, 930, y + 38, "A late or duplicated replica copy is never applied over a newer one: copies carry a "
-                          "version.", 830, 15, step=21)
+    _para(c, 930, y + 38, "After b2 returns, ok means the same cart as after the failover: the "
+                          f"{f['rows'][1]['stale_after_failover']} stale carts stay at 2 items. A late or "
+                          "duplicated copy is never applied over a newer one: copies carry an epoch and a version.", 830, 15, step=21)
 
 
 def algorithms() -> Canvas:
@@ -281,7 +282,7 @@ def algorithms() -> Canvas:
     _cookie_panel(c)
     _bounded_panel(c)
     _moves_panel(c)
-    legend(c, [("gray", "round robin"), ("red", "source IP / over cap"), ("blue", "cookie"), ("amber", "mod N"),
+    legend(c, [("gray", "round robin"), ("red", "source IP / over 1.25 x average"), ("blue", "cookie"), ("amber", "mod N"),
                ("teal", "ring"), ("purple", "cookie format"), ("green", "valid cookie")])
     return c
 
@@ -301,7 +302,7 @@ def _sim_panel(c: Canvas) -> None:
                       f"address; {w['initial_nodes']} backends x {w['slots_per_node']} slots, LRU of "
                       f"{w['cache_users_per_node']:,} users (hit {w['cache_hit_ms']:.0f} ms, miss "
                       f"{w['cache_miss_ms']:.0f} ms); {w['kill_node']} crashes at {w['kill_at_s']:.0f} s, "
-                      f"{w['add_node']} joins at {w['add_at_s']:.0f} s. Sync replica and migration in every row.",
+                      f"{w['add_node']} joins at {w['add_at_s']:.0f} s. Sync replica and migration in every row but the first.",
           1700, 15, step=21)
     y = 230
     cols = [(40, "configuration"), (380, "p99 latency"), (760, "load CV (0-30 s)"), (1080, "cache hit"),
@@ -339,7 +340,8 @@ def _state_panel(c: Canvas) -> None:
         c.text(640, y, f"{r['stale_reads']}", 14, mono=True)
         c.text(790, y, f"{r['moved_at_add_pct']}%", 14, mono=True)
     _para(c, 40, y + 44, "Only a synchronous replica plus migration (pull the session from its previous owner, or "
-                         "from that owner's replica holder) loses nothing. Async loses the writes still in flight.",
+                         "from that owner's replica holder) loses nothing in this run. Async loses the writes "
+                         "still in flight.",
           830, 15, step=21)
 
 

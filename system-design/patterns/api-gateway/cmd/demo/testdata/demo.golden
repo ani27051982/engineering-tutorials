@@ -381,7 +381,7 @@
     "upstream_calls": 3
   },
   "retries_metric": {
-    "orders retried": 1,
+    "orders retried": 2,
     "users-v1 retried": 2
   },
   "timeout": {

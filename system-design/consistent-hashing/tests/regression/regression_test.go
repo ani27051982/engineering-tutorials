@@ -11,12 +11,14 @@ package regression
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	chash "tutorials/system-design/consistent-hashing"
@@ -89,20 +91,16 @@ func TestRegression_ReplicasRefusesMoreCopiesThanNodes(t *testing.T) {
 
 // Bug: virtual nodes with the same hash were ordered by insertion, so two
 // clients that learned the members in a different order disagreed on the
-// owner of keys near a collision. Sorting by (hash, node) fixes it; with
-// one point per node and many nodes, collisions are not needed to see that
-// the whole ring is order independent.
+// owner of the keys in front of that point. Sorting by (hash, node) fixes
+// it. The first points of these two nodes share a hash, and with one point
+// per node every key lies in front of it.
 func TestRegression_RingDoesNotDependOnMembershipOrder(t *testing.T) {
-	names := make([]string, 200)
-	for i := range names {
-		names[i] = fmt.Sprintf("n%03d", i)
+	const p, q = "cache-162789", "cache-379192"
+	if chash.Hash32(p+"#0") != chash.Hash32(q+"#0") {
+		t.Fatal("the two points no longer collide; the test needs another pair")
 	}
-	rev := make([]string, len(names))
-	for i, n := range names {
-		rev[len(names)-1-i] = n
-	}
-	x, y := chash.NewRing(3, names...), chash.NewRing(3, rev...)
-	for i := 0; i < 2000; i++ {
+	x, y := chash.NewRing(1, p, q), chash.NewRing(1, q, p)
+	for i := 0; i < 100; i++ {
 		k := fmt.Sprintf("key-%d", i)
 		a, _ := x.Get(k)
 		b, _ := y.Get(k)
@@ -139,15 +137,77 @@ func TestRegression_BoundedLoadNeverExceedsItsCap(t *testing.T) {
 	}
 }
 
+// gatedBody is a request body that arrives only when the gate opens.
+type gatedBody struct {
+	io.Reader
+	waiting *sync.WaitGroup
+	gate    chan struct{}
+	once    sync.Once
+}
+
+func (b *gatedBody) Read(p []byte) (int, error) {
+	b.once.Do(b.waiting.Done)
+	<-b.gate
+	return b.Reader.Read(p)
+}
+
 // Bug: the router checked "already present?" and added in two steps, so
 // two simultaneous POSTs for the same node both got 201 Created.
+//
+// The bug shows only when a second request checks before the first has added.
+// To make that happen, all requests wait at their body, and when it arrives
+// a heavy node is being added and removed without a pause, so the ring is
+// locked nearly all the time. The checks pile up behind that lock and then
+// all see the ring before any of them adds.
 func TestRegression_RouterDuplicateAddIs409(t *testing.T) {
-	rt := chash.NewRouter(chash.NewRing(10, "a"), 1)
-	for i, want := range []int{http.StatusCreated, http.StatusConflict} {
-		rec := httptest.NewRecorder()
-		rt.ServeHTTP(rec, httptest.NewRequest("POST", "/nodes", strings.NewReader(`{"name":"b"}`)))
-		if rec.Code != want {
-			t.Fatalf("POST %d: %d, want %d", i+1, rec.Code, want)
+	const rounds, posts = 20, 8
+	for round := 0; round < rounds; round++ {
+		ring := chash.NewRing(500, "a")
+		rt := chash.NewRouter(ring, 1)
+		gate, done := make(chan struct{}), make(chan struct{})
+		codes := make(chan int, posts)
+		var waiting, posting, busy sync.WaitGroup
+		waiting.Add(posts)
+		posting.Add(posts)
+		for i := 0; i < posts; i++ {
+			go func() {
+				defer posting.Done()
+				rec := httptest.NewRecorder()
+				rt.ServeHTTP(rec, httptest.NewRequest("POST", "/nodes",
+					&gatedBody{Reader: strings.NewReader(`{"name":"b"}`), waiting: &waiting, gate: gate}))
+				codes <- rec.Code
+			}()
+		}
+		waiting.Wait()
+		busy.Add(1)
+		first := make(chan struct{})
+		go func() {
+			defer busy.Done()
+			for i := 0; ; i++ {
+				select {
+				case <-done:
+					return
+				default:
+				}
+				_ = ring.AddNode(chash.Node{Name: "heavy", Weight: 40})
+				ring.Remove("heavy")
+				if i == 0 {
+					close(first)
+				}
+			}
+		}()
+		<-first
+		close(gate)
+		posting.Wait()
+		close(done)
+		busy.Wait()
+		close(codes)
+		count := map[int]int{}
+		for c := range codes {
+			count[c]++
+		}
+		if count[http.StatusCreated] != 1 || count[http.StatusConflict] != posts-1 {
+			t.Fatalf("round %d: answers %v for %d POSTs of one node, want one 201 and the rest 409", round, count, posts)
 		}
 	}
 }

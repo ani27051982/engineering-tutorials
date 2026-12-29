@@ -6,6 +6,8 @@ package distributed
 
 import (
 	"math"
+	"math/rand"
+	"sort"
 	"testing"
 	"time"
 
@@ -89,16 +91,15 @@ func TestFairQuotaProtectsSmallTenantsFromANoisyOne(t *testing.T) {
 			now := t0.Add(time.Duration(sec)*time.Second + time.Duration(ms)*time.Millisecond)
 			clk.Advance(now.Sub(clk.Now()))
 			for _, tenant := range []string{"noisy", "noisy", "noisy"} { // 3,000/s
-				if f.Peek(tenant, now).Allowed {
-					f.Commit(tenant, now)
+				if d, done := f.Reserve(tenant, now); d.Allowed {
+					done(true)
 					if sec == 2 {
 						served[tenant]++
 					}
 				}
 			}
 			if ms%50 == 0 { // 20/s
-				if f.Peek("small", now).Allowed {
-					f.Commit("small", now)
+				if d, _ := f.Reserve("small", now); d.Allowed {
 					if sec == 2 {
 						served["small"]++
 					}
@@ -111,5 +112,116 @@ func TestFairQuotaProtectsSmallTenantsFromANoisyOne(t *testing.T) {
 	}
 	if a := f.Allocation(); a["small"] != 20 || a["noisy"] != 80 {
 		t.Fatalf("allocation %v", a)
+	}
+}
+
+// What one tenant takes from the spare capacity is gone for the others, and
+// it never eats into an allocation.
+func TestFairQuotaSharesTheSpareCapacityOnce(t *testing.T) {
+	f := &FairQuota{Capacity: 10, Interval: time.Second}
+	take := func(tenant string, now time.Time, n int) (got int) {
+		for i := 0; i < n; i++ {
+			if d, _ := f.Reserve(tenant, now); d.Allowed {
+				got++
+			}
+		}
+		return got
+	}
+	take("a", t0, 4)
+	take("b", t0, 2)
+	next := t0.Add(time.Second) // a has 4, b has 2, 4 are spare
+	if got := take("a", next, 7); got != 7 {
+		t.Fatalf("a got %d, want its 4 and 3 spare ones", got)
+	}
+	if got := take("new", next, 5); got != 1 {
+		t.Fatalf("a new tenant got %d, want the 1 spare one that is left", got)
+	}
+	if got := take("b", next, 3); got != 2 {
+		t.Fatalf("b got %d, want the 2 it was given", got)
+	}
+}
+
+// Giving back a reservation restores exactly what it took, and nothing when
+// the interval or the refill has already restored it.
+func TestARefusedReservationGivesBackExactlyWhatItTook(t *testing.T) {
+	for name, build := range map[string]func() GlobalLevel{
+		"split": func() GlobalLevel { return NewSplitGlobal(perSecond(3), 1) },
+		"fair":  func() GlobalLevel { return &FairQuota{Capacity: 3, Interval: time.Second} },
+	} {
+		left := func(g GlobalLevel, now time.Time) (n int) {
+			for i := 0; i < 10; i++ {
+				if d, done := g.Reserve("t", now); d.Allowed {
+					done(true)
+					n++
+				}
+			}
+			return n
+		}
+		g := build()
+		_, first := g.Reserve("t", t0)
+		_, second := g.Reserve("t", t0)
+		first(false)
+		second(true)
+		if n := left(g, t0); n != 2 {
+			t.Errorf("%s: %d left after one reservation that passed and one that was refused, want 2", name, n)
+		}
+		if d, done := g.Reserve("t", t0); d.Allowed || done != nil {
+			t.Errorf("%s: a refusal must hold nothing", name)
+		}
+		g = build()
+		_, first = g.Reserve("t", t0)
+		later := t0.Add(5 * time.Second)
+		_, second = g.Reserve("t", later)
+		second(true)
+		first(false)
+		if n := left(g, later); n != 2 {
+			t.Errorf("%s: %d left after a late refusal, want 2: it must not add a request", name, n)
+		}
+	}
+	// A reservation that came from the spare part goes back there.
+	f := &FairQuota{Capacity: 2, Interval: time.Second}
+	f.Reserve("a", t0)
+	next := t0.Add(time.Second)
+	_, done := f.Reserve("new", next)
+	done(false)
+	if d, _ := f.Reserve("newer", next); !d.Allowed {
+		t.Error("the spare capacity was not given back")
+	}
+}
+
+// Random histories of requests that overlap, pass and are refused: whatever
+// passed must fit the limit on its own, checked with a plain GCRA.
+func TestSplitGlobalNeverExceedsItsLimitWithRequestsInFlight(t *testing.T) {
+	type inFlight struct {
+		at   time.Time
+		done func(bool)
+	}
+	for seed := int64(0); seed < 2000; seed++ {
+		rng := rand.New(rand.NewSource(seed))
+		policy := perSecond(1 + rng.Intn(5))
+		g := NewSplitGlobal(policy, 1)
+		now, waiting, passed := t0, []inFlight{}, []time.Time{}
+		for i := 0; i < 60; i++ {
+			now = now.Add(time.Duration(rng.Intn(400)) * time.Millisecond)
+			if d, done := g.Reserve("t", now); d.Allowed {
+				waiting = append(waiting, inFlight{now, done})
+			}
+			if len(waiting) > 0 && rng.Intn(3) > 0 {
+				k, ok := rng.Intn(len(waiting)), rng.Intn(2) == 0
+				waiting[k].done(ok)
+				if ok {
+					passed = append(passed, waiting[k].at)
+				}
+				waiting = append(waiting[:k], waiting[k+1:]...)
+			}
+		}
+		sort.Slice(passed, func(i, j int) bool { return passed[i].Before(passed[j]) })
+		var tat time.Time
+		for i, at := range passed {
+			var d ratelimit.Decision
+			if tat, d = policy.Step(tat, at, 1); !d.Allowed {
+				t.Fatalf("seed %d: request %d of %d is over the limit", seed, i, len(passed))
+			}
+		}
 	}
 }

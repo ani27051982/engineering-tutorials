@@ -113,40 +113,93 @@ func RetryAfterSeconds(d time.Duration) int {
 	return s
 }
 
+// MaxTenants is how many tenants a TenantLimiter keeps a bucket for. The
+// names come from clients, so without a bound anyone could fill the memory
+// with invented ones.
+const MaxTenants = 10000
+
+// OtherTenants is the name under which everything past a bound on tenants
+// is counted. The service accepts no parentheses in a tenant's name, so no
+// client can be called this.
+const OtherTenants = "(other)"
+
+type tenantState struct {
+	bucket           *TokenBucket
+	allowed, limited uint64
+}
+
 // TenantLimiter is one token bucket per tenant, so one noisy tenant runs
-// out of its own tokens and not of everyone's. Safe for concurrent use.
+// out of its own tokens and not of everyone's. At MaxTenants it forgets the
+// tenants whose bucket is full again (a new bucket starts full, so they lose
+// nothing); if there are none, new tenants share one bucket. Safe for
+// concurrent use.
 type TenantLimiter struct {
 	mu      sync.Mutex
 	rate    float64
 	burst   float64
 	clock   Clock
-	buckets map[string]*TokenBucket
-	allowed map[string]uint64
-	limited map[string]uint64
+	tenants map[string]*tenantState
+	other   tenantState // shared bucket, and the counts of forgotten tenants
+	swept   time.Time
 }
 
 // NewTenantLimiter gives every tenant rate events per second, bursts of burst.
 func NewTenantLimiter(rate, burst float64, clock Clock) *TenantLimiter {
-	return &TenantLimiter{rate: rate, burst: burst, clock: clockOrReal(clock), buckets: map[string]*TokenBucket{},
-		allowed: map[string]uint64{}, limited: map[string]uint64{}}
+	return &TenantLimiter{rate: rate, burst: burst, clock: clockOrReal(clock), tenants: map[string]*tenantState{},
+		other: tenantState{bucket: NewTokenBucket(rate, burst)}}
+}
+
+// stateLocked finds or makes the state of tenant.
+func (l *TenantLimiter) stateLocked(tenant string, now time.Time) *tenantState {
+	if s := l.tenants[tenant]; s != nil {
+		return s
+	}
+	// Looking through every bucket is only worth it now and then.
+	if len(l.tenants) >= MaxTenants && (l.swept.IsZero() || now.Sub(l.swept) >= time.Second) {
+		l.swept = now
+		for name, s := range l.tenants {
+			if s.bucket.Tokens(now) >= l.burst {
+				l.other.allowed += s.allowed
+				l.other.limited += s.limited
+				delete(l.tenants, name)
+			}
+		}
+	}
+	if len(l.tenants) >= MaxTenants {
+		return &l.other
+	}
+	s := &tenantState{bucket: NewTokenBucket(l.rate, l.burst)}
+	l.tenants[tenant] = s
+	return s
 }
 
 // Allow takes n tokens from tenant's bucket.
 func (l *TenantLimiter) Allow(tenant string, n int) (bool, time.Duration) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	b := l.buckets[tenant]
-	if b == nil {
-		b = NewTokenBucket(l.rate, l.burst)
-		l.buckets[tenant] = b
-	}
-	ok, wait := b.Allow(l.clock.Now(), float64(n))
+	now := l.clock.Now()
+	s := l.stateLocked(tenant, now)
+	ok, wait := s.bucket.Allow(now, float64(n))
 	if ok {
-		l.allowed[tenant] += uint64(n)
+		s.allowed += uint64(n)
 	} else {
-		l.limited[tenant] += uint64(n)
+		s.limited += uint64(n)
 	}
 	return ok, wait
+}
+
+// Refund gives back n of the tokens a call of Allow took: the pipeline had
+// no room for those events, the client will send them again, and it must
+// not pay for them twice.
+func (l *TenantLimiter) Refund(tenant string, n int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	s := l.tenants[tenant]
+	if s == nil {
+		s = &l.other
+	}
+	s.bucket.tokens = math.Min(l.burst, s.bucket.tokens+float64(n))
+	s.allowed -= min(s.allowed, uint64(n))
 }
 
 // Burst is the largest request a tenant can ever make.
@@ -159,18 +212,22 @@ type TenantCounts struct {
 	Limited uint64 `json:"limited"`
 }
 
-// Counts returns per-tenant totals sorted by tenant.
+// Counts returns per-tenant totals sorted by tenant, then OtherTenants if
+// anything was counted there.
 func (l *TenantLimiter) Counts() []TenantCounts {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	names := make([]string, 0, len(l.buckets))
-	for t := range l.buckets {
+	names := make([]string, 0, len(l.tenants))
+	for t := range l.tenants {
 		names = append(names, t)
 	}
 	sort.Strings(names)
 	out := make([]TenantCounts, 0, len(names))
 	for _, t := range names {
-		out = append(out, TenantCounts{Tenant: t, Allowed: l.allowed[t], Limited: l.limited[t]})
+		out = append(out, TenantCounts{Tenant: t, Allowed: l.tenants[t].allowed, Limited: l.tenants[t].limited})
+	}
+	if l.other.allowed+l.other.limited > 0 {
+		out = append(out, TenantCounts{Tenant: OtherTenants, Allowed: l.other.allowed, Limited: l.other.limited})
 	}
 	return out
 }

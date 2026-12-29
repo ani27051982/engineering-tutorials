@@ -5,10 +5,11 @@
 //     Bloom-backed seen tests, adaptive politeness, the trap guard, the DNS
 //     cache, fencing, rebalancing, recrawl scheduling) over a synthetic web
 //     of 1,000 hosts with skewed sizes for 10 minutes. It prints pages per
-//     second, how fast the crawl covers 20,000 new pages, errors, duplicate
-//     fetches, lost URLs, politeness as the hosts saw it, latency
+//     second, how fast the crawl covers 20,000 new pages, errors, double
+//     commits, lost URLs, politeness as the hosts saw it, latency
 //     percentiles and the bandwidth conditional GET saved, for 1, 4 and 16
-//     nodes partitioned by host and 16 nodes partitioned by URL. The same
+//     nodes partitioned by host and 16 nodes partitioned by URL, and what
+//     one node gains from more fetch slots or more back queues. The same
 //     numbers are in tests/regression/golden/load_test_simulation.json and
 //     checked by a test.
 //
@@ -58,7 +59,7 @@ func main() {
 	rs := sim.RunAll()
 	fmt.Print(sim.Table(rs))
 	fmt.Println("(pages/s: fetches recorded per second, avg and busiest 10 s; 20k new: when 20,000 new pages were fetched;")
-	fmt.Println(" err %: 429, 503 and timeouts per request; dup: a URL fetched twice; lost: accepted but held by no node;")
+	fmt.Println(" err %: 429, 503 and timeouts per request; dup: a page committed twice; lost: accepted but held by no node;")
 	fmt.Println(" too soon: requests closer than the host's crawl delay; hostQPS: the busiest host in its busiest 10 s;")
 	fmt.Println(" saved %: bytes conditional GET did not download; remote: links sent to another node)")
 	for _, r := range rs {
@@ -66,6 +67,10 @@ func main() {
 			"hosts moved %d + %d, DNS queries %d for %d fetches, trapped %d\n",
 			r.Name, r.NewPages, r.Revisits, r.NotModified, r.Retries, r.GaveUp, r.Requeued, r.HostsMoved, r.HostsRecovered,
 			r.DNSResolved, r.DNSLookups, r.Trapped)
+	}
+	for _, o := range sim.OneNodeLimits() {
+		fmt.Printf("1 node, %2d slots, %3d back queues: %.1f pages/s, %.1f slots busy on average\n",
+			o.Slots, o.BackQueues, o.PagesPerSec, o.BusySlots)
 	}
 	if *timeline {
 		for _, r := range rs {

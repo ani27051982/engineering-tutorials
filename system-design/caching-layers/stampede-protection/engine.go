@@ -60,7 +60,7 @@ type Policy struct {
 	LeaseTTL     time.Duration // a lease expires on its own after this (holder crash)
 	LeaseRetry   time.Duration // poll interval while another instance holds the lease
 	LeaseMaxWait time.Duration // then recompute without a lease (fail open)
-	LockTimeout  time.Duration // give up on a slow lease call after this and recompute without a lease (0: wait)
+	LockTimeout  time.Duration // give up on a slow lease call after this and recompute without a lease (0 or less: wait)
 }
 
 // NewPolicy returns the preset for mode with the given soft TTL.
@@ -96,8 +96,8 @@ func MustPolicy(mode string, ttl time.Duration) Policy {
 }
 
 // JitteredTTL draws a soft TTL from [ttl x (1 - jitter), ttl] with r in
-// [0, 1). Jitter only ever shortens the TTL, so TTL stays an upper bound on
-// staleness.
+// [0, 1). Jitter only ever shortens the TTL, so no value is fresh for longer
+// than ttl after it was stored.
 func JitteredTTL(ttl time.Duration, jitter, r float64) time.Duration {
 	if jitter <= 0 {
 		return ttl
@@ -186,6 +186,7 @@ type Flight struct {
 
 	inst       *Instance
 	seen       Entry // what the store held when the flight started (zero: nothing)
+	gone       int64 // the key's last invalidation when the flight started
 	state      flightState
 	waitFrom   time.Time
 	waiters    int
@@ -250,7 +251,7 @@ func (in *Instance) Waiting() int {
 func (in *Instance) newFlight(p *Policy, key, reason string, background bool, now time.Time) *Flight {
 	seen, _ := in.store.Peek(key)
 	f := &Flight{Key: key, Policy: p, Reason: reason, Background: background, Started: now, inst: in,
-		seen: seen, done: make(chan struct{})}
+		seen: seen, gone: in.store.invalidated(key), done: make(chan struct{})}
 	if p.SingleFlight || background {
 		in.flights[key] = f
 		f.registered = true
@@ -300,7 +301,11 @@ func (in *Instance) Lookup(p *Policy, key string, now time.Time) Decision {
 		f := in.newFlight(p, key, "stale", true, now)
 		return Decision{Action: ActStale, Entry: e, Refresh: f, Next: in.first(f, now)}
 	}
-	if cur != nil {
+	// A flight that started before a write to the row may carry the old
+	// value. Its own requests get that value, but a request that starts
+	// after the write must not, so it leads a new flight. The cache knows
+	// about the write, whichever instance it went through.
+	if cur != nil && in.store.invalidated(key) <= cur.gone {
 		cur.waiters++
 		in.waiting++
 		return Decision{Action: ActJoin, Flight: cur}
@@ -397,6 +402,10 @@ type Finished struct {
 	Write   WriteResult   // what the store did with the new value
 	Release uint64        // lease token to release (0: none)
 	Cost    time.Duration // load time, the XFetch delta of the new entry
+	// Duplicate: another recompute stored a value for the key while this
+	// one ran, so this load was not needed. It is what every protection
+	// here tries to avoid.
+	Duplicate bool
 }
 
 // Finish stores the value f loaded from the database (with a jittered soft
@@ -414,7 +423,8 @@ func (in *Instance) Finish(f *Flight, value string, version int64, now time.Time
 	if p.StaleWhileRevalidate {
 		e.StaleUntil = e.FreshUntil.Add(p.StaleFor)
 	}
-	res := in.store.Put(f.Key, e)
+	res, prev := in.store.swap(f.Key, e)
+	dup := prev.seq != 0 && !prev.sameWrite(f.seen)
 	give := e
 	if res != Stored {
 		if cur, ok := in.store.Peek(f.Key); ok && cur.Version >= version {
@@ -425,7 +435,7 @@ func (in *Instance) Finish(f *Flight, value string, version int64, now time.Time
 	f.Loaded = true
 	in.complete(f, give, nil)
 	in.mu.Unlock()
-	return Finished{Entry: give, Write: res, Release: f.Token, Cost: cost}
+	return Finished{Entry: give, Write: res, Release: f.Token, Cost: cost, Duplicate: dup}
 }
 
 // Fail ends f without a value (the database failed); its waiters get err.

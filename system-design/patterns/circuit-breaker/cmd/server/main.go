@@ -15,7 +15,7 @@
 //
 // Routes: GET /price/{sku} (cached fallback), GET /stock/{sku} (default
 // fallback), GET /recommendations/{user} (cached, then degraded fallback),
-// GET /breakers, GET /health, GET /metrics. One JSON log line per request
+// GET /breakers, GET /health, GET /metrics. One JSON log line per product request
 // (with its request id) and per breaker transition. Ctrl-C drains in-flight
 // requests before exiting.
 //
@@ -50,6 +50,20 @@ func main() {
 	if err := run(*addr, *downstream, *scope, *window, *quiet); err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(1)
+	}
+}
+
+// newHTTPServer sets a limit for every phase in which a client can keep a
+// connection busy: sending the headers, sending the (unused) body, reading
+// the answer and doing nothing between two requests. The write limit is far
+// above the longest answer (two attempts of 800 ms).
+func newHTTPServer(h http.Handler) *http.Server {
+	return &http.Server{
+		Handler:           h,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       5 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       120 * time.Second,
 	}
 }
 
@@ -112,7 +126,7 @@ func run(addr, downstream, scope, window string, quiet bool) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	srv := newHTTPServer(mux)
 	fmt.Printf("product API on http://%s (breakers per %s, %s window), downstream %s; GET /metrics, GET /breakers\n",
 		ln.Addr(), sc, bc.Window, downstream)
 	errc := make(chan error, 1)

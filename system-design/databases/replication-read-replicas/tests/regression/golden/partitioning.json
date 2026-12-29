@@ -12,26 +12,26 @@
     {
       "shard": "shard-0",
       "keys": 2485,
-      "write_share_pct": 21,
-      "read_share_per_replica_pct": 10.5
+      "write_share_pct": 22.6,
+      "read_share_per_replica_pct": 11.3
     },
     {
       "shard": "shard-1",
       "keys": 2391,
-      "write_share_pct": 34.3,
-      "read_share_per_replica_pct": 17.1
+      "write_share_pct": 35.8,
+      "read_share_per_replica_pct": 17.9
     },
     {
       "shard": "shard-2",
       "keys": 2149,
-      "write_share_pct": 13.2,
-      "read_share_per_replica_pct": 6.6
+      "write_share_pct": 14.7,
+      "read_share_per_replica_pct": 7.3
     },
     {
       "shard": "shard-3",
       "keys": 2975,
-      "write_share_pct": 24.9,
-      "read_share_per_replica_pct": 12.4
+      "write_share_pct": 26.9,
+      "read_share_per_replica_pct": 13.4
     }
   ]
 }

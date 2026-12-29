@@ -75,7 +75,7 @@ func zombieRun(t *testing.T, cfg js.StoreConfig) (runs, effects int) {
 		if !ok {
 			break
 		}
-		_, _ = s.ApplyEffect(l.RunID, l.IdemKey, l.Attempt)
+		_, _ = s.ApplyEffect(l.RunID, l.Token, l.IdemKey, l.Attempt)
 		_ = s.Complete(l.RunID, l.Token, js.OutcomeOK, "", 0)
 	}
 	all, _ := s.JobRuns(job.ID, 10)
@@ -117,7 +117,7 @@ func TestRegression_RedeliveryAppliesEffectTwice(t *testing.T) {
 		clock.Set(ten)
 		n.Tick()
 		l, _, _ := s.LeaseRun("w1")
-		_, _ = s.ApplyEffect(l.RunID, l.IdemKey, l.Attempt) // then the worker dies
+		_, _ = s.ApplyEffect(l.RunID, l.Token, l.IdemKey, l.Attempt) // then the worker dies
 		clock.Advance(31 * time.Second)
 		s.LeaseRun("w2") // notices the expired lease
 		clock.Advance(2 * time.Second)
@@ -125,7 +125,7 @@ func TestRegression_RedeliveryAppliesEffectTwice(t *testing.T) {
 		if !ok || l2.IdemKey != l.IdemKey {
 			t.Fatalf("no redelivery: %+v", l2)
 		}
-		_, _ = s.ApplyEffect(l2.RunID, l2.IdemKey, l2.Attempt)
+		_, _ = s.ApplyEffect(l2.RunID, l2.Token, l2.IdemKey, l2.Attempt)
 		_ = s.Complete(l2.RunID, l2.Token, js.OutcomeOK, "", 0)
 		got := s.EffectCounts()[js.RunKey(job.ID, ten, "")]
 		if bug && got != 2 {
@@ -228,23 +228,69 @@ func TestRegression_DSTSkippedAndDoubledDailyJob(t *testing.T) {
 
 // Bug: after a long scheduler outage, a job with misfire fire_all and a
 // 1-minute schedule enqueued every missed run at once (thousands), and the
-// backlog delayed every on-time run. Fix: MaxCatchUp caps the runs of one
-// job per fire, and smearing spreads catch-up runs over a window.
+// backlog delayed every on-time run. Fix: smearing spreads the catch-up runs
+// over a window. MaxCatchUp only bounds the size of one transaction: the
+// job stays due, and the next ticks create the rest.
 func TestRegression_CatchUpFloodsTheQueue(t *testing.T) {
+	const missed = 2881 // two days of minutes
+	for _, smear := range []time.Duration{0, 10 * time.Minute} {
+		clock := js.NewManualClock(ten.Add(-time.Second))
+		s := js.NewStore(js.StoreConfig{Clock: clock, Partitions: 1})
+		_, _, _ = s.CreateJob(js.JobSpec{Tenant: "acme", Cron: "* * * * *", Misfire: js.MisfireFireAll,
+			Concurrency: js.ConcurrencyAllow}, "")
+		n := js.NewNode(js.NodeConfig{ID: "a", Store: s, MaxCatchUp: 100, SmearWindow: smear})
+		clock.Set(ten.Add(48 * time.Hour))
+		created := 0
+		for i := 0; i < 40; i++ {
+			n.Tick()
+			q, d, _ := s.Depths()
+			if q+d-created > 100 {
+				t.Fatalf("tick %d created %d runs, MaxCatchUp is 100", i+1, q+d-created)
+			}
+			created = q + d
+			clock.Advance(25 * time.Millisecond)
+		}
+		_, _, _ = s.LeaseRun("w") // moves what is due by now from the delayed heap to the queue
+		q, _, _ := s.Depths()
+		if created != missed {
+			t.Fatalf("smear %v: %d runs created, want all %d missed times", smear, created, missed)
+		}
+		if smear == 0 && q < missed-1 {
+			t.Fatalf("the bug no longer reproduces: %d runs due at once", q)
+		}
+		if smear > 0 && q > 50 {
+			t.Fatalf("catch-up runs not smeared: %d of %d are due within the first second", q, missed)
+		}
+	}
+}
+
+// Bug: a job that set only misfire fire_all kept the default concurrency
+// policy forbid, and all its missed times were committed together: the oldest
+// one ran and every other was recorded as skipped, because "the previous run
+// is still active". A billing job lost every missed period but one. Fix: the
+// missed times wait in line and run one after another.
+func TestRegression_FireAllWithForbidRanOnlyTheOldestTime(t *testing.T) {
 	clock := js.NewManualClock(ten.Add(-time.Second))
 	s := js.NewStore(js.StoreConfig{Clock: clock, Partitions: 1})
-	job, _, _ := s.CreateJob(js.JobSpec{Tenant: "acme", Cron: "* * * * *", Misfire: js.MisfireFireAll,
-		Concurrency: js.ConcurrencyAllow}, "")
-	n := js.NewNode(js.NodeConfig{ID: "a", Store: s, MaxCatchUp: 100, SmearWindow: 10 * time.Minute})
-	clock.Set(ten.Add(48 * time.Hour)) // two days down: 2,880 missed minutes
+	job, _, _ := s.CreateJob(js.JobSpec{Tenant: "acme", Cron: "*/15 * * * *", Misfire: js.MisfireFireAll}, "")
+	n := js.NewNode(js.NodeConfig{ID: "a", Store: s})
+	clock.Set(ten.Add(65 * time.Minute)) // 10:00, 10:15, 10:30, 10:45 and 11:00 were missed
 	n.Tick()
-	runs, _ := s.JobRuns(job.ID, 5000)
-	if len(runs) > 100 {
-		t.Fatalf("%d runs enqueued by one fire, cap is 100", len(runs))
+	for i := 0; i < 5; i++ {
+		l, ok, _ := s.LeaseRun("w")
+		if _, second, _ := s.LeaseRun("w2"); !ok || second {
+			t.Fatalf("missed time %d: leased %v, another run at the same time %v", i+1, ok, second)
+		}
+		if want := ten.Add(time.Duration(i) * 15 * time.Minute); !l.ScheduledAt.Equal(want) {
+			t.Fatalf("run %d is for %v, want %v", i+1, l.ScheduledAt, want)
+		}
+		_ = s.Complete(l.RunID, l.Token, js.OutcomeOK, "", 0)
 	}
-	q, d, _ := s.Depths()
-	if q > 5 || d < len(runs)-5 {
-		t.Fatalf("catch-up runs not smeared: %d queued now, %d delayed", q, d)
+	runs, _ := s.JobRuns(job.ID, 10)
+	for _, r := range runs {
+		if r.State != js.RunSucceeded {
+			t.Errorf("%v is %s (%s)", r.ScheduledAt, r.State, r.Reason)
+		}
 	}
 }
 

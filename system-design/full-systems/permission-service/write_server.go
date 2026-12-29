@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"sync/atomic"
 	"time"
 )
 
@@ -17,15 +18,21 @@ const maxChanges = 500
 
 // WriteServer serves writes and watches. It is safe for concurrent use.
 type WriteServer struct {
-	main   *Main
-	clock  Clock
-	tokens *FreshnessTokens
+	main    *Main
+	clock   Clock
+	tokens  *FreshnessTokens
+	closing atomic.Bool
 }
 
 // NewWriteServer creates a write server on the main store.
 func NewWriteServer(main *Main, clock Clock, tokens *FreshnessTokens) *WriteServer {
-	return &WriteServer{main, clock, tokens}
+	return &WriteServer{main: main, clock: clock, tokens: tokens}
 }
+
+// EndWatches lets every watch that is waiting answer now, with the token to
+// go on from. A server that stops calls it, or it would have to wait for
+// them or cut them off.
+func (s *WriteServer) EndWatches() { s.closing.Store(true) }
 
 // WriteRequest is the body of a write. All of it happens at one version, or
 // nothing does.
@@ -162,7 +169,7 @@ func (s *WriteServer) Watch(ctx context.Context, q WatchRequest) (WatchResponse,
 				out.Events = append(out.Events, e)
 			}
 		}
-		if len(out.Events) > 0 || waited >= time.Duration(q.WaitMs)*time.Millisecond || s.clock.Sleep(ctx, watchStep) != nil {
+		if len(out.Events) > 0 || s.closing.Load() || waited >= time.Duration(q.WaitMs)*time.Millisecond || s.clock.Sleep(ctx, watchStep) != nil {
 			out.Token = s.tokens.Issue(at)
 			return out, nil
 		}

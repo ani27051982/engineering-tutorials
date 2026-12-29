@@ -21,42 +21,52 @@ type breaker struct {
 	openFor  time.Duration // before the probe
 
 	mu       sync.Mutex
+	turn     uint64 // grows whenever the breaker opens, closes or sends a probe
 	row      int
 	open     bool
 	probing  bool
 	openedAt time.Time
 }
 
-// allow admits a call. While the breaker is open it admits one probe per
-// openFor.
-func (b *breaker) allow() bool {
+// allow admits a call and tells it in whose turn it runs. While the breaker
+// is open it admits one probe per openFor.
+func (b *breaker) allow() (turn uint64, ok bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if !b.open {
-		return true
+		return b.turn, true
 	}
 	if b.clock.Now().Sub(b.openedAt) < b.openFor || b.probing {
-		return false
+		return 0, false
 	}
 	b.probing = true
-	return true
+	b.turn++
+	return b.turn, true
 }
 
 // done reports a call that allow has admitted. A caller that went away
 // before the cell could answer proves nothing (known is false); if it was
-// the probe, the next call becomes the probe.
-func (b *breaker) done(ok, known bool) {
+// the probe, the next call becomes the probe. A slow call from an earlier
+// turn says nothing about now: it may not end somebody else's probe.
+func (b *breaker) done(turn uint64, ok, known bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if turn != b.turn {
+		return
+	}
 	b.probing = false
 	switch {
 	case !known:
 	case ok:
+		if b.open {
+			b.turn++
+		}
 		b.open, b.row = false, 0
 	default:
 		b.row++
 		if b.open || b.row >= b.failures {
 			b.open, b.openedAt = true, b.clock.Now()
+			b.turn++
 		}
 	}
 }

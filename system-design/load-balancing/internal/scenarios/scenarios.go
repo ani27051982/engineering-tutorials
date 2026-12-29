@@ -9,6 +9,7 @@ package scenarios
 
 import (
 	"fmt"
+	"hash/fnv"
 	"math/rand/v2"
 	"time"
 
@@ -130,8 +131,10 @@ func ConsistentHash() map[string]any {
 		if before[i] != after[i] {
 			ringMoved++
 		}
-		// hash mod N baseline: i stands in for a well-mixed key hash.
-		if i%4 != i%5 {
+		// hash mod N baseline, over a real hash of the same keys.
+		h := fnv.New32a()
+		_, _ = fmt.Fprintf(h, "user-%d", i)
+		if sum := h.Sum32(); sum%4 != sum%5 {
 			modMoved++
 		}
 	}

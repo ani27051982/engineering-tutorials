@@ -32,7 +32,7 @@ func TestServerRateLimitsUntilInterrupted(t *testing.T) {
 }
 
 func TestRunRejectsBadInput(t *testing.T) {
-	if err := run("127.0.0.1:0", "sideways", true); err == nil {
+	if err := run("127.0.0.1:0", "sideways", false, true); err == nil {
 		t.Error("run accepted an unknown fail mode")
 	}
 	busy, err := net.Listen("tcp", "127.0.0.1:0")
@@ -40,7 +40,7 @@ func TestRunRejectsBadInput(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer busy.Close()
-	if err := run(busy.Addr().String(), "open", true); err == nil {
+	if err := run(busy.Addr().String(), "open", false, true); err == nil {
 		t.Error("run listened on an address that is in use")
 	}
 }

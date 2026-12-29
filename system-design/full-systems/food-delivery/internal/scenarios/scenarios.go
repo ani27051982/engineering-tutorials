@@ -71,15 +71,16 @@ func Simulations() Golden {
 		"dinner_rush_simulation": map[string]any{
 			"workload": "one city, 19:00 to 21:30 IST on a 10 s virtual step: orders ramp from 15 to 60 a minute by 19:20, hold, and fall back by 20:30; " +
 				"400 restaurants (Zipf 0.6 popularity), kitchens slow down with load, 2% of tablets offline, 2% of orders rejected, 1% of payments declined, " +
-				"3% time out once; riders 16 to 22 km/h, 0.25% go silent; 12% use a coupon, 30% add a limited dish",
+				"3% time out once; riders 16 to 22 km/h, silent for 15 min after 0.25% of assignments and of pickups; 12% use a coupon; " +
+				"30% of orders at a restaurant with a limited dish add it",
 			"results": rush},
 		"api_latency_simulation": map[string]any{
-			"workload": "4,000 requests/s for 60 s over 8 API nodes; mix 30% search, 35% menu, 20% tracking, 10% quote, 5% place order; " +
-				"database pool 20 connections, 30 ms a query (x5 for 1%); one viral restaurant takes 8% of menu reads; menu TTL 10 s",
+			"workload": "4,000 requests/s for 60 s over 8 API nodes; mix 50% menu, 20% search, 20% tracking, 6% quote, 4% place order; " +
+				"database pool 20 connections, 30 ms a query (x5 for 1%); one viral restaurant takes about 11.5% of menu reads; menu TTL 10 s",
 			"results": api},
 		"shedding_simulation": map[string]any{
-			"workload": "one node, 32 workers, limit 128 in flight; 30 s at 0.9x and 2x capacity; critical = place order, payment callbacks, rider updates; " +
-				"normal = search, menu, tracking; optional = recommendations; a request older than 1 s is useless to its client",
+			"workload": "one node, 32 workers, limit 128 in flight; 30 s at 0.9x and 2x capacity; critical = place order, tablet and rider actions; " +
+				"normal = search, menu, tracking; optional = recommendations; a request older than 2 s is useless to its client",
 			"results": shed},
 		"partition_simulation": map[string]any{
 			"workload": "rider location ingestion in one city: 20,000 riders, 35% in 3 hotspots, a ping every 5 s for 60 s, 1% arrive late; 16 shards",
@@ -842,7 +843,7 @@ func drillRegionOutage() map[string]any {
 		"partitions_after":    p.Partitions(),
 		"paid_order_survives": map[string]any{"id": g.ID, "state": g.State, "payment": g.Payment},
 		"rider_positions":     map[string]int{"before": ridersBefore, "after_failover": ridersAfter},
-		"note":                "orders and payments are replicated synchronously (RPO 0); rider positions are not: riders reappear on their next ping",
+		"note":                "the switch is modelled: the order survives because both regions are the same process here; a real standby needs synchronous replication (RPO 0). Rider positions are dropped, as in a design that does not replicate them: riders reappear on their next ping",
 	}
 }
 

@@ -56,10 +56,12 @@ type Cache struct {
 
 // NewCache creates a cache whose entries live for ttl. Per-key floors are
 // kept for floorTTL, which must be longer than the slowest fill. A holdOff
-// above 0 makes every delete refuse Add on its key for that long.
+// above 0 makes every delete refuse Add on its key for that long. applied is
+// the position of the snapshot the region starts from: there are no floors for
+// the deletes before it, so nothing read before it may be stored.
 func NewCache(ttl, floorTTL, holdOff time.Duration, applied int64) *Cache {
 	return &Cache{ttl: ttl, floorTTL: floorTTL, holdOff: holdOff, entries: map[string]Entry{}, floors: map[string]floor{},
-		holds: map[string]time.Time{}, applied: applied}
+		holds: map[string]time.Time{}, minAsOf: applied, applied: applied}
 }
 
 // Get returns the entry for key if it is cached and not expired. Its AsOf
@@ -98,6 +100,14 @@ func (c *Cache) Add(row Row, asOf int64, now time.Time) PutResult {
 		return NotAdded
 	}
 	return c.Put(row, asOf, now)
+}
+
+// EndBy makes the entry of key expire at t if it would live longer.
+func (c *Cache) EndBy(key string, t time.Time) {
+	if e, ok := c.entries[key]; ok && t.Before(e.ExpiresAt) {
+		e.ExpiresAt = t
+		c.entries[key] = e
+	}
 }
 
 // Delete removes key because of the write at pos. An entry read at pos or

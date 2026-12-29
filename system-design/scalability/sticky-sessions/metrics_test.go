@@ -6,6 +6,7 @@ package sticky
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCounterVecSumWhereAndExposition(t *testing.T) {
@@ -75,5 +76,35 @@ func TestPercentileNearestRank(t *testing.T) {
 	}
 	if Percentile(nil, 50) != 0 {
 		t.Fatal("empty")
+	}
+}
+
+// blockedWriter is a scraper that does not read.
+type blockedWriter struct{ entered, release chan struct{} }
+
+func (b blockedWriter) Write(p []byte) (int, error) {
+	select {
+	case b.entered <- struct{}{}:
+	default:
+	}
+	<-b.release
+	return len(p), nil
+}
+
+// Bug: /metrics was written to the client while the metric was locked. One
+// scraper that did not read stopped every request that wanted to count.
+func TestSlowScraperHoldsNoLock(t *testing.T) {
+	r := NewRegistry()
+	c := r.NewCounterVec("x_total", "Test.")
+	w := blockedWriter{make(chan struct{}, 1), make(chan struct{})}
+	defer close(w.release)
+	go r.WritePrometheus(w)
+	<-w.entered
+	counted := make(chan struct{})
+	go func() { c.Inc(); close(counted) }()
+	select {
+	case <-counted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("counting waits for the scraper")
 	}
 }

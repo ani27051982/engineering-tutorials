@@ -9,9 +9,13 @@
 <rect x="30" y="300" width="230" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="145" y="334.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operator</text>
 <text x="145" y="360.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST, DELETE /nodes</text>
-<rect x="30" y="445" width="230" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="145" y="479.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service</text>
-<text x="145" y="505.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">embeds the Ring</text>
+<rect x="30" y="430" width="230" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="464.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service</text>
+<text x="145" y="490.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">embeds a Ring</text>
+<rect x="30" y="580" width="230" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="145" y="616.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Its own Ring</text>
+<text x="145" y="642.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">same members,</text>
+<text x="145" y="668.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">same answers</text>
 <rect x="340" y="160" width="700" height="440" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="358" y="188" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Router process  (cmd/router, router.go)</text>
 <rect x="370" y="206" width="370" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
@@ -41,19 +45,20 @@
 <text x="1325" y="462" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node d</text>
 <text x="1325" y="488" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns ~25%</text>
 <rect x="1200" y="520" width="250" height="76" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1325" y="552" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node e (joining)</text>
+<text x="1325" y="552" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node e (just added)</text>
 <text x="1325" y="578" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">takes ~1/5 of keys</text>
 <rect x="1520" y="240" width="260" height="160" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1650" y="288.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Membership</text>
 <text x="1650" y="315.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ZooKeeper, etcd,</text>
-<text x="1650" y="341.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">Consul or gossip</text>
-<text x="1650" y="367.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">in production</text>
+<text x="1650" y="341.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">Consul or gossip,</text>
+<text x="1650" y="367.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">not in this code</text>
 <polyline points="260,240 360,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="370,240 355.4,246.5 355.4,233.5" fill="#646e7d"/>
 <polyline points="260,340 360,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="370,340 355.4,346.5 355.4,333.5" fill="#646e7d"/>
-<polyline points="260,485 360,485" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="370,485 355.4,491.5 355.4,478.5" fill="#646e7d"/>
+<polyline points="145,510 145,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="145,580 138.5,565.4 151.5,565.4" fill="#646e7d"/>
+<text x="159" y="550" font-size="17" fill="#4b5563" xml:space="preserve">look up</text>
 <polyline points="555,356 555,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="555,420 548.5,405.4 561.5,405.4" fill="#646e7d"/>
 <text x="569" y="392" font-size="17" fill="#4b5563" xml:space="preserve">look up, add, remove</text>
@@ -69,6 +74,8 @@
 <polyline points="1120,468 1190,468" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1200,468 1185.4,474.5 1185.4,461.5" fill="#646e7d"/>
 <text x="890" y="517.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">key -&gt; node</text>
+<polyline points="260,635 1160,635 1160,198" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="890" y="623.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">key -&gt; node</text>
 <polyline points="1120,530 1120,558 1190,558" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1200,558 1185.4,564.5 1185.4,551.5" fill="#0d9488"/>
 <polyline points="1650,240 1650,126 690,126 690,150" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
@@ -81,7 +88,7 @@
 <text x="515" y="823" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">caps the load per node</text>
 <polyline points="515,740 515,586" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="515,576 521.5,590.6 508.5,590.6" fill="#646e7d"/>
-<text x="529" y="676" font-size="17" fill="#4b5563" xml:space="preserve">walks the ring</text>
+<text x="529" y="706" font-size="17" fill="#4b5563" xml:space="preserve">walks the ring</text>
 <rect x="720" y="694" width="1060" height="200" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
 <text x="738" y="722" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Other schemes with the same Locator interface</text>
 <rect x="1530" y="740" width="230" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
@@ -104,7 +111,7 @@
 <polygon points="1645,840 1651.5,854.6 1638.5,854.6" fill="#646e7d"/>
 <polyline points="1121,840 1121,868" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polyline points="1383,840 1383,868" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="690,576 690,646 1645,646 1645,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="690,576 690,668 1645,668 1645,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1645,740 1638.5,725.4 1651.5,725.4" fill="#646e7d"/>
 <rect x="20" y="914" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="944" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
@@ -128,5 +135,5 @@
 <text x="198.5" y="978" font-size="18" fill="#4b5563" xml:space="preserve">implements Locator</text>
 <polyline points="407.8,972 443.8,972" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="453.8,972 439.2,978.5 439.2,965.5" fill="#0d9488"/>
-<text x="465.8" y="978" font-size="18" fill="#4b5563" xml:space="preserve">joining node, production membership</text>
+<text x="465.8" y="978" font-size="18" fill="#4b5563" xml:space="preserve">added node, production membership</text>
 </svg>

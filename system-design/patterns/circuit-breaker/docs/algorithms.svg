@@ -32,8 +32,8 @@
 <text x="240" y="450" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">probes pass</text>
 <polyline points="515,420 515,320 600,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="610,320 595.4,326.5 595.4,313.5" fill="#646e7d"/>
-<rect x="442.5" y="369" width="175" height="22" rx="6" fill="#ffffff"/>
-<text x="530" y="385" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">a probe fails: open x2</text>
+<rect x="394.1" y="369" width="271.8" height="22" rx="6" fill="#ffffff"/>
+<text x="530" y="385" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">bad probes &gt;= threshold: open x2</text>
 <text x="40" y="563" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Trace:</text>
 <text x="40" y="586" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=0.03 s  closed -&gt; open  (failure_rate, open 1000 ms)</text>
 <text x="40" y="607" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1.03 s  open -&gt; half_open  (open_elapsed)</text>
@@ -42,7 +42,7 @@
 <text x="40" y="670" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=3.03 s  half_open -&gt; closed  (probes_passed)</text>
 <text x="40" y="691" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=3.53 s  closed -&gt; open  (failure_rate, open 1000 ms)</text>
 <text x="620" y="562" font-size="15" fill="#4b5563" xml:space="preserve">late results ignored: 1</text>
-<text x="620" y="586" font-size="15" fill="#4b5563" xml:space="preserve">rejected calls: 1</text>
+<text x="620" y="586" font-size="15" fill="#4b5563" xml:space="preserve">rejected calls: 2</text>
 <rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Count window versus time window (sliding_windows.json)</text>
 <text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">Low traffic: 10 failures in the first second, then 1 success every 2 s. Failure rate each window</text>

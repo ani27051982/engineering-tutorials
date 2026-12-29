@@ -9,7 +9,7 @@ package collab
 type Metrics struct {
 	Reg        *Registry
 	Requests   *CounterVec // route, code
-	Ops        *CounterVec // outcome
+	Ops        *CounterVec // outcome (a fixed set, see Node.submit)
 	OpLatency  *Histogram  // submit handling time, log write included
 	Transforms *CounterVec // where: server
 	Presence   *CounterVec // outcome: broadcast, coalesced

@@ -5,7 +5,11 @@
 
 package ratelimit
 
-import "time"
+import (
+	"fmt"
+	"math"
+	"time"
+)
 
 // TokenBucket holds up to Capacity tokens per key and refills at Rate
 // tokens per second. Each request spends one token.
@@ -36,12 +40,21 @@ type bucketState struct {
 // NewTokenBucket creates a token-bucket limiter refilling ratePerSecond
 // tokens per second. A new key starts full.
 func NewTokenBucket(capacity int, ratePerSecond float64, clock Clock) *TokenBucket {
-	return &TokenBucket{capacity: capacity, interval: perRequest(ratePerSecond), clock: clock}
+	return &TokenBucket{capacity: capacity, interval: perRequest(ratePerSecond, capacity), clock: clock}
 }
 
-// perRequest converts a rate into the time one request "costs".
-func perRequest(ratePerSecond float64) time.Duration {
-	return time.Duration(float64(time.Second) / ratePerSecond)
+// perRequest converts a rate into the time one request "costs". It panics if
+// that time, or a whole bucket of capacity requests, does not fit in a
+// time.Duration (1 ns to 292 years): a rate of 0 would become a negative
+// time, and a limiter built on it would let everything through. To block a
+// key, use capacity 0.
+func perRequest(ratePerSecond float64, capacity int) time.Duration {
+	ns := float64(time.Second) / ratePerSecond
+	// Written so that NaN fails too. The factor keeps clear of the largest int64.
+	if !(ns >= 1 && ns*float64(max(capacity, 1)) < math.MaxInt64/2) {
+		panic(fmt.Sprintf("ratelimit: rate %v per second with capacity %d is out of range", ratePerSecond, capacity))
+	}
+	return time.Duration(ns)
 }
 
 // Allow implements Limiter.

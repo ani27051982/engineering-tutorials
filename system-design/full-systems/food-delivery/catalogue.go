@@ -98,6 +98,9 @@ func NewCatalogue(maxKm float64) *Catalogue {
 func (c *Catalogue) Add(r Restaurant) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if old, ok := c.byID[r.ID]; ok {
+		c.unindexLocked(old)
+	}
 	r.Cell = Cell(r.Loc)
 	rr := r
 	c.byID[r.ID] = &rr
@@ -110,6 +113,21 @@ func (c *Catalogue) Add(r Restaurant) {
 			c.words[w] = map[string]bool{}
 		}
 		c.words[w][r.ID] = true
+	}
+}
+
+// unindexLocked takes a restaurant out of the cell and word indexes, so that
+// replacing it neither lists it twice nor finds dishes it no longer serves.
+func (c *Catalogue) unindexLocked(r *Restaurant) {
+	var keep []string
+	for _, id := range c.byCell[r.City][r.Cell] {
+		if id != r.ID {
+			keep = append(keep, id)
+		}
+	}
+	c.byCell[r.City][r.Cell] = keep
+	for _, w := range r.words() {
+		delete(c.words[w], r.ID)
 	}
 }
 

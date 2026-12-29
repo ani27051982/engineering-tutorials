@@ -109,3 +109,16 @@ func TestManualClock(t *testing.T) {
 		t.Fatal("real clock")
 	}
 }
+
+func TestTimeWindowWorksBefore1970(t *testing.T) {
+	for _, start := range []time.Time{{}, time.Unix(-3, 500), time.Unix(0, 0)} {
+		w := NewTimeWindow(3, time.Second)
+		for i := 0; i < 7; i++ {
+			at := start.Add(time.Duration(i) * time.Second)
+			w.Record(at, true, false)
+			if s := w.Stats(at); s.Calls != min(i+1, 3) {
+				t.Fatalf("from %s, second %d: %+v", start, i, s)
+			}
+		}
+	}
+}

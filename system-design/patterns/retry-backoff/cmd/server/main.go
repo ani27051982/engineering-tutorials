@@ -68,7 +68,11 @@ func run(addr string, capacity int, quiet bool) error {
 	}
 	srv := retry.NewServer(retry.ServerConfig{Capacity: capacity, Registry: reg, Logger: logger.With("side", "server"),
 		Front: front, FrontTarget: "http://" + ln.Addr().String()})
-	hs := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	// The body has its own deadline (retry.ServerConfig.BodyTimeout). The write
+	// timeout is above the longest answer: GET /call and a slow fault may take
+	// a minute.
+	hs := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 90 * time.Second,
+		IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 16 << 10}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

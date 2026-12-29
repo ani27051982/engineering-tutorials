@@ -138,9 +138,9 @@
 <text x="505" y="1065" font-size="17" fill="#1f2937" xml:space="preserve">cell 2</text>
 <rect x="650" y="1046" width="3" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="661" y="1063" font-size="15" fill="#4b5563" xml:space="preserve">19 ms</text>
-<text x="40" y="1125" font-size="16" fill="#4b5563" xml:space="preserve">20 deaths, one after each call of a move. Orders lost, doubled or refused: 0. The long waits are the</text>
-<text x="40" y="1147" font-size="16" fill="#4b5563" xml:space="preserve">lease of 1,000 ms: nobody may take over earlier. While the customer is fenced, going back is quicker</text>
-<text x="40" y="1169" font-size="16" fill="#4b5563" xml:space="preserve">than going on.</text>
+<text x="40" y="1125" font-size="16" fill="#4b5563" xml:space="preserve">20 deaths, one after each call from the first page of the copy on. Orders lost, doubled or refused: 0.</text>
+<text x="40" y="1147" font-size="16" fill="#4b5563" xml:space="preserve">The long waits are the lease of 1,000 ms: nobody may take over earlier. While the customer is fenced,</text>
+<text x="40" y="1169" font-size="16" fill="#4b5563" xml:space="preserve">going back is quicker than going on.</text>
 <rect x="910" y="660" width="870" height="530" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. How big may a cell be? (cell_size.json)</text>
 <polyline points="990,1040 1740,1040" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>

@@ -102,19 +102,16 @@ type Order struct {
 	History      []Transition `json:"history"`
 
 	nextPayAt      time.Time
-	paidAt         time.Time
 	acceptDeadline time.Time
 	acceptedAt     time.Time
 	readyAt        time.Time
-	assignedAt     time.Time
 	pickedAt       time.Time
-	deliveredAt    time.Time
 	eligibleAt     time.Time // when it started waiting for a rider
 	dispatchAfter  time.Time // the rider re-search after a reassignment waits until then
 	predictedMin   float64   // predicted placed->delivered minutes at placement
 	predictedRaw   float64   // the same without the learned bias correction
 	paying         bool      // a gateway call for this order is in flight
-	pooledAt       time.Time // when dispatch first considered it (assignment latency starts)
+	pooledAt       time.Time // when dispatch first considered it (the longest waiting go first)
 }
 
 // Terminal reports whether nothing more will happen to the order.

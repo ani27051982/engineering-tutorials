@@ -16,6 +16,8 @@
     "store_errors": 42419,
     "short_circuits": 0,
     "over_admit_pct": 13.9,
+    "over_admit_during_the_outage_pct": 80.8,
+    "slow_answers": 0,
     "breaker_opens": 0
   },
   {
@@ -35,6 +37,8 @@
     "store_errors": 746,
     "short_circuits": 42438,
     "over_admit_pct": 14.2,
+    "over_admit_during_the_outage_pct": 80.8,
+    "slow_answers": 634,
     "breaker_opens": 80
   },
   {
@@ -54,6 +58,8 @@
     "store_errors": 746,
     "short_circuits": 42438,
     "over_admit_pct": -16.9,
+    "over_admit_during_the_outage_pct": -100,
+    "slow_answers": 634,
     "breaker_opens": 80
   },
   {
@@ -73,6 +79,8 @@
     "store_errors": 746,
     "short_circuits": 42438,
     "over_admit_pct": -2,
+    "over_admit_during_the_outage_pct": -15,
+    "slow_answers": 634,
     "breaker_opens": 80
   }
 ]

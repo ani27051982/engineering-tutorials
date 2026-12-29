@@ -75,18 +75,28 @@ func Score(node, key string) uint64 {
 	return Hash64(node + "/" + key)
 }
 
-// Get implements Locator: the highest-scoring node owns key.
+// Get implements Locator: the highest-scoring node owns key. One pass over
+// the nodes finds it, with nothing to sort. Nodes are in name order, so a
+// tie goes to the smaller name, as in Top.
 func (r *Rendezvous) Get(key string) (string, error) {
-	top, err := r.Top(key, 1)
-	if err != nil {
-		return "", err
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if len(r.nodes) == 0 {
+		return "", ErrEmptyRing
 	}
-	return top[0], nil
+	best, bestScore := r.nodes[0], Score(r.nodes[0], key)
+	for _, n := range r.nodes[1:] {
+		if s := Score(n, key); s > bestScore {
+			best, bestScore = n, s
+		}
+	}
+	return best, nil
 }
 
 // Top returns the n highest-scoring nodes for key, best first: the owner
 // followed by its replicas. Ties (practically impossible with 64-bit scores)
-// go to the smaller name so the order is still deterministic.
+// go to the smaller name so the order is still deterministic. It sorts all
+// the scores, so it costs O(N log N).
 func (r *Rendezvous) Top(key string, n int) ([]string, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()

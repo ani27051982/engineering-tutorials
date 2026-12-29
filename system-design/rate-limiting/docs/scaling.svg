@@ -23,10 +23,10 @@
 <text x="670" y="452.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">16,384 slots, CRC16(hash tag)</text>
 <polyline points="90,300 90,362" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="90,372 83.5,357.4 96.5,357.4" fill="#646e7d"/>
-<text x="154" y="341.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1. peek ok</text>
+<text x="160" y="341.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1. reserved</text>
 <polyline points="240,372 240,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="240,300 246.5,314.6 233.5,314.6" fill="#646e7d"/>
-<text x="335" y="341.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3. allowed: commit</text>
+<text x="343" y="341.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3. refused: give back</text>
 <polyline points="330,433 460,433" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="470,433 455.4,439.5 455.4,426.5" fill="#646e7d"/>
 <rect x="368.6" y="420.5" width="62.8" height="25" rx="6" fill="#ffffff"/>
@@ -50,7 +50,7 @@
 <text x="1238" y="326" font-size="15" fill="#4b5563" xml:space="preserve">8,838/s</text>
 <rect x="1390" y="308" width="220" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1618" y="326" font-size="15" fill="#4b5563" xml:space="preserve">1,041 us</text>
-<text x="930" y="365" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">local-sync-100ms: accuracy 100.8%, worst 1 s 130%</text>
+<text x="930" y="365" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">local-sync-100ms: accuracy 100.4%, worst 1 s 130%</text>
 <rect x="930" y="376" width="53.8" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="991.8" y="394" font-size="15" fill="#4b5563" xml:space="preserve">1,586/s</text>
 <rect x="1390" y="376" width="3" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
@@ -76,31 +76,31 @@
 <text x="40" y="735" font-size="16" fill="#4b5563" xml:space="preserve">spend what is left; split nodes take 1/N.</text>
 <text x="40" y="775" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">1 node</text>
 <text x="40" y="805" font-size="15" fill="#4b5563" xml:space="preserve">sync 10 ms</text>
-<rect x="170" y="788" width="133.1" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="311.1" y="805" font-size="15" fill="#4b5563" xml:space="preserve">100%  (split: 100%, accuracy 100%)</text>
+<rect x="170" y="788" width="132.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="310.9" y="805" font-size="15" fill="#4b5563" xml:space="preserve">100%  (split: 100%, accuracy 100%)</text>
 <text x="40" y="839" font-size="15" fill="#4b5563" xml:space="preserve">sync 100 ms</text>
-<rect x="170" y="822" width="136.3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="314.3" y="839" font-size="15" fill="#4b5563" xml:space="preserve">102%  (split: 102%, accuracy 100%)</text>
+<rect x="170" y="822" width="132.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="310.9" y="839" font-size="15" fill="#4b5563" xml:space="preserve">100%  (split: 100%, accuracy 100%)</text>
 <text x="40" y="873" font-size="15" fill="#4b5563" xml:space="preserve">sync 1000 ms</text>
-<rect x="170" y="856" width="154.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="332.9" y="873" font-size="15" fill="#4b5563" xml:space="preserve">116%  (split: 116%, accuracy 101%)</text>
+<rect x="170" y="856" width="132.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="310.9" y="873" font-size="15" fill="#4b5563" xml:space="preserve">100%  (split: 100%, accuracy 100%)</text>
 <text x="40" y="913" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">4 nodes</text>
 <text x="40" y="943" font-size="15" fill="#4b5563" xml:space="preserve">sync 10 ms</text>
 <rect x="170" y="926" width="135.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="313.9" y="943" font-size="15" fill="#4b5563" xml:space="preserve">102%  (split: 101%, accuracy 100%)</text>
+<text x="313.9" y="943" font-size="15" fill="#4b5563" xml:space="preserve">102%  (split: 100%, accuracy 100%)</text>
 <text x="40" y="977" font-size="15" fill="#4b5563" xml:space="preserve">sync 100 ms</text>
 <rect x="170" y="960" width="162.1" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="340.1" y="977" font-size="15" fill="#4b5563" xml:space="preserve">122%  (split: 107%, accuracy 100%)</text>
+<text x="340.1" y="977" font-size="15" fill="#4b5563" xml:space="preserve">122%  (split: 106%, accuracy 100%)</text>
 <text x="40" y="1011" font-size="15" fill="#4b5563" xml:space="preserve">sync 1000 ms</text>
-<rect x="170" y="994" width="412" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="590" y="1011" font-size="15" fill="#4b5563" xml:space="preserve">310%  (split: 113%, accuracy 96%)</text>
+<rect x="170" y="994" width="409.9" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="587.9" y="1011" font-size="15" fill="#4b5563" xml:space="preserve">308%  (split: 113%, accuracy 96%)</text>
 <text x="40" y="1051" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">16 nodes</text>
 <text x="40" y="1081" font-size="15" fill="#4b5563" xml:space="preserve">sync 10 ms</text>
-<rect x="170" y="1064" width="134.3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="312.3" y="1081" font-size="15" fill="#4b5563" xml:space="preserve">101%  (split: 99%, accuracy 100%)</text>
+<rect x="170" y="1064" width="133.5" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="311.5" y="1081" font-size="15" fill="#4b5563" xml:space="preserve">100%  (split: 98%, accuracy 100%)</text>
 <text x="40" y="1115" font-size="15" fill="#4b5563" xml:space="preserve">sync 100 ms</text>
 <rect x="170" y="1098" width="152.5" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="330.5" y="1115" font-size="15" fill="#4b5563" xml:space="preserve">115%  (split: 107%, accuracy 91%)</text>
+<text x="330.5" y="1115" font-size="15" fill="#4b5563" xml:space="preserve">115%  (split: 105%, accuracy 90%)</text>
 <text x="40" y="1149" font-size="15" fill="#4b5563" xml:space="preserve">sync 1000 ms</text>
 <rect x="170" y="1132" width="420" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="598" y="1149" font-size="15" fill="#4b5563" xml:space="preserve">316%  (split: 112%, accuracy 83%)</text>
@@ -113,25 +113,25 @@
 <text x="1188.2" y="817" font-size="15" fill="#4b5563" xml:space="preserve">over-admit +13.9%</text>
 <rect x="1400" y="800" width="200" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1608" y="817" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,000,002 us</text>
-<text x="930" y="846" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 0 times, 0 calls skipped</text>
+<text x="930" y="846" font-size="15" fill="#4b5563" xml:space="preserve">+80.8% while it was down; breaker opened 0 times, 0 calls skipped</text>
 <text x="930" y="890" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5 ms timeout + breaker, fail open</text>
 <rect x="930" y="904" width="255.6" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1193.6" y="921" font-size="15" fill="#4b5563" xml:space="preserve">over-admit +14.2%</text>
 <rect x="1400" y="904" width="3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1411" y="921" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,005 us</text>
-<text x="930" y="950" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 80 times, 42,438 calls skipped</text>
+<text x="930" y="950" font-size="15" fill="#4b5563" xml:space="preserve">+80.8% while it was down; breaker opened 80 times, 42,438 calls skipped</text>
 <text x="930" y="994" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5 ms timeout + breaker, fail closed</text>
 <rect x="930" y="1008" width="3" height="24" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="941" y="1025" font-size="15" fill="#4b5563" xml:space="preserve">over-admit -16.9%</text>
 <rect x="1400" y="1008" width="3" height="24" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="1411" y="1025" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,005 us</text>
-<text x="930" y="1054" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 80 times, 42,438 calls skipped</text>
+<text x="930" y="1054" font-size="15" fill="#4b5563" xml:space="preserve">-100.0% while it was down; breaker opened 80 times, 42,438 calls skipped</text>
 <text x="930" y="1098" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5 ms timeout + breaker, fail local</text>
 <rect x="930" y="1112" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="941" y="1129" font-size="15" fill="#4b5563" xml:space="preserve">over-admit -2.0%</text>
 <rect x="1400" y="1112" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1411" y="1129" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,005 us</text>
-<text x="930" y="1158" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 80 times, 42,438 calls skipped</text>
+<text x="930" y="1158" font-size="15" fill="#4b5563" xml:space="preserve">-15.0% while it was down; breaker opened 80 times, 42,438 calls skipped</text>
 <rect x="20" y="1246" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1276" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1259" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>

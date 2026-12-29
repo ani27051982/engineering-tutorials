@@ -1,6 +1,5 @@
-// Command server runs the load balancer as a long-lived HTTP server with
-// every advanced feature switched on, so you can poke it with curl and
-// watch GET /metrics change.
+// Command server runs the load balancer as a long-lived HTTP server, so you
+// can poke it with curl and watch GET /metrics change.
 //
 //	go run ./cmd/server                       # or: make serve (127.0.0.1:18001)
 //	go run ./cmd/server -addr 127.0.0.1:18001 -backends a=http://10.0.0.1:8080,b=http://10.0.0.2:8080
@@ -15,6 +14,11 @@
 // request with its request id. GET /metrics is answered by the proxy
 // itself; every other path is load-balanced. Ctrl-C drains in-flight
 // requests before exiting.
+//
+// Its backends are fixed at the start, so the parts that need a changing or
+// a special pool are not used here: Pool (slow start, draining of backends,
+// versioned updates), weights, zones and bounded load. The tests and
+// scenarios show those.
 //
 // Author: Animesh Kumar Dubey
 package main
@@ -93,9 +97,11 @@ func run(addr, list string, quiet bool) error {
 		Active:   active,
 		Retry: &lb.RetryPolicy{MaxAttempts: 3, PerTryTimeout: 300 * time.Millisecond,
 			Budget: lb.NewRetryBudget(0.2, 5, 20, nil), BackoffBase: 5 * time.Millisecond, BackoffMax: 50 * time.Millisecond},
-		Metrics:   lb.NewProxyMetrics(),
-		Logger:    logger,
-		Transport: &http.Transport{MaxIdleConnsPerHost: 64, ResponseHeaderTimeout: 5 * time.Second},
+		Metrics: lb.NewProxyMetrics(),
+		Logger:  logger,
+		// Idle connections to a backend are closed before the backend closes
+		// them (serverFor), so a request never meets one that just went away.
+		Transport: &http.Transport{MaxIdleConnsPerHost: 64, ResponseHeaderTimeout: 5 * time.Second, IdleConnTimeout: 60 * time.Second},
 	})
 	if err != nil {
 		return err
@@ -111,7 +117,7 @@ func run(addr, list string, quiet bool) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: proxy.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	srv := serverFor(proxy.Handler())
 	names := make([]string, len(backends))
 	for i, b := range backends {
 		names[i] = b.Name + "=" + b.URL.String()
@@ -134,6 +140,15 @@ func run(addr, list string, quiet bool) error {
 	}
 	fmt.Println("drained, bye")
 	return nil
+}
+
+// serverFor returns a server that slow or silent clients cannot fill up: the
+// headers must arrive within 5 s, and a connection without a request is
+// closed after 75 s. The time for a request body is the proxy's BodyTimeout.
+// There is no ReadTimeout or WriteTimeout, which would cut long uploads and
+// downloads however well they are going.
+func serverFor(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 75 * time.Second}
 }
 
 // startDemoBackends starts four backends on random loopback ports.
@@ -169,7 +184,7 @@ func startDemoBackends() ([]*lb.Backend, func(), error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		srv := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+		srv := serverFor(mux)
 		go func() { _ = srv.Serve(ln) }()
 		servers = append(servers, srv)
 		b, err := lb.NewHTTPBackend(s.name, 1, "http://"+ln.Addr().String())

@@ -45,9 +45,9 @@
 <text x="394" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">make one</text>
 <rect x="555" y="462" width="216" height="124" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="663" y="494.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2. Route match</text>
-<text x="663" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">host, then longest</text>
-<text x="663" y="543.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">path prefix</text>
-<text x="663" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(routes.go)</text>
+<text x="663" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">refuse unsafe paths;</text>
+<text x="663" y="543.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">host, then longest</text>
+<text x="663" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">prefix (routes.go)</text>
 <rect x="824" y="462" width="216" height="124" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="932" y="494.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Auth</text>
 <text x="932" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">HMAC token</text>
@@ -143,7 +143,7 @@
 <polyline points="1201,204 1201,178 663,178 663,194" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="663,204 656.5,189.4 669.5,189.4" fill="#7c3aed"/>
 <text x="801" y="806" font-size="17" fill="#dc2626" xml:space="preserve">A step can also answer at the edge: a cache hit, or</text>
-<text x="801" y="828" font-size="17" fill="#dc2626" xml:space="preserve">401, 404, 405, 413, 429, 499, 502, 503, 504</text>
+<text x="801" y="828" font-size="17" fill="#dc2626" xml:space="preserve">400, 401, 404, 405, 408, 413, 429, 499, 500, 502, 503, 504</text>
 <rect x="20" y="1067" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1097" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1080" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>

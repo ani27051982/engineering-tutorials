@@ -90,7 +90,8 @@ Functional:
   any host) and by path prefix (longest prefix wins, on segment boundaries
   only), with versioned routes (`/api/v1/users`, `/api/v2/users`), path
   rewriting, allowed methods (405 otherwise) and a `Deprecation` header on
-  legacy routes.
+  legacy routes. A path that another server could read differently (`..`,
+  `%2F`, a backslash, `//`) is refused with 400 before the match.
 * Replace the whole route table at runtime (`PUT /admin/routes`) with a
   version number that must increase; a bad config is rejected and the old
   table stays in use; requests in flight finish on the table they started on.
@@ -108,8 +109,8 @@ Functional:
 * One circuit breaker and one bulkhead (concurrency cap) per upstream.
 * Cache GET responses per route with a TTL bounded by the upstream's
   `Cache-Control`, never cache `no-store`, `private` or `Set-Cookie`, key by
-  client on authenticated routes, coalesce concurrent misses, drop the path
-  after a successful write.
+  client on authenticated routes, never store an answer with a `Vary` header,
+  coalesce concurrent misses, drop the path after a successful write.
 * Aggregate routes: call several upstreams in parallel within one deadline;
   a required part failing fails the call, an optional part failing gives a
   partial answer (`X-Partial: true`).
@@ -118,10 +119,10 @@ Functional:
 
 Non-functional (the numbers this lesson is built and tested against):
 
-* Gateway overhead (time not spent waiting on upstreams): p50 under 1 ms,
-  p99 under 5 ms at 2,400 req/s on one 2-core instance in the simulation
-  (measured: 0.83 ms and 4.77 ms); on loopback with real HTTP the
-  histogram shows p50 around 0.06 ms.
+* Gateway overhead (time not spent waiting on upstreams): p50 under 1 ms, p99
+  under 5 ms at 3,000 req/s on one 2-core instance in the simulation, 2,400
+  from normal clients and 600 from an abusive one (measured: 0.83 ms and 4.77
+  ms); on loopback with real HTTP the histogram shows p50 around 0.06 ms.
 * Zero failed requests while the route table is replaced 20 times under
   load (worked example 1) and while it is replaced through the admin API
   during the integration load test.
@@ -129,8 +130,9 @@ Non-functional (the numbers this lesson is built and tested against):
   (synced: 1.05x), and no normal client limited by mistake.
 * A slow upstream must not raise the error rate of the other routes (with
   breaker and bulkhead: 0.00% errors on the healthy routes).
-* Stateless instances: any instance can serve any request; losing one loses
-  only the requests in flight on it.
+* Stateless instances: any instance with the same routes and keys can serve
+  any request; losing one loses only the requests in flight on it and those
+  sent to it until the health check notices.
 
 ## Architecture
 
@@ -142,7 +144,7 @@ flowchart LR
     LB --> GN[Gateway N]
     subgraph G1[Gateway instance]
         direction TB
-        RID[1 request id] --> RM[2 route match]
+        RID[1 request id] --> RM[2 path check and route match]
         RM --> AU[3 auth HMAC]
         AU --> RL[4 rate limit]
         RL --> BL[5 body limit]
@@ -161,7 +163,7 @@ flowchart LR
 | File | What it does |
 |---|---|
 | [gateway.go](gateway.go) | `Gateway`, the middleware chain in order, `/health`, `/metrics`, the admin API, metrics definitions, JSON logs |
-| [routes.go](routes.go) | Config, `Compile` (validation), `Table.Match` (host then longest prefix), `Router` (atomic snapshot, versioned reload) |
+| [routes.go](routes.go) | Config, `Compile` (validation), `Table.Match` (host then longest prefix), `UnsafePath` (paths refused with 400), `Router` (atomic snapshot, versioned reload) |
 | [auth.go](auth.go) | `KeyRing`: HMAC-SHA256 tokens, key states (verify-only, active, retired), rotation, skew |
 | [ratelimit.go](ratelimit.go) | `TokenBucket`, `LocalLimiter`, `SyncedLimiter` + `SyncStore`, `CentralLimiter` + `CentralStore` |
 | [breaker.go](breaker.go) | Circuit breaker (consecutive and ratio window, half-open probes) and `Bulkhead` |
@@ -173,7 +175,7 @@ flowchart LR
 | [clock.go](clock.go), [democonfig.go](democonfig.go) | Injected clock (manual in tests); the demo route table |
 | [internal/services](internal/services/services.go) | The fake users, orders and catalog services with fault injection (delay, hang, fail every k-th) |
 | [internal/sim](internal/sim/sim.go) | Virtual-clock simulation of N instances behind an L4 balancer that drives the real code; [httprun.go](internal/sim/httprun.go) is the real HTTP run |
-| [internal/scenarios](internal/scenarios/scenarios.go) | The five worked examples on a manual clock |
+| [internal/scenarios](internal/scenarios/scenarios.go) | The six worked examples below, as five scenarios on a manual clock (one golden file each) |
 | [cmd/server](cmd/server/main.go), [cmd/demo](cmd/demo/main.go), [cmd/loadtest](cmd/loadtest/main.go), [cmd/golden](cmd/golden/main.go) | Entry points |
 
 The gateway keeps four kinds of state, and each is chosen so that no request
@@ -182,7 +184,7 @@ needs another instance or a remote store to be answered:
 | State | Where it lives | Shared across instances? |
 |---|---|---|
 | Route table | `atomic.Pointer` to an immutable compiled table | Same config pushed to every instance; each swaps on its own |
-| Signing keys | `KeyRing` in memory | Same keys pushed to every instance (rotation order matters) |
+| Signing keys | `KeyRing` in memory | Same keys pushed to every instance (rotation order matters); the pushing is not part of this code, see [API](#api) |
 | Rate-limit buckets | One map per instance | Optional: counts exchanged every 100 ms, or a central counter |
 | Cached responses | One LRU per instance | No (stale reads bounded by the TTL) |
 
@@ -199,68 +201,98 @@ on its own (the request never reaches the upstream):
    characters of `[A-Za-z0-9._-]`, otherwise make a new one. It goes to the
    upstream, back to the client and into every log line. A client cannot
    inject log lines or huge headers through it.
-2. **Route match.** Load the current table once (one atomic read) and keep
-   it for the whole request. Hosts are tried exact first, then the most
-   specific wildcard, then routes with no host. Inside a host group, routes
-   are sorted by prefix length, and a prefix matches only on a segment
+2. **Route match.** First the path itself is checked: a `.` or `..` segment
+   (also as `%2e%2e` or `..;x`), an encoded slash (`%2F`), a backslash or a
+   doubled slash is 400 `bad_path`. The path decides whether a token is
+   needed, and many servers turn `/pub/../admin` into `/admin`: without the
+   check a client could match a public route and reach something else. What
+   passes is sent on exactly as it was matched (only the prefix is rewritten,
+   where the route says so). Then load the current table once (one atomic
+   read) and keep it for the whole request. Hosts are tried exact first, then
+   the most specific wildcard, then routes with no host. Inside a host group,
+   routes are sorted by prefix length, and a prefix matches only on a segment
    boundary: `/api/v1/users` matches `/api/v1/users/7` but not
    `/api/v1/usersx/7`. A path that matches but with a method the route does
    not allow is 405, not 404.
-3. **Auth.** Public routes skip it and use `ip:<peer>` as the client id.
-   Otherwise the bearer token is `kid.payload.signature`; the gateway looks
-   up the key by `kid`, checks the HMAC with a constant-time compare before
-   it decodes the payload, then checks expiry with 30 s skew. No call to an
-   auth service is made on the request path.
+3. **Auth.** Public routes need no token; without one the client id is
+   `ip:<peer>`. A token that is sent is checked on a public route too, so a
+   bad one is 401 and a good one counts in its owner's bucket. The bearer
+   token is `kid.payload.signature`; the gateway looks up the key by `kid`,
+   checks the HMAC with a constant-time compare before it decodes the payload,
+   then checks expiry with 30 s skew. No call to an auth service is made on
+   the request path.
 4. **Rate limit.** A token bucket per client: `burst` tokens, refilled at
    `rate` per second. A request takes one token or gets 429 with
    `Retry-After` (seconds until one token is back). The headers say the rate
    (`X-RateLimit-Limit`) and the tokens left (`X-RateLimit-Remaining`).
 5. **Body limit.** `Content-Length` above the route's limit is 413 at once;
-   a chunked body is read through `http.MaxBytesReader` and buffered, so a
-   retry can resend it.
+   any body is read through an `io.LimitReader` and buffered, so a retry can
+   resend it. The client has 10 s (`BodyTimeout`) to send it, then the answer
+   is 408: otherwise a client that announces a body and never sends it would
+   hold a connection for ever.
 6. **Cache.** Only GET on routes with a cache TTL. The key is route, host,
    path, query and, on authenticated routes, the client id (two users never
    share an entry). A hit answers with `X-Cache: HIT` and `Age`; concurrent
-   misses for the same key wait for one upstream call. The TTL is the
-   route's, shortened by `max-age`, and zero for `no-store`, `no-cache`,
-   `private` or `Set-Cookie`.
-7. **Timeout and retry.** The route timeout bounds the whole call,
-   retries included; each try gets its own shorter timeout. Only idempotent
-   requests are retried, on 502/503/504 or a transport error, after a
-   full-jitter backoff (`random(0, min(cap, base x 2^attempt))`), and only
-   while the retry budget (20% of requests) has tokens.
-8. **Breaker and bulkhead.** Per upstream. The bulkhead caps concurrent
-   calls and fails fast when full; the breaker opens after 5 consecutive
-   failures or a 50% failure ratio over the last 20 calls (at least 10),
-   stays open 5 s, then lets 3 probes through. A client that disconnects
-   does not count as a failure, and its probe slot is given back.
-9. **Forward.** `httputil.ReverseProxy` with `Rewrite`: the path is
-   rewritten, `X-Forwarded-*` set, the `Authorization` header removed and
-   `X-Request-Id` and `X-Client-Id` added. The transport keeps up to 64 idle
-   connections per upstream. Aggregate routes call their parts in parallel
-   instead (see below).
+   misses for the same key wait for one upstream call. The TTL is the route's,
+   shortened by `max-age` or `s-maxage`, and zero for `no-store`, `no-cache`,
+   `private`, `Set-Cookie` or `Vary` (such an answer depends on request
+   headers that are not in the key). A partial aggregate answer is not stored
+   either. If the one upstream call brings an answer that cannot be cached (an
+   error, for example), each waiting request calls the upstream itself, in
+   what is left of its own timeout.
+7. **Timeout and retry.** The route timeout bounds the wait for another
+   request's answer and the whole upstream call, retries included; it starts
+   after the request body has arrived. Each try gets its own shorter timeout.
+   Only idempotent requests are retried, on 502/503/504 or a transport error,
+   after a full-jitter backoff (`random(0, min(cap, base x 2^attempt))`), and
+   only while the retry budget has tokens (20% of requests in the server and
+   the load test; a gateway built without `RetryBudget` has no such limit).
+8. **Breaker and bulkhead.** Per upstream. The bulkhead caps concurrent calls
+   and fails fast when full; the breaker opens after 5 consecutive failures or
+   a 50% failure ratio over the last 20 calls (at least 10), stays open 5 s,
+   then lets 3 probes through. A call is a success only when its body has
+   arrived whole: an upstream that sends headers and then stalls counts as a
+   failure. A client that disconnects does not count as one, and its probe
+   slot is given back. A slow call from before the breaker opened is not a
+   probe, so its late result is ignored.
+9. **Forward.** `httputil.ReverseProxy` with `Rewrite`: the path is rewritten,
+   `X-Forwarded-*` set, the `Authorization` header removed and `X-Request-Id`
+   and `X-Client-Id` added. Protocol upgrades (WebSocket) are not supported,
+   and the upstream cannot set the gateway's own headers such as `X-Cache`.
+   The transport keeps up to 64 idle connections per upstream. Aggregate
+   routes call their parts in parallel instead (see below).
 
-After a successful non-GET (status below 400), the cached entries for that
-path on this instance are dropped.
+When a non-GET succeeds (status below 400), the cached entries for that path
+on this instance are dropped before the client gets its answer, and a read of
+the path that was already on its way is not stored. Only that path is dropped:
+`/api/v1/users/9` and `/api/v2/users/9` are the same user but two entries, so
+after a `PUT` on v1 a reader of v2 may see the old version until the TTL ends.
 
 ### Hot reload without dropping requests
 
-`Router.Reload` compiles and validates the new config first (unknown
-upstreams, duplicate names, bad URLs, empty prefixes are rejected), then
-swaps the pointer with compare-and-swap, only if the version is newer. A
-request holds the table it loaded in step 2, so it can never see half of
-one table and half of another. Upstreams whose spec did not change keep
-their breaker, bulkhead and idle connections; replaced ones close their idle
-connections after the swap.
+`Gateway.Apply` (behind `PUT /admin/routes`) takes a lock so that one reload
+runs at a time, refuses a version that is not newer, compiles and validates
+the config (unknown upstreams, duplicate names, bad URLs, empty prefixes and a
+config without routes are rejected), then stores the new table with one atomic
+write. `Router.Reload` is the same idea for a table without a gateway around
+it, with compare-and-swap in place of the lock. A request holds the table it
+loaded in step 2, so it can never see half of one table and half of another.
+Upstreams whose spec did not change keep their breaker, bulkhead and idle
+connections; replaced ones close their idle connections after the swap. Routes
+that did not change keep their cached responses; a route that changed starts
+with an empty cache, so a wrong route that is rolled back leaves no wrong
+answers behind.
 
 ### Aggregation with a deadline
 
 `GET /api/v1/profile/{id}` calls users (required) and orders (optional) in
 parallel under the route timeout. Each part goes through the same retry,
-breaker and bulkhead code as a proxied call. If a required part fails, the
+breaker and bulkhead code as a proxied call. The `{id}` comes from the client
+and goes into the path of an internal call (`/orders?user={rest}`), so it is
+escaped there: `7&admin=true` stays one value. If a required part fails, the
 answer is 502 (or 504 on timeout); if an optional part fails, the answer is
-200 with the parts that arrived, `"partial": true`, the missing names and
-the reason for each.
+200 with the parts that arrived, `"partial": true`, the missing names and the
+reason for each.
 
 ### Rate limits across instances
 
@@ -268,17 +300,26 @@ A client's requests are spread over all instances by the load balancer, so
 a purely local bucket lets through up to N times the limit. Two fixes:
 
 * **Synced** (`SyncedLimiter`): each instance counts what it admitted per
-  client and, every 100 ms, sends those counts to a shared store and gets
-  back what the other instances admitted since the last exchange. It drains
-  that amount from its local bucket, allowing a negative balance (debt) so
-  a burst on other instances is paid back here. One store call per
-  instance per interval, whatever the number of clients. If the store is
-  down, it keeps the counts for the next exchange and runs on local buckets
-  (fail open).
+  client and, every 100 ms, sends those counts to a shared store and gets back
+  what the other instances admitted since the last exchange. It drains that
+  amount from its local bucket, allowing a negative balance (debt, at most 10
+  bursts) so a burst on other instances is paid back here. After a long gap
+  between two exchanges, tokens that came in during the gap are set against
+  that amount, so a client that stayed below its limit owes nothing. Requests
+  trigger the exchange, and `StartSyncLoop` keeps it going on an instance that
+  has none, as the server does. Without the loop such gaps are common, and a
+  client that pauses and then sends a burst to one instance after the other
+  can get a full burst from each (`TestQuietInstancesHearOfBurstsOnOthers`).
+  It costs one store call per instance per interval, whatever the number of
+  clients. If the store is down, it runs on local buckets (fail open) and keeps
+  for the next exchange what is still missing from them. The limit of this
+  design: an instance that sees a client for the first time gives it a full
+  bucket and learns only from then on what the others admit, so a client can
+  use one burst on each of the N instances.
 * **Central** (`CentralLimiter`): every request takes a token from one
   bucket in a central store. Exact, but every request pays a round trip and
   the store sees all traffic. If the store is down, each instance falls back
-  to `limit / N` locally.
+  to `limit / N` locally (of the client's own tier).
 
 ## Worked examples
 
@@ -359,7 +400,7 @@ a limit of 100/s and burst 100 (the exact answer is 1,100 allowed):
 ```
 
 Local buckets let nearly 4x the limit through. Synced buckets are 4% over
-with 66x fewer store calls than the central counter.
+with 15x fewer store calls than the central counter (396 against 6,000).
 
 ### 4. Retries, timeouts and the circuit breaker (`resilience.json`)
 
@@ -402,8 +443,10 @@ time: each upstream fails on its own.
 
 The gateway cache gives read-your-writes only on the instance that took the
 write. Everywhere else it is eventually consistent, bounded by the TTL. A
-client that must see its own write needs sticky routing to one instance,
-`Cache-Control: no-cache` on that read, or no gateway cache for that route.
+client that must see its own write needs sticky routing to one instance, or no
+gateway cache for that route. `Cache-Control: no-cache` on the request does
+not help: this gateway ignores it, so that a client cannot switch the cache
+off and send all its reads to the upstream.
 
 ### 6. Aggregation with a deadline (`cache_and_aggregation.json`)
 
@@ -462,17 +505,20 @@ between versions.
 The simulation assumes 0.5 ms of gateway CPU per request (TLS, parsing,
 HMAC, logging) and 2 cores per instance:
 
-* One instance can do at most 2 cores / 0.5 ms = 4,000 req/s. At 2,400 req/s
-  it runs at 60% busy, so requests queue for a core: overhead p99 4.77 ms. At
-  4 instances each one is 15% busy: p99 2.35 ms. Plan for 40 to 50% busy at
+* One instance can do at most 2 cores / 0.5 ms = 4,000 req/s. The workload is
+  3,000 req/s (2,400 from normal clients and 600 from the abusive one, whose
+  requests cost CPU before they are refused), so one instance runs at 75% busy
+  and requests queue for a core: overhead p99 4.77 ms. With 4 instances each
+  one is 19% busy: p99 2.35 ms. Plan for 40 to 50% busy at
   peak so a lost instance does not push the rest into queueing.
 * HMAC-SHA256 over a 100-byte token costs on the order of a microsecond; a
   call to an auth service costs a network round trip (0.5 to 2 ms) and is one
   more thing that can fail.
-* A token bucket is two floats and a timestamp, plus a map entry: roughly
+* A token bucket is a few floats and a timestamp, plus a map entry: roughly
   100 to 150 bytes per active client. One million active clients is about
-  150 MB per instance; full buckets are evicted first when the limit on
-  clients is reached.
+  150 MB per instance. `MaxClients` bounds it; its default is 100,000, so
+  raise it for a million. At the limit a new client takes the place of a full
+  bucket (which carries no information), or of the fullest of 32 looked at.
 * The cache holds at most 50,000 entries of at most 64 KiB each in the
   simulation; with 2 KB average responses that is about 100 MB.
 * Retries: 2 retries without a budget can triple the load on an upstream
@@ -481,18 +527,26 @@ HMAC, logging) and 2 cores per instance:
   breaker (most calls fail fast without a try).
 * Connections: a new TCP connection to an upstream costs at least one
   round trip (1 ms in the simulation). Without pooling, p50 overhead goes
-  from 0.36 ms to 1.07 ms. With pooling, the integration test sees 1 new
+  from 0.36 ms to 1.06 ms. With pooling, the integration test sees 1 new
   connection and 49 reused for 50 sequential requests.
 
 ## Failure modes
 
 * **Slow upstream.** Calls pile up, holding goroutines, connections and
-  in-flight slots, until the other routes on the same instance are shed.
-  The isolation simulation shows 42.51% errors on the healthy routes with no
-  timeouts and no breaker.
+  memory, until the other routes on the same instance suffer too. The
+  isolation simulation shows 42.51% errors on the healthy routes with no
+  timeouts and no breaker: its instances shed requests above 200 in flight,
+  and the slow calls fill those places. This shedding is only in the
+  simulation. The gateway itself bounds the calls per upstream (the bulkhead)
+  and reports `gateway_in_flight_requests`, but it has no limit on all
+  requests together.
 * **Retry storm.** Retries during an outage multiply load on the upstream
-  and keep slots busy longer (orders backlog of 12,760 queued calls when the
-  slowdown ends, 6 s to recover, with retries but no breaker).
+  and keep slots busy longer. With retries but no breaker, 12,760 orders calls
+  are queued when the slowdown ends, and it takes 6 s to recover. Most of that
+  queue comes from the timeouts themselves: the upstream still works on calls
+  that the gateway has given up (9,798 without any retries), and the retries
+  add about 30%. They hurt the healthy routes more: 5.36% errors there with
+  retries, 0.11% without.
 * **Duplicate writes.** A POST that timed out may have been applied. A
   gateway that retries it creates a second order (see
   `TestConsistency_RetriedPostWithLostResponse`).
@@ -500,8 +554,11 @@ HMAC, logging) and 2 cores per instance:
   times the limit; a central store that goes down either blocks everyone
   (fail closed) or must have a fallback.
 * **Bad config.** A route table with a typo can send all traffic to the
-  wrong place or nowhere. Validation and versioned, atomic swaps keep the
-  last good table.
+  wrong place or nowhere. Validation (which cannot know that a valid address
+  is the wrong one) and versioned, atomic swaps keep the last good table.
+* **Two readings of one path.** The gateway checks `/pub/../admin` as a public
+  path, the service behind it answers `/admin`. The gateway refuses such paths
+  instead of guessing how the next server reads them.
 * **Key rotation out of order.** Making a key active before every instance
   can verify it gives 401s on the lagging instances.
 * **Cache mistakes.** Caching a `private` response, or keying an
@@ -564,29 +621,33 @@ instance a subset of the upstream hosts.
 
 * **Route table: strong per request.** Each request uses one immutable
   snapshot. `TestConsistency_RouteReloadSnapshotVsInPlace` shows the anomaly
-  of editing the table in place: a request can match a route whose upstream
-  has already been changed under it. Across instances, the table is
-  eventually consistent (each instance swaps on its own); the version number
-  in `gateway_routes_version` shows which instances lag.
-* **Cache: read-your-writes on one instance, eventual elsewhere, bounded by
-  the TTL.** Worked example 5 and
+  of editing the table in place: a request that comes after the old routes are
+  removed and before the new ones are added gets a 404 for a route that exists
+  before and after the reload. Across instances, the table is eventually
+  consistent (each instance swaps on its own); the version number in
+  `gateway_routes_version` shows which instances lag.
+* **Cache: read-your-writes for the same path on one instance, eventual
+  elsewhere, bounded by the TTL.** Worked example 5 and
   `TestConsistency_CacheReadYourWritesOnlyOnTheWritingInstance` show the
   stale read on instance B for 30 s.
-* **Rate limits: eventual (synced) or strong (central).** Synced buckets
-  can overshoot by what other instances admit in one interval
-  (1.05x measured); the central counter is exact but costs a round trip.
+* **Rate limits: eventual (synced) or strong (central).** Synced buckets can
+  overshoot by what other instances admit in one interval, and by one burst on
+  each instance that is new to the client (1.05x measured over 30 s); the
+  central counter is exact but costs a round trip.
 * **Keys: order matters.** `TestConsistency_KeyRotationOrder` shows the 401
   on a lagging instance when a key is made active before it is everywhere.
 * **Writes through the gateway: at most once unless keyed.** A POST is not
   retried, so a lost response means the client does not know whether it
   was applied; with an `Idempotency-Key`, the gateway may retry and the
-  orders service deduplicates (1 order created for 3 calls).
+  orders service deduplicates (1 order created for 3 calls). There a key
+  belongs to one client and one body: another body under the same key is 422.
 
 ### 3. Failure handling
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Upstream slow or hanging | Per-try and route timeouts; `gateway_upstream_attempts_total{outcome="timeout"}` | Per-try timeout, route budget, 504 | `TestRouteTimeoutGives504`, resilience golden, `TestSlowUpstreamIsIsolated` (integration) |
+| Upstream stalls or breaks off after its headers | Read error on the body; `outcome="timeout"` or `"transport_error"` | Counts as a failure for the breaker, never cached. The status has already gone out, so the client gets a cut-off answer and `gateway_requests_total` keeps `code="200"` | `TestAnswerThatBreaksOffIsAFailure`, `TestUpstreamThatStallsInTheMiddleOpensTheBreaker` (integration) |
 | Upstream answers 502/503/504 | Status per try; `outcome="error_5xx"` | Retry idempotent requests with full-jitter backoff | `TestRetriesIdempotentGetWithBackoff`, `TestBackoffFullJitterBounds` |
 | Retry storm | `gateway_retries_total{outcome="budget_exhausted"}` | Retry budget (20% of requests) | `TestRetryBudgetCapsRetries`, isolation simulation |
 | Upstream down for a while | Breaker opens; `gateway_breaker_state{upstream}` = 2 | Fail fast for 5 s, half-open probes, cache still served | `TestBreakerOpensFailsFastAndRecovers`, `TestOpenBreakerStillServesCachedResponses` |
@@ -594,15 +655,19 @@ instance a subset of the upstream hosts.
 | Lost response to a POST | Timeout on a non-idempotent call | Never retry without an `Idempotency-Key` | `TestPostIsNotRetriedUnlessIdempotencyKey`, `TestConsistency_RetriedPostWithLostResponse`, `TestRegression_PostNotRetriedAfterTimeout` |
 | Client disconnects mid-call | Context canceled; code 499 | Not counted as an upstream failure; probe slot freed | `TestBreakerCancelFreesProbe`, `TestRegression_HalfOpenProbeFreedOnClientCancel` |
 | Abusive client | `gateway_rejections_total{reason="rate_limited"}` | Token bucket per client, 429 with `Retry-After` | `TestRateLimitPerClientWithRetryAfter`, rate-limit simulation |
-| Rate-limit store down | Sync errors counted; central fallbacks counted | Fail open on local buckets, or `limit / N` locally | `TestSyncStoreDownFailsOpenAndCatchesUp`, `TestCentralStoreDownFallsBackToShare` |
-| Oversized or endless body | `reason="body_too_large"` | 413 from `Content-Length` or `MaxBytesReader` | `TestBodySizeLimit`, `TestChunkedBodyOverLimitIs413` (integration) |
-| Bad route config | `gateway_route_reloads_total{result="rejected"}` | Validate, keep the old table, version must grow | `TestCompileRejectsBadConfigs`, `TestRegression_BadReloadKeepsOldTable` |
+| Rate-limit store down | `gateway_limiter_store_errors_total` | Fail open on local buckets, or `limit / N` locally | `TestSyncStoreDownFailsOpenAndCatchesUp`, `TestLimitHoldsAgainSoonAfterAStoreOutage`, `TestCentralStoreDownFallsBackToShare` |
+| Oversized or endless body | `reason="body_too_large"` | 413 from `Content-Length` or after one byte too many | `TestBodySizeLimit`, `TestChunkedBodyOverLimitIs413` (integration) |
+| Client that never sends its body | `reason="body_timeout"` | 408 after 10 s, connection closed | `TestClientThatNeverSendsItsBodyIsLetGo` (integration) |
+| Path that the service reads differently | `reason="bad_path"` | 400 before the route match | `TestUnsafePathIsRefusedBeforeRouting`, `TestPublicRouteCannotReachAnotherPath` (integration) |
+| Bug in the gateway (panic) | `code="500"`, a log line with the stack | Recovered per request and per aggregate part; bulkhead slot released | `TestPanicIsAnsweredAndCounted` |
+| Bad route config | `gateway_route_reloads_total{result="rejected"}` | Validate, keep the old table, version must grow | `TestCompileRejectsBadConfigs`, `TestAdminRefusesNumbersItCannotRead`, `TestRegression_BadReloadKeepsOldTable` |
 | Reload under load | Errors during reload | Atomic snapshot swap | `TestRouterReloadIsAtomicAndVersioned`, `TestHotReloadUnderLoadDropsNothing` (integration) |
 | Key rotated out of order | `reason="unknown_key"` rejections | Three-step rotation with grace period | `TestRotationThreeSteps`, `TestConsistency_KeyRotationOrder` |
 | Aggregate part slow | `gateway_aggregate_parts_total{outcome}` | Deadline, partial answer for optional parts | `TestAggregateFullAndPartial` |
-| Cache stampede on a hot key | `gateway_cache_total{result="coalesced"}` | Coalesce concurrent misses | `TestConcurrentMissesAreCoalesced` |
+| Cache stampede on a hot key | `gateway_cache_total{result="coalesced"}` | Coalesce concurrent misses | `TestConcurrentMissesAreCoalesced`, `TestWaitingForAnotherRequestCountsAgainstTheRouteTimeout` |
+| A read that began before a write arrives after it | Not visible in the metrics | The write marks the open read: its answer is not stored | `TestReadThatBeganBeforeAWriteIsNotCached` |
 | Cache serving another user's data | Review of cache keys | Client in the key on authenticated routes; never cache `private` | `TestCacheIsPerClientOnAuthenticatedRoutes`, `TestRegression_CacheKeyIncludesClientOnAuthenticatedRoutes`, `TestTTLFor` |
-| Gateway instance crash | L4 health check | Stateless instances, N+2, connections rehashed | crash row of the instance simulation (`TestLoadTestHeadlines`) |
+| Gateway instance crash | L4 health check | Stateless instances, N+2, connections rehashed | crash row of the instance simulation (`TestGoldenFiles`, `TestLoadTestHeadlines`) |
 
 ### 4. Observability
 
@@ -612,15 +677,16 @@ instance a subset of the upstream hosts.
 |---|---|---|
 | `gateway_requests_total` | counter | `route`, `code` |
 | `gateway_request_duration_seconds` | histogram | `route` |
-| `gateway_overhead_seconds` | histogram (total minus time waiting on upstreams) | `route` |
-| `gateway_rejections_total` | counter (answered at the edge, before any upstream call) | `route`, `reason` (`no_route`, `method_not_allowed`, `no_token`, `bad_signature`, `expired`, `unknown_key`, `retired_key`, `rate_limited`, `body_too_large`, ...) |
+| `gateway_overhead_seconds` | histogram (total minus time waiting on upstreams, for another request's answer, on retry back-off and for the request body) | `route` |
+| `gateway_rejections_total` | counter (answered at the edge, before any upstream call) | `route`, `reason` (`bad_path`, `no_route`, `method_not_allowed`, `no_token`, `bad_signature`, `expired`, `unknown_key`, `retired_key`, `rate_limited`, `body_too_large`, `body_timeout`, ...) |
 | `gateway_upstream_attempts_total` | counter | `upstream`, `outcome` (`ok`, `error_5xx`, `timeout`, `transport_error`, `breaker_open`, `bulkhead_full`, `client_canceled`) |
 | `gateway_retries_total` | counter | `route`, `outcome` (`retried`, `budget_exhausted`) |
-| `gateway_cache_total` | counter | `route`, `result` (`hit`, `miss`, `stored`, `coalesced`) |
+| `gateway_cache_total` | counter | `route`, `result` (`hit`, `miss`, `stored`, `coalesced`, `invalidated`) |
 | `gateway_aggregate_parts_total` | counter | `route`, `part`, `outcome` |
 | `gateway_upstream_connections_total` | counter | `upstream`, `reused` |
 | `gateway_breaker_transitions_total` | counter | `upstream`, `to` |
 | `gateway_route_reloads_total` | counter | `result` |
+| `gateway_limiter_store_errors_total` | counter (calls to the shared rate-limit store that failed) | |
 | `gateway_in_flight_requests`, `gateway_routes_version`, `gateway_breaker_state`, `gateway_upstream_in_flight`, `gateway_cache_entries` | gauges | |
 
 Each request also writes one JSON log line (`log/slog`) with the request id,
@@ -643,8 +709,11 @@ is sent to the upstream, so its logs join with the gateway's.
   1 hour (fast burn), or 6x for 30 minutes and 6 hours (slow burn).
 * `gateway_overhead_seconds` p99 above 10 ms for 10 minutes (the gateway
   itself is the problem: CPU, GC, a slow plugin).
-* `gateway_in_flight_requests` above 80% of the shedding limit on any
-  instance for 5 minutes.
+* `gateway_in_flight_requests` above 80% of what one instance carried in its
+  last load test, on any instance for 5 minutes (the gateway has no limit of
+  its own here).
+* `gateway_limiter_store_errors_total` rising for 5 minutes (limits are now
+  per instance).
 * `gateway_breaker_state` open for more than 5 minutes on any upstream
   (page the owning team too).
 * `gateway_rejections_total{reason="unknown_key"}` above zero (a key
@@ -665,7 +734,9 @@ the metrics.
 `make load-test` runs [cmd/loadtest](cmd/loadtest/main.go): first the
 deterministic simulation (same numbers on every machine, checked against
 [load_test_simulation.json](tests/regression/golden/load_test_simulation.json)
-by `TestLoadTestHeadlines`), then a short real HTTP run.
+by `TestGoldenFiles`, which runs the simulation again and compares every row;
+`TestLoadTestHeadlines` checks that the committed numbers carry the claims
+below), then a short real HTTP run.
 
 The simulation ([internal/sim](internal/sim/sim.go)) runs on a virtual clock
 and drives the real code: the compiled route table and `Match`, `KeyRing`
@@ -676,7 +747,8 @@ rest: CPU per request on each instance's cores, the network, the upstreams
 from 2,000 clients (40% GET catalog, 25% GET user, 15% GET orders, 10% GET
 profile, 5% PUT user, 5% POST orders) plus one abusive client at 600 req/s
 over 64 connections; limit 100 req/s per client; 2 cores per instance, 0.5
-ms of gateway CPU per request (mean), shedding above 200 in flight.
+ms of gateway CPU per request (mean), shedding above 200 in flight (above
+1,024 for the single instance).
 
 a) Scaling the gateway: 1 against 4 stateless instances
 
@@ -684,7 +756,7 @@ a) Scaling the gateway: 1 against 4 stateless instances
 |---|---|---|---|---|---|---|
 | 1 instance | 2390 | 0.08% | 0.83 / 3.19 / 4.77 ms | 52.1 ms | 86.5% | 0 |
 | 4 instances | 2406 | 0.06% | 0.36 / 1.52 / 2.35 ms | 52.2 ms | 79.4% | 0 |
-| 4, no connection pool | 2402 | 0.06% | 1.07 / 2.62 / 3.46 ms | 53.1 ms | 79.5% | 0 |
+| 4, no connection pool | 2402 | 0.06% | 1.06 / 2.25 / 3.09 ms | 53.1 ms | 79.5% | 0 |
 | 4, one crashes at 10 s | 2373 | 1.79% | 0.38 / 1.58 / 2.40 ms | 53.1 ms | 79.0% | 1564 |
 
 b) Rate-limit accuracy against the abusive client (4 instances unless stated)
@@ -705,15 +777,16 @@ healthy routes are catalog and users
 | timeouts + retries | 5.36% | 23.9 ms | 65.33% | 63.77% | 1.25 | 12760 | 6 s |
 | + breaker + bulkhead | 0.00% | 23.8 ms | 56.47% | 57.74% | 0.44 | 0 | 5 s |
 
-What the tables say: four instances halve the gateway's own p99 because
-each core is less busy; the cache hit rate falls because each instance has
-its own cache. Local rate limits let the abuser through at 4x; syncing every
-100 ms gets within 5% for 1,188 store calls in 30 s, while a central counter
-needs 89,919 calls (one per request) and adds 0.5 ms at p99. Without
-timeouts, slow orders calls fill every slot and the healthy routes are shed
-(42.51% errors); timeouts help but retries add load and a long backlog; the
-breaker and the bulkhead fail orders fast, so the healthy routes see no
-errors and orders recovers 5 s after the slowdown (the breaker's open time).
+What the tables say: four instances halve the gateway's own p99 because each
+core is less busy; the cache hit rate falls because each instance has its own
+cache. Local rate limits let the abuser through at 4x; syncing every 100 ms
+gets within 5% for 1,188 store calls in 30 s, while a central counter needs
+89,919 calls (one per request) and adds 0.5 ms at p99. Without timeouts, slow
+orders calls fill every slot and the healthy routes are shed (42.51% errors);
+timeouts help, but the calls that timed out stay in the queue of orders, and
+retries add about 30% to it and take slots from the healthy routes; the
+breaker and the bulkhead fail orders fast, so the healthy routes see no errors
+and orders recovers 5 s after the slowdown (the breaker's open time).
 
 **Sample real HTTP run** (machine-dependent: a shared 4-core machine, the
 gateway, the three services and 16 clients all in one process on
@@ -791,24 +864,27 @@ three fake services started in-process on random ports:
 |---|---|---|
 | `GET`, `PUT /api/v1/users/{id}` | users-v1 -> users `/users/{id}` | `{"api":"v1","id":"7","name":"user-7","version":1}`; auth; cached 30 s |
 | `GET`, `PUT /api/v2/users/{id}` | users-v2 -> users `/v2/users/{id}` | version 2 of the same resource |
-| `GET /api/users/{id}` | users-legacy -> users `/users/{id}` | as v1 with `Deprecation: true` |
+| `GET /api/users/{id}` | users-legacy -> users `/users/{id}` | as v1 with `Deprecation: true` (the form of the early drafts; RFC 9745 wants the date, such as `@1767225600`) |
 | `GET /api/v1/orders?user=7`, `POST /api/v1/orders` | orders -> orders `/orders` | list, or create (`201`); `Idempotency-Key` makes a POST safe to retry |
 | `GET /api/v1/catalog/{sku}` | catalog -> catalog `/items/{sku}` | public (limited per IP), cached up to 60 s |
 | `GET /items/{sku}`, host `shop.example.com` | shop-host | public |
 | `GET /catalog/{sku}`, host `*.partners.example.com` | partner-host -> catalog `/items/{sku}` | auth |
 | `GET /api/v1/profile/{id}` | profile (aggregate) | `{"partial":false,"parts":{"user":{...},"orders":{...}}}` |
-| `GET /health` | | `ok` |
+| `GET /health` | | `{"status":"ok","instance":"gw-1","routes_version":1}` |
 | `GET /metrics` | | Prometheus text format |
-| `GET /admin/routes`, `PUT /admin/routes` | | the current config as JSON; replace it (the version must be higher) |
-| `POST /admin/tokens?sub=alice&ttl_s=3600&tier=` | | `{"kid":"k1","token":"k1.eyJ..."}` (demo only: a real issuer is separate) |
-| `POST /admin/keys/rotate?kid=k2&grace_s=600` | | add k2, make it active, retire the old key after the grace period |
+| `GET /admin/routes`, `PUT /admin/routes` | | the current config as JSON; replace it (the version must be higher; a config without routes or with an unknown field is 400) |
+| `POST /admin/tokens?sub=alice&ttl_s=3600&tier=` | | `{"kid":"k1","token":"k1.eyJ..."}` (demo only: a real issuer is separate); `ttl_s` is 3600 when left out, and 400 `bad_ttl_s` unless it is 1 to 31,536,000 |
+| `POST /admin/keys/rotate?kid=k2&grace_s=600` | | add k2, make it active, retire the old key after the grace period; without a readable `grace_s` it is 400 `bad_grace_s`, because 0 ends every token in use at once |
 | `GET /admin/breakers` | | state of each upstream's breaker |
 
 Admin endpoints need `X-Admin-Token` (default `dev-admin-token`; an empty
-`-admin-token` disables them). Errors from the gateway itself are JSON
-`{"error":"<reason>","request_id":"..."}` with an `X-Gateway-Error` header:
-401, 404, 405, 413, 429 (with `Retry-After`), 499 (client went away), 502,
-503 (breaker open or bulkhead full), 504 (timeout). Response headers:
+`-admin-token` disables them). They and `/metrics` share the public port only
+to keep the demo small; a real gateway serves them on an internal port. Errors
+from the gateway itself are JSON `{"error":"<reason>","request_id":"..."}`
+with an `X-Gateway-Error` header: 400 (path or body cannot be read), 401 (with
+`WWW-Authenticate`), 404, 405 (with `Allow`), 408 (body not sent in time),
+413, 429 (with `Retry-After`), 499 (client went away), 500 (a bug), 502, 503
+(breaker open or bulkhead full), 504 (timeout). Response headers:
 `X-Request-Id`, `X-Cache` (`HIT`/`MISS`), `Age`, `X-RateLimit-Limit` (tokens
 per second), `X-RateLimit-Remaining`, `X-Partial`.
 
@@ -816,6 +892,14 @@ Flags: `-addr` (default `127.0.0.1:18107`), `-quiet` (no request logs),
 `-admin-token`, `-slow orders=800ms` (make a fake service slow),
 `-fail-every users=3` (make every third request to a service fail). The
 server uses the synced limiter with 50 req/s and burst 100 per client.
+
+This server is one instance, not a fleet. Its rate-limit store is a map in the
+same process, and each process makes its own random keys, at the start and at
+each rotation: a second server neither shares the counts nor accepts the first
+one's tokens. The rotate endpoint also does all three steps of worked example
+2 at once, which is right for one instance only. A real fleet keeps the counts
+in a store such as Redis, and a control plane pushes the same keys (step by
+step) and routes to every instance.
 
 As a library:
 
@@ -827,8 +911,13 @@ g, err := gateway.New(cfg, gateway.Options{
     Keys:    keys,
     Limiter: gateway.NewLocalLimiter(gateway.Limits{Rate: 50, Burst: 100}),
     Cache:   gateway.NewResponseCache(10_000, 64<<10, nil),
+    RetryBudget: gateway.NewRetryBudget(0.2, 100), // without one, retries have no limit
 })
-http.ListenAndServe("127.0.0.1:18107", g.Handler())
+// The gateway limits the time for the request body itself (BodyTimeout). The
+// other timeouts belong to the server; http.ListenAndServe has none of them.
+srv := &http.Server{Addr: "127.0.0.1:18107", Handler: g.Handler(),
+    ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second}
+err = srv.ListenAndServe()
 // later, without a restart:
 err = g.Apply(newCfg) // rejected unless newCfg.Version > current and it compiles
 ```
@@ -841,7 +930,7 @@ the standard library):
 ```bash
 make test       # unit, integration and regression tests (about 15 s)
 make run        # the gateway on http://127.0.0.1:18107 with the three fake services (Ctrl-C drains and stops)
-make demo       # the five worked examples, each checked against its golden file
+make demo       # the worked examples (five scenarios), each checked against its golden file
 make run-all    # the demo, then a smoke check of the server on 127.0.0.1:18107
 make load-test  # the three simulation tables and a real HTTP run (about 10 s)
 make golden     # regenerate the golden files (only for an intended change)
@@ -874,7 +963,7 @@ curl -s -X POST -H 'X-Admin-Token: dev-admin-token' "$B/admin/keys/rotate?kid=k2
 curl -s $B/metrics | grep -E '^gateway_(requests|rejections|cache)_total'
 ```
 
-Real output (request ids are random):
+Real output (request ids are random; the `Date` lines are left out):
 
 ```
 HTTP/1.1 200 OK
@@ -894,6 +983,7 @@ X-Served-By: catalog
 ```
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
+Www-Authenticate: Bearer
 X-Gateway-Error: no_token
 X-Request-Id: af2431713b1509ab
 Content-Length: 53
@@ -904,11 +994,18 @@ Content-Length: 53
 ```
 gateway_cache_total{route="catalog",result="hit"} 1
 gateway_cache_total{route="catalog",result="miss"} 1
+gateway_cache_total{route="catalog",result="stored"} 1
+gateway_cache_total{route="shop-host",result="miss"} 1
+gateway_cache_total{route="shop-host",result="stored"} 1
+gateway_cache_total{route="users-v1",result="miss"} 1
+gateway_cache_total{route="users-v1",result="stored"} 1
 gateway_rejections_total{route="users-v1",reason="body_too_large"} 1
 gateway_rejections_total{route="users-v1",reason="no_token"} 1
 gateway_requests_total{route="catalog",code="200"} 2
 gateway_requests_total{route="orders",code="201"} 1
 gateway_requests_total{route="profile",code="200"} 1
+gateway_requests_total{route="shop-host",code="200"} 1
+gateway_requests_total{route="users-v1",code="200"} 1
 gateway_requests_total{route="users-v1",code="401"} 1
 gateway_requests_total{route="users-v1",code="413"} 1
 ```
@@ -932,31 +1029,35 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   `breaker_test.go`, `retry_test.go`, `cache_test.go`, `metrics_test.go`,
   `gateway_test.go`, `consistency_test.go`): longest prefix on segment
   boundaries, host order, rewrites, config validation, atomic versioned
-  reload; signing, every verification failure, skew, three-step rotation;
-  token bucket burst, refill and `Retry-After`, tiers and eviction, local
-  against synced against central accuracy, store outages; breaker by
-  consecutive failures and by ratio, probes freed on cancel, bulkhead;
-  idempotency rules, backoff bounds, retry budget; cache TTL rules, LRU,
-  path invalidation, coalescing; metrics format and quantiles. The gateway
-  tests run the full chain with the fake services: forwarding headers,
-  request id sanitizing, versioned and host routes, 404 and 405, auth
-  rejections, 429, 413, retries, POST rules, 504, the breaker opening and
-  recovering, cache hits and invalidation, per-client cache keys, the cache
-  served while the breaker is open, aggregation, per-route metrics, the
-  admin API, and reloads keeping upstream state. The four consistency
+  reload, unsafe paths; signing, every verification failure, skew, three-step
+  rotation and the way back; token bucket burst, refill and `Retry-After`,
+  tiers and eviction, local against synced against central accuracy, store
+  outages, bounded memory; breaker by consecutive failures and by ratio,
+  probes freed on cancel, late results of old calls, bulkhead; idempotency
+  rules, backoff bounds, retry budget; cache TTL rules, LRU, path
+  invalidation, reads that a write overtakes, coalescing; metrics format and
+  quantiles. The gateway tests run the full chain with the fake services:
+  forwarding headers, request id sanitizing, versioned and host routes, 404
+  and 405, auth rejections, 429, 413, retries, POST rules, 504, the breaker
+  opening and recovering, cache hits and invalidation, per-client cache keys,
+  the cache served while the breaker is open, aggregation, per-route metrics,
+  the admin API, and reloads keeping upstream state. The four consistency
   tests show the anomalies described above.
-* **Integration** ([tests/integration](tests/integration/gateway_integration_test.go),
-  build tag `integration`): end to end over loopback, connection pooling
-  (1 new and 49 reused connections, against 50 new without keep-alive), hot
-  reload through `PUT /admin/routes` under load with no failed request, a
-  slow upstream isolated from the other routes, a chunked body over the
-  limit, and the real HTTP load run with its correctness checks.
+* **Integration**
+  ([tests/integration](tests/integration/gateway_integration_test.go), build
+  tag `integration`): end to end over loopback, connection pooling (1 new and
+  49 reused connections, against 50 new without keep-alive), hot reload
+  through `PUT /admin/routes` under load with no failed request, a slow
+  upstream isolated from the other routes, a chunked body over the limit,
+  paths that a service could read differently (sent byte for byte), a client
+  that never sends its body, an upstream that stalls in the middle of its
+  answer, and the real HTTP load run with its correctness checks.
 * **Regression** ([tests/regression](tests/regression/regression_test.go),
   build tag `regression`): every worked example and the simulation compared
   with [golden/](tests/regression/golden), plus named bugs: a prefix that
   matched across a segment boundary, a cache key without the client on an
   authenticated route, a retry that resent an empty body, a POST retried
-  after a timeout, a bulkhead slot kept until the body was closed, a
+  after a timeout, a bulkhead slot not released after a good answer, a
   half-open probe slot lost when the client canceled, a synced limiter that
   dropped debt, a bad reload that replaced the table, and a client request
   id passed through unsanitized.

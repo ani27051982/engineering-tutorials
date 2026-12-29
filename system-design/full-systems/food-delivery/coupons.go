@@ -90,23 +90,38 @@ func (s *Coupons) Get(code string) (Coupon, bool) {
 	return c, ok
 }
 
-// Redeem atomically checks both limits and records the redemption for an
-// order. Calling it again for the same order returns nil (idempotent).
-func (s *Coupons) Redeem(code, customer, orderID string) error {
+// Check says whether customer could redeem code now, without redeeming it. A
+// quote shows the answer; only Redeem decides.
+func (s *Coupons) Check(code, customer string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.checkLocked(code, customer)
+}
+
+func (s *Coupons) checkLocked(code, customer string) error {
 	c, ok := s.coupons[code]
 	if !ok {
 		return ErrCouponUnknown
-	}
-	if r, ok := s.byOrder[orderID]; ok && r.active {
-		return nil
 	}
 	if s.used[code] >= c.TotalLimit {
 		return ErrCouponExhausted
 	}
 	if c.PerCustomer > 0 && s.perCustomer[code][customer] >= c.PerCustomer {
 		return ErrCouponUsed
+	}
+	return nil
+}
+
+// Redeem atomically checks both limits and records the redemption for an
+// order. Calling it again for the same order returns nil (idempotent).
+func (s *Coupons) Redeem(code, customer, orderID string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if r, ok := s.byOrder[orderID]; ok && r.active {
+		return nil
+	}
+	if err := s.checkLocked(code, customer); err != nil {
+		return err
 	}
 	s.used[code]++
 	s.perCustomer[code][customer]++
@@ -124,7 +139,9 @@ func (s *Coupons) Release(orderID string) {
 	}
 	r.active = false
 	s.used[r.code]--
-	s.perCustomer[r.code][r.customer]--
+	if s.perCustomer[r.code][r.customer]--; s.perCustomer[r.code][r.customer] <= 0 {
+		delete(s.perCustomer[r.code], r.customer)
+	}
 }
 
 // Used returns active redemptions of a code.

@@ -42,6 +42,10 @@ func NewPooledTransport(maxIdlePerHost int) *http.Transport {
 	}
 }
 
+// idlePerUpstream is how many idle connections one instance keeps per
+// upstream: as many as the largest bulkhead of the demo lets through at once.
+const idlePerUpstream = 64
+
 // Upstream is one service and everything the gateway keeps per service.
 // It survives route reloads (same name and URL), so its connection pool
 // and breaker state are not lost when routes change.
@@ -64,7 +68,7 @@ func newUpstream(g *Gateway, spec UpstreamSpec) (*Upstream, error) {
 	if g.opts.NewTransport != nil {
 		u.base = g.opts.NewTransport(spec)
 	} else {
-		u.base = NewPooledTransport(256)
+		u.base = NewPooledTransport(idlePerUpstream)
 	}
 	u.Breaker.OnChange(func(t Transition) {
 		g.M.BreakerTransitions.Inc(spec.Name, t.To.String())
@@ -81,6 +85,10 @@ func newUpstream(g *Gateway, spec UpstreamSpec) (*Upstream, error) {
 			// The upstream trusts the gateway's word on who the client is,
 			// so the token itself is not passed on.
 			pr.Out.Header.Del("Authorization")
+			// Protocol upgrades (WebSocket) are not supported: such a
+			// connection has no end that would free its bulkhead slot.
+			pr.Out.Header.Del("Connection")
+			pr.Out.Header.Del("Upgrade")
 			if st != nil {
 				pr.Out.Header.Set("X-Request-Id", st.id)
 				if st.client != "" {
@@ -88,11 +96,21 @@ func newUpstream(g *Gateway, spec UpstreamSpec) (*Upstream, error) {
 				}
 			}
 		},
-		Transport:    u,
+		Transport: u,
+		// These headers are the gateway's word to the client; ReverseProxy
+		// would add the upstream's own values to them.
+		ModifyResponse: func(resp *http.Response) error {
+			for _, h := range gatewayHeaders {
+				resp.Header.Del(h)
+			}
+			return nil
+		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) { writeUpstreamError(w, r, err) },
 	}
 	return u, nil
 }
+
+var gatewayHeaders = []string{"X-Request-Id", "X-Cache", "X-RateLimit-Limit", "X-RateLimit-Remaining", "X-Gateway-Error"}
 
 // closeIdle closes idle pooled connections (used when a reload drops or
 // replaces this upstream). In-flight requests keep their connections.
@@ -138,7 +156,10 @@ func (u *Upstream) RoundTrip(req *http.Request) (*http.Response, error) {
 			resp.Body.Close()
 		}
 		u.g.M.Retries.Inc(routeName, "retried")
-		if serr := u.g.sleep(req.Context(), u.g.backoff.Delay(attempt)); serr != nil {
+		pause := time.Now()
+		serr := u.g.sleep(req.Context(), u.g.backoff.Delay(attempt))
+		st.waited(time.Since(pause))
+		if serr != nil {
 			return nil, serr
 		}
 		next := req.Clone(req.Context())
@@ -160,65 +181,103 @@ func (u *Upstream) try(req *http.Request, timeout time.Duration) (*http.Response
 		u.g.M.UpstreamAttempts.Inc(name, "bulkhead_full")
 		return nil, ErrBulkheadFull
 	}
-	if err := u.Breaker.Allow(); err != nil {
+	generation, err := u.Breaker.Allow()
+	if err != nil {
 		u.Bulkhead.Release()
 		u.g.M.UpstreamAttempts.Inc(name, "breaker_open")
 		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(req.Context(), timeout)
+	returned := false
+	defer func() {
+		if !returned { // a panic in the transport must not keep the slot
+			u.Breaker.Cancel(generation)
+			cancel()
+			u.Bulkhead.Release()
+		}
+	}()
 	trace := &httptrace.ClientTrace{GotConn: func(info httptrace.GotConnInfo) {
 		u.g.M.UpstreamConns.Inc(name, strconv.FormatBool(info.Reused))
 	}}
 	out := req.WithContext(httptrace.WithClientTrace(ctx, trace))
 	start := time.Now()
 	resp, err := u.base.RoundTrip(out)
-	if st := statsFrom(req.Context()); st != nil {
-		st.upstreamNanos.Add(int64(time.Since(start)))
-	}
-	if err != nil {
-		cancel()
-		u.Bulkhead.Release()
+	returned = true
+	st := statsFrom(req.Context())
+	st.waited(time.Since(start))
+	// failed counts an attempt that got no answer, or only a part of one.
+	failed := func(err error) error {
 		switch {
-		case req.Context().Err() != nil && errors.Is(req.Context().Err(), context.Canceled):
-			u.Breaker.Cancel() // the client left; says nothing about the upstream
+		case errors.Is(req.Context().Err(), context.Canceled):
+			u.Breaker.Cancel(generation) // the client left; says nothing about the upstream
 			u.g.M.UpstreamAttempts.Inc(name, "client_canceled")
-			return nil, req.Context().Err()
+			return req.Context().Err()
 		case ctx.Err() != nil:
-			u.Breaker.Record(false)
+			u.Breaker.Record(generation, false)
 			u.g.M.UpstreamAttempts.Inc(name, "timeout")
 			if req.Context().Err() != nil {
-				return nil, req.Context().Err() // the whole request budget is gone
+				return req.Context().Err() // the whole request budget is gone
 			}
-			return nil, errTryTimeout
+			return errTryTimeout
 		default:
-			u.Breaker.Record(false)
+			u.Breaker.Record(generation, false)
 			u.g.M.UpstreamAttempts.Inc(name, "transport_error")
-			return nil, err
+			return err
 		}
 	}
+	if err != nil {
+		err = failed(err)
+		cancel()
+		u.Bulkhead.Release()
+		return nil, err
+	}
 	ok := resp.StatusCode < 500
-	u.Breaker.Record(ok)
-	if ok {
-		u.g.M.UpstreamAttempts.Inc(name, "ok")
-	} else {
+	if !ok {
+		u.Breaker.Record(generation, false)
 		u.g.M.UpstreamAttempts.Inc(name, "error_5xx")
 	}
-	resp.Body = &releasingBody{ReadCloser: resp.Body, release: func() { cancel(); u.Bulkhead.Release() }}
+	resp.Body = &releasingBody{ReadCloser: resp.Body, st: st, release: func(readErr error) {
+		// Headers alone are no success: the body can still stall or break off.
+		if ok && readErr != nil {
+			if st != nil {
+				st.bodyFailed.Store(true)
+			}
+			_ = failed(readErr)
+		} else if ok {
+			u.Breaker.Record(generation, true)
+			u.g.M.UpstreamAttempts.Inc(name, "ok")
+		}
+		cancel()
+		u.Bulkhead.Release()
+	}}
 	return resp, nil
 }
 
-// releasingBody frees the attempt's timeout and bulkhead slot when the
-// response body is closed (that is when the upstream call really ends).
+// releasingBody ends the attempt when the response body is closed (that is
+// when the upstream call really ends): it reports the outcome and frees the
+// timeout and the bulkhead slot.
 type releasingBody struct {
 	io.ReadCloser
+	st      *reqStats
 	once    atomic.Bool
-	release func()
+	readErr error // read and closed by one goroutine
+	release func(readErr error)
+}
+
+func (b *releasingBody) Read(p []byte) (int, error) {
+	start := time.Now()
+	n, err := b.ReadCloser.Read(p)
+	b.st.waited(time.Since(start))
+	if err != nil && err != io.EOF {
+		b.readErr = err
+	}
+	return n, err
 }
 
 func (b *releasingBody) Close() error {
 	err := b.ReadCloser.Close()
 	if b.once.CompareAndSwap(false, true) {
-		b.release()
+		b.release(b.readErr)
 	}
 	return err
 }

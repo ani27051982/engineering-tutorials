@@ -12,7 +12,7 @@ import (
 )
 
 // TestServerIssuesTokensAndRoutes is the run-all smoke check: an admin
-// token issues a JWT, which then reads a user; the catalog needs none.
+// token issues a token, which then reads a user; the catalog needs none.
 func TestServerIssuesTokensAndRoutes(t *testing.T) {
 	addr := clitest.FreeAddr(t)
 	base := "http://" + addr
@@ -49,6 +49,8 @@ func TestApplyFaults(t *testing.T) {
 		{"nobody=1s", ""},
 		{"", "users=often"},
 		{"", "nobody=2"},
+		{"orders", ""}, // no "=": must not start as if nothing was asked for
+		{"", "users=3,orders"},
 	} {
 		if err := applyFaults(svc, c.slow, c.fail); err == nil {
 			t.Errorf("applyFaults(%q, %q) accepted bad input", c.slow, c.fail)
@@ -56,13 +58,16 @@ func TestApplyFaults(t *testing.T) {
 	}
 }
 
-func TestSplitPairsSkipsEntriesWithoutEquals(t *testing.T) {
-	got := splitPairs(" a=1 ,b, c=2=3,")
+func TestSplitPairsRefusesEntriesWithoutEquals(t *testing.T) {
+	got, err := splitPairs(" a=1 ,, c=2=3,")
 	want := [][2]string{{"a", "1"}, {"c", "2=3"}}
-	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
-		t.Errorf("splitPairs = %v, want %v", got, want)
+	if err != nil || len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("splitPairs = %v, %v, want %v", got, err, want)
 	}
-	if splitPairs("") != nil {
-		t.Error("splitPairs(\"\") is not empty")
+	if got, err := splitPairs("a=1,b"); err == nil {
+		t.Errorf("splitPairs accepted a part without = and returned %v", got)
+	}
+	if got, err := splitPairs(""); got != nil || err != nil {
+		t.Errorf("splitPairs(\"\") = %v, %v", got, err)
 	}
 }

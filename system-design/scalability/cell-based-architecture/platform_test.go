@@ -8,7 +8,10 @@ package cells
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -37,6 +40,39 @@ func TestSignUpGrowsTheFleet(t *testing.T) {
 	l.cfg.Network = &failing{l.net, -1}
 	if _, err := l.Placer.Add(ctx, "d", 60); err == nil || !strings.Contains(err.Error(), "no new cell") {
 		t.Errorf("%v", err)
+	}
+}
+
+// Five customers find the only cell full at the same moment. One new cell has
+// room for all of them.
+func TestSignUpsAtOnceShareTheNewCell(t *testing.T) {
+	l := newLab(t, Config{Cells: 1, MaxSize: 100})
+	sizes := []float64{100, 1, 1, 1, 1, 1}
+	for i, size := range sizes {
+		l.clock.Go(func() {
+			if i > 0 {
+				_ = l.clock.Sleep(ctx, time.Second)
+			}
+			if _, err := l.Placer.Add(ctx, fmt.Sprint("c", i), size); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	l.clock.RunFor(time.Minute)
+	if names := l.CellNames(); len(names) != 2 {
+		t.Errorf("%v", names)
+	}
+	// Big ones that need a cell each still get one each.
+	for i := 0; i < 4; i++ {
+		l.clock.Go(func() {
+			if _, err := l.Placer.Add(ctx, fmt.Sprint("big", i), 96); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	l.clock.RunFor(time.Minute)
+	if names := l.CellNames(); len(names) != 6 {
+		t.Errorf("%v", names)
 	}
 }
 
@@ -168,6 +204,7 @@ func TestOperator(t *testing.T) {
 		{"release", `{"version":"v2"}`, 503, "unreachable"},
 		{"store-up", ``, 200, "ok"},
 		{"store-up", ``, 200, "ok"},
+		{"release", `{"version":"V 2"}`, 400, "bad_request"},
 		{"release", `{"version":"v2"}`, 200, "ok"},
 		{"release", `{"version":"v3"}`, 409, "wrong_state"},
 	} {
@@ -181,6 +218,104 @@ func TestOperator(t *testing.T) {
 	}
 	if err := l.AddCell(); err != nil || l.Cell("cell-3").Version() != "v2" {
 		t.Errorf("a new cell gets the release that went through: %v", err)
+	}
+}
+
+// Two operators press the button at the same moment. While the first release
+// is being planned, the lock is free, and the second one must wait all the
+// same: each would judge the cells of the other.
+func TestTwoReleasesAtOnce(t *testing.T) {
+	l := newLab(t, Config{Cells: 3, Release: ReleaseConfig{Bake: time.Second, Check: 100 * time.Millisecond}})
+	l.add("acme")
+	var errs []error
+	for _, v := range []string{"v2", "v3"} {
+		l.clock.Go(func() { errs = append(errs, l.StartRelease(v)) })
+	}
+	l.clock.RunFor(time.Minute)
+	if len(errs) != 2 || errors.Join(errs...) == nil || errs[0] != nil && errs[1] != nil {
+		t.Fatalf("%v", errs)
+	}
+	for _, c := range l.CellNames() {
+		if v := l.Cell(c).Version(); v != l.release.Version {
+			t.Errorf("%s runs %s, and the release was %s", c, v, l.release.Version)
+		}
+	}
+	// A plan that fails gives the place back.
+	l.StopStore()
+	wantErr(t, "without the map store", l.StartRelease("v4"), ErrUnreachable)
+	if err := l.StartStore(); err != nil {
+		t.Fatal(err)
+	}
+	wantErr(t, "after that", l.StartRelease("v4"), nil)
+}
+
+// What the operator does is in the log, and so is a try with a wrong login.
+func TestOperatorLeavesATrace(t *testing.T) {
+	l := newLab(t, Config{Lab: true})
+	l.add("acme")
+	l.ops("kill", `{"cell":"cell-2"}`)
+	status, h, text := l.raw("POST", l.door+"/ops/kill", `{"cell":"cell-1"}`, "Authorization", "Bearer x")
+	if status != 401 || h.Get("X-Request-Id") == "" || !strings.Contains(text, h.Get("X-Request-Id")) {
+		t.Errorf("%d %s", status, text)
+	}
+	for _, want := range []string{`"operator":"operator","do":"kill","customer":"","cell":"cell-2","version":"","status":200`,
+		`"operator":"","do":"kill","customer":"","cell":"","version":"","status":401,"reason":"login"`} {
+		if !strings.Contains(l.log.String(), want) {
+			t.Errorf("no %s in\n%s", want, l.log)
+		}
+	}
+}
+
+// slowReader looks at the lock that every request needs while the text goes
+// out to it.
+type slowReader struct {
+	r    *Router
+	held bool
+}
+
+func (s *slowReader) Write(b []byte) (int, error) {
+	if !s.r.stats.mu.TryLock() {
+		s.held = true
+		return len(b), nil
+	}
+	s.r.stats.mu.Unlock()
+	return len(b), nil
+}
+
+func TestSlowReaderOfTheMetricsStopsNobody(t *testing.T) {
+	l := newLab(t, Config{})
+	l.add("acme")
+	l.order("acme", "k")
+	s := &slowReader{r: l.r}
+	if l.r.WriteMetrics(s); s.held {
+		t.Error("the metrics are sent with the lock of the counters held")
+	}
+}
+
+// The disk of a router is full for a while. The new map is used all the same,
+// nobody says "no new map", and the copy is written as soon as that works.
+func TestCopyOnDiskIsTriedAgain(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "later")
+	l := newLab(t, Config{Dir: dir})
+	if _, err := l.Placer.Add(ctx, "acme", 1); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		wantErr(t, "no folder", l.r.Refresh(ctx), errNotSaved)
+	}
+	if status, _ := l.call("acme", "GET", "/v1/total", "", ""); status != 200 {
+		t.Errorf("%d", status)
+	}
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	wantErr(t, "with a folder", l.r.Refresh(ctx), nil)
+	if s := NewMapCache(l.cfg.MapKeys, filepath.Join(dir, "router-1.map")).Status(); s.Customers != 1 {
+		t.Errorf("%+v", s)
+	}
+	_, _, text := l.raw("GET", l.door+"/metrics", "")
+	if !strings.Contains(text, `router_map_refreshes_total{result="not saved"} 2`) || strings.Contains(l.log.String(), "no new map") {
+		t.Errorf("%s\n%s", text, l.log)
 	}
 }
 

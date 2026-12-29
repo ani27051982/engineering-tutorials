@@ -122,3 +122,32 @@ func equalInts(a, b []int) bool {
 	}
 	return true
 }
+
+// With 4 groups on 3 nodes one node leads two. A plan once moved the spare
+// group to the node with the lowest id although the counts were fine.
+func TestPlanByCountMovesNothingWhenCountsAreEven(t *testing.T) {
+	for seed := uint64(1); seed <= 20; seed++ {
+		m, err := NewMultiRaft([]int{1, 2, 3}, 4, ReplicationConfig(), NetConfig{MinDelay: 1, MaxDelay: 3}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.RunUntil(2000, m.AllHaveLeaders)
+		counts, moves := m.LeaderCounts(), 0
+		for g, l := range m.PlanByCount() {
+			if l != m.Leaders()[g] {
+				moves++
+			}
+		}
+		// The fewest possible: what the nodes lead beyond 2, 1 and 1.
+		spare, want := 1, 0
+		for _, k := range counts {
+			if k > 1 && spare > 0 {
+				k, spare = k-1, spare-1
+			}
+			want += max(k-1, 0)
+		}
+		if moves != want {
+			t.Errorf("seed %d: counts %v, %d moves planned, %d needed", seed, counts, moves, want)
+		}
+	}
+}

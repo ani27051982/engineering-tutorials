@@ -6,7 +6,7 @@
 // when an entry is missing only one caller loads it from the database while
 // the others wait for that load (request coalescing, also called single
 // flight). L1 is a tiny near-cache inside each API node that keeps only hot
-// keys (seen more than HotThreshold times in a window) for a short TTL.
+// keys (seen at least HotThreshold times in a window) for a short TTL.
 //
 // Why L1: a famous restaurant at 20:00 can take a few percent of every
 // menu read in a city, and all of those reads land on the one L2 shard that
@@ -24,6 +24,7 @@ package delivery
 
 import (
 	"context"
+	"fmt"
 	"hash/fnv"
 	"sync"
 	"time"
@@ -70,6 +71,7 @@ type Flight struct {
 	done chan struct{}
 	val  []byte
 	err  error
+	gen  int // invalidations of the key when the load began
 }
 
 // MenuCache is the shared L2 cache plus the local node's L1.
@@ -78,6 +80,7 @@ type MenuCache struct {
 	cfg       CacheConfig
 	entries   map[string]*cacheEntry
 	flights   map[string]*Flight
+	gens      map[string]int // key -> invalidations so far
 	ShardHits []int
 	Stats     map[CacheOutcome]int
 	Loads     int
@@ -89,7 +92,7 @@ func NewMenuCache(cfg CacheConfig) *MenuCache {
 	if cfg.Shards < 1 {
 		cfg.Shards = 1
 	}
-	c := &MenuCache{cfg: cfg, entries: map[string]*cacheEntry{}, flights: map[string]*Flight{},
+	c := &MenuCache{cfg: cfg, entries: map[string]*cacheEntry{}, flights: map[string]*Flight{}, gens: map[string]int{},
 		ShardHits: make([]int, cfg.Shards), Stats: map[CacheOutcome]int{}}
 	c.local = c.NewNode()
 	return c
@@ -123,7 +126,7 @@ func (c *MenuCache) Lookup(key string, now time.Time) (val []byte, out CacheOutc
 		if _, busy := c.flights[key]; busy {
 			return e.val, StaleHit, nil, false
 		}
-		fl = &Flight{done: make(chan struct{})}
+		fl = &Flight{done: make(chan struct{}), gen: c.gens[key]}
 		c.flights[key] = fl
 		c.Loads++
 		return e.val, StaleHit, fl, true
@@ -134,17 +137,21 @@ func (c *MenuCache) Lookup(key string, now time.Time) (val []byte, out CacheOutc
 	}
 	c.Stats[Miss]++
 	c.Loads++
-	fl = &Flight{done: make(chan struct{})}
+	fl = &Flight{done: make(chan struct{}), gen: c.gens[key]}
 	if c.cfg.Coalesce {
 		c.flights[key] = fl
 	}
 	return nil, Miss, fl, true
 }
 
-// Complete stores a loaded value and wakes the waiters of fl.
-func (c *MenuCache) Complete(key string, val []byte, err error, now time.Time, fl *Flight) {
+// Complete stores a loaded value and wakes the waiters of fl. A load that
+// began before the key was invalidated may have read the old menu: its waiters
+// get it, but it is not stored. The result says whether the value may be kept
+// in L1 too.
+func (c *MenuCache) Complete(key string, val []byte, err error, now time.Time, fl *Flight) (current bool) {
 	c.mu.Lock()
-	if err == nil && c.cfg.TTL > 0 {
+	current = err == nil && (fl == nil || fl.gen == c.gens[key])
+	if current && c.cfg.TTL > 0 {
 		c.entries[key] = &cacheEntry{val: val, freshUntil: now.Add(c.cfg.TTL), staleUntil: now.Add(c.cfg.TTL + c.cfg.StaleFor)}
 	}
 	if fl != nil {
@@ -155,6 +162,7 @@ func (c *MenuCache) Complete(key string, val []byte, err error, now time.Time, f
 		close(fl.done)
 	}
 	c.mu.Unlock()
+	return current
 }
 
 // InFlight reports whether a load of key is running.
@@ -166,10 +174,14 @@ func (c *MenuCache) InFlight(key string) bool {
 }
 
 // Invalidate drops key from L2 and the local L1 (other nodes' L1 copies
-// expire within NearTTL).
+// expire within NearTTL). A load that is running now may have read the old
+// value, so it is cut off: it will not be stored, and new readers start their
+// own load instead of waiting for it.
 func (c *MenuCache) Invalidate(key string) {
 	c.mu.Lock()
 	delete(c.entries, key)
+	delete(c.flights, key)
+	c.gens[key]++
 	c.mu.Unlock()
 	c.local.near.drop(key)
 }
@@ -216,6 +228,17 @@ func (n *Node) Keep(key string, val []byte, now time.Time) {
 // HotKeys reports whether this node sees a key as hot.
 func (n *Node) HotKeys(now time.Time) []string { return n.hot.Hot(now) }
 
+// safeLoad turns a panic of load into an error, so that the flight is always
+// completed; otherwise every later reader of the key would wait for ever.
+func safeLoad(load func() ([]byte, error)) (val []byte, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			val, err = nil, fmt.Errorf("menu load panicked: %v", p)
+		}
+	}()
+	return load()
+}
+
 // GetOrLoad is the synchronous read path of the HTTP service: L1, then L2
 // (fresh, stale with a background refresh, coalesced wait, or load).
 func (c *MenuCache) GetOrLoad(ctx context.Context, key string, now func() time.Time, load func() ([]byte, error)) ([]byte, CacheOutcome, error) {
@@ -231,7 +254,7 @@ func (c *MenuCache) GetOrLoad(ctx context.Context, key string, now func() time.T
 	case StaleHit:
 		if leader {
 			go func() {
-				nv, err := load()
+				nv, err := safeLoad(load)
 				c.Complete(key, nv, err, now(), fl)
 			}()
 		}
@@ -239,17 +262,13 @@ func (c *MenuCache) GetOrLoad(ctx context.Context, key string, now func() time.T
 	case Coalesced:
 		select {
 		case <-fl.done:
-			if fl.err == nil {
-				n.Keep(key, fl.val, now())
-			}
 			return fl.val, out, fl.err
 		case <-ctx.Done():
 			return nil, out, ctx.Err()
 		}
 	}
-	nv, err := load()
-	c.Complete(key, nv, err, now(), fl)
-	if err == nil {
+	nv, err := safeLoad(load)
+	if c.Complete(key, nv, err, now(), fl) {
 		n.Keep(key, nv, now())
 	}
 	return nv, Miss, err

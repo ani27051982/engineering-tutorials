@@ -63,13 +63,14 @@ def architecture() -> Canvas:
               "4. the flight's leader asks for the lease; busy: poll the cache",
               "5. store with a jittered TTL and the lease's fencing token"],
              "blue", title_size=20, line_size=17)
-    nc = box(c, 310, 660, 522, 820, "Near cache (L1)", ["hottest keys only,", "kept for 1 s; spares", "their one shard"],
+    nc = box(c, 310, 660, 522, 812, "Near cache (L1)", ["hottest keys only,", "kept for 1 s; spares", "their one shard"],
              "teal", title_size=19, line_size=17)
-    hk = box(c, 544, 660, 756, 820, "Hot keys", ["hotkeys.go: a top-K", "tracker feeds the", "refresh-ahead job"],
+    hk = box(c, 544, 660, 756, 812, "Hot keys", ["hotkeys.go: a top-K", "tracker feeds the", "refresh-ahead job"],
              "amber", title_size=19, line_size=17)
-    wm = box(c, 778, 660, 990, 820, "Warmer + ramp", ["after a deploy or flush:", "load hottest first,",
+    wm = box(c, 778, 660, 990, 812, "Warmer + ramp", ["after a deploy or flush:", "load hottest first,",
                                                         "then shift traffic"],
              "amber", title_size=19, line_size=16)
+    c.text_c(650, 830, "hotkeys.go: these three run in the simulation and the examples, not in make run", 16, color=QUIET)
     ls = box(c, 1150, 140, 1710, 260, "Lease service (lease.go)",
              ["one holder per key, lease TTL 1 s,", "token grows on every grant (fencing)"], "purple",
              title_size=20, line_size=17)
@@ -160,7 +161,7 @@ def _lease_panel(c: Canvas) -> None:
 def _swr_panel(c: Canvas) -> None:
     s = _g("stale_while_revalidate")
     zone(c, 20, 720, 890, 1230, "3. Stale-while-revalidate and stale-if-error", "teal")
-    _para(c, 40, 756, _cap(s["setup"]) + f" ({s['queries']} database reads in all).", 830, 15, step=21)
+    _para(c, 40, 756, _cap(s["setup"]) + f" ({s['queries']} successful database reads).", 830, 15, step=21)
     kinds = {"recomputed": "blue", "hit": "green", "stale": "amber", "error": "red"}
     y = 810
     for r in s["rows"]:
@@ -180,7 +181,7 @@ def _xfetch_panel(c: Canvas) -> None:
     x = _g("xfetch_beta")
     j = _g("jitter_and_hot_keys")
     zone(c, 910, 720, 1780, 1230, "4. XFetch (xfetch_beta.json) and TTL jitter", "amber")
-    _para(c, 930, 756, "Chance one request recomputes early: 1 - exp(-time left / (delta x beta)), delta 200 ms.",
+    _para(c, 930, 756, "Chance one request recomputes early: exp(-time left / (delta x beta)), delta 200 ms.",
           830, 15, step=21)
     lefts = sorted({p["time_left_ms"] for p in x["probability"]}, reverse=True)
     betas = sorted({p["beta"] for p in x["probability"]})
@@ -240,7 +241,7 @@ def _modes_panel(c: Canvas) -> None:
     _para(c, 40, 176, f"{w['instances']} instances, {_n(w['requests_per_s'])} req/s, {_n(w['hot_keys'])} hot keys "
                       f"(Zipf), all written at t = 0 with TTL {w['ttl_s']:g} s, recompute {w['recompute_ms']} ms, "
                       f"{w['db_connections']} DB connections ({_n(w['db_max_qps'])} recomputes/s at most), "
-                      f"{w['duration_s']:g} s: two expiry waves.", 1700, 16)
+                      f"{w['duration_s']:g} s: two expiry waves (with jitter a third begins).", 1700, 16)
     heads = [(40, "configuration"), (380, "peak DB queries/s (busiest 100 ms)"), (900, "p99 latency"),
              (1290, "stale answers"), (1470, "recomputes per expiry")]
     for x, h in heads:
@@ -302,8 +303,8 @@ def _series_panel(c: Canvas) -> None:
         c.line([(1500, y + 10), (1545, y + 10)], PAL[kind][0], 4)
         c.text(1555, y, name, 15)
         y += 30
-    _para(c, 1500, y + 10, "Without jitter every key expires at 10 s and 20 s; with it (and XFetch) the recomputes "
-                           "spread over seconds.", 260, 14, step=19)
+    _para(c, 1500, y + 10, "Without jitter every key expires at 10 s, and again 10 s after its refill; with it "
+                           "(and XFetch) the recomputes spread over seconds.", 260, 14, step=19)
 
 
 def _fleet_panel(c: Canvas) -> None:

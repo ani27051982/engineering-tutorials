@@ -201,7 +201,7 @@
       },
       "sessions_lost": 773,
       "stale_reads": 0,
-      "transfers": 1737,
+      "transfers": 816,
       "remote_ops": 0,
       "moved_at_add_pct": 22,
       "new_node_share_pct": 26.6
@@ -304,7 +304,7 @@
       },
       "sessions_lost": 5,
       "stale_reads": 15,
-      "transfers": 1776,
+      "transfers": 921,
       "remote_ops": 0,
       "moved_at_add_pct": 22,
       "new_node_share_pct": 26.6
@@ -369,7 +369,7 @@
           "requests": 46887,
           "p50_ms": 1,
           "p95_ms": 8.5,
-          "p99_ms": 9.16
+          "p99_ms": 9.17
         },
         {
           "node": "b2",
@@ -383,21 +383,21 @@
           "requests": 61472,
           "p50_ms": 1,
           "p95_ms": 8.5,
-          "p99_ms": 9.81
+          "p99_ms": 9.83
         },
         {
           "node": "b4",
           "requests": 41644,
           "p50_ms": 1,
           "p95_ms": 8.5,
-          "p99_ms": 9.18
+          "p99_ms": 9.21
         },
         {
           "node": "b5",
           "requests": 15893,
           "p50_ms": 1,
           "p95_ms": 10.5,
-          "p99_ms": 11.25
+          "p99_ms": 11
         }
       ],
       "routing_reasons": {
@@ -407,7 +407,7 @@
       },
       "sessions_lost": 0,
       "stale_reads": 0,
-      "transfers": 1778,
+      "transfers": 923,
       "remote_ops": 0,
       "moved_at_add_pct": 22,
       "new_node_share_pct": 26.6
@@ -420,8 +420,8 @@
       "error_pct": 0.002,
       "throughput_per_s": 1996.7,
       "p50_ms": 1.5,
-      "p95_ms": 10.12,
-      "p99_ms": 17.54,
+      "p95_ms": 10.13,
+      "p99_ms": 17.55,
       "cache_hit_pct": 75.3,
       "phases": [
         {
@@ -485,8 +485,8 @@
           "node": "b3",
           "requests": 84192,
           "p50_ms": 1.87,
-          "p95_ms": 13.57,
-          "p99_ms": 22.36
+          "p95_ms": 13.58,
+          "p99_ms": 22.46
         },
         {
           "node": "b4",
@@ -508,7 +508,7 @@
         "hash": 147241,
         "refused_retry": 1
       },
-      "sessions_lost": 2055,
+      "sessions_lost": 1967,
       "stale_reads": 1,
       "transfers": 0,
       "remote_ops": 0,

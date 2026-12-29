@@ -6,7 +6,9 @@
 package election
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -14,6 +16,7 @@ import (
 	"strconv"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 )
 
 // StatusHandler serves one node's view of the election as JSON:
@@ -54,8 +57,13 @@ func RaftStatusHandler(c *Cluster, id int) http.Handler {
 
 func metricsHandler(reg *Registry) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		// Render first, write afterwards: the metrics are read under the
+		// locks that requests and the ticking cluster need, and a scraper
+		// that does not read its answer must not hold those.
+		var buf bytes.Buffer
+		reg.WritePrometheus(&buf)
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-		reg.WritePrometheus(w)
+		_, _ = w.Write(buf.Bytes())
 	})
 }
 
@@ -73,6 +81,16 @@ type NodeServerOptions struct {
 	Logger *slog.Logger
 }
 
+// Limits on what a client may send.
+const (
+	// MaxValueBytes is the largest value a PUT may carry. A bigger body is
+	// refused with 413, never cut.
+	MaxValueBytes = 1 << 20
+	// maxHeaderID bounds X-Client-Id (kept in every node's memory and
+	// snapshots) and X-Request-Id (written to every log line).
+	maxHeaderID = 128
+)
+
 // NewNodeServer serves node id of c with everything RaftStatusHandler
 // serves plus a key-value API that goes through the Raft log:
 //
@@ -82,11 +100,12 @@ type NodeServerOptions struct {
 //	                                  -> 200 {"value",...} or 404
 //
 // A write or leader read on a follower answers 421 with the leader's ID
-// in X-Raft-Leader. Headers X-Client-Id and X-Seq make a write idempotent
-// across retries. Every response carries X-Request-Id (the client's, or a
-// generated one), which is also in the log line. Someone must be ticking
-// the cluster (a real-time loop) for writes and linearizable reads to
-// finish.
+// in X-Raft-Leader, or 503 while the node knows no leader. Headers
+// X-Client-Id and X-Seq make a write idempotent across retries, for a
+// client that sends one write at a time with growing numbers. Every response
+// carries X-Request-Id (the client's, or a generated one), which is also in
+// the log line. Someone must be ticking the cluster (a real-time loop) for
+// writes and linearizable reads to finish.
 func NewNodeServer(c *Cluster, id int, opts NodeServerOptions) http.Handler {
 	if opts.Timeout <= 0 {
 		opts.Timeout = 2 * time.Second
@@ -132,15 +151,17 @@ func (s *nodeServer) reply(w http.ResponseWriter, r *http.Request, start time.Ti
 
 func (s *nodeServer) requestID(w http.ResponseWriter, r *http.Request) {
 	rid := r.Header.Get("X-Request-Id")
-	if rid == "" {
+	if rid == "" || len(rid) > maxHeaderID {
 		rid = fmt.Sprintf("n%d-%08d", s.id, s.seq.Add(1))
 	}
 	w.Header().Set("X-Request-Id", rid)
 }
 
-// refuse maps a Propose or Read error to a status code.
+// refuse maps a Propose or Read error to a status code. 421 sends the
+// client to the leader; with no leader to name, the service is unavailable
+// and has to be counted that way.
 func (s *nodeServer) refuse(w http.ResponseWriter, r *http.Request, start time.Time, op string, err error) {
-	if leader, ok := IsNotLeader(err); ok {
+	if leader, ok := IsNotLeader(err); ok && leader != 0 {
 		w.Header().Set("X-Raft-Leader", strconv.Itoa(leader))
 		s.reply(w, r, start, op, http.StatusMisdirectedRequest, map[string]any{"error": err.Error(), "leader": leader})
 		return
@@ -148,19 +169,47 @@ func (s *nodeServer) refuse(w http.ResponseWriter, r *http.Request, start time.T
 	s.reply(w, r, start, op, http.StatusServiceUnavailable, map[string]any{"error": err.Error()})
 }
 
+// writeError maps the error of a finished proposal to a status code.
+func writeError(err error) int {
+	switch {
+	case errors.Is(err, ErrStaleSeq):
+		return http.StatusConflict
+	case errors.Is(err, ErrSeqReused):
+		return http.StatusUnprocessableEntity
+	case errors.Is(err, ErrOutcomeUnknown):
+		return http.StatusGatewayTimeout // like a write not committed in time
+	default:
+		return http.StatusServiceUnavailable
+	}
+}
+
 func (s *nodeServer) write(kind string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		s.requestID(w, r)
-		body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+		bad := func(code int, msg string) { s.reply(w, r, start, kind, code, map[string]any{"error": msg}) }
+		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, MaxValueBytes))
+		if tooBig := (*http.MaxBytesError)(nil); errors.As(err, &tooBig) {
+			bad(http.StatusRequestEntityTooLarge, fmt.Sprintf("a value may have at most %d bytes", MaxValueBytes))
+			return
+		}
 		if err != nil {
-			s.reply(w, r, start, kind, http.StatusBadRequest, map[string]any{"error": err.Error()})
+			bad(http.StatusBadRequest, err.Error())
+			return
+		}
+		if !utf8.Valid(body) {
+			// Values are answered as JSON strings, which cannot hold other bytes.
+			bad(http.StatusBadRequest, "a value must be UTF-8 text")
 			return
 		}
 		cmd := Command{Kind: kind, Key: r.PathValue("key"), Value: string(body), Client: r.Header.Get("X-Client-Id")}
-		if seq := r.Header.Get("X-Seq"); seq != "" {
-			if cmd.Seq, err = strconv.ParseUint(seq, 10, 64); err != nil || cmd.Client == "" {
-				s.reply(w, r, start, kind, http.StatusBadRequest, map[string]any{"error": "X-Seq needs a number and X-Client-Id"})
+		if len(cmd.Client) > maxHeaderID {
+			bad(http.StatusBadRequest, fmt.Sprintf("X-Client-Id may have at most %d bytes", maxHeaderID))
+			return
+		}
+		if seq := r.Header.Get("X-Seq"); seq != "" || cmd.Client != "" {
+			if cmd.Seq, err = strconv.ParseUint(seq, 10, 64); err != nil || cmd.Seq == 0 || cmd.Client == "" {
+				bad(http.StatusBadRequest, "X-Client-Id and X-Seq go together, and X-Seq is a number from 1")
 				return
 			}
 		}
@@ -175,7 +224,7 @@ func (s *nodeServer) write(kind string) http.HandlerFunc {
 			return
 		}
 		if _, err := p.Result(); err != nil {
-			s.reply(w, r, start, kind, http.StatusServiceUnavailable, map[string]any{"error": err.Error(), "index": p.Index},
+			s.reply(w, r, start, kind, writeError(err), map[string]any{"error": err.Error(), "index": p.Index},
 				"index", p.Index, "term", p.Term)
 			return
 		}
@@ -190,6 +239,14 @@ func (s *nodeServer) read(w http.ResponseWriter, r *http.Request) {
 	mode := ReadMode(r.URL.Query().Get("consistency"))
 	if mode == "" {
 		mode = ReadLinearizable
+	}
+	switch mode {
+	case ReadLinearizable, ReadLease, ReadLeaderLocal, ReadFollower:
+	default:
+		// The mode becomes a metric label, so only known ones may pass.
+		s.reply(w, r, start, "get_invalid", http.StatusBadRequest,
+			map[string]any{"error": "consistency must be linearizable, lease, leader-local or follower"})
+		return
 	}
 	op := "get_" + string(mode)
 	rd, err := s.c.Read(s.id, r.PathValue("key"), mode)

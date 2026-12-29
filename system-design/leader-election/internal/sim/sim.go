@@ -80,7 +80,11 @@ type Result struct {
 	Dropped           int     `json:"messages_dropped"`
 	SnapshotsSent     int     `json:"snapshots_sent"`
 	SafetyViolations  int     `json:"safety_violations"`
-	StateMachinesSame bool    `json:"state_machines_identical"`
+	// AckedLost counts acknowledged writes that some node has not applied at
+	// the end, AppliedTwice the writes that more than one attempt applied.
+	AckedLost         int  `json:"acknowledged_writes_lost"`
+	AppliedTwice      int  `json:"writes_applied_twice"`
+	StateMachinesSame bool `json:"state_machines_identical"`
 }
 
 type op struct {
@@ -113,7 +117,7 @@ func Run(cfg Config) Result {
 	leaderChangesBefore := countLeaders(c)
 	hint, _, _ := c.Leader()
 
-	var ops []*op
+	var ops, all []*op
 	var lat []float64
 	res := Result{Name: cfg.Name, Nodes: cfg.Nodes}
 	nextArrival := rng.ExpFloat64() / cfg.Rate * 1000
@@ -162,7 +166,8 @@ func Run(cfg Config) Result {
 			c.Restart(crashed)
 		}
 		for now < end && float64(now-start) >= nextArrival {
-			ops = append(ops, &op{id: sessions, arrive: nextArrival})
+			o := &op{id: sessions, arrive: nextArrival}
+			ops, all = append(ops, o), append(all, o)
 			sessions++
 			nextArrival += rng.ExpFloat64() / cfg.Rate * 1000
 		}
@@ -215,7 +220,39 @@ func Run(cfg Config) Result {
 		res.SnapshotsSent += c.Counters(id).SnapshotsSent
 	}
 	res.StateMachinesSame = converged(c, ids)
+	for _, o := range all {
+		res.AckedLost += lostAfterAck(c, ids, o)
+		if appliedBy(o) > 1 {
+			res.AppliedTwice++
+		}
+	}
 	return res
+}
+
+// lostAfterAck returns 1 if o was acknowledged but some node has not applied
+// it. Every op is a client of its own, so its session shows whether it was.
+func lostAfterAck(c *election.Cluster, ids []int, o *op) int {
+	if !committed(o) {
+		return 0
+	}
+	for _, id := range ids {
+		if c.AppliedSeq(id, fmt.Sprint("op", o.id)) != 1 {
+			return 1
+		}
+	}
+	return 0
+}
+
+// appliedBy counts the attempts of o that changed the state machine: those
+// that committed and were not recognised as a repeat.
+func appliedBy(o *op) int {
+	n := 0
+	for _, p := range o.attempts {
+		if done, err := p.Result(); done && err == nil && !p.Duplicate() {
+			n++
+		}
+	}
+	return n
 }
 
 func backoff(o *op, now int, rng *rand.Rand) {

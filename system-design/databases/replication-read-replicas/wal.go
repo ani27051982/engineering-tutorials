@@ -57,6 +57,7 @@ func recordSize(key, value string) uint64 {
 type WAL struct {
 	recs   []Record
 	start  uint64 // LSN before the first retained record (records with Start >= start are here)
+	before uint64 // epoch of the record that ended at start (it is gone; the handshake still needs its epoch)
 	end    uint64 // LSN of the last record (the tip)
 	retain uint64 // bytes to keep; 0 keeps everything
 }
@@ -89,7 +90,8 @@ func (w *WAL) Append(rs ...Record) {
 
 // From returns every record after lsn (records with LSN > lsn), at most max
 // of them (0: all). It fails with ErrWALRecycled if lsn is older than the
-// oldest retained byte.
+// oldest retained byte. The slice is a view: copy it to keep it past the
+// next change of the WAL.
 func (w *WAL) From(lsn uint64, max int) ([]Record, error) {
 	if lsn < w.start {
 		return nil, ErrWALRecycled
@@ -109,6 +111,15 @@ func (w *WAL) At(lsn uint64) (Record, bool) {
 		return w.recs[i], true
 	}
 	return Record{}, false
+}
+
+// LastEpoch returns the epoch of the newest record, also when that record
+// was already removed or the WAL starts at a snapshot.
+func (w *WAL) LastEpoch() uint64 {
+	if n := len(w.recs); n > 0 {
+		return w.recs[n-1].Epoch
+	}
+	return w.before
 }
 
 // CommitTimeAfter returns the commit time of the first record after lsn,
@@ -137,15 +148,16 @@ func (w *WAL) Trim(keep uint64) uint64 {
 		return 0
 	}
 	n := 0
-	before := w.start
+	from := w.start
 	for n < len(w.recs) && w.end-w.recs[n].Start > w.retain && w.recs[n].LSN <= keep {
-		w.start = w.recs[n].LSN
+		w.start, w.before = w.recs[n].LSN, w.recs[n].Epoch
 		n++
 	}
-	if n > 0 {
-		w.recs = append([]Record(nil), w.recs[n:]...)
-	}
-	return w.start - before
+	// Drop the front without copying the rest: a full WAL is trimmed after
+	// every flush. The next append that needs room copies what is left.
+	clear(w.recs[:n])
+	w.recs = w.recs[n:]
+	return w.start - from
 }
 
 // TruncateAfter removes and returns every record after lsn (newest last).

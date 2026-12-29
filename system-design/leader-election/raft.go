@@ -59,7 +59,8 @@ type RaftConfig struct {
 	// PreVote adds a round before every election (Raft thesis 9.6): the
 	// node asks "would you vote for me in term T+1?" and raises its term
 	// only if a majority says yes. A voter says no while it has heard from
-	// a leader within ElectionTimeoutMin. A node coming back from a
+	// a leader within ElectionTimeoutMin, and for the same reason it then
+	// ignores the RequestVote that follows. A node coming back from a
 	// partition can then no longer depose a healthy leader, and leader
 	// lease reads become safe (reads.go).
 	PreVote bool `json:"pre_vote,omitempty"`
@@ -75,6 +76,11 @@ type RaftConfig struct {
 	// its log prefix once this many applied entries have built up since
 	// the last snapshot (0 means never). See snapshot.go.
 	SnapshotEvery int `json:"snapshot_every,omitempty"`
+	// SessionWindow is how many log entries a client session is kept after
+	// the client's last write (0 means DefaultSessionWindow). Without a
+	// limit every client id ever seen would stay in memory and in every
+	// snapshot. See kv.go.
+	SessionWindow int `json:"session_window,omitempty"`
 }
 
 // DefaultRaftConfig returns 15-30 tick election timeouts, a 5 tick
@@ -102,6 +108,9 @@ func ReplicationConfig() RaftConfig {
 type RequestVote struct {
 	Term, Candidate           int
 	LastLogIndex, LastLogTerm int
+	// Transfer marks an election the leader itself asked for (TimeoutNow):
+	// voters answer it even though they have just heard from that leader.
+	Transfer bool
 }
 
 // RequestVoteReply answers a RequestVote.
@@ -167,7 +176,7 @@ type nodeStats struct {
 	electionsStarted int
 	preVotesStarted  int
 	becameLeader     int
-	leaderChanges    int // times the leader this node follows changed
+	leaderChanges    int // times this node began to follow a different leader
 	snapshotsTaken   int
 	snapshotsSent    int
 	entriesTruncated int
@@ -203,23 +212,27 @@ type raftNode struct {
 	leaderSince      int
 	lastAck          map[int]int // leader only: last tick each peer acked
 	lastHeard        int         // last tick a valid leader message arrived
+	lastLeader       int         // the last leader this node knew (kept while leader is 0)
 	members          []int       // sorted; the latest configuration in the log
 	commitIndex      int
 	lastApplied      int
 	kv               *KV
 
 	// Leader-only replication state.
-	nextIndex   map[int]int
-	matchIndex  map[int]int
-	ackSent     map[int]int // highest SentAt each peer acknowledged in this term
-	snapSentAt  map[int]int // when each peer was last sent a snapshot
-	dirty       bool        // entries appended since the last send
-	readWanted  bool        // a read is waiting for a fresh heartbeat round
-	pending     map[int]*Proposal
-	reads       []*Read
-	transferTo  int
-	transferEnd int
-	timeoutSent bool
+	nextIndex  map[int]int
+	matchIndex map[int]int
+	ackSent    map[int]int // highest SentAt each peer acknowledged in this term
+	snapSentAt map[int]int // when each peer was last sent a snapshot
+	dirty      bool        // entries appended since the last send
+	readWanted bool        // a read is waiting for a fresh heartbeat round
+	pending    map[int]*Proposal
+	// pendingChecked is the term up to which dropLostProposals has run.
+	pendingChecked int
+	reads          []*Read
+	transferTo     int
+	transferEnd    int
+	timeoutSent    bool
+	handedOver     bool // a TimeoutNow went out in this term: no more lease reads
 
 	stats nodeStats
 }
@@ -287,6 +300,7 @@ type Cluster struct {
 	nodes   map[int]*raftNode
 	net     *Network
 	events  []Event
+	trimmed int           // events dropped from the front of events
 	leaders map[int][]int // term -> nodes that became leader in it
 	seed    uint64
 	tickDur time.Duration
@@ -329,7 +343,10 @@ func (c *Cluster) newNode(id int, members []int) *raftNode {
 	// another's: removing a node from a test does not reshuffle the rest.
 	n := &raftNode{id: id, cfg: c.cfg, up: true, rng: rand.New(rand.NewPCG(c.seed, uint64(id))),
 		members: append([]int(nil), members...), kv: NewKV(), pending: map[int]*Proposal{}}
-	n.snapshot = Snapshot{Members: append([]int(nil), members...), Data: map[string]string{}, Sessions: map[string]uint64{}}
+	if c.cfg.SessionWindow > 0 {
+		n.kv.window = c.cfg.SessionWindow
+	}
+	n.snapshot = Snapshot{Members: append([]int(nil), members...), Data: map[string]string{}, Sessions: map[string]Session{}}
 	n.stats.appendRTT = NewHistogram("raft_append_rtt_ticks", "", TickBuckets)
 	n.stats.commitLatency = NewHistogram("raft_commit_latency_ticks", "", TickBuckets)
 	return n
@@ -394,7 +411,17 @@ func (c *Cluster) WaitUntil(timeout time.Duration, cond func() bool) bool {
 	}
 }
 
+// maxEvents bounds the recorded history: a cluster that runs for days (the
+// demo) must not keep every election it ever had. Far more than any scenario
+// or test records.
+const maxEvents = 100_000
+
 func (c *Cluster) record(node int, kind string, term int, detail string) {
+	if len(c.events) >= maxEvents {
+		// Drop the older half at once, so the copy is rare.
+		c.trimmed += maxEvents / 2
+		c.events = append([]Event(nil), c.events[maxEvents/2:]...)
+	}
 	c.events = append(c.events, Event{c.now, node, kind, term, detail})
 }
 
@@ -472,15 +499,18 @@ func (c *Cluster) timers(n *raftNode) {
 		return
 	}
 	if c.now >= n.electionDeadline {
-		if !n.isMember(n.id) {
-			// Not (or no longer) in the configuration: never campaign.
+		if !n.isMember(n.id) && n.configIndex() <= n.commitIndex {
+			// Not in the configuration, and that is final: never campaign.
+			// While its own removal is not committed yet a node must still
+			// campaign (Raft thesis 4.2.2): it can be the only one whose log
+			// is up to date, and then nobody else can win.
 			n.resetElectionTimer(c.now)
 			return
 		}
 		if n.cfg.PreVote {
 			c.startPreVote(n)
 		} else {
-			c.startElection(n)
+			c.startElection(n, false)
 		}
 	}
 }
@@ -500,7 +530,7 @@ func (c *Cluster) startPreVote(n *raftNode) {
 	n.stats.preVotesStarted++
 	c.record(n.id, "pre-candidate", n.term, fmt.Sprintf("asks for term %d", n.term+1))
 	if n.countVotes() >= n.majority() {
-		c.startElection(n)
+		c.startElection(n, false)
 		return
 	}
 	for _, p := range n.peers() {
@@ -508,7 +538,9 @@ func (c *Cluster) startPreVote(n *raftNode) {
 	}
 }
 
-func (c *Cluster) startElection(n *raftNode) {
+// startElection raises n's term and asks for votes. transfer is true when
+// the leader asked for the election (TimeoutNow).
+func (c *Cluster) startElection(n *raftNode, transfer bool) {
 	n.term++
 	n.role = Candidate
 	n.votedFor = n.id
@@ -522,14 +554,16 @@ func (c *Cluster) startElection(n *raftNode) {
 		return
 	}
 	for _, p := range n.peers() {
-		c.send(n.id, p, RequestVote{Term: n.term, Candidate: n.id, LastLogIndex: n.log.lastIndex(), LastLogTerm: n.log.lastTerm()})
+		c.send(n.id, p, RequestVote{Term: n.term, Candidate: n.id, LastLogIndex: n.log.lastIndex(), LastLogTerm: n.log.lastTerm(), Transfer: transfer})
 	}
 }
 
 func (c *Cluster) becomeLeader(n *raftNode) {
 	n.role = Leader
 	n.leader = n.id
+	n.lastLeader = n.id
 	n.leaderSince = c.now
+	n.handedOver = false
 	n.lastAck = map[int]int{}
 	n.ackSent = map[int]int{}
 	n.snapSentAt = map[int]int{}
@@ -549,12 +583,26 @@ func (c *Cluster) becomeLeader(n *raftNode) {
 
 // heartbeat sends AppendEntries to every peer. It also re-sends whatever a
 // peer has not acknowledged yet, which repairs lost messages.
+//
+// A matchIndex of 0 does not mean "this peer has nothing": a new leader has
+// simply not heard from it yet. Going back to entry 1 then would send every
+// follower the whole log (or a snapshot) after each election, and nothing
+// could commit until that was through. So nextIndex stays where
+// becomeLeader put it, and a follower that really is behind says so with
+// its ConflictIndex.
 func (c *Cluster) heartbeat(n *raftNode) {
 	for _, p := range n.peers() {
-		if m := n.matchIndex[p] + 1; m < n.nextIndex[p] {
+		if m := n.matchIndex[p] + 1; n.matchIndex[p] > 0 && m < n.nextIndex[p] {
 			n.nextIndex[p] = m
 		}
-		c.sendAppend(n, p)
+		if !c.sendAppend(n, p) {
+			// A snapshot is on its way to p and is not repeated yet. Without
+			// this empty AppendEntries p would hear nothing for a whole
+			// election timeout if the snapshot got lost: p would time out,
+			// and a leader that needs p for its quorum would step down.
+			c.send(n.id, p, AppendEntries{Term: n.term, Leader: n.id, PrevLogIndex: n.log.snapIndex, PrevLogTerm: n.log.snapTerm,
+				LeaderCommit: n.commitIndex, SentAt: c.now})
+		}
 	}
 	n.dirty = false
 	n.readWanted = false
@@ -590,13 +638,23 @@ func (c *Cluster) followLeader(n *raftNode, leader int) {
 	if n.role == Candidate || n.role == PreCandidate {
 		c.record(n.id, "step-down", n.term, fmt.Sprintf("leader %d won the term", leader))
 	}
-	if n.leader != leader {
+	if n.lastLeader != leader {
+		// Compared with the last leader it knew, not with n.leader: losing
+		// the leader for a while and finding the same one is no change.
 		n.stats.leaderChanges++
+		n.lastLeader = leader
 	}
 	n.role = Follower
 	n.leader = leader
 	n.lastHeard = c.now
 	n.resetElectionTimer(c.now)
+}
+
+// hearsLeader reports whether n leads or has heard from a leader within
+// ElectionTimeoutMin. With PreVote on, such a node helps nobody to replace
+// that leader: leader leases rely on this window.
+func (c *Cluster) hearsLeader(n *raftNode) bool {
+	return n.role == Leader || c.now-n.lastHeard < n.cfg.ElectionTimeoutMin
 }
 
 func (c *Cluster) handle(n *raftNode, from int, payload any) {
@@ -607,8 +665,7 @@ func (c *Cluster) handle(n *raftNode, from int, payload any) {
 		// returning from a partition cannot start an election that would
 		// depose a healthy leader. (It says no even if that leader has
 		// since stepped down: leader leases rely on this window.)
-		heardRecently := n.role == Leader || c.now-n.lastHeard < n.cfg.ElectionTimeoutMin
-		grant := m.Term > n.term && !heardRecently && n.logUpToDate(m.LastLogIndex, m.LastLogTerm)
+		grant := m.Term > n.term && !c.hearsLeader(n) && n.logUpToDate(m.LastLogIndex, m.LastLogTerm)
 		term := n.term
 		if grant {
 			term = m.Term
@@ -622,10 +679,18 @@ func (c *Cluster) handle(n *raftNode, from int, payload any) {
 		if n.role == PreCandidate && m.Term == n.term+1 {
 			n.votes[m.Voter] = true
 			if n.countVotes() >= n.majority() {
-				c.startElection(n)
+				c.startElection(n, false)
 			}
 		}
 	case RequestVote:
+		if n.cfg.PreVote && !m.Transfer && m.Term >= n.term && c.hearsLeader(n) {
+			// The pre-vote alone is not enough: a voter may say yes to it,
+			// then hear from the old leader again (and renew its lease)
+			// before the RequestVote arrives. Voting now would elect a new
+			// leader while the old one still answers lease reads. The
+			// request is ignored, term included, as if it had been lost.
+			return
+		}
 		c.observeTerm(n, m.Term)
 		grant := m.Term == n.term && (n.votedFor == 0 || n.votedFor == m.Candidate) &&
 			n.logUpToDate(m.LastLogIndex, m.LastLogTerm)
@@ -734,7 +799,7 @@ func (c *Cluster) Restart(id int) {
 	// timeout, which keeps leader leases safe across restarts.
 	n.lastHeard = c.now
 	n.commitIndex, n.lastApplied = n.log.snapIndex, n.log.snapIndex
-	n.kv = n.snapshot.restore()
+	n.kv = n.snapshot.restore(n.kv.window)
 	n.members = n.configAt(n.log.lastIndex())
 	n.resetElectionTimer(c.now)
 	c.record(id, "restart", n.term, "")
@@ -818,11 +883,22 @@ func (c *Cluster) LeadersByTerm() map[int][]int {
 	return out
 }
 
-// Events returns a copy of the recorded history.
+// Events returns a copy of the recorded history (its newest part, once
+// more than maxEvents events have been recorded).
 func (c *Cluster) Events() []Event {
+	evs, _ := c.EventsSince(0)
+	return evs
+}
+
+// EventsSince returns the events recorded after the first seen ones, and
+// the value to pass next time. A program that follows the history calls it
+// after every tick instead of copying everything with Events.
+func (c *Cluster) EventsSince(seen int) (evs []Event, next int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return append([]Event(nil), c.events...)
+	next = c.trimmed + len(c.events)
+	from := min(max(seen-c.trimmed, 0), len(c.events))
+	return append([]Event(nil), c.events[from:]...), next
 }
 
 // NetStats returns the network's message counters.

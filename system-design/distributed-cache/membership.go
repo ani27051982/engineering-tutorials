@@ -2,8 +2,9 @@
 // bumps its own heartbeat counter each round and sends its whole table to a
 // few random peers; a member whose counter has not gone up for SuspectAfter
 // is suspected, and for DeadAfter is dead. The coordinator acts only on a
-// majority verdict, so one member with a bad network link cannot get a
-// healthy node removed.
+// majority verdict, so in a group of three or more one member with a bad
+// network link cannot get a healthy node removed. (In a group of two the
+// only observer decides alone.)
 //
 // Author: Animesh Kumar Dubey
 
@@ -182,8 +183,9 @@ func (g *Gossip) State(observer, member string, now time.Time) MemberState {
 // Verdict is the majority opinion about member among the other members
 // that are up: Dead if more than half of them see it dead, Suspect if more
 // than half see it at least suspect, else Alive. With no observer left the
-// verdict is Alive: a lone survivor cannot tell a crash from its own
-// partition, so it must not act.
+// verdict is Alive, because nobody judges itself. In a group of two the one
+// observer is the majority, although it cannot tell a crash of the other
+// from its own bad link: run at least three nodes.
 func (g *Gossip) Verdict(member string, now time.Time) MemberState {
 	observers, dead, suspect := 0, 0, 0
 	for _, o := range g.members {

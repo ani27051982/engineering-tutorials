@@ -213,21 +213,22 @@
 <text x="930" y="1155" font-size="14" fill="#1f2937" xml:space="preserve">sync replica, no migration</text>
 <text x="1250" y="1155" font-size="14" fill="#059669" xml:space="preserve">247 ok, 0 stale, 0 lost</text>
 <text x="1500" y="1155" font-size="14" fill="#dc2626" xml:space="preserve">0 ok, 247 lost</text>
-<text x="930" y="1194" font-size="15" fill="#4b5563" xml:space="preserve">A late or duplicated replica copy is never applied over a newer one: copies carry a version.</text>
+<text x="930" y="1194" font-size="15" fill="#4b5563" xml:space="preserve">After b2 returns, ok means the same cart as after the failover: the 11 stale carts stay at 2 items. A late or</text>
+<text x="930" y="1215" font-size="15" fill="#4b5563" xml:space="preserve">duplicated copy is never applied over a newer one: copies carry an epoch and a version.</text>
 <rect x="20" y="1346" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1376" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1359" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="182.5" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">round robin</text>
 <rect x="316.3" y="1359" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="358.3" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">source IP / over cap</text>
-<rect x="565.7" y="1359" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="607.7" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">cookie</text>
-<rect x="696.1" y="1359" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="738.1" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">mod N</text>
-<rect x="827.3" y="1359" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="869.3" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">ring</text>
-<rect x="934.5" y="1359" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="976.5" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">cookie format</text>
-<rect x="1130.7" y="1359" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1172.7" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">valid cookie</text>
+<text x="358.3" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">source IP / over 1.25 x average</text>
+<rect x="669.2" y="1359" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="711.2" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">cookie</text>
+<rect x="799.7" y="1359" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="841.7" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">mod N</text>
+<rect x="930.8" y="1359" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="972.8" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">ring</text>
+<rect x="1038" y="1359" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1080" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">cookie format</text>
+<rect x="1234.3" y="1359" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1276.3" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">valid cookie</text>
 </svg>

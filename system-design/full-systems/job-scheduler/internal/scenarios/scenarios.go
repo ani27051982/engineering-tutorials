@@ -466,13 +466,14 @@ type PolicyResult struct {
 	OnTimeRun string   `json:"late_but_not_misfired"`
 }
 
-func misfirePolicy(policy string) PolicyResult {
+func misfirePolicy(policy, concurrency string, takes time.Duration) PolicyResult {
 	clock := js.NewManualClock(at(10, 0, 0))
 	store := js.NewStore(js.StoreConfig{Clock: clock, Partitions: 1})
 	job, _, _ := store.CreateJob(js.JobSpec{Tenant: "acme", Name: "sync", Cron: "*/15 * * * *", Misfire: policy,
-		Concurrency: js.ConcurrencyAllow, Work: js.WorkSpec{Duration: time.Second}}, "")
+		Concurrency: concurrency, Timeout: 10 * time.Minute, Work: js.WorkSpec{Duration: takes}}, "")
 	node := js.NewNode(js.NodeConfig{ID: "sched-1", Store: store, MisfireThreshold: time.Minute})
-	eng := &sim.Engine{Clock: clock, Store: store, Nodes: []*js.Node{node}, Workers: 4}
+	eng := &sim.Engine{Clock: clock, Store: store, Nodes: []*js.Node{node}, Workers: 4, Heartbeats: true,
+		Duration: func(l js.RunLease) time.Duration { return l.Work.Duration }}
 	eng.OnTick = func(now time.Time) {
 		switch {
 		case now.Equal(at(10, 7, 0)):
@@ -583,7 +584,11 @@ func MisfireAndCatchUp() any {
 	return map[string]any{
 		"policies_setup": "a job every 15 minutes; the only scheduler node is down from 10:07 to 11:08 (it misses " +
 			"10:15, 10:30, 10:45 and 11:00), then down again from 11:30:00 to 11:30:40; misfire threshold 60 s",
-		"policies": []PolicyResult{misfirePolicy(js.MisfireFireOnce), misfirePolicy(js.MisfireFireAll), misfirePolicy(js.MisfireSkip)},
+		"policies": []PolicyResult{misfirePolicy(js.MisfireFireOnce, js.ConcurrencyAllow, time.Second),
+			misfirePolicy(js.MisfireFireAll, js.ConcurrencyAllow, time.Second), misfirePolicy(js.MisfireSkip, js.ConcurrencyAllow, time.Second)},
+		"one_at_a_time_setup": "the same job with misfire fire_all, concurrency forbid and runs of 5 minutes: the missed " +
+			"times wait in line behind each other, and so does 11:15, which is on time but finds the job behind",
+		"one_at_a_time": misfirePolicy(js.MisfireFireAll, js.ConcurrencyForbid, 5*time.Minute),
 		"storm_setup": "3,000 jobs (2,000 hourly, 1,000 every 5 minutes), 10 tenants, 2 scheduler nodes, 20 workers, " +
 			"runs of 1 to 3 s (capacity about 600 runs a minute, normal load about 230); every scheduler down from " +
 			"10:00 to 11:00; misfire policy fire_once_now",

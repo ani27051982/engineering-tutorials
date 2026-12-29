@@ -21,10 +21,12 @@ const (
 	ReadLinearizable ReadMode = "linearizable"
 	// ReadLease answers at once if the leader holds a lease: a majority
 	// acknowledged a heartbeat it sent less than ElectionTimeoutMin-1 ticks
-	// ago. Safe only if no new leader can be elected within that window,
-	// which PreVote guarantees (a voter refuses while it has heard from a
-	// leader recently) and bounded clock drift is assumed. Without
-	// PreVote it can return a stale value (see the tests).
+	// ago. Safe only if no new leader can be elected within that window.
+	// PreVote guarantees that (a voter that has heard from a leader recently
+	// refuses the pre-vote and ignores the vote request), as long as clock
+	// drift is bounded. Without PreVote it can return a stale value (see the
+	// tests). A leader that has asked another node to take over
+	// (TransferLeadership) serves no more lease reads in that term.
 	ReadLease ReadMode = "lease"
 	// ReadLeaderLocal answers from any node that believes it leads,
 	// without any check. A deposed leader in a minority (CheckQuorum off)
@@ -116,7 +118,7 @@ func (c *Cluster) Read(id int, key string, mode ReadMode) (*Read, error) {
 	case !n.committedInTerm():
 		return nil, ErrNotReady
 	case mode == ReadLease:
-		if n.transferTo != 0 || c.now >= c.leaseEnd(n) {
+		if n.transferTo != 0 || n.handedOver || c.now >= c.leaseEnd(n) {
 			return nil, ErrLeaseExpired
 		}
 		c.finishRead(r, nil)
@@ -133,9 +135,10 @@ func (c *Cluster) Read(id int, key string, mode ReadMode) (*Read, error) {
 
 // leaseEnd is the tick until which the leader may serve lease reads: the
 // time it sent the newest heartbeat a majority has acknowledged, plus
-// ElectionTimeoutMin, minus one tick of margin for clock drift. No voter
-// that acknowledged it grants a pre-vote before that heartbeat's arrival
-// plus ElectionTimeoutMin, so with PreVote no other leader exists before.
+// ElectionTimeoutMin, minus one tick of margin for clock drift. With
+// PreVote no voter that acknowledged it grants a pre-vote or a vote before
+// that heartbeat's arrival plus ElectionTimeoutMin, so no other leader
+// exists before (unless this leader asked for one, see handedOver).
 func (c *Cluster) leaseEnd(n *raftNode) int {
 	var sent []int
 	if n.isMember(n.id) {

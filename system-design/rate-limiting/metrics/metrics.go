@@ -70,7 +70,9 @@ type Histogram struct {
 }
 
 // labelString renders k1, v1, k2, v2 ... as {k1="v1",k2="v2"}, in the order
-// given, escaping values as the text format requires.
+// given, escaping values as the text format requires. Bytes that are not
+// UTF-8 are replaced: the format allows only UTF-8, and one bad label value
+// would make Prometheus refuse the whole page.
 func labelString(kv []string) string {
 	if len(kv) == 0 {
 		return ""
@@ -80,7 +82,7 @@ func labelString(kv []string) string {
 	}
 	parts := make([]string, 0, len(kv)/2)
 	for i := 0; i < len(kv); i += 2 {
-		v := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`).Replace(kv[i+1])
+		v := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`).Replace(strings.ToValidUTF8(kv[i+1], "\uFFFD"))
 		parts = append(parts, fmt.Sprintf(`%s="%s"`, kv[i], v))
 	}
 	return "{" + strings.Join(parts, ",") + "}"
@@ -192,6 +194,11 @@ func (h Histogram) Count() uint64 {
 func (h Histogram) Quantile(q float64) float64 {
 	h.r.mu.Lock()
 	defer h.r.mu.Unlock()
+	return h.quantile(q)
+}
+
+// quantile is Quantile for a caller that already holds the registry's lock.
+func (h Histogram) quantile(q float64) float64 {
 	if h.s.n == 0 {
 		return math.NaN()
 	}
@@ -218,18 +225,24 @@ func (h Histogram) Quantile(q float64) float64 {
 // WriteText writes every metric in the Prometheus text format, families
 // and series sorted so the output is stable. Histograms also get a
 // <name>_quantile gauge family with p50, p95 and p99 so a human reading
-// /metrics with curl sees the percentiles without running PromQL.
+// /metrics with curl sees the percentiles without running PromQL. The page is
+// built in memory under the lock and written after it, so a slow reader
+// holds up nobody.
 func (r *Registry) WriteText(w io.Writer) error {
+	_, err := io.WriteString(w, r.text())
+	return err
+}
+
+func (r *Registry) text() string {
 	r.mu.Lock()
+	defer r.mu.Unlock()
 	names := make([]string, 0, len(r.families))
 	for n := range r.families {
 		names = append(names, n)
 	}
-	r.mu.Unlock()
 	sort.Strings(names)
 	var b strings.Builder
 	for _, n := range names {
-		r.mu.Lock()
 		f := r.families[n]
 		keys := make([]string, 0, len(f.series))
 		for k := range f.series {
@@ -254,14 +267,13 @@ func (r *Registry) WriteText(w io.Writer) error {
 			}
 			fmt.Fprintf(&b, "%s_sum%s %s\n%s_count%s %d\n", f.name, s.labels, num(s.sum), f.name, s.labels, s.n)
 		}
-		r.mu.Unlock()
 		if f.kind == "histogram" {
 			fmt.Fprintf(&b, "# HELP %s_quantile Estimated quantiles of %s (from the buckets).\n# TYPE %s_quantile gauge\n",
 				f.name, f.name, f.name)
 			for _, k := range keys {
 				h := Histogram{r, f, f.series[k]}
 				for _, q := range []float64{0.5, 0.95, 0.99} {
-					v := h.Quantile(q)
+					v := h.quantile(q)
 					if math.IsNaN(v) {
 						continue
 					}
@@ -270,8 +282,7 @@ func (r *Registry) WriteText(w io.Writer) error {
 			}
 		}
 	}
-	_, err := io.WriteString(w, b.String())
-	return err
+	return b.String()
 }
 
 func withLabel(labels, k, v string) string {

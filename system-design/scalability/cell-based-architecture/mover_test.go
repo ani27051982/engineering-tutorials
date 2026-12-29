@@ -362,6 +362,96 @@ func TestTrimmedLogStartsOver(t *testing.T) {
 	l.at("cell-2", 2, 11)
 }
 
+// Every copy takes longer than the log reaches back. After three more tries
+// the move is called off, or it would go on for ever.
+func TestLogThatIsAlwaysTooShort(t *testing.T) {
+	l := ready(t, 10)
+	copies := 0
+	cfg := fast
+	cfg.Hook = func(p Progress) error {
+		if p.Call == "stage" {
+			if copies++; copies > 50 {
+				return errors.New("still copying")
+			}
+			db := l.Cell("cell-1").DB
+			_, _, _ = db.Create(Call{"acme", 1}, fmt.Sprint("late", copies), "x", 1)
+			db.Trim(0)
+		}
+		return nil
+	}
+	m, err := l.NewMover("m", cfg).Move(ctx, "acme", "cell-2")
+	wantErr(t, "too short", err, ErrCalledOff)
+	if copies != 4 || !strings.Contains(m.Why, "log reaches back") {
+		t.Errorf("%d copies, %+v", copies, m)
+	}
+	l.at("cell-1", 1, 14)
+}
+
+// The hook hears how many changes the round has found, not the last one.
+func TestGapIsThatOfThisRound(t *testing.T) {
+	l := ready(t, 10)
+	var gaps []int
+	cfg := fast
+	cfg.Hook = func(p Progress) error {
+		if p.Call == "stage" {
+			for i := 0; i < 30; i++ {
+				_, _, _ = l.Cell("cell-1").DB.Create(Call{"acme", 1}, fmt.Sprint("w", i), "x", 1)
+			}
+		}
+		if p.Call == "changes" {
+			gaps = append(gaps, p.Gap)
+		}
+		return nil
+	}
+	if _, err := l.NewMover("m", cfg).Move(ctx, "acme", "cell-2"); err != nil || fmt.Sprint(gaps) != "[30 0 0]" {
+		t.Errorf("%v %v", gaps, err)
+	}
+}
+
+// The mover's process is told to stop right after the fence. Its last call
+// gives the lease back, so that the customer need not wait until it is over.
+func TestMoverIsToldToStopAfterTheFence(t *testing.T) {
+	l := ready(t, 10)
+	stop, cancel := context.WithCancel(ctx)
+	cfg := fast
+	cfg.Hook = func(p Progress) error {
+		if p.Call == "fence" {
+			cancel()
+		}
+		return nil
+	}
+	if _, err := l.NewMover("m", cfg).Move(stop, "acme", "cell-2"); err == nil || l.state("cell-1", "acme") != Fenced {
+		t.Fatalf("%v, %s", err, l.state("cell-1", "acme"))
+	}
+	if n, err := l.Mover.Sweep(ctx); n != 1 || err != nil { // at once
+		t.Errorf("%d %v", n, err)
+	}
+	l.at("cell-1", 1, 10)
+}
+
+// Two sweepers see the same abandoned move, and one is quicker. That is no
+// mistake of the other one.
+func TestSweeperThatComesSecond(t *testing.T) {
+	l := ready(t, 10)
+	if _, err := l.Store.Begin("acme", "cell-2", "dead"); err != nil {
+		t.Fatal(err)
+	}
+	_ = l.clock.Sleep(ctx, 2*time.Second)
+	first := true
+	l.net.Judge = func(r *http.Request) vnet.Fault {
+		if strings.HasSuffix(r.URL.Path, "/take-over") && first {
+			first = false
+			if _, err := l.Store.TakeOver(1, "quicker"); err != nil {
+				t.Error(err)
+			}
+		}
+		return vnet.Fault{}
+	}
+	if n, err := l.Mover.Sweep(ctx); n != 0 || err != nil || first {
+		t.Errorf("%d %v", n, err)
+	}
+}
+
 func TestCustomerTooFastForTheCopy(t *testing.T) {
 	l := ready(t, 10)
 	n := 0

@@ -2,7 +2,7 @@
 <title>Permission service: versions, groups and busy moments</title>
 <rect x="0" y="0" width="1800" height="1310" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Permission service: versions, groups and busy moments</text>
-<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from full-systems/permission-service/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every measured number is read from full-systems/permission-service/tests/regression/golden/ (virtual clock, fixed seeds). The versions in panel 2 are an example.</text>
 <rect x="20" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. The new enemy: Bob is removed, new content arrives (new_enemy.json)</text>
 <text x="40" y="200" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">a) removed from the document, then new text is saved</text>

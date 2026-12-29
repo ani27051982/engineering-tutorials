@@ -21,6 +21,7 @@ package sim
 
 import (
 	"container/heap"
+	"context"
 	"fmt"
 	"math"
 	"sort"
@@ -188,6 +189,7 @@ type req struct {
 type replicaMsg struct {
 	from, to string
 	s        sticky.Session
+	mark     string // the secondary and its run, noted once the copy is there
 }
 
 type user struct {
@@ -353,17 +355,19 @@ func Run(w Workload, cfg Config) Result {
 				misses++
 				svc = w.MissMs
 			}
-			// The stick table records where the state lives (the owner).
-			prev := sticks.Touch(u.sid, d.Owner, d.Secondary, clock.Now())
+			// The stick table records where the state lives (the owner). One
+			// request is handled at a time here, so Enter never waits.
+			visit, err := sticks.Enter(context.Background(), u.sid, d.Owner, pool.Run(d.Owner), clock.Now())
+			if err != nil {
+				panic(err)
+			}
 			owner := backends[d.Owner]
 			if d.Owner != d.Node {
 				// Bounded-load spill: one internal round trip to the owner,
-				// two for a write.
+				// which carries a write too. The owner's own work for it is
+				// not modelled: it takes none of the owner's slots.
 				res.RemoteOps++
 				svc += w.TransferMs
-				if write {
-					svc += w.TransferMs
-				}
 			}
 			if cfg.SharedStore {
 				svc += w.StoreMs
@@ -372,27 +376,21 @@ func Run(w Workload, cfg Config) Result {
 					u.truth++ // the store is the single copy; it is never lost
 				}
 				r.version = u.truth
+				visit.Leave(sticky.Held, visit.Want, "", d.Owner, clock.Now())
 			} else {
-				from, fromReplica := "", ""
-				if prev.Node != "" && prev.Node != d.Owner {
-					from = prev.Node
-					if prev.Secondary != d.Owner {
-						fromReplica = prev.Secondary
-					}
-				}
-				s, src := sticky.Resolve(owner.store, sticky.Lookup{ID: u.sid, Existing: prev.Node != "", From: from, FromReplica: fromReplica, Migrate: cfg.Migrate},
+				s, src := sticky.Resolve(owner.store, visit.Lookup(cfg.Migrate),
 					func(node, id string) (sticky.Session, bool, error) {
 						ob := backends[node]
 						if ob == nil || !ob.alive {
 							return sticky.Session{}, false, fmt.Errorf("%s is down", node)
 						}
+						svc += w.TransferMs // one round trip, also when it has nothing
 						s, ok := ob.store.Take(id)
 						return s, ok, nil
 					})
 				switch {
 				case src == sticky.SourcePulled:
 					res.Transfers++
-					svc += w.TransferMs
 				case src == sticky.SourceLost && u.truth > 0:
 					// Only a session with something in it counts as lost.
 					res.SessionsLost++
@@ -406,17 +404,27 @@ func Run(w Workload, cfg Config) Result {
 					s.Add(fmt.Sprintf("i%d", s.Version+1), clock.Now())
 					owner.store.Put(s)
 				}
-				if sticky.NeedsReplica(write, src) {
-					if d.Secondary != "" && d.Secondary != d.Owner && cfg.Replication != sticky.ReplicateNone {
+				copyAt := d.Owner // no copy wanted
+				if s.Version > 0 && cfg.Replication != sticky.ReplicateNone {
+					to := fmt.Sprintf("%s.%d", d.Secondary, pool.Run(d.Secondary))
+					if d.Secondary != "" && sticky.NeedsCopy(s, write, src, to, clock.Now(), 0) {
 						msg := &replicaMsg{from: d.Owner, to: d.Secondary, s: s}
 						if cfg.Replication == sticky.ReplicateSync {
-							deliver(backends, msg)
 							svc += w.SyncReplMs
+							if !deliver(backends, msg) {
+								to = ""
+							}
+							owner.store.Copied(s.ID, s.Stamp(), to, clock.Now())
 						} else {
+							msg.mark = to
 							push(event{at: now + w.AsyncLagMs/1000, kind: evReplica, rep: msg})
+							owner.store.Copying(s.ID, s.Stamp(), to, clock.Now())
 						}
+						s, _ = owner.store.Get(s.ID)
 					}
+					copyAt = s.CopyHolder()
 				}
+				visit.Leave(sticky.Held, s.Stamp(), d.Secondary, copyAt, clock.Now())
 				r.version = s.Version
 			}
 			u.seen = true
@@ -468,7 +476,10 @@ func Run(w Workload, cfg Config) Result {
 			addNode(w.AddNode)
 		case evReplica:
 			if backends[e.rep.from].alive {
-				deliver(backends, e.rep)
+				if !deliver(backends, e.rep) {
+					e.rep.mark = ""
+				}
+				backends[e.rep.from].store.Copied(e.rep.s.ID, e.rep.s.Stamp(), e.rep.mark, clock.Now())
 			}
 		}
 	}
@@ -515,10 +526,10 @@ func Run(w Workload, cfg Config) Result {
 	return res
 }
 
-func deliver(backends map[string]*backend, m *replicaMsg) {
-	if b := backends[m.to]; b != nil && b.alive {
-		b.store.ApplyReplica(m.s)
-	}
+// deliver hands a copy to the secondary and reports whether it is there.
+func deliver(backends map[string]*backend, m *replicaMsg) bool {
+	b := backends[m.to]
+	return b != nil && b.alive && (b.store.ApplyReplica(m.s) || b.store.Holds(m.s.ID, m.s.Stamp()))
 }
 
 func nodesIn(m map[string]*backend) []string {

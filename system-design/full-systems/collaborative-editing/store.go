@@ -29,10 +29,10 @@ import (
 
 // Snapshot is the full text of a document at one revision.
 type Snapshot struct {
-	Rev  int               `json:"rev"`
-	Text string            `json:"text"`
-	At   time.Time         `json:"at"`
-	Seen map[string][2]int `json:"-"` // client -> {last seq, its revision}
+	Rev  int              `json:"rev"`
+	Text string           `json:"text"`
+	At   time.Time        `json:"at"`
+	Seen map[SeenKey]Seen `json:"-"` // only in the newest snapshot (see SaveSnapshot)
 }
 
 var (
@@ -138,16 +138,11 @@ func (s *Store) Append(doc string, epoch uint64, entries ...Entry) error {
 		s.failNext--
 		return ErrStoreDown
 	}
-	if !s.unfenced {
-		if epoch < l.epoch {
-			return fmt.Errorf("%w: epoch %d, log has seen %d", ErrFenced, epoch, l.epoch)
-		}
-		if len(entries) > 0 && entries[0].Rev != l.lastRev()+1 {
-			return fmt.Errorf("%w: log ends at %d, entry is %d", ErrConflict, l.lastRev(), entries[0].Rev)
-		}
+	if err := s.fence(l, epoch); err != nil {
+		return err
 	}
-	if epoch > l.epoch {
-		l.epoch = epoch
+	if !s.unfenced && len(entries) > 0 && entries[0].Rev != l.lastRev()+1 {
+		return fmt.Errorf("%w: log ends at %d, entry is %d", ErrConflict, l.lastRev(), entries[0].Rev)
 	}
 	for _, e := range entries {
 		l.entries = append(l.entries, e)
@@ -203,17 +198,30 @@ func (s *Store) LastRev(doc string) int {
 	return -1
 }
 
-// Epoch returns the highest lease epoch the log has seen for doc.
-func (s *Store) Epoch(doc string) uint64 {
+// Fence makes the log refuse every writer with an epoch below epoch from now
+// on. A new owner calls it before it reads the log, so nothing an old owner
+// still writes can appear behind what the new owner has loaded.
+func (s *Store) Fence(doc string, epoch uint64) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if l, ok := s.docs[doc]; ok {
-		return l.epoch
+	l, err := s.get(doc)
+	if err != nil {
+		return err
 	}
-	return 0
+	return s.fence(l, epoch)
 }
 
-// SaveSnapshot stores a snapshot (fenced like Append).
+func (s *Store) fence(l *docLog, epoch uint64) error {
+	if epoch < l.epoch && !s.unfenced {
+		return fmt.Errorf("%w: epoch %d, log has seen %d", ErrFenced, epoch, l.epoch)
+	}
+	l.epoch = max(l.epoch, epoch)
+	return nil
+}
+
+// SaveSnapshot stores a snapshot (fenced like Append). Only the newest
+// snapshot is ever loaded, so the one before it gives up its copy of the
+// de-duplication table and stays as plain version history.
 func (s *Store) SaveSnapshot(doc string, epoch uint64, snap Snapshot) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -221,11 +229,14 @@ func (s *Store) SaveSnapshot(doc string, epoch uint64, snap Snapshot) error {
 	if err != nil {
 		return err
 	}
-	if !s.unfenced && epoch < l.epoch {
-		return ErrFenced
+	if err := s.fence(l, epoch); err != nil {
+		return err
 	}
-	if n := len(l.snaps); n > 0 && l.snaps[n-1].Rev >= snap.Rev {
-		return nil
+	if n := len(l.snaps); n > 0 {
+		if l.snaps[n-1].Rev >= snap.Rev {
+			return nil
+		}
+		l.snaps[n-1].Seen = nil
 	}
 	l.snaps = append(l.snaps, snap)
 	return nil
@@ -300,6 +311,22 @@ func (s *Store) TextAt(doc string, rev int) (string, error) {
 	return string(text), nil
 }
 
+// RestorableFrom returns the first revision from which on every revision can
+// still be rebuilt: the oldest snapshot whose following log is complete.
+// Older revisions are readable only where a snapshot was taken.
+func (s *Store) RestorableFrom(doc string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if l, ok := s.docs[doc]; ok {
+		for _, sn := range l.snaps {
+			if sn.Rev >= l.trimmedTo {
+				return sn.Rev
+			}
+		}
+	}
+	return 0
+}
+
 // Compact drops log entries up to revision upTo; a snapshot at or after
 // upTo must exist. It returns the number of entries dropped.
 func (s *Store) Compact(doc string, upTo int) int {
@@ -361,12 +388,17 @@ func (s *Store) RoleOf(doc, user string) Role {
 	return RoleNone
 }
 
-// PutComments replaces a document's comments (anchors re-based by the owner).
-func (s *Store) PutComments(doc string, cs []Comment) error {
+// PutComments replaces a document's comments (anchors re-based by the
+// owner). It is fenced like Append, or a paused old owner could overwrite
+// the new owner's comments with its own old list.
+func (s *Store) PutComments(doc string, epoch uint64, cs []Comment) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	l, err := s.get(doc)
 	if err != nil {
+		return err
+	}
+	if err := s.fence(l, epoch); err != nil {
 		return err
 	}
 	l.comments = append([]Comment(nil), cs...)

@@ -257,7 +257,7 @@ func proxyWithHealth() error {
 }
 
 func advanced() error {
-	fmt.Println("== advanced proxy: P2C, outlier ejection after 3 failures, 2 attempts per request, 20% retry budget, metrics")
+	fmt.Println("== advanced proxy: round robin, outlier ejection after 3 failures, 2 attempts per request, 20% retry budget, metrics")
 	var backends []*lb.Backend
 	for _, name := range []string{"a", "b", "c"} {
 		name := name

@@ -4,8 +4,9 @@
     "successes": 6,
     "failures": 9,
     "slow": 0,
-    "rejected": 1,
+    "rejected": 2,
     "late": 1,
+    "canceled": 0,
     "opens": 3
   },
   "steps": [
@@ -60,8 +61,14 @@
     },
     {
       "at_s": 1.03,
-      "action": "third call while half-open",
+      "action": "probe 2",
       "result": "ok (probe)",
+      "state": "half_open"
+    },
+    {
+      "at_s": 1.03,
+      "action": "third call while half-open",
+      "result": "rejected",
       "state": "half_open"
     },
     {

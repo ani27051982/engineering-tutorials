@@ -7,6 +7,9 @@ package delivery
 
 import (
 	"errors"
+	"log/slog"
+	"math"
+	"strings"
 	"testing"
 	"time"
 )
@@ -334,5 +337,127 @@ func TestWatchWakesOnChangeAndTrackShowsRider(t *testing.T) {
 	v, _ := c.e.Track(o.ID)
 	if v.Rider == nil || v.Rider.ID != "d1" || v.ETAMin <= 0 {
 		t.Fatalf("%+v", v)
+	}
+}
+
+// A kitchen that never marks the food ready, or a rider who keeps pinging and
+// never presses deliver, must not leave an order open for ever.
+func TestOrderOverdueAfterTwoHoursIsRefunded(t *testing.T) {
+	for _, pickedUp := range []bool{false, true} {
+		c := newTestCity(t)
+		c.rider("d1", Offset(c.r.Loc, 2.5, 0))
+		o := c.place(t, "k1", "", Line{ItemID: "i01", Qty: 1})
+		c.run(10 * time.Second)
+		_, _ = c.e.Accept(c.r.ID, o.ID, 0)
+		c.run(10 * time.Minute)
+		if c.get(o.ID).RiderID != "d1" {
+			t.Fatal("assigned")
+		}
+		if pickedUp {
+			_, _ = c.e.MarkReady(c.r.ID, o.ID)
+			if _, err := c.e.Pickup("d1", o.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		c.run(109 * time.Minute)
+		if c.get(o.ID).State == Refunded {
+			t.Fatal("too early")
+		}
+		c.run(2 * time.Minute)
+		if g := c.get(o.ID); g.Reason != "overdue" || g.State != Refunded || !c.moneyBalances() {
+			t.Fatalf("picked up %v: %s %s", pickedUp, g.State, g.Reason)
+		}
+		if tasks, _ := c.e.Assignments("d1"); len(tasks) != 0 {
+			t.Fatal("the rider is free again")
+		}
+	}
+}
+
+// A rider whose last ping is minutes old would lose the order again at the
+// next tick, so dispatch does not offer it to them.
+func TestSilentFreeRiderGetsNoOrder(t *testing.T) {
+	c := newTestCity(t)
+	c.rider("d1", c.r.Loc) // at the counter: worth sending 4 minutes before the food is ready
+	o := c.place(t, "k1", "", Line{ItemID: "i01", Qty: 1})
+	c.run(10 * time.Second)
+	_, _ = c.e.Accept(c.r.ID, o.ID, 0) // ready in 15 minutes
+	c.run(9 * time.Minute)
+	c.quiet["d1"] = true
+	c.run(3 * time.Minute)
+	if g := c.get(o.ID); g.RiderID != "" || c.e.Stats().RiderReassigned != 0 {
+		t.Fatalf("given to a rider silent for minutes: rider %q, taken away again %d times", g.RiderID, c.e.Stats().RiderReassigned)
+	}
+	c.quiet["d1"] = false
+	c.run(time.Minute)
+	if c.get(o.ID).RiderID != "d1" {
+		t.Fatal("the rider is back and gets the order")
+	}
+}
+
+func TestExpectedTotalStopsAHigherCharge(t *testing.T) {
+	c := newTestCity(t)
+	req := PlaceRequest{CustomerID: "z", RestaurantID: c.r.ID, Lines: []Line{{ItemID: "i01", Qty: 1}}, Drop: koramangala, IdempotencyKey: "z"}
+	q, err := c.e.Quote(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 6; i++ { // six orders wait and no rider is free: surge
+		c.place(t, string(rune('a'+i)), "", Line{ItemID: "i01", Qty: 1})
+	}
+	c.run(10 * time.Second)
+	for _, o := range c.e.Orders() {
+		_, _ = c.e.Accept(c.r.ID, o.ID, 0)
+	}
+	c.run(30 * time.Second)
+	req.ExpectedTotal = q.Total
+	if _, _, err := c.e.PlaceOrder(req); !errors.Is(err, ErrPriceChanged) {
+		t.Fatalf("the customer saw %d and must not be charged more: %v", q.Total, err)
+	}
+	q2, _ := c.e.Quote(req)
+	req.ExpectedTotal = q2.Total
+	if o, _, err := c.e.PlaceOrder(req); err != nil || o.Quote.Total != q2.Total || q2.Total <= q.Total {
+		t.Fatalf("the new total is accepted: %v", err)
+	}
+}
+
+func TestEveryTransitionIsLogged(t *testing.T) {
+	c := newTestCity(t)
+	var sb strings.Builder
+	c.e.log = slog.New(slog.NewJSONHandler(&sb, nil))
+	c.rider("d1", Offset(c.r.Loc, 2, 0))
+	a := c.place(t, "k1", "", Line{ItemID: "i01", Qty: 1})
+	b := c.place(t, "k2", "", Line{ItemID: "i01", Qty: 1})
+	c.run(10 * time.Second)
+	_, _ = c.e.Accept(c.r.ID, a.ID, 0)
+	_, _ = c.e.Reject(c.r.ID, b.ID, "out of rice")
+	c.run(15 * time.Minute)
+	_, _ = c.e.MarkReady(c.r.ID, a.ID)
+	_, _ = c.e.Pickup("d1", a.ID)
+	_, _ = c.e.Deliver("d1", a.ID)
+	for _, want := range []string{"order placed", "payment captured", "order accepted", "rider assigned", "order ready",
+		"order picked up", "order delivered", "order cancelled", "order refunded"} {
+		if !strings.Contains(sb.String(), `"msg":"`+want+`"`) {
+			t.Errorf("no log line %q", want)
+		}
+	}
+	if !strings.Contains(sb.String(), `"reason":"out of rice"`) {
+		t.Error("the reason is logged")
+	}
+}
+
+func TestLocationMustBeOnEarth(t *testing.T) {
+	c := newTestCity(t)
+	c.rider("d1", c.r.Loc)
+	for _, p := range []Point{{Lat: 91}, {Lng: -181}, {Lat: math.NaN()}, {Lng: math.Inf(1)}} {
+		if _, err := c.e.Location("d1", p, 5); !errors.Is(err, ErrBadLocation) {
+			t.Errorf("ping from %v: %v", p, err)
+		}
+		req := PlaceRequest{CustomerID: "c", RestaurantID: c.r.ID, Lines: []Line{{ItemID: "i01", Qty: 1}}, Drop: p}
+		if _, _, err := c.e.PlaceOrder(req); !errors.Is(err, ErrBadLocation) {
+			t.Errorf("order to %v: %v", p, err)
+		}
+		if _, err := c.e.Quote(req); !errors.Is(err, ErrBadLocation) {
+			t.Errorf("quote to %v: %v", p, err)
+		}
 	}
 }

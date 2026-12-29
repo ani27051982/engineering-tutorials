@@ -100,6 +100,29 @@ func TestRetentionRecyclesOldWALButNotWhatTheNodeStillNeeds(t *testing.T) {
 	}
 }
 
+func TestLastEpochSurvivesRecycling(t *testing.T) {
+	w := NewWAL(10) // less than one record
+	w.Append(Record{Start: 0, LSN: 40, Epoch: 3})
+	w.Append(Record{Start: 40, LSN: 80, Epoch: 5})
+	if w.Trim(80); w.Len() != 0 || w.LastEpoch() != 5 {
+		t.Fatalf("%d records left, last epoch %d", w.Len(), w.LastEpoch())
+	}
+}
+
+// A full WAL is trimmed after every flush, so trimming must not copy what
+// stays: with 4 MB of small records that was megabytes per write.
+func TestTrimmingDoesNotCopyTheWAL(t *testing.T) {
+	w := NewWAL(1 << 20)
+	for i := 0; w.End() < 2<<20; i++ {
+		w.Append(Record{Start: w.End(), LSN: w.End() + 40, Epoch: 1})
+	}
+	w.Trim(w.End())
+	w.retain -= 40 * 200
+	if n := testing.AllocsPerRun(100, func() { w.retain -= 40; w.Trim(w.End()) }); n != 0 {
+		t.Fatalf("%v allocations per trim of one record", n)
+	}
+}
+
 func TestTruncateAfterAndUndoRewindADivergentTail(t *testing.T) {
 	w := NewWAL(0)
 	e := NewEngine()

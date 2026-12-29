@@ -22,7 +22,8 @@ type Command struct {
 	Value string `json:"value,omitempty"`
 	// Client and Seq make a write idempotent: the state machine applies
 	// (Client, Seq) at most once, so a client that retries after a timeout
-	// cannot apply its write twice.
+	// cannot apply its write twice. Seq starts at 1 and grows with every new
+	// write, and a client sends one write at a time (see KV).
 	Client  string `json:"client,omitempty"`
 	Seq     uint64 `json:"seq,omitempty"`
 	Members []int  `json:"members,omitempty"`
@@ -36,10 +37,24 @@ type Entry struct {
 }
 
 var (
-	// ErrLost: the entry of a proposal was overwritten by a newer leader,
-	// so it never committed. The client should retry (with the same
-	// Client and Seq, which makes the retry safe).
+	// ErrLost: a newer leader's entry committed in the place of the
+	// proposal's entry, so the proposal never committed and never will. The
+	// client may retry (with the same Client and Seq).
 	ErrLost = errors.New("election: entry overwritten by a newer leader, not committed")
+	// ErrOutcomeUnknown: the node lost track of the entry (a snapshot
+	// replaced that part of its log), so it may have committed or not. Only
+	// a retry with the same Client and Seq is safe.
+	ErrOutcomeUnknown = errors.New("election: outcome unknown, the entry may or may not have committed")
+	// ErrNoSeq: a write named a Client but no Seq, so it could not be told
+	// from a repeat.
+	ErrNoSeq = errors.New("election: a write with a client id needs a sequence number of 1 or more")
+	// ErrStaleSeq: the client's newer write was applied before this one, so
+	// this one was not applied. It is a very late repeat, or the client had
+	// two writes under way at once.
+	ErrStaleSeq = errors.New("election: a newer write of this client was already applied, this one was not")
+	// ErrSeqReused: the client's last applied write had the same Seq but
+	// other contents. This one was not applied.
+	ErrSeqReused = errors.New("election: sequence number already used for a different write")
 	// ErrNodeDown: the node is crashed.
 	ErrNodeDown = errors.New("election: node is down")
 	// ErrNotReady: the leader has not committed an entry of its own term
@@ -54,6 +69,9 @@ var (
 type NotLeaderError struct{ Leader int }
 
 func (e NotLeaderError) Error() string {
+	if e.Leader == 0 {
+		return "election: not the leader, and no leader is known"
+	}
 	return fmt.Sprintf("election: not the leader (try node %d)", e.Leader)
 }
 
@@ -208,7 +226,8 @@ func (c *Cluster) finish(n *raftNode, p *Proposal, err error) {
 
 // Propose appends a command to the log of node id, which must be the
 // leader. The returned Proposal finishes when the entry is applied on
-// that node (committed) or overwritten (ErrLost).
+// that node (committed), when another entry committed in its place
+// (ErrLost), or when the node can no longer tell (ErrOutcomeUnknown).
 func (c *Cluster) Propose(id int, cmd Command) (*Proposal, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -221,6 +240,9 @@ func (c *Cluster) Propose(id int, cmd Command) (*Proposal, error) {
 	}
 	if cmd.Kind != "put" && cmd.Kind != "delete" && cmd.Kind != "noop" {
 		return nil, fmt.Errorf("election: unknown command kind %q", cmd.Kind)
+	}
+	if cmd.Client != "" && cmd.Seq == 0 {
+		return nil, ErrNoSeq
 	}
 	if n.transferTo != 0 {
 		return nil, ErrTransferring
@@ -247,6 +269,11 @@ func (c *Cluster) leaderNode(id int) (*raftNode, error) {
 func (c *Cluster) appendLocal(n *raftNode, cmd Command) *Proposal {
 	e := Entry{Index: n.log.lastIndex() + 1, Term: n.term, Cmd: cmd}
 	p := &Proposal{c: c, Node: n.id, Index: e.Index, Term: e.Term, Cmd: cmd, ProposedAt: c.now}
+	if old := n.pending[e.Index]; old != nil {
+		// Left from an earlier leadership of this node, whose entry here was
+		// cut off its log but may still be on another node's.
+		c.finish(n, old, ErrOutcomeUnknown)
+	}
 	n.pending[e.Index] = p
 	c.appendEntries(n, []Entry{e})
 	n.dirty = true
@@ -286,8 +313,9 @@ func (c *Cluster) replicate(n *raftNode) {
 // message's worth), or the snapshot if those entries were compacted away.
 // nextIndex then moves past what was sent (pipelining); a gap left by a
 // lost message is repaired when the follower rejects the next one, or by
-// the next heartbeat.
-func (c *Cluster) sendAppend(n *raftNode, p int) {
+// the next heartbeat. It returns false if it sent nothing because a
+// snapshot was sent to p a moment ago.
+func (c *Cluster) sendAppend(n *raftNode, p int) bool {
 	next, ok := n.nextIndex[p]
 	if !ok || next < 1 {
 		next = n.log.lastIndex() + 1
@@ -297,19 +325,20 @@ func (c *Cluster) sendAppend(n *raftNode, p int) {
 		// to a peer that has not acknowledged it (it may be down, or still
 		// installing), not with every heartbeat.
 		if at, ok := n.snapSentAt[p]; ok && c.now-at < n.cfg.ElectionTimeoutMin {
-			return
+			return false
 		}
 		n.snapSentAt[p] = c.now
 		c.send(n.id, p, InstallSnapshot{Term: n.term, Leader: n.id, Snap: n.snapshot, SentAt: c.now})
 		n.stats.snapshotsSent++
 		n.nextIndex[p] = n.log.snapIndex + 1
-		return
+		return true
 	}
 	prevTerm, _ := n.log.term(next - 1)
 	es := n.log.from(next, n.maxEntries())
 	c.send(n.id, p, AppendEntries{Term: n.term, Leader: n.id, PrevLogIndex: next - 1, PrevLogTerm: prevTerm,
 		Entries: es, LeaderCommit: n.commitIndex, SentAt: c.now})
 	n.nextIndex[p] = next + len(es)
+	return true
 }
 
 // handleAppend runs the follower side of AppendEntries once the term
@@ -378,12 +407,10 @@ func (c *Cluster) truncate(n *raftNode, from int) {
 	dropped := n.log.lastIndex() - from + 1
 	n.stats.entriesTruncated += dropped
 	c.record(n.id, "truncate", n.term, fmt.Sprintf("dropped %d uncommitted entries from index %d", dropped, from))
-	for i := from; i <= n.log.lastIndex(); i++ {
-		if p := n.pending[i]; p != nil {
-			delete(n.pending, i)
-			c.finish(n, p, ErrLost)
-		}
-	}
+	// Proposals waiting for these entries stay open: the entry that replaces
+	// them is not committed yet, and if its leader dies first, another node
+	// that still holds the dropped entry may win and commit it after all.
+	// apply decides once an entry has committed there.
 	n.log.truncateFrom(from)
 	n.members = n.configAt(n.log.lastIndex())
 }
@@ -403,6 +430,11 @@ func (c *Cluster) handleAppendReply(n *raftNode, m AppendEntriesReply) {
 		}
 		if n.nextIndex[m.From] < n.matchIndex[m.From]+1 {
 			n.nextIndex[m.From] = n.matchIndex[m.From] + 1
+		}
+		if n.nextIndex[m.From] <= n.log.lastIndex() {
+			// One message holds at most maxEntries. Send the next batch now,
+			// not with the next heartbeat.
+			n.dirty = true
 		}
 		c.advanceCommit(n)
 		c.maybeSendTimeoutNow(n, m.From)
@@ -445,18 +477,24 @@ func (c *Cluster) advanceCommit(n *raftNode) {
 func (c *Cluster) apply(n *raftNode) {
 	for n.lastApplied < n.commitIndex {
 		e := n.log.entry(n.lastApplied + 1)
-		dup := n.kv.Apply(e)
+		out := n.kv.apply(e)
 		n.lastApplied = e.Index
 		if p := n.pending[e.Index]; p != nil {
 			delete(n.pending, e.Index)
-			if e.Term == p.Term {
-				p.duplicate = dup
-				c.finish(n, p, nil)
-			} else {
+			switch {
+			case e.Term != p.Term:
 				c.finish(n, p, ErrLost)
+			case out == writeStale:
+				c.finish(n, p, ErrStaleSeq)
+			case out == writeReused:
+				c.finish(n, p, ErrSeqReused)
+			default:
+				p.duplicate = out == writeRepeated
+				c.finish(n, p, nil)
 			}
 		}
 	}
+	c.dropLostProposals(n)
 	if n.role == Leader && !n.isMember(n.id) && n.configIndex() <= n.commitIndex {
 		// The configuration that removed this leader has committed: it
 		// hands over by stepping down (Raft thesis 4.2.2).
@@ -464,6 +502,23 @@ func (c *Cluster) apply(n *raftNode) {
 		c.record(n.id, "step-down", n.term, "removed from the configuration")
 	}
 	c.maybeSnapshot(n)
+}
+
+// dropLostProposals fails the proposals after the last applied entry that
+// can no longer commit: terms never go down along a log, so once an entry
+// of term t is committed, nothing of an earlier term can commit behind it.
+func (c *Cluster) dropLostProposals(n *raftNode) {
+	t, _ := n.log.term(n.lastApplied)
+	if n.pendingChecked == t {
+		return
+	}
+	n.pendingChecked = t
+	for i, p := range n.pending {
+		if i > n.lastApplied && p.Term < t {
+			delete(n.pending, i)
+			c.finish(n, p, ErrLost)
+		}
+	}
 }
 
 // dropLeaderState fails the leader-only work of a node that stopped

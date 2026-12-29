@@ -23,9 +23,9 @@ var ErrNodeDown = errors.New("chash: node is down")
 var ErrNoOwnerAnswered = errors.New("chash: no owner of the key answered")
 
 // WrongOwnerError is a node's answer to a request it should not serve: the
-// client routed with an older ring version and either this node does not
-// own the key any more (or not yet), or the request is a write, whose owner
-// list may have changed. It carries the current version and owners, so
+// node does not own the key (any more, or not yet), or the request is a
+// write routed with an older ring version, whose owner list may have
+// changed. It carries the current version and owners, so
 // the client can refresh its view and retry: the same idea as Redis
 // Cluster's MOVED reply, Kafka's NOT_LEADER_FOR_PARTITION and HTTP 421
 // Misdirected Request.
@@ -60,13 +60,12 @@ type ClusterStats struct {
 // nothing until it is revived.
 //
 // CheckVersion turns on the ring-version check. With it, every request
-// carries the version the client routed with; a node serves it at once if
-// the version is current (the client computed the same owners as the
-// node would). Otherwise it serves a read only if it is still a read
-// owner of the key, and refuses every write, answering WrongOwnerError so
-// the client refreshes its view and retries. Without it, a node serves whatever it is
-// sent, which lets a client with an old view write to a node nobody reads
-// from any more (the anomaly the tests demonstrate).
+// carries the version the client routed with. A node serves a read only if
+// it is a read owner of the key now, and a write only if it is a write owner
+// and the client's version is current; otherwise it answers WrongOwnerError,
+// so the client refreshes its view and retries. Without it, a node serves
+// whatever it is sent, which lets a client with an old view write to a node
+// nobody reads from any more (the anomaly the tests demonstrate).
 //
 // Cluster is safe for concurrent use.
 type Cluster struct {
@@ -126,16 +125,17 @@ func (c *Cluster) check(node string, clientVersion uint64, key string, write boo
 		return nil
 	}
 	view := c.m.View()
-	if clientVersion == view.Version {
-		return nil // same view, same owners: nothing to compute
-	}
 	// A read routed with an old view is still correct if this node is a
 	// read owner now: every current write reaches it. A write is not: the
 	// client computed its owner list from the old view, so even if this
 	// node is on both lists, the client may be skipping a node that joined
 	// since (the copy streamed to it would stay stale). Writes therefore
 	// need the current version, the same fencing a leader epoch gives.
-	if !write && view.Owns(node, key, c.rf, false) {
+	//
+	// The version alone is not enough: a client with the current version
+	// can still send a key to the wrong node (a bug, a mixed-up address),
+	// and a write accepted there is a write nobody will ever read.
+	if (!write || clientVersion == view.Version) && view.Owns(node, key, c.rf, write) {
 		return nil
 	}
 	c.stats.Redirects++
@@ -194,9 +194,9 @@ func (c *Cluster) store(node, key string, it Item) bool {
 // partition at a time (Kafka, CockroachDB); copying key by key is the
 // same idea at teaching scale.
 func (c *Cluster) Stream() int {
-	view := c.m.View()
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	view := c.m.View() // under the lock, see Cleanup
 	latest := c.latestLocked()
 	copies := 0
 	for _, key := range sortedKeys(latest) {
@@ -217,11 +217,16 @@ func (c *Cluster) Stream() int {
 // Cleanup drops copies held by nodes that are no longer write owners of
 // the key (Cassandra's nodetool cleanup), and forgets nodes that have left.
 // Until it runs, an old owner still holds a stale copy, which is harmless
-// as long as nobody reads it: the version check makes sure of that.
+// as long as nobody reads it: the version check makes sure of that. Run it
+// only after Stream, or it drops copies the new owner does not have yet.
+//
+// The view is read while the lock is held. Read before it, a node could
+// start joining and receive copies while Cleanup waits for the lock, and
+// Cleanup would delete them as belonging to a stranger.
 func (c *Cluster) Cleanup() int {
-	view := c.m.View()
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	view := c.m.View()
 	dropped := 0
 	for node, keys := range c.data {
 		for key := range keys {
@@ -261,9 +266,9 @@ func (c *Cluster) Holds(node, key string) (Item, bool) {
 
 // Copies counts the live members holding the newest version of key.
 func (c *Cluster) Copies(key string) int {
-	view := c.m.View()
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	view := c.m.View()
 	newest := c.latestLocked()[key]
 	n := 0
 	for node, keys := range c.data {
@@ -298,21 +303,25 @@ func sortedKeys(m map[string]Item) []string {
 type Client struct {
 	c         *Cluster
 	view      *View
-	Redirects int // WrongOwnerError answers received
-	Failovers int // reads answered by a later replica because an earlier one was down
+	fetch     func() *View // asks the membership service; replaced in tests
+	Redirects int          // WrongOwnerError answers received
+	Failovers int          // reads answered by a later replica because an earlier one was down
 }
 
 // NewClient returns a client holding the current view.
-func (c *Cluster) NewClient() *Client { return &Client{c: c, view: c.m.View()} }
+func (c *Cluster) NewClient() *Client {
+	return &Client{c: c, view: c.m.View(), fetch: c.m.View}
+}
 
 // View returns the version the client routes with.
 func (cl *Client) View() *View { return cl.view }
 
 // Refresh fetches the current view (from the membership service).
-func (cl *Client) Refresh() { cl.view = cl.c.m.View() }
+func (cl *Client) Refresh() { cl.view = cl.fetch() }
 
 // maxRedirects bounds how often one request follows a redirect, so a
-// membership that changes on every try cannot keep a client looping.
+// membership that changes on every try cannot keep a client looping: the
+// first try and 3 more, then ErrNoOwnerAnswered.
 const maxRedirects = 3
 
 // Put writes key to every write owner that is up. It succeeds if at least

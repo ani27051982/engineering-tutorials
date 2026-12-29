@@ -1,8 +1,8 @@
 // Command loadtest runs both halves of make load-test:
 //
 //  1. a deterministic simulation on a virtual clock (internal/sim) that
-//     drives the real Queue, SpillQueue, Credits, AIMD, TokenBucket,
-//     FairQueue and concurrency limits through the same 3x overload burst
+//     drives the real Queue, SpillQueue, AIMD, TokenBucket, FairQueue
+//     and concurrency limits through the same 3x overload burst
 //     (500 msg/s, 3,000 msg/s from 10 s to 15 s, against a sink that does
 //     1,000 msg/s) with every strategy; then the writer's concurrency
 //     limit (static or adaptive) while the sink loses half its slots; then
@@ -42,7 +42,7 @@ func main() {
 	}
 	fmt.Println("columns: lost = offered but never written (dropped, evicted, or in memory when the process crashed);")
 	fmt.Println("goodput = distinct messages written per second from 10 s to 30 s; latency is arrival at the source to write,")
-	fmt.Println("waiting at the source included; backlog cleared = first time after the burst with nothing waiting anywhere")
+	fmt.Println("waiting at the source included; backlog cleared = first time after the burst with fewer than 100 messages in the system")
 	results := sim.RunAll(sim.StrategyComparison())
 	fmt.Print(sim.Table(results))
 	fmt.Println()

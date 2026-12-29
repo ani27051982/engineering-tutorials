@@ -93,7 +93,7 @@ service: strategy full, 2 workers, queue 8 (capacity 10); the work waits on a ga
   POST /checkout (critical, may use 100%)              -> queued  [busy 2/2, queued 8 map[background:4 critical:1 normal:3]]
   POST /checkout, queue full: evicts newest prefetch   -> 503 evicted  [busy 2/2, queued 8 map[background:3 critical:2 normal:3]]
   POST /checkout with X-Deadline-Ms: 5 (needs 20 ms)   -> 503 deadline  [busy 2/2, queued 8 map[background:3 critical:2 normal:3]]
-  GET /ready -> 503 (not ready: shed 75.0% of the last 8 requests); GET /health -> 200 (ok)
+  GET /ready -> 503 (not ready: shed 71.4% of the last 7 requests); GET /health -> 200 (ok)
   GET /metrics shows each shed request by class and reason, the queue by class, and ready 0
   gate opened: 10 queued or running requests answered 200; checkout units reserved 2, ordered 2, orders 2
   a log line: {"time":"T","level":"WARN","msg":"shed","request_id":"ls-00000007","route":"prefetch","class":"background","tenant":"anonymous","shard":0,"attempt":1,"reason":"class_budget","status":503}

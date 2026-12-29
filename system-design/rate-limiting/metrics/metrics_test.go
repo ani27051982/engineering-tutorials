@@ -5,10 +5,13 @@
 package metrics
 
 import (
+	"io"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 func TestCountersAndGaugesInPrometheusText(t *testing.T) {
@@ -111,4 +114,38 @@ func TestCounterRejectsNegative(t *testing.T) {
 		}
 	}()
 	New().Counter("c_total", "C.").Add(-1)
+}
+
+// One byte that is not UTF-8 would make Prometheus refuse the whole page.
+func TestLabelValuesAreValidUTF8(t *testing.T) {
+	r := New()
+	r.Counter("x_total", "X.", "tenant", "a\xff\xfeb").Inc()
+	var b strings.Builder
+	_ = r.WriteText(&b)
+	if !utf8.ValidString(b.String()) || !strings.Contains(b.String(), "x_total{tenant=\"a\uFFFDb\"} 1") {
+		t.Fatalf("got %q", b.String())
+	}
+}
+
+// Writing the page used to read a histogram's series after the lock was
+// gone. A new label set at that moment crashed the process ("concurrent map
+// read and map write"); the race detector sees it even when it does not.
+func TestWriteTextWhileHistogramSeriesAreCreated(t *testing.T) {
+	r := New()
+	r.Histogram("lat_seconds", "Latency.", nil, "route", "0").Observe(0.001)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 1; i <= 500; i++ {
+			r.Histogram("lat_seconds", "Latency.", nil, "route", strconv.Itoa(i)).Observe(0.001)
+		}
+	}()
+	for running := true; running; {
+		select {
+		case <-done:
+			running = false
+		default:
+			_ = r.WriteText(io.Discard)
+		}
+	}
 }

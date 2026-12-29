@@ -25,12 +25,16 @@ func TestStickTableTouchExpiryAndEviction(t *testing.T) {
 	if got := st.Active(Epoch.Add(2 * time.Second)); got["b3"] != 1 || got["b1"] != 0 {
 		t.Fatalf("active %v", got)
 	}
-	// Idle timeout: 30 s after the last touch the entry is gone.
+	// Idle timeout: 30 s after the last touch the session is not active any
+	// more, but the table still knows where its cart is.
 	if _, ok := st.Node("a", Epoch.Add(31*time.Second)); ok {
-		t.Fatal("expired entry still active")
+		t.Fatal("idle entry still active")
 	}
-	if prev := st.Touch("a", "b1", "", Epoch.Add(31*time.Second)); prev != (Stick{}) {
-		t.Fatalf("expired key returned %+v", prev)
+	if got := st.Active(Epoch.Add(31 * time.Second)); len(got) != 0 {
+		t.Fatalf("active after the idle timeout: %v", got)
+	}
+	if prev := st.Touch("a", "b1", "", Epoch.Add(31*time.Second)); prev != (Stick{Node: "b3", Secondary: "b4"}) {
+		t.Fatalf("idle key returned %+v", prev)
 	}
 	// Size cap: the least recently seen entry is evicted.
 	st.Touch("b", "b2", "", Epoch.Add(32*time.Second))
@@ -40,6 +44,10 @@ func TestStickTableTouchExpiryAndEviction(t *testing.T) {
 	}
 	if _, ok := st.Node("a", Epoch.Add(33*time.Second)); ok {
 		t.Fatal("the oldest entry should have been evicted")
+	}
+	// A day after its last request a session is forgotten.
+	if prev := st.Touch("b", "b1", "", Epoch.Add(33*time.Second+SessionTTL)); prev != (Stick{}) || st.Len() != 1 {
+		t.Fatalf("forgotten key returned %+v, %d entries", prev, st.Len())
 	}
 }
 
@@ -143,8 +151,9 @@ func TestStoreReplicaOrdering(t *testing.T) {
 	if !ok || taken.Version != 2 {
 		t.Fatal("take")
 	}
-	if _, ok := st.Get("u"); ok {
-		t.Fatal("take must remove")
+	// The old owner keeps its copy as a replica, in case the answer gets lost.
+	if left, ok := st.Get("u"); !ok || !left.Replica || left.Version != 2 {
+		t.Fatalf("after the hand-over: %+v %v", left, ok)
 	}
 }
 
@@ -208,8 +217,8 @@ func TestResolve(t *testing.T) {
 		if s.Version != c.version || src != c.src {
 			t.Errorf("%s: got v%d %s, want v%d %s", c.name, s.Version, src, c.version, c.src)
 		}
-		if got, ok := c.local.Get("u"); !ok || got.Replica {
-			t.Errorf("%s: the resolved session must be stored as owned", c.name)
+		if got, ok := c.local.Get("u"); ok != (c.version > 0) || got.Replica {
+			t.Errorf("%s: a session with items must be stored as owned, an empty one not at all", c.name)
 		}
 	}
 }

@@ -116,3 +116,12 @@ func TestOwnersClampToClusterSize(t *testing.T) {
 		t.Fatalf("%v %v", got, err)
 	}
 }
+
+// A node with a bad weight used to be counted as an active member while it
+// was on neither ring.
+func TestNewMembershipSkipsBadNodes(t *testing.T) {
+	v := NewMembership(10, Node{Name: "a"}, Node{Name: "heavy", Weight: MaxWeight + 1}, Node{Name: ""}, Node{Name: "x\x00y"}).View()
+	if got := v.Members(); len(got) != 1 || got[0] != "a" {
+		t.Fatalf("members %q", got)
+	}
+}

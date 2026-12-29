@@ -45,6 +45,7 @@ func WeightedNodes() map[string]any {
 	for _, n := range FourNodes {
 		ideal[n] = 10000 * Weights[n] / 8
 	}
+	shares := ring.SharesPPM() // before b's weight changes below
 	before, _ := chash.Assign(ring, keys)
 	_ = ring.SetWeight("b", 1)
 	after, _ := chash.Assign(ring, keys)
@@ -64,7 +65,7 @@ func WeightedNodes() map[string]any {
 		"ideal_counts":               ideal,
 		"ring_counts":                ringSpread.Counts,
 		"weighted_rendezvous_counts": hrwSpread.Counts,
-		"ring_share_ppm":             ring.SharesPPM(),
+		"ring_share_ppm":             shares,
 		"b_weight_2_to_1": map[string]any{
 			"keys_moved_off_b":     fromB,
 			"keys_moved_elsewhere": other,

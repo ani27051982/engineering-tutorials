@@ -78,7 +78,31 @@ func TestRunReportsABusyAddress(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer busy.Close()
-	if err := run(busy.Addr().String(), 1, 1, 4, js.FairWFQ, 0, 25*time.Millisecond, time.Second, time.Second, true); err == nil {
+	if err := run(busy.Addr().String(), 1, 1, 4, js.FairWFQ, 0, 25*time.Millisecond, time.Second, time.Second, 5*time.Second, 0, true); err == nil {
 		t.Error("run listened on an address that is in use")
+	}
+}
+
+func TestServerRefusesAnUnknownFairness(t *testing.T) {
+	result := make(chan error, 1)
+	go func() {
+		result <- run("127.0.0.1:0", 1, 1, 4, "bogus", 0, 25*time.Millisecond, time.Second, time.Second, 5*time.Second, 0, true)
+	}()
+	select {
+	case err := <-result:
+		if err == nil || !strings.Contains(err.Error(), "fairness") {
+			t.Errorf("run with fairness bogus: %v, want an error that names the flag", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("the server runs with fairness bogus")
+	}
+}
+
+// A client that never finishes its request, never reads its answer or never
+// comes back must not hold a connection for ever.
+func TestServerHasTimeouts(t *testing.T) {
+	srv := newHTTPServer(http.NotFoundHandler())
+	if srv.ReadHeaderTimeout <= 0 || srv.ReadTimeout <= 0 || srv.WriteTimeout <= 0 || srv.IdleTimeout <= time.Minute {
+		t.Errorf("timeouts: header %v, read %v, write %v, idle %v", srv.ReadHeaderTimeout, srv.ReadTimeout, srv.WriteTimeout, srv.IdleTimeout)
 	}
 }

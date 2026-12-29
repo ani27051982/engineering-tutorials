@@ -77,6 +77,22 @@ func TestAbortedAndForgottenWrites(t *testing.T) {
 	}
 }
 
+func TestExpireGivesUpInOrderAndOnlyOnWritesWithoutAnOutcome(t *testing.T) {
+	m := NewMarkers(10*time.Second, false)
+	m.Commit("answered", m.Begin("answered", at(0)), 5, 0) // waits for position 5, however long that takes
+	m.Begin("lost", at(0))
+	m.Abort("refused", m.Begin("refused", at(0)))
+	m.Begin("later", at(3*time.Second))
+	m.Expire(at(10 * time.Second))
+	if m.Len() != 2 || m.Want("answered") != 5 || len(m.begun) != 1 {
+		t.Fatalf("%d markers, answered waits for %d, %d writes remembered", m.Len(), m.Want("answered"), len(m.begun))
+	}
+	m.Expire(at(13 * time.Second))
+	if m.Len() != 1 || len(m.begun) != 0 {
+		t.Fatalf("%d markers and %d writes left", m.Len(), len(m.begun))
+	}
+}
+
 func TestLostPoolForgetsAndIgnoresLateCommits(t *testing.T) {
 	m := NewMarkers(time.Minute, false)
 	id := m.Begin("k", at(0))

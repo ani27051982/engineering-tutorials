@@ -7,6 +7,7 @@
 package collab
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -41,15 +42,19 @@ func (r *Registry) register(c collector) {
 }
 
 // WritePrometheus writes every metric in the text exposition format
-// (https://prometheus.io/docs/instrumenting/exposition_formats/).
+// (https://prometheus.io/docs/instrumenting/exposition_formats/). The text
+// is rendered in memory first: writing to a slow scraper while a counter's
+// lock is held would stop every request that wants to count something.
 func (r *Registry) WritePrometheus(w io.Writer) {
 	r.mu.Lock()
 	items := append([]collector(nil), r.items...)
 	r.mu.Unlock()
 	sort.SliceStable(items, func(i, j int) bool { return items[i].metricName() < items[j].metricName() })
+	var buf bytes.Buffer
 	for _, c := range items {
-		c.write(w)
+		c.write(&buf)
 	}
+	_, _ = w.Write(buf.Bytes())
 }
 
 // String returns the whole exposition, handy in tests and logs.

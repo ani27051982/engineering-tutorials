@@ -31,20 +31,27 @@ func Keys(tenant, user, endpoint string) (tenantKey, userKey, endpointKey string
 	return tag + ":tenant", tag + ":user:" + user, tag + ":ep:" + endpoint
 }
 
-// GlobalLevel is the coarse, fleet-wide level. It is checked in two steps
-// so that a request refused by a lower level does not spend global
-// capacity: Peek (may it pass?) before the store call, Commit after.
+// GlobalLevel is the coarse, fleet-wide level. Reserve takes one request's
+// worth of capacity before the store call, and done(false) gives it back when
+// a lower level refuses, so a refused request spends no global capacity.
+//
+// The two obvious alternatives are both wrong. Looking first and counting
+// after the store call lets every request that is waiting for the store pass
+// the same look, however little is left. Counting first and never giving
+// back lets a tenant that is over its own limit drain the global one.
 type GlobalLevel interface {
-	Peek(tenant string, now time.Time) ratelimit.Decision
-	Commit(tenant string, now time.Time)
+	// Reserve answers for one request. If it is allowed, call done exactly
+	// once with the final answer; if it is refused, done is nil.
+	Reserve(tenant string, now time.Time) (d ratelimit.Decision, done func(passed bool))
 }
 
 // SplitGlobal enforces this node's share (1/nodes) of a fleet-wide limit
 // locally: no store call, and it sheds load before the store sees it.
 type SplitGlobal struct {
-	policy ratelimit.GCRAPolicy
-	mu     sync.Mutex
-	tat    time.Time
+	policy  ratelimit.GCRAPolicy
+	mu      sync.Mutex
+	tat     time.Time // requests that passed
+	pending int       // reserved, no final answer yet
 }
 
 // NewSplitGlobal splits a global policy over nodes.
@@ -54,19 +61,28 @@ func NewSplitGlobal(p ratelimit.GCRAPolicy, nodes int) *SplitGlobal {
 	}}
 }
 
-// Peek implements GlobalLevel.
-func (g *SplitGlobal) Peek(_ string, now time.Time) ratelimit.Decision {
+// Reserve implements GlobalLevel. Requests on their way are counted next to
+// the TAT, not in it: a charge that has partly been refilled in the meantime
+// cannot be taken out of a TAT again without giving back too much.
+func (g *SplitGlobal) Reserve(_ string, now time.Time) (ratelimit.Decision, func(bool)) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	_, d := g.policy.Step(g.tat, now, 1)
-	return d
-}
-
-// Commit implements GlobalLevel.
-func (g *SplitGlobal) Commit(_ string, now time.Time) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	g.tat, _ = g.policy.Step(g.tat, now, 1)
+	_, d := g.policy.Step(g.tat, now, g.pending+1) // as if all of them passed
+	if !d.Allowed {
+		return d, nil
+	}
+	g.pending++
+	return d, func(passed bool) {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		g.pending--
+		if passed {
+			if g.tat.Before(now) {
+				g.tat = now
+			}
+			g.tat = g.tat.Add(g.policy.Period)
+		}
+	}
 }
 
 // Hierarchy checks, for every request, global -> tenant -> user -> endpoint.
@@ -89,10 +105,13 @@ const (
 
 // Decide returns the result and, when rejected, the level that said no.
 func (h *Hierarchy) Decide(tenant, user, endpoint string, now time.Time) (Result, string) {
+	passed := false
 	if h.Global != nil {
-		if d := h.Global.Peek(tenant, now); !d.Allowed {
+		d, done := h.Global.Reserve(tenant, now)
+		if !d.Allowed {
 			return Result{Decision: d, Outcome: LocalOnly}, LevelGlobal
 		}
+		defer func() { done(passed) }() // also if the store call panics
 	}
 	tk, uk, ek := Keys(tenant, user, endpoint)
 	cells := []Cell{{Key: tk, Policy: h.Q.Tenant}, {Key: uk, Policy: h.Q.User}}
@@ -111,9 +130,7 @@ func (h *Hierarchy) Decide(tenant, user, endpoint string, now time.Time) (Result
 	if !r.Decision.Allowed && r.Outcome == FromStore && rejected >= 0 {
 		level = levels[rejected]
 	}
-	if r.Decision.Allowed && h.Global != nil {
-		h.Global.Commit(tenant, now)
-	}
+	passed = r.Decision.Allowed
 	return r, level
 }
 
@@ -167,9 +184,11 @@ func MaxMinFair(capacity float64, demand, weight map[string]float64) map[string]
 // between tenants with MaxMinFair, recomputed at every interval from the
 // demand (requests offered, admitted or not) seen in the previous one. A
 // noisy tenant can no longer take the whole global limit: it gets what the
-// others leave. Allocations follow demand with one interval of lag; a
-// tenant the allocation has not seen yet may use capacity nobody else was
-// given.
+// others leave. Allocations follow demand with one interval of lag, so
+// capacity that nobody was given (the spare part) is open to every tenant
+// that needs more than its allocation, or has none yet: first come, first
+// served. Without that a tenant that sent one request in one second would
+// get one in the next, although nobody else wants the rest.
 type FairQuota struct {
 	Capacity float64
 	Interval time.Duration
@@ -178,12 +197,14 @@ type FairQuota struct {
 	// whoever asks first (a plain global limiter), for comparison.
 	FirstComeOnly bool
 
-	mu     sync.Mutex
-	start  time.Time
-	count  map[string]float64
-	demand map[string]float64
-	alloc  map[string]float64 // nil during the first interval: first come, first served
-	total  float64
+	mu        sync.Mutex
+	start     time.Time
+	count     map[string]float64 // admitted from the tenant's own allocation
+	demand    map[string]float64
+	alloc     map[string]float64 // nil during the first interval: first come, first served
+	total     float64
+	spare     float64 // capacity that no allocation claims
+	spareUsed float64
 }
 
 func (f *FairQuota) roll(now time.Time) {
@@ -195,14 +216,19 @@ func (f *FairQuota) roll(now time.Time) {
 	}
 	if !f.FirstComeOnly && now.Before(f.start.Add(2*f.Interval)) {
 		f.alloc = MaxMinFair(f.Capacity, f.demand, f.Weights)
+		f.spare = f.Capacity
+		for _, v := range f.alloc {
+			f.spare -= v
+		}
 	} else {
 		f.alloc = nil // idle for a whole interval: start again first come, first served
 	}
-	f.count, f.demand, f.total, f.start = map[string]float64{}, map[string]float64{}, 0, now.Truncate(f.Interval)
+	f.count, f.demand, f.total, f.spareUsed = map[string]float64{}, map[string]float64{}, 0, 0
+	f.start = now.Truncate(f.Interval)
 }
 
-// Peek implements GlobalLevel.
-func (f *FairQuota) Peek(tenant string, now time.Time) ratelimit.Decision {
+// Reserve implements GlobalLevel.
+func (f *FairQuota) Reserve(tenant string, now time.Time) (ratelimit.Decision, func(bool)) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.roll(now)
@@ -210,31 +236,33 @@ func (f *FairQuota) Peek(tenant string, now time.Time) ratelimit.Decision {
 	reset := f.start.Add(f.Interval).Sub(now)
 	deny := ratelimit.Decision{Limit: int(f.Capacity), RetryAfter: reset, Reset: reset}
 	if f.total >= f.Capacity {
-		return deny
+		return deny, nil
 	}
-	a, known := f.alloc[tenant]
-	if f.alloc != nil && known && f.count[tenant] >= a {
-		return deny
+	own := f.alloc == nil || f.count[tenant] < f.alloc[tenant]
+	if !own && f.spareUsed+1 > f.spare+1e-6 { // 1e-6: the allocations are sums of fractions
+		return deny, nil
 	}
-	if f.alloc != nil && !known {
-		spare := f.Capacity
-		for _, v := range f.alloc {
-			spare -= v
-		}
-		if f.count[tenant] >= spare {
-			return deny
-		}
-	}
-	return ratelimit.Decision{Allowed: true, Limit: int(f.Capacity), Remaining: int(f.Capacity - f.total - 1), Reset: reset}
-}
-
-// Commit implements GlobalLevel.
-func (f *FairQuota) Commit(tenant string, now time.Time) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.roll(now)
-	f.count[tenant]++
 	f.total++
+	if own {
+		f.count[tenant]++
+	} else {
+		f.spareUsed++
+	}
+	start := f.start
+	d := ratelimit.Decision{Allowed: true, Limit: int(f.Capacity), Remaining: int(f.Capacity - f.total), Reset: reset}
+	return d, func(passed bool) {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if passed || !f.start.Equal(start) {
+			return // stays counted, or the interval it was counted in is over
+		}
+		f.total--
+		if own {
+			f.count[tenant]--
+		} else {
+			f.spareUsed--
+		}
+	}
 }
 
 // Allocation returns the current allocation (nil in the first interval).

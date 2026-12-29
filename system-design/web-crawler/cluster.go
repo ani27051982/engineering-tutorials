@@ -1,7 +1,7 @@
 // Distributed frontier: URLs partitioned to crawler nodes by host, each node
 // with a Mercator frontier, a Bloom-backed seen test, adaptive politeness and
 // a trap guard; hosts move when a node joins or dies, with nothing lost or
-// fetched twice.
+// committed twice.
 //
 // Author: Animesh Kumar Dubey
 
@@ -126,7 +126,7 @@ type ClusterStats struct {
 	Accepted       int `json:"accepted"`        // new URLs that entered a frontier
 	SeenAgain      int `json:"seen_again"`      // links to URLs already accepted
 	Trapped        int `json:"trapped"`         // refused by a trap guard
-	Committed      int `json:"committed"`       // fetches recorded (2xx, 3xx, 304, 4xx)
+	Committed      int `json:"committed"`       // answers recorded as final (any status but 429 and 503)
 	Retries        int `json:"retries"`         // URLs re-queued after 429, 503 or a timeout
 	GaveUp         int `json:"gave_up"`         // URLs dropped after MaxAttempts
 	Fenced         int `json:"fenced"`          // results rejected by fencing
@@ -164,9 +164,12 @@ type hostRecord struct {
 	entries   map[string]*urlEntry
 	order     []string // accepted order, for a deterministic rebuild
 	lastLease time.Time
-	robots    time.Duration
-	hasRobots bool
-	inbox     []Item // links routed while the owner was down
+	// nextAllowed is when the last completed fetch said the host may next be
+	// contacted, so a Retry-After survives the owner's crash.
+	nextAllowed time.Time
+	robots      time.Duration
+	hasRobots   bool
+	inbox       []Item // links routed while the owner was down
 }
 
 // CrawlNode is one crawler machine.
@@ -378,10 +381,13 @@ func (c *Cluster) Heartbeat(node string, now time.Time) {
 	}
 }
 
-// Next hands node the next URL it may fetch at now.
+// Next hands node the next URL it may fetch at now. Every lease is written
+// through to the host's durable record, and that write is refused for a node
+// that has been declared dead: from that moment it leases nothing, whatever
+// its own lease says.
 func (c *Cluster) Next(node string, now time.Time) (Lease, bool) {
 	n := c.nodes[node]
-	if n == nil || n.crashed || now.After(n.leaseUntil) {
+	if n == nil || n.crashed || !n.alive || now.After(n.leaseUntil) {
 		return Lease{}, false
 	}
 	it, ok := n.frontier.Pop(now)
@@ -402,7 +408,7 @@ func (c *Cluster) Next(node string, now time.Time) (Lease, bool) {
 // queued for an idle host, or cannot lease).
 func (c *Cluster) NextReady(node string) (time.Time, bool) {
 	n := c.nodes[node]
-	if n == nil || n.crashed {
+	if n == nil || n.crashed || !n.alive {
 		return time.Time{}, false
 	}
 	return n.frontier.NextReady()
@@ -414,6 +420,9 @@ func (c *Cluster) NextReady(node string) (time.Time, bool) {
 // rejected with ErrFenced and changes nothing.
 func (c *Cluster) Complete(l Lease, out Outcome, now time.Time) error {
 	n := c.nodes[l.Node]
+	if n != nil && n.crashed && n.incarnation == l.Incarnation {
+		return fmt.Errorf("%s has crashed: its result is lost", l.Node)
+	}
 	host := l.Item.Host
 	r := c.record(host)
 	owner := r.owner
@@ -448,6 +457,7 @@ func (c *Cluster) Complete(l Lease, out Outcome, now time.Time) error {
 			c.stats.Retries++
 		} else {
 			e.state = stateDone
+			e.attempts = 0 // a later revisit gets all its tries again
 			c.stats.GaveUp++
 		}
 	} else {
@@ -458,6 +468,7 @@ func (c *Cluster) Complete(l Lease, out Outcome, now time.Time) error {
 			c.route(Item{URL: link, Host: HostOf(link), Depth: l.Item.Depth + 1, Parent: l.Item.URL}, l.Node, now)
 		}
 	}
+	r.nextAllowed = next
 	n.frontier.Done(host, next)
 	if to, ok := n.moving[host]; ok {
 		delete(n.moving, host)
@@ -491,8 +502,10 @@ func (c *Cluster) Revisit(u string, priority int, now time.Time) bool {
 // Join adds a node. Every host the ring now gives it moves from its
 // current owner: at once if the host is idle, or right after its in-flight
 // fetch ends, so two nodes never have a request in flight to one host.
-// The queued URLs, the seen slice, the robots delay and the next-allowed
-// time move with it.
+// The queued URLs, the seen slice, the robots delay, the politeness state
+// (response time, back-off), the trap guard's counts and the next-allowed
+// time move with it. Hosts whose last owner died with no node left to take
+// them are rebuilt from their durable records first.
 func (c *Cluster) Join(name string, now time.Time) error {
 	if c.cfg.Partition != PartitionByHost {
 		return errors.New("rebalancing needs PartitionByHost")
@@ -500,8 +513,17 @@ func (c *Cluster) Join(name string, now time.Time) error {
 	if n, ok := c.nodes[name]; ok && n.alive {
 		return fmt.Errorf("%s is already a member", name)
 	}
+	var orphans []string
+	for _, host := range c.sortedHosts() {
+		if o := c.nodes[c.records[host].owner]; o == nil || !o.alive {
+			orphans = append(orphans, host)
+		}
+	}
 	to := c.addNode(name, now)
 	c.ring = NewHostRing(c.members()...)
+	for _, host := range orphans {
+		c.recoverHost(host, now)
+	}
 	for _, host := range c.sortedHosts() {
 		r := c.records[host]
 		if c.ring.Owner(host) != name || r.owner == name {
@@ -531,8 +553,12 @@ func (c *Cluster) handOff(host string, from, to *CrawlNode) {
 	r := c.record(host)
 	to.seen.ImportHost(from.seen.ExportHost(host))
 	from.seen.DropHost(host)
+	to.polite.giveHost(host, from.polite.takeHost(host))
 	if r.hasRobots {
 		to.polite.SetRobotsDelay(host, r.robots)
+	}
+	if to.traps != nil {
+		to.traps.RestoreHost(host, r.order)
 	}
 	to.robotsSeen[host] = true // the robots rules travel with the host
 	to.frontier.GiveHost(host, items, next)
@@ -557,7 +583,12 @@ func (c *Cluster) Crash(name string) {
 // frontier, and links routed to the dead node in the meantime are run
 // through the seen test. The host then waits FetchTimeout plus its delay
 // past the dead node's last request, in case that request is still in
-// flight. The dead incarnation is fenced: its late results are rejected.
+// flight, and longer if a Retry-After had paused it. (The back-off itself was
+// only in the dead node's memory and starts again.) The dead incarnation is
+// fenced: it gets no more leases and its late results are rejected.
+//
+// If it was the last node there is no one to give its hosts to: RemoveNode
+// returns an error, and the hosts wait in their records for the next Join.
 func (c *Cluster) RemoveNode(name string, now time.Time) error {
 	if c.cfg.Partition != PartitionByHost {
 		return errors.New("rebalancing needs PartitionByHost")
@@ -572,48 +603,59 @@ func (c *Cluster) RemoveNode(name string, now time.Time) error {
 		return errors.New("no node left")
 	}
 	for _, host := range c.sortedHosts() {
-		r := c.records[host]
-		if r.owner != name {
-			continue
-		}
-		to := c.nodes[c.ring.Owner(host)]
-		var urls []string
-		var items []Item
-		for _, u := range r.order {
-			e := r.entries[u]
-			urls = append(urls, u)
-			switch e.state {
-			case stateLeased:
-				e.state = stateQueued
-				c.stats.Requeued++
-				items = append(items, e.item)
-			case stateQueued:
-				items = append(items, e.item)
-			}
-		}
-		to.seen.ImportHost(urls)
-		to.robotsSeen[host] = true
-		if r.hasRobots {
-			to.polite.SetRobotsDelay(host, r.robots)
-		}
-		delay := to.polite.Delay(host)
-		next := now
-		if !r.lastLease.IsZero() {
-			if t := r.lastLease.Add(c.cfg.FetchTimeout + delay); t.After(next) {
-				next = t
-			}
-		}
-		to.frontier.GiveHost(host, items, next)
-		r.owner = to.Name
-		c.stats.HostsRecovered++
-		c.stats.URLsMoved += len(items)
-		inbox := r.inbox
-		r.inbox = nil
-		for _, it := range inbox {
-			c.accept(to, it, now)
+		if c.records[host].owner == name {
+			c.recoverHost(host, now)
 		}
 	}
 	return nil
+}
+
+// recoverHost gives a host whose owner is dead to the ring's new owner,
+// rebuilt from its durable record.
+func (c *Cluster) recoverHost(host string, now time.Time) {
+	r := c.records[host]
+	to := c.nodes[c.ring.Owner(host)]
+	var items []Item
+	for _, u := range r.order {
+		e := r.entries[u]
+		switch e.state {
+		case stateLeased:
+			e.state = stateQueued
+			c.stats.Requeued++
+			items = append(items, e.item)
+		case stateQueued:
+			items = append(items, e.item)
+		}
+	}
+	to.seen.ImportHost(r.order)
+	if to.traps != nil {
+		to.traps.RestoreHost(host, r.order)
+	}
+	if len(r.order) > 0 { // else the host is new, and accept asks for its robots.txt
+		to.robotsSeen[host] = true
+	}
+	if r.hasRobots {
+		to.polite.SetRobotsDelay(host, r.robots)
+	}
+	delay := to.polite.Delay(host)
+	next := now
+	if !r.lastLease.IsZero() {
+		if t := r.lastLease.Add(c.cfg.FetchTimeout + delay); t.After(next) {
+			next = t
+		}
+	}
+	if r.nextAllowed.After(next) {
+		next = r.nextAllowed
+	}
+	to.frontier.GiveHost(host, items, next)
+	r.owner = to.Name
+	c.stats.HostsRecovered++
+	c.stats.URLsMoved += len(items)
+	inbox := r.inbox
+	r.inbox = nil
+	for _, it := range inbox {
+		c.accept(to, it, now)
+	}
 }
 
 func (c *Cluster) sortedHosts() []string {

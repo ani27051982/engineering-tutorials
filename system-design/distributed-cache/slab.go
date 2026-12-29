@@ -38,13 +38,17 @@ const ItemOverhead = 48
 // Memory is cut into pages (PageBytes). A page is handed to one size class
 // the first time that class needs room, and is cut into equal chunks of the
 // class's size. An item goes into the smallest class whose chunk fits it,
-// so a 100-byte item in a 120-byte chunk wastes 20 bytes (internal
-// fragmentation, at most GrowthFactor - 1 of the item, 25% by default).
+// so a 100-byte item in a 120-byte chunk wastes 20 bytes: internal
+// fragmentation, at most about GrowthFactor - 1 of the item (25% by
+// default) between two classes, more for items far below MinChunk and for
+// large items, which take whole half-page chunks.
 // When a class is full it evicts from its own LRU, not the global one.
 type MemoryConfig struct {
-	// MaxBytes is the memory available for items (default 64 MiB).
+	// MaxBytes is the memory available for items (default 64 MiB). It is
+	// used in whole pages.
 	MaxBytes int64
-	// PageBytes is the unit handed to size classes (default 1 MiB).
+	// PageBytes is the unit handed to size classes (default 1 MiB, or
+	// MaxBytes if that is smaller).
 	PageBytes int64
 	// MinChunk is the smallest chunk size (default 96 bytes).
 	MinChunk int64
@@ -60,6 +64,8 @@ type MemoryConfig struct {
 	// Automove lets a class that must evict take a page from the class
 	// whose least recently used item is older than its own, so eviction
 	// follows global recency again after the mix of value sizes changes.
+	// It is off by default: a full store then refuses every item whose
+	// class has no page. Turn it on unless the sizes never change.
 	Automove bool
 }
 
@@ -76,6 +82,9 @@ func (c MemoryConfig) withDefaults() MemoryConfig {
 	if c.GrowthFactor <= 1 {
 		c.GrowthFactor = 1.25
 	}
+	// At least one page, and room in it for the two smallest chunks.
+	c.MaxBytes = max(c.MaxBytes, 2*c.MinChunk)
+	c.PageBytes = max(min(c.PageBytes, c.MaxBytes), 2*c.MinChunk)
 	if c.MaxItemBytes <= 0 {
 		c.MaxItemBytes = c.PageBytes
 	}
@@ -234,6 +243,10 @@ func (t *slabTable) keys() []string {
 // (too large, or no memory for its class) also removes any older copy of
 // the key: serving the old value after a failed update would be a stale
 // read, so memcached unlinks it too.
+//
+// A tombstone is never refused for lack of memory: if its own class has no
+// page it takes chunks of another class. Without that a full cache could
+// not remember a delete, and an older write arriving late would be served.
 func (t *slabTable) put(key string, e Entry) (int, error) {
 	size := ItemSize(key, e.Value)
 	if old, ok := t.items[key]; ok {
@@ -256,6 +269,8 @@ func (t *slabTable) put(key string, e Entry) (int, error) {
 			t.unlink(c.lru.Back())
 			c.evictions++
 			evicted++
+		case e.Deleted && t.borrow(size, &ci, &chunks):
+			c = t.classes[ci]
 		default:
 			t.rejected++
 			return evicted, fmt.Errorf("%w: %d-byte chunk class has no pages", ErrOutOfMemory, c.chunk)
@@ -267,6 +282,33 @@ func (t *slabTable) put(key string, e Entry) (int, error) {
 	c.used += chunks
 	t.itemBytes += size
 	return evicted, nil
+}
+
+// borrow finds another class for an item of size bytes whose own class has
+// no page: the next larger one that has pages, else the largest smaller one
+// (as a chain of its chunks).
+func (t *slabTable) borrow(size int64, class *int, chunks *int64) bool {
+	fits := func(i int) bool {
+		c := t.classes[i]
+		need := (size + c.chunk - 1) / c.chunk
+		if i == *class || c.pages*c.perPage < need {
+			return false
+		}
+		*class, *chunks = i, need
+		return true
+	}
+	own := *class
+	for i := own + 1; i < len(t.classes); i++ {
+		if fits(i) {
+			return true
+		}
+	}
+	for i := own - 1; i >= 0; i-- {
+		if fits(i) {
+			return true
+		}
+	}
+	return false
 }
 
 // movePage gives class `to` one page taken from the class whose least
@@ -313,7 +355,7 @@ func (t *slabTable) memStats(s *StoreStats) {
 	s.MaxBytes = t.cfg.MaxBytes
 	s.ItemBytes = t.itemBytes
 	s.PageMoves = t.pageMoves
-	s.Rejected = t.rejected
+	s.Rejected += t.rejected
 	for _, c := range t.classes {
 		s.ChunkBytes += c.used * c.chunk
 		s.PagesAssigned += c.pages

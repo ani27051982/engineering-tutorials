@@ -4,21 +4,41 @@
 // priority class for load shedding, a latency observation per route and one
 // JSON log line.
 //
+// There is no sign-in: the customer, restaurant and rider ids in the path and
+// the body are believed. A real API takes them from a verified token at the
+// gateway, because order ids are easy to guess.
+//
+// A request body is read before the request takes a slot of the node, with a
+// size limit and a deadline, so a client that sends slowly holds up nobody.
+//
 // Author: Animesh Kumar Dubey
 
 package delivery
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
+	"path"
+	"runtime/debug"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"time"
+)
+
+// Limits on what one request may bring.
+const (
+	maxBody     = 64 << 10
+	maxHeader   = 16 << 10
+	maxIDLen    = 128 // request id, customer id, idempotency key
+	maxQueryLen = 200 // search words
 )
 
 // ServiceConfig builds the HTTP service.
@@ -31,6 +51,8 @@ type ServiceConfig struct {
 	TrackRate   float64       // tracking requests per second per customer (default 1)
 	TrackBurst  float64       // default 5
 	MaxLongPoll time.Duration // default 25 s
+	MaxWaiting  int           // long-polls waiting at once on this node (default 10,000)
+	BodyTimeout time.Duration // how long a request body may take to arrive (default 10 s)
 	MenuDelay   time.Duration // simulated database time of a menu load
 }
 
@@ -44,6 +66,10 @@ type Service struct {
 	clock  Clock
 	cfg    ServiceConfig
 	reqSeq atomic.Int64
+
+	waiting  atomic.Int64 // long-polls waiting now
+	stopping chan struct{}
+	stopOnce sync.Once
 }
 
 // NewService creates the API node. If cfg.Platform is nil a platform with
@@ -73,8 +99,15 @@ func NewService(cfg ServiceConfig) *Service {
 	if cfg.MaxLongPoll == 0 {
 		cfg.MaxLongPoll = 25 * time.Second
 	}
+	if cfg.MaxWaiting == 0 {
+		cfg.MaxWaiting = 10000
+	}
+	if cfg.BodyTimeout == 0 {
+		cfg.BodyTimeout = 10 * time.Second
+	}
 	s := &Service{P: p, M: p.Metrics, Shed: NewShedder(cfg.ShedLimit, !cfg.NoShedding, clock),
-		track: NewTokenBucket(cfg.TrackRate, cfg.TrackBurst, clock), log: cfg.Logger, clock: clock, cfg: cfg}
+		track: NewTokenBucket(cfg.TrackRate, cfg.TrackBurst, clock), log: cfg.Logger, clock: clock, cfg: cfg,
+		stopping: make(chan struct{})}
 	s.registerGauges()
 	return s
 }
@@ -126,8 +159,11 @@ func (s *Service) registerGauges() {
 		}
 		return out
 	})
-	r.NewGaugeFunc("http_in_flight", "Requests being served by this node.", nil, func() map[string]float64 {
+	r.NewGaugeFunc("http_in_flight", "Requests being served by this node (waiting long-polls not counted).", nil, func() map[string]float64 {
 		return map[string]float64{"": float64(s.Shed.InFlight())}
+	})
+	r.NewGaugeFunc("long_polls_waiting", "Tracking requests waiting for a change of their order.", nil, func() map[string]float64 {
+		return map[string]float64{"": float64(s.waiting.Load())}
 	})
 }
 
@@ -145,7 +181,33 @@ func (s *Service) Run(ctx context.Context, every time.Duration) {
 	}
 }
 
+// HTTPServer returns the server to run the API with: every phase of a
+// connection has a time limit, and Shutdown answers the waiting long-polls at
+// once instead of sitting out their 25 s.
+func (s *Service) HTTPServer() *http.Server {
+	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 90 * time.Second,
+		WriteTimeout: s.cfg.BodyTimeout + s.cfg.MaxLongPoll + 10*time.Second, MaxHeaderBytes: maxHeader}
+	srv.RegisterOnShutdown(func() { s.stopOnce.Do(func() { close(s.stopping) }) })
+	return srv
+}
+
 type ctxKey struct{}
+type slotKey struct{}
+
+// slot is a request's place under the node's concurrency limit. Only the
+// request's own goroutine uses it.
+type slot struct {
+	shed *Shedder
+	held bool
+}
+
+// release gives the place back, once.
+func (sl *slot) release() {
+	if sl.held {
+		sl.held = false
+		sl.shed.Done()
+	}
+}
 
 // RequestID returns the request id of a request context.
 func RequestID(ctx context.Context) string {
@@ -155,15 +217,18 @@ func RequestID(ctx context.Context) string {
 
 type recorder struct {
 	http.ResponseWriter
-	code int
+	code  int
+	wrote bool
 }
 
 func (r *recorder) WriteHeader(c int) {
-	r.code = c
+	r.code, r.wrote = c, true
 	r.ResponseWriter.WriteHeader(c)
 }
 
-// Handler returns the HTTP routes.
+// Handler returns the HTTP routes. Requests for anything else go through the
+// same wrapper under the one route label "other", so they are logged and
+// counted too and cannot add metric series.
 func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
 	h := func(pattern, route string, class Class, f http.HandlerFunc) {
@@ -185,18 +250,83 @@ func (s *Service) Handler() http.Handler {
 	h("GET /v1/riders/{id}/assignments", "rider_assignments", Critical, s.riderAssignments)
 	h("POST /v1/riders/{id}/orders/{oid}/{action}", "rider_action", Critical, s.riderAction)
 	h("GET /v1/recommendations", "recommendations", Optional, s.recommendations)
-	return mux
+	other := s.wrap("other", "", func(w http.ResponseWriter, r *http.Request) { s.unknown(mux, w, r) })
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, pattern := mux.Handler(r); pattern == "" || path.Clean(r.URL.Path) != r.URL.Path {
+			other.ServeHTTP(w, r)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
+
+// headerOnly is a ResponseWriter that keeps the status and drops the body.
+type headerOnly struct {
+	h    http.Header
+	code int
+}
+
+func (w *headerOnly) Header() http.Header         { return w.h }
+func (w *headerOnly) Write(b []byte) (int, error) { return len(b), nil }
+func (w *headerOnly) WriteHeader(c int)           { w.code = c }
+
+// unknown answers a path or method that has no route. It asks the mux which
+// of the two it is. The probe runs only the mux's own error answer: a path
+// like /v1/orders/a%2F%2Fb matches a route, and its handler must not run here.
+func (s *Service) unknown(mux *http.ServeMux, w http.ResponseWriter, r *http.Request) {
+	probe := &headerOnly{h: http.Header{}}
+	if h, pattern := mux.Handler(r); pattern == "" {
+		h.ServeHTTP(probe, r)
+	}
+	if probe.code == http.StatusMethodNotAllowed {
+		w.Header().Set("Allow", probe.h.Get("Allow"))
+		writeJSON(w, probe.code, map[string]string{"error": "method not allowed", "code": "method_not_allowed"})
+		return
+	}
+	writeErr(w, ErrNotFound)
+}
+
+// readBody takes the whole body off the connection. The deadline ends with
+// it, so it cannot cut a long-poll short.
+func (s *Service) readBody(w http.ResponseWriter, r *http.Request) (status int, code, msg string) {
+	if r.Body == nil || r.Body == http.NoBody {
+		return 0, "", ""
+	}
+	conn := http.NewResponseController(w)
+	_ = conn.SetReadDeadline(time.Now().Add(s.cfg.BodyTimeout)) // not supported by test recorders
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	if err == nil {
+		_ = conn.SetReadDeadline(time.Time{})
+		r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(body)), int64(len(body))
+		return 0, "", ""
+	}
+	w.Header().Set("Connection", "close")
+	var big *http.MaxBytesError
+	var ne net.Error
+	switch {
+	case errors.As(err, &big):
+		return http.StatusRequestEntityTooLarge, "body_too_large", fmt.Sprintf("the body is larger than %d bytes", maxBody)
+	case errors.As(err, &ne) && ne.Timeout():
+		return http.StatusRequestTimeout, "body_timeout", "the body did not arrive in time"
+	}
+	return http.StatusBadRequest, "bad_request", "the body was cut short"
 }
 
 func (s *Service) wrap(route string, class Class, f http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		id := r.Header.Get("X-Request-Id")
-		if id == "" {
+		if id == "" || len(id) > maxIDLen {
 			id = fmt.Sprintf("req-%07d", s.reqSeq.Add(1))
 		}
 		w.Header().Set("X-Request-Id", id)
 		rec := &recorder{ResponseWriter: w, code: 200}
+		if status, code, msg := s.readBody(w, r); status != 0 {
+			writeJSON(rec, status, map[string]string{"error": msg, "code": code})
+			s.finish(rec, r, route, id, start)
+			return
+		}
+		sl := &slot{shed: s.Shed}
 		if class != "" {
 			if !s.Shed.Admit(class) {
 				s.M.Shed.Inc(string(class))
@@ -206,12 +336,29 @@ func (s *Service) wrap(route string, class Class, f http.HandlerFunc) http.Handl
 				s.finish(rec, r, route, id, start)
 				return
 			}
-			defer s.Shed.Done()
+			sl.held = true
 		}
-		f(rec, r.WithContext(context.WithValue(r.Context(), ctxKey{}, id)))
+		defer func() {
+			sl.release() // also after a panic, or the node would lose the slot for ever
+			if p := recover(); p != nil {
+				s.log.Error("panic", "request_id", id, "route", route, "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+				half := rec.wrote
+				if !half {
+					writeErr(rec, errInternal)
+				}
+				s.finish(rec, r, route, id, start)
+				if half {
+					panic(http.ErrAbortHandler) // part of an answer went out: close the connection
+				}
+			}
+		}()
+		ctx := context.WithValue(context.WithValue(r.Context(), ctxKey{}, id), slotKey{}, sl)
+		f(rec, r.WithContext(ctx))
 		s.finish(rec, r, route, id, start)
 	})
 }
+
+var errInternal = errors.New("internal error")
 
 func (s *Service) finish(rec *recorder, r *http.Request, route, id string, start time.Time) {
 	d := time.Since(start)
@@ -238,6 +385,12 @@ func errorCode(err error) (int, string) {
 		return http.StatusConflict, "coupon_exhausted"
 	case errors.Is(err, ErrCouponUsed):
 		return http.StatusConflict, "coupon_already_used"
+	case errors.Is(err, ErrPriceChanged):
+		return http.StatusConflict, "price_changed"
+	case errors.Is(err, ErrKeyReused):
+		return http.StatusUnprocessableEntity, "idempotency_key_reused"
+	case errors.Is(err, ErrBadLocation):
+		return http.StatusBadRequest, "bad_request"
 	case errors.Is(err, ErrCouponMinOrder), errors.Is(err, ErrCouponUnknown):
 		return http.StatusUnprocessableEntity, "coupon_invalid"
 	case errors.Is(err, ErrClosed):
@@ -272,9 +425,15 @@ func badRequest(w http.ResponseWriter, msg string) {
 }
 
 func decode(r *http.Request, v any) error {
-	dec := json.NewDecoder(io.LimitReader(r.Body, 1<<16))
+	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
-	return dec.Decode(v)
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return errors.New("something follows the JSON value")
+	}
+	return nil
 }
 
 func (s *Service) health(w http.ResponseWriter, _ *http.Request) {
@@ -290,17 +449,30 @@ func (s *Service) partitions(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, 200, map[string]any{"partitions": s.P.Partitions()})
 }
 
-func floatParam(r *http.Request, name string) (float64, bool) {
-	v, err := strconv.ParseFloat(r.URL.Query().Get(name), 64)
-	return v, err == nil
+// place reads lat and lng, or answers 400.
+func place(w http.ResponseWriter, r *http.Request) (Point, bool) {
+	q := r.URL.Query()
+	lat, err1 := strconv.ParseFloat(q.Get("lat"), 64)
+	lng, err2 := strconv.ParseFloat(q.Get("lng"), 64)
+	if err1 != nil || err2 != nil {
+		badRequest(w, "lat and lng are required")
+		return Point{}, false
+	}
+	if p := (Point{lat, lng}); p.Valid() {
+		return p, true
+	}
+	writeErr(w, ErrBadLocation)
+	return Point{}, false
 }
 
 func (s *Service) search(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	lat, ok1 := floatParam(r, "lat")
-	lng, ok2 := floatParam(r, "lng")
-	if !ok1 || !ok2 {
-		badRequest(w, "lat and lng are required")
+	p, ok := place(w, r)
+	if !ok {
+		return
+	}
+	if len(q.Get("q")) > maxQueryLen {
+		badRequest(w, fmt.Sprintf("q is longer than %d characters", maxQueryLen))
 		return
 	}
 	e, err := s.P.EngineByName(q.Get("city"))
@@ -312,7 +484,7 @@ func (s *Service) search(w http.ResponseWriter, r *http.Request) {
 	if limit <= 0 || limit > 50 {
 		limit = 20
 	}
-	res, st := s.P.Cat.Search(e.City, Point{lat, lng}, q.Get("q"), s.clock.Now(), limit, e.ETA)
+	res, st := s.P.Cat.Search(e.City, p, q.Get("q"), s.clock.Now(), limit, e.ETA)
 	if res == nil {
 		res = []SearchResult{}
 	}
@@ -377,7 +549,7 @@ func (s *Service) cityOf(w http.ResponseWriter, id string) (*Engine, bool) {
 
 func (s *Service) quote(w http.ResponseWriter, r *http.Request) {
 	var req PlaceRequest
-	if err := decode(r, &req); err != nil {
+	if err := decode(r, &req); err != nil || len(req.CustomerID) > maxIDLen {
 		badRequest(w, "invalid JSON body")
 		return
 	}
@@ -395,12 +567,12 @@ func (s *Service) quote(w http.ResponseWriter, r *http.Request) {
 
 func (s *Service) placeOrder(w http.ResponseWriter, r *http.Request) {
 	key := r.Header.Get("Idempotency-Key")
-	if key == "" {
-		badRequest(w, "Idempotency-Key header is required")
+	if key == "" || len(key) > maxIDLen {
+		badRequest(w, fmt.Sprintf("an Idempotency-Key header of 1 to %d characters is required", maxIDLen))
 		return
 	}
 	var req PlaceRequest
-	if err := decode(r, &req); err != nil || req.CustomerID == "" {
+	if err := decode(r, &req); err != nil || req.CustomerID == "" || len(req.CustomerID) > maxIDLen {
 		badRequest(w, "invalid JSON body (customer_id, restaurant_id, items, drop)")
 		return
 	}
@@ -443,15 +615,30 @@ func (s *Service) trackOrder(w http.ResponseWriter, r *http.Request) {
 	if cust == "" {
 		cust = r.URL.Query().Get("customer_id")
 	}
-	if ok, wait := s.track.Allow("track|" + cust); !ok {
-		s.M.RateLimited.Inc("track")
-		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
-		writeJSON(w, http.StatusTooManyRequests, map[string]any{"error": "polling too often", "code": "rate_limited",
-			"retry_after_ms": wait.Milliseconds()})
+	if cust == "" {
+		badRequest(w, "customer_id is required")
 		return
 	}
 	e, ok := s.cityOf(w, id)
 	if !ok {
+		return
+	}
+	// The limit counts against the customer the order belongs to, not against
+	// whatever name the caller sends: a new name for every poll would have a
+	// new allowance each time.
+	o, err := e.Get(id)
+	if err == nil && o.CustomerID != cust {
+		err = ErrWrongActor
+	}
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	if ok, wait := s.track.Allow(e.Code + "|" + o.CustomerID); !ok {
+		s.M.RateLimited.Inc("track")
+		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+		writeJSON(w, http.StatusTooManyRequests, map[string]any{"error": "polling too often", "code": "rate_limited",
+			"retry_after_ms": wait.Milliseconds()})
 		return
 	}
 	after, _ := strconv.Atoi(r.URL.Query().Get("after_version"))
@@ -463,14 +650,7 @@ func (s *Service) trackOrder(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if ver <= after {
-			d := min(time.Duration(waitMs)*time.Millisecond, s.cfg.MaxLongPoll)
-			t := time.NewTimer(d)
-			select {
-			case <-ch:
-			case <-t.C:
-			case <-r.Context().Done():
-			}
-			t.Stop()
+			s.waitForChange(r.Context(), ch, waitMs)
 		}
 	}
 	v, err := e.Track(id)
@@ -483,6 +663,29 @@ func (s *Service) trackOrder(w http.ResponseWriter, r *http.Request) {
 		poll = 15000 // shedding: ask clients to poll less often
 	}
 	writeJSON(w, 200, map[string]any{"tracking": v, "poll_after_ms": poll})
+}
+
+// waitForChange parks a long-poll until its order changes, for at most waitMs
+// or MaxLongPoll. A waiting request does no work, so it gives its slot under
+// the concurrency limit back: otherwise a few hundred waiting customers would
+// shut out menus and searches on an idle node. Waiting polls have their own
+// limit; over it the poll is answered at once with the current state.
+func (s *Service) waitForChange(ctx context.Context, ch <-chan struct{}, waitMs int) {
+	defer s.waiting.Add(-1)
+	if s.waiting.Add(1) > int64(s.cfg.MaxWaiting) {
+		return
+	}
+	if sl, ok := ctx.Value(slotKey{}).(*slot); ok {
+		sl.release()
+	}
+	t := time.NewTimer(min(time.Duration(min(waitMs, 1e6))*time.Millisecond, s.cfg.MaxLongPoll))
+	defer t.Stop()
+	select {
+	case <-ch:
+	case <-t.C:
+	case <-s.stopping:
+	case <-ctx.Done():
+	}
 }
 
 func (s *Service) cancelOrder(w http.ResponseWriter, r *http.Request) {
@@ -570,12 +773,13 @@ func (s *Service) riderLocation(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	accepted, err := e.Location(id, Point{body.Lat, body.Lng}, body.Seq)
+	at := Point{body.Lat, body.Lng}
+	accepted, err := e.Location(id, at, body.Seq)
 	if err != nil {
 		writeErr(w, err)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"accepted": accepted, "cell": Cell(Point{body.Lat, body.Lng})})
+	writeJSON(w, 200, map[string]any{"accepted": accepted, "cell": Cell(at)})
 }
 
 func (s *Service) riderAssignments(w http.ResponseWriter, r *http.Request) {
@@ -617,10 +821,8 @@ func (s *Service) riderAction(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) recommendations(w http.ResponseWriter, r *http.Request) {
-	lat, ok1 := floatParam(r, "lat")
-	lng, ok2 := floatParam(r, "lng")
-	if !ok1 || !ok2 {
-		badRequest(w, "lat and lng are required")
+	p, ok := place(w, r)
+	if !ok {
 		return
 	}
 	e, err := s.P.EngineByName(r.URL.Query().Get("city"))
@@ -628,7 +830,7 @@ func (s *Service) recommendations(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, err)
 		return
 	}
-	res, _ := s.P.Cat.Search(e.City, Point{lat, lng}, "", s.clock.Now(), 5, e.ETA)
+	res, _ := s.P.Cat.Search(e.City, p, "", s.clock.Now(), 5, e.ETA)
 	if res == nil {
 		res = []SearchResult{}
 	}

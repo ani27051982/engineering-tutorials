@@ -209,12 +209,17 @@ type Order struct {
 }
 
 // NewOrders serves GET /orders?user=ID and POST /orders (not idempotent:
-// every POST creates a new order unless it repeats an Idempotency-Key).
+// every POST creates a new order unless it repeats an Idempotency-Key). A
+// key belongs to the client that sent it and to one body.
 func NewOrders() *Service {
 	s := &Service{Name: "orders", mux: http.NewServeMux()}
 	var mu sync.Mutex
 	created := map[string][]Order{}
-	byKey := map[string]Order{}
+	type made struct {
+		body  string
+		order Order
+	}
+	byKey := map[string]made{} // client and key -> what they created
 	seq := 0
 	s.mux.HandleFunc("GET /orders", func(w http.ResponseWriter, r *http.Request) {
 		user := r.URL.Query().Get("user")
@@ -229,15 +234,21 @@ func NewOrders() *Service {
 			User       string `json:"user"`
 			TotalCents int    `json:"total_cents"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.User == "" {
+		body, err := io.ReadAll(r.Body)
+		if err != nil || json.Unmarshal(body, &in) != nil || in.User == "" {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "user required"})
 			return
 		}
+		key := r.Header.Get("Idempotency-Key")
 		mu.Lock()
 		defer mu.Unlock()
-		if k := r.Header.Get("Idempotency-Key"); k != "" {
-			if o, ok := byKey[k]; ok {
-				writeJSON(w, http.StatusOK, o)
+		if key != "" {
+			key = r.Header.Get("X-Client-Id") + "\x00" + key // set by the gateway
+			if m, ok := byKey[key]; ok && m.body != string(body) {
+				writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": "key was used for another order"})
+				return
+			} else if ok {
+				writeJSON(w, http.StatusOK, m.order)
 				return
 			}
 		}
@@ -245,8 +256,8 @@ func NewOrders() *Service {
 		s.Created.Add(1)
 		o := Order{ID: fmt.Sprintf("o-%s-n%d", in.User, seq), User: in.User, TotalCents: in.TotalCents}
 		created[in.User] = append(created[in.User], o)
-		if k := r.Header.Get("Idempotency-Key"); k != "" {
-			byKey[k] = o
+		if key != "" {
+			byKey[key] = made{body: string(body), order: o}
 		}
 		writeJSON(w, http.StatusCreated, o)
 	})

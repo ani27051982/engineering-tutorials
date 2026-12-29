@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io"
 	"net"
 	"net/http"
 	"strings"
@@ -52,5 +53,31 @@ func TestServeReportsABusyAddress(t *testing.T) {
 	defer svc.Close()
 	if err := serve(busy.Addr().String(), svc, 1, repl.Async); err == nil {
 		t.Error("serve listened on an address that is in use")
+	}
+}
+
+// Bug: only the headers had a time limit, so a client that sent half a body
+// held a connection for ever, and Ctrl-C waited its full 10 s for it.
+func TestAClientThatStopsMidRequestIsDropped(t *testing.T) {
+	srv := newHTTPServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = io.ReadAll(r.Body) }))
+	if srv.ReadHeaderTimeout <= 0 || srv.ReadTimeout <= 0 || srv.ReadTimeout > time.Minute || srv.IdleTimeout <= time.Minute || srv.MaxHeaderBytes <= 0 {
+		t.Fatalf("limits: header %v, read %v, idle %v, %d header bytes", srv.ReadHeaderTimeout, srv.ReadTimeout, srv.IdleTimeout, srv.MaxHeaderBytes)
+	}
+	srv.ReadTimeout = 50 * time.Millisecond // the same server, only less patient
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() { _ = srv.Serve(ln) }()
+	defer srv.Close()
+	conn, err := net.Dial("tcp", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	_ = conn.SetReadDeadline(time.Now().Add(30 * time.Second))
+	_, _ = io.WriteString(conn, "PUT /kv/a HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nab")
+	if _, err := io.ReadAll(conn); err != nil {
+		t.Fatalf("still open: %v", err)
 	}
 }

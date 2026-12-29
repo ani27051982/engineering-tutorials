@@ -51,8 +51,8 @@
 <text x="930" y="534" font-size="14" fill="#4b5563" xml:space="preserve">lease calls: busy 45, expired 2, granted 5, invalidated 1, release_ignored 1, released 2</text>
 <rect x="20" y="720" width="870" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="38" y="748" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Stale-while-revalidate and stale-if-error</text>
-<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">One key, soft TTL 10 s, stale window 10 s (hard TTL 20 s), recompute 200 ms, one instance (2 database reads</text>
-<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">in all).</text>
+<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">One key, soft TTL 10 s, stale window 10 s (hard TTL 20 s), recompute 200 ms, one instance (2 successful</text>
+<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">database reads).</text>
 <text x="40" y="830" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 s</text>
 <rect x="120" y="810" width="100.7" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="170.4" y="828.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">recomputed</text>
@@ -95,7 +95,7 @@
 <text x="250" y="1214" font-size="13" fill="#4b5563" xml:space="preserve">past the hard TTL (22.2 + 10 s), database down: nothing left to serve</text>
 <rect x="910" y="720" width="870" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="928" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. XFetch (xfetch_beta.json) and TTL jitter</text>
-<text x="930" y="770" font-size="15" fill="#4b5563" xml:space="preserve">Chance one request recomputes early: 1 - exp(-time left / (delta x beta)), delta 200 ms.</text>
+<text x="930" y="770" font-size="15" fill="#4b5563" xml:space="preserve">Chance one request recomputes early: exp(-time left / (delta x beta)), delta 200 ms.</text>
 <text x="930" y="804" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">time left</text>
 <text x="1080" y="804" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1000 ms</text>
 <text x="1210" y="804" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">500 ms</text>

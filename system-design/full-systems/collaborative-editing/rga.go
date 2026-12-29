@@ -26,6 +26,7 @@
 package collab
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
@@ -62,9 +63,29 @@ type CRDTOp struct {
 	Kind   byte `json:"k"` // 'i' or 'd'
 	ID     ID   `json:"id"`
 	N      int  `json:"n"`            // per-site sequence number 1, 2, 3...
-	Origin ID   `json:"o,omitempty"`  // insert: the element this goes after
+	Origin ID   `json:"o"`            // insert: the element this goes after
 	Ch     rune `json:"ch,omitempty"` // insert: the character
-	Target ID   `json:"t,omitempty"`  // delete: the element to tombstone
+	Target ID   `json:"t"`            // delete: the element to tombstone
+}
+
+// MarshalJSON leaves out the field the kind does not use. ("omitempty" does
+// nothing for a struct, so without this every insert would also carry an
+// empty target and every delete an empty origin.)
+func (op CRDTOp) MarshalJSON() ([]byte, error) {
+	w := struct {
+		Kind   byte `json:"k"`
+		ID     ID   `json:"id"`
+		N      int  `json:"n"`
+		Origin *ID  `json:"o,omitempty"`
+		Ch     rune `json:"ch,omitempty"`
+		Target *ID  `json:"t,omitempty"`
+	}{Kind: op.Kind, ID: op.ID, N: op.N, Ch: op.Ch}
+	if op.Kind == 'd' {
+		w.Target = &op.Target
+	} else {
+		w.Origin = &op.Origin
+	}
+	return json.Marshal(w)
 }
 
 type rgaNode struct {
@@ -88,7 +109,6 @@ type Replica struct {
 	vv    map[string]int // per site: highest N integrated (contiguous)
 
 	pending []CRDTOp
-	deleted map[ID]bool // delete ops integrated (dedupe)
 	visible int
 	tombs   int
 	known   map[string]map[string]int // replica -> its reported version vector
@@ -107,7 +127,7 @@ var ErrUnknownPosition = errors.New("position outside the text")
 // document (needed only for garbage collection).
 func NewReplica(site string, members ...string) *Replica {
 	h := &rgaNode{}
-	r := &Replica{Site: site, head: h, nodes: map[ID]*rgaNode{{}: h}, vv: map[string]int{}, deleted: map[ID]bool{},
+	r := &Replica{Site: site, head: h, nodes: map[ID]*rgaNode{{}: h}, vv: map[string]int{},
 		known: map[string]map[string]int{}, members: append([]string(nil), members...)}
 	sort.Strings(r.members)
 	return r
@@ -293,7 +313,6 @@ func (r *Replica) integrate(op CRDTOp) {
 			r.visible--
 			r.tombs++
 		}
-		r.deleted[op.ID] = true
 		return
 	}
 	left := r.nodes[op.Origin]

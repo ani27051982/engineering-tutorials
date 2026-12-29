@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -25,17 +26,20 @@ import (
 
 // Config wires a gateway node.
 type Config struct {
-	Clock    ratelimit.Clock      // time for the limiter (SystemClock in production)
-	Backend  distributed.Backend  // the shared store (Store or Cluster)
-	Net      distributed.Network  // nil: Healthy. A *distributed.Switch enables POST /admin/store
-	Timeout  time.Duration        // store call timeout
-	Breaker  *distributed.Breaker // nil: no breaker
-	Mode     distributed.FailMode // what to do when the store fails
-	Quotas   distributed.Quotas
-	Global   distributed.GlobalLevel // nil: no global level
-	Fallback ratelimit.Limiter       // FailLocal's local limiter; the guard passes the tenant key
-	Log      io.Writer               // structured JSON logs; nil discards them
-	Registry *metrics.Registry       // nil: a new one
+	Clock   ratelimit.Clock      // time for the limiter (SystemClock in production)
+	Backend distributed.Backend  // the shared store (Store or Cluster)
+	Net     distributed.Network  // nil: Healthy. A *distributed.Switch enables POST /admin/store (demos and tests only)
+	Timeout time.Duration        // store call timeout
+	Breaker *distributed.Breaker // nil: no breaker
+	Mode    distributed.FailMode // what to do when the store fails
+	Quotas  distributed.Quotas
+	Global  distributed.GlobalLevel // nil: no global level
+	// Fallback is FailLocal's local limiter; the guard passes the tenant key.
+	// nil gives this node the whole tenant limit: in an outage N nodes then
+	// admit up to N times the limit, and no user or endpoint limit holds.
+	Fallback ratelimit.Limiter
+	Log      io.Writer         // structured JSON logs; nil discards them
+	Registry *metrics.Registry // nil: a new one
 }
 
 // Gateway is an http.Handler.
@@ -48,6 +52,29 @@ type Gateway struct {
 	ids   atomic.Int64
 	mux   *http.ServeMux
 	lat   metrics.Histogram
+
+	labelMu sync.Mutex
+	labels  map[string]bool // tenants that have a metric series of their own
+}
+
+// Limits on what a client's headers can make this node remember.
+const (
+	maxIdentity      = 128 // bytes in X-Tenant and X-User, like X-Request-Id
+	maxTenantSeries  = 200 // tenants with their own label; the rest count as "other"
+	otherTenants     = "other"
+	addressUser      = "ip:" // marks a user key made from the client's address
+	maxHeaderBytes   = 16 << 10
+	serverReadLimit  = 10 * time.Second
+	serverWriteLimit = 10 * time.Second
+	serverIdleLimit  = 75 * time.Second
+)
+
+// NewServer wraps h in an http.Server with a limit on everything a silent or
+// slow client could hold: without ReadTimeout and IdleTimeout, connections
+// that send nothing stay open until the node runs out of file descriptors.
+func NewServer(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: serverReadLimit,
+		WriteTimeout: serverWriteLimit, IdleTimeout: serverIdleLimit, MaxHeaderBytes: maxHeaderBytes}
 }
 
 // New builds a gateway from cfg.
@@ -64,7 +91,7 @@ func New(cfg Config) *Gateway {
 	if cfg.Fallback == nil {
 		cfg.Fallback = ratelimit.NewGCRA(cfg.Quotas.Tenant.Burst, float64(time.Second)/float64(cfg.Quotas.Tenant.Period), cfg.Clock)
 	}
-	g := &Gateway{cfg: cfg, reg: cfg.Registry}
+	g := &Gateway{cfg: cfg, reg: cfg.Registry, labels: map[string]bool{}}
 	g.guard = &distributed.Guard{Backend: cfg.Backend, Net: cfg.Net, Timeout: cfg.Timeout, Breaker: cfg.Breaker,
 		Mode: cfg.Mode, Local: cfg.Fallback}
 	g.h = &distributed.Hierarchy{G: g.guard, Q: cfg.Quotas, Global: cfg.Global}
@@ -96,6 +123,11 @@ func (g *Gateway) requestID(r *http.Request) string {
 }
 
 // api handles GET /api/<endpoint>: X-Tenant and X-User name the caller.
+//
+// They are taken as they are. The gateway does not check who sends them, so
+// a client that makes up a tenant or a user gets that one's fresh limits. In
+// production the step in front, authentication, must remove what the client
+// sent and set both from the checked token or API key.
 func (g *Gateway) api(w http.ResponseWriter, r *http.Request) {
 	began := time.Now()
 	id := g.requestID(r)
@@ -109,10 +141,22 @@ func (g *Gateway) api(w http.ResponseWriter, r *http.Request) {
 		tenant = "anonymous"
 	}
 	user := r.Header.Get("X-User")
-	if user == "" {
-		user = "ip:" + ratelimit.ByIP(r)
+	if len(tenant) > maxIdentity || len(user) > maxIdentity || strings.HasPrefix(user, addressUser) {
+		// Both become keys and labels, so their size must have a limit. And a
+		// client must not be able to name, and drain, the bucket of an address.
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"error": "X-Tenant and X-User must be at most 128 bytes, and X-User must not start with ip:", "request_id": id,
+		})
+		return
 	}
-	endpoint := "/" + strings.TrimPrefix(r.URL.Path, "/api/")
+	if user == "" {
+		user = addressUser + ratelimit.ByIP(r)
+	}
+	// Quotas are found by this name. "/search/" is "/search"; an endpoint
+	// without an entry has only the tenant and user limits.
+	endpoint := "/" + strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/"), "/")
 
 	res, level := g.h.Decide(tenant, user, endpoint, g.cfg.Clock.Now())
 	elapsed := time.Since(began) + res.Latency
@@ -139,12 +183,26 @@ func (g *Gateway) api(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "tenant": tenant, "endpoint": endpoint, "request_id": id})
 }
 
+// tenantLabel is the tenant's value in the metrics. A series is never
+// dropped again, so only the first maxTenantSeries tenants get their own.
+func (g *Gateway) tenantLabel(tenant string) string {
+	g.labelMu.Lock()
+	defer g.labelMu.Unlock()
+	if !g.labels[tenant] {
+		if len(g.labels) >= maxTenantSeries {
+			return otherTenants
+		}
+		g.labels[tenant] = true
+	}
+	return tenant
+}
+
 func (g *Gateway) count(tenant string, res distributed.Result, level string) {
 	decision := "allowed"
 	if !res.Decision.Allowed {
 		decision = "limited"
 	}
-	g.reg.Counter("ratelimit_requests_total", "Rate-limit decisions by tenant.", "tenant", tenant, "decision", decision).Inc()
+	g.reg.Counter("ratelimit_requests_total", "Rate-limit decisions by tenant.", "tenant", g.tenantLabel(tenant), "decision", decision).Inc()
 	if !res.Decision.Allowed {
 		if level == distributed.LevelNone {
 			level = "store-unavailable"
@@ -173,18 +231,25 @@ func (g *Gateway) metrics(w http.ResponseWriter, _ *http.Request) {
 }
 
 // adminStore lets a demo take the store down: POST /admin/store?down=true.
+// Nothing checks who calls it, so it exists only with a Switch network: on a
+// real node it would be a way to turn the limits off.
 func (g *Gateway) adminStore(w http.ResponseWriter, r *http.Request) {
 	sw, ok := g.cfg.Net.(*distributed.Switch)
-	if !ok || r.Method != http.MethodPost {
-		http.Error(w, "fault injection needs POST and a Switch network", http.StatusBadRequest)
+	if !ok {
+		http.NotFound(w, r)
 		return
 	}
-	down := r.URL.Query().Get("down") == "true"
+	value := r.URL.Query().Get("down")
+	if r.Method != http.MethodPost || value != "true" && value != "false" {
+		http.Error(w, "fault injection needs POST and down=true or down=false", http.StatusBadRequest)
+		return
+	}
+	down := value == "true"
 	sw.SetDown(down)
 	fmt.Fprintf(w, "store down=%v\n", down)
 }
 
-// DefaultQuotas are the limits `make run` serves with: small enough to hit
+// DefaultQuotas are the limits `make serve` runs with: small enough to hit
 // with a curl loop. Per tenant 50 req/s (burst 50), per user 10 req/s
 // (burst 10), and /search capped at 20 req/s per tenant.
 func DefaultQuotas() distributed.Quotas {

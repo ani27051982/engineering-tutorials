@@ -13,6 +13,9 @@ package regression
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -262,5 +265,203 @@ func TestRegression_HoldOffAloneLetsAVeryLateDeleteThrough(t *testing.T) {
 	byVersion.Delete("k", 2, at(0))
 	if got := byVersion.Add(old, 1, at(30*time.Minute)); got != cr.TooOld {
 		t.Fatalf("with versions: %s", got)
+	}
+}
+
+// shop is the three-region service with two items on a manual clock. hook,
+// if set, runs after every wait, which is where a test can cut a link.
+func shop(t *testing.T, hook func(*cr.Service)) (*cr.Service, *cr.ManualClock) {
+	t.Helper()
+	clock := cr.NewManualClock(cr.Epoch)
+	var svc *cr.Service
+	svc, err := cr.NewService(cr.ServiceConfig{Items: 2, Clock: clock, Sleep: func(_ context.Context, d time.Duration) {
+		clock.Advance(d)
+		svc.Pump()
+		if hook != nil {
+			hook(svc)
+		}
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return svc, clock
+}
+
+var both = cr.Protection{Marker: true, Token: true}
+
+// Bug: the router sends HEAD to the GET route, and everything that was not
+// a GET was taken for a write. One `curl -I` replaced the item with an
+// empty value in every region.
+func TestRegression_HeadNeverWrites(t *testing.T) {
+	svc, _ := shop(t, nil)
+	srv := httptest.NewServer(svc.Handler())
+	defer srv.Close()
+	resp, err := http.Head(srv.URL + "/regions/eu-west/items/item-0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || resp.Header.Get("X-Source") != cr.SourceLocal {
+		t.Errorf("HEAD: %d from %q", resp.StatusCode, resp.Header.Get("X-Source"))
+	}
+	if row, pos := svc.Main().Read("item-0"); pos != 2 || row.Value != "value of item-0" {
+		t.Fatalf("after a HEAD the log is at %d and the item holds %q", pos, row.Value)
+	}
+}
+
+// Bug: a write whose answer was lost kept its marker, but left the old
+// value in the cache. Markers are asked only on a miss, so every reader in
+// the region, the writer included, went on getting the old value.
+func TestRegression_LostAnswerAlsoDropsTheCachedEntry(t *testing.T) {
+	committed := func(s *cr.Service) {
+		if s.Main().Pos() > 2 {
+			s.Link("eu-west").SetDown(true) // the write is there, its answer never comes back
+		}
+	}
+	svc, _ := shop(t, committed)
+	eu := svc.Region("eu-west")
+	if a, err := svc.Get(context.Background(), eu, both, "item-0", 0, false); err != nil || a.Source != cr.SourceLocal {
+		t.Fatalf("%+v %v", a, err)
+	}
+	if _, err := svc.Put(context.Background(), eu, both, "item-0", "new", 0); !errors.Is(err, cr.ErrUnknownOutcome) {
+		t.Fatalf("the write: %v", err)
+	}
+	a, err := svc.Get(context.Background(), eu, both, "item-0", 0, true)
+	if !errors.Is(err, cr.ErrMainUnreachable) {
+		t.Fatalf("a strict read must ask us-east and fail: %+v %v", a, err)
+	}
+}
+
+// Bug: the marker of a write with an unknown outcome was given up only when
+// somebody read its key. Without a reader it stayed in the pool for ever.
+func TestRegression_MarkerOfAnUnknownWriteEndsWithoutAReader(t *testing.T) {
+	_, r := region(func(c *cr.RegionConfig) { c.MarkerTTL = 10 * time.Second })
+	r.BeginWrite(cr.Protection{Marker: true}, "k", at(0)) // its server crashes
+	r.Pump(at(9 * time.Second))
+	if n := r.Stats(at(9 * time.Second)).Markers; n != 1 {
+		t.Fatalf("%d markers inside the TTL", n)
+	}
+	r.Pump(at(10 * time.Second))
+	if n := r.Stats(at(10 * time.Second)).Markers; n != 0 {
+		t.Fatalf("%d markers after the TTL, and nobody reads the key", n)
+	}
+}
+
+// Bug: only a far read lowered an impossible token. A user who stayed in the
+// main region kept it, and none of their reads could use the cache.
+func TestRegression_ImpossibleTokenIsLoweredInTheMainRegionToo(t *testing.T) {
+	svc, _ := shop(t, nil)
+	us := svc.Region("us-east")
+	a, err := svc.Get(context.Background(), us, both, "item-0", 999, false)
+	if err != nil || a.Token != 2 {
+		t.Fatalf("%+v %v, want token 2", a, err)
+	}
+	if a, err = svc.Get(context.Background(), us, both, "item-0", a.Token, false); err != nil || a.Source != cr.SourceCache {
+		t.Fatalf("the next read: %+v %v", a, err)
+	}
+}
+
+// Bug: a copy from a warm region got a new full TTL. When the deletes were
+// lost in both regions, an old value lived for two TTLs, and for ever when
+// two regions warmed up from each other.
+func TestRegression_WarmCopyLivesOnlyForTheRestOfItsTTL(t *testing.T) {
+	m, warm := region(plain) // the TTL is the default, 60 s
+	cold := cr.NewRegion(cr.RegionConfig{Name: "ap-south"}, m, cr.Epoch)
+	row, asOf := warm.ReadLocal("k")
+	warm.Fill(row, asOf, at(0))
+	e, _ := warm.Peek("k", at(50*time.Second))
+	if got := cold.AddFromPeer(e, at(50*time.Second)); got != cr.Stored {
+		t.Fatal(got)
+	}
+	if _, ok := cold.Peek("k", at(59*time.Second)); !ok {
+		t.Fatal("gone before the original's time")
+	}
+	if _, ok := cold.Peek("k", at(60*time.Second)); ok {
+		t.Fatal("the copy outlives the original")
+	}
+}
+
+// Bug: a new region starts from a snapshot and has no floors for the
+// deletes before it. A warm region that lagged behind could then hand it a
+// value from before the snapshot, and the new cache vouched for it.
+func TestRegression_NewRegionRefusesCopiesFromBeforeItsSnapshot(t *testing.T) {
+	m, warm := region(plain)
+	row, asOf := warm.ReadLocal("k")
+	warm.Fill(row, asOf, at(0))
+	c := m.Write("k", "new", at(0)) // has not reached the warm region yet
+	cold := cr.NewRegion(cr.RegionConfig{Name: "ap-south", RTT: 190 * time.Millisecond, Lag: time.Second}, m, at(0))
+	e, _ := warm.Peek("k", at(500*time.Millisecond))
+	if got := cold.AddFromPeer(e, at(500*time.Millisecond)); got != cr.TooOld {
+		t.Errorf("the copy from before the snapshot: %s", got)
+	}
+	if d := cold.Lookup(cr.Protection{Token: true}, "k", c.Pos, 0, at(500*time.Millisecond)); d.Action != cr.ActLocal {
+		t.Errorf("token %d answered from %s with version %d", c.Pos, d.Action, d.Entry.Version)
+	}
+}
+
+// Bug: mode main promises the main database, but in the main region itself
+// it was answered from the cache. Between a commit and the delete of the
+// entry that was the old value.
+func TestRegression_ModeMainInTheMainRegionReadsTheDatabase(t *testing.T) {
+	m := cr.NewMain()
+	m.Write("k", "old", cr.Epoch)
+	r := cr.NewRegion(cr.RegionConfig{Name: "us-east", IsMain: true}, m, cr.Epoch)
+	row, asOf := r.ReadLocal("k")
+	r.Fill(row, asOf, at(0))
+	m.Write("k", "new", at(0)) // committed, its delete not applied yet
+	if d := r.Lookup(cr.Protection{AlwaysMain: true}, "k", 0, 0, at(0)); d.Action != cr.ActLocal {
+		t.Fatalf("answered from %s with %q", d.Action, d.Entry.Value)
+	}
+}
+
+// Bug: a 404 for an item that us-east already had was an old answer that
+// nobody counted.
+func TestRegression_MissingRowThatUsEastHasCountsAsStale(t *testing.T) {
+	svc, _ := shop(t, nil)
+	if _, err := svc.Put(context.Background(), svc.Region("us-east"), cr.Protection{}, "item-9", "x", 0); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"item-9", "never-written"} { // only the first is an old answer
+		if _, err := svc.Get(context.Background(), svc.Region("eu-west"), cr.Protection{}, key, 0, false); !errors.Is(err, cr.ErrNotFound) {
+			t.Fatalf("%s: %v", key, err)
+		}
+	}
+	if n := sim.SumMetricWhere(svc.Registry().String(), "cache_stale_reads_total", `source="local"`); n != 1 {
+		t.Fatalf("%v stale answers counted, want 1", n)
+	}
+}
+
+// stuckWriter is a client that has stopped reading its answer.
+type stuckWriter struct{ reached, release chan struct{} }
+
+func (w *stuckWriter) Write(p []byte) (int, error) {
+	select {
+	case w.reached <- struct{}{}:
+	default:
+	}
+	<-w.release
+	return len(p), nil
+}
+
+// Bug: /metrics was written to the client while a metric's lock was held.
+// One client that did not read its answer stopped every request of the
+// service at the next counter.
+func TestRegression_SlowMetricsReaderStopsNobody(t *testing.T) {
+	reg := cr.NewRegistry()
+	c := reg.NewCounterVec("reads_total", "Reads.")
+	c.Inc()
+	w := &stuckWriter{reached: make(chan struct{}, 1), release: make(chan struct{})}
+	defer close(w.release)
+	go reg.WritePrometheus(w)
+	<-w.reached
+	counted := make(chan struct{})
+	go func() {
+		c.Inc()
+		close(counted)
+	}()
+	select {
+	case <-counted:
+	case <-time.After(10 * time.Second):
+		t.Fatal("a request waits for somebody else's scrape")
 	}
 }

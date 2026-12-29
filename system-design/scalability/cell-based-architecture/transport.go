@@ -27,6 +27,18 @@ type Network interface {
 	Listen(addr string, h http.Handler) (url string, kill func(), err error)
 }
 
+// NewServer returns an HTTP server that a slow or silent client cannot keep
+// busy for ever. A request, its body included, has to arrive within fifteen
+// seconds, and a connection without a request is closed after a bit more
+// than a minute. Longer than the pause of the callers inside (30 s), so that
+// they are the ones to close: the other way round, a request could meet a
+// connection that is just being closed. The address and the headers together
+// have a limit too, because the address of every request, also of one
+// without a login, ends up in the log.
+func NewServer(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, IdleTimeout: 75 * time.Second, MaxHeaderBytes: 16 << 10}
+}
+
 type loopback struct{ *http.Transport }
 
 // Loopback returns a network of real ports on 127.0.0.1.
@@ -42,7 +54,7 @@ func (loopback) Listen(addr string, h http.Handler) (string, func(), error) {
 	if err != nil {
 		return "", nil, err
 	}
-	srv := &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second}
+	srv := NewServer(h)
 	go func() { _ = srv.Serve(ln) }() // always ends with ErrServerClosed
 	return "http://" + ln.Addr().String(), func() { _ = srv.Close() }, nil
 }
@@ -51,8 +63,13 @@ func (loopback) Listen(addr string, h http.Handler) (string, func(), error) {
 // happened there.
 var ErrUnreachable = failure(http.StatusServiceUnavailable, "unreachable", "no server takes the connection")
 
-// maxAnswer bounds what is read from another part.
-const maxAnswer = 8 << 20
+// maxAnswer bounds what is read from another part. The largest answer is the
+// map. It travels as base64, which adds a third, so a signed map may have
+// about 24 MB.
+const maxAnswer = 32 << 20
+
+// errTooLong keeps an answer that was cut off from looking like a damaged one.
+var errTooLong = fmt.Errorf("the answer is larger than %d MiB", maxAnswer>>20)
 
 // send sends one request once and reads the whole answer. An error that
 // neverSent reports is safe to follow up with another server. After any
@@ -64,7 +81,10 @@ func send(rt http.RoundTripper, req *http.Request) (status int, h http.Header, b
 	if err == nil {
 		defer resp.Body.Close()
 		status, h = resp.StatusCode, resp.Header
-		body, err = io.ReadAll(io.LimitReader(resp.Body, maxAnswer))
+		body, err = io.ReadAll(io.LimitReader(resp.Body, maxAnswer+1))
+		if len(body) > maxAnswer {
+			body, err = nil, errTooLong
+		}
 	}
 	var op *net.OpError
 	if err != nil && !wrote.Load() && errors.As(err, &op) && op.Op == "dial" {

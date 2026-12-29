@@ -14,7 +14,7 @@ import (
 	"tutorials/system-design/rate-limiting/metrics"
 )
 
-// LocalCost is the modelled CPU time of one in-process decision. Every
+// LocalCost is the assumed (not measured) time of one in-process decision. Every
 // decision pays it; a store call adds the network round trip on top.
 const LocalCost = 2 * time.Microsecond
 
@@ -55,6 +55,9 @@ type Setup struct {
 	Store func(clock ratelimit.Clock) distributed.Backend
 	// Skew gives node clock offsets (nil: none).
 	Skew []time.Duration
+	// WatchFrom and WatchTo mark a part of the run (an outage) whose allowed
+	// requests are also counted on their own.
+	WatchFrom, WatchTo time.Duration
 }
 
 // Outcome is what one run measured.
@@ -74,6 +77,11 @@ type Outcome struct {
 	FailOpen     int64   `json:"fail_open"`      // admitted because the store failed
 	StoreErrors  int64   `json:"store_errors"`   // failed or timed-out calls
 	ShortCircuit int64   `json:"short_circuits"` // calls skipped by an open breaker
+
+	// Only used by the outage scenario, which reports them itself.
+	Timeouts     int64 `json:"-"` // store errors where the store was only slow
+	WatchAllowed int   `json:"-"` // allowed between WatchFrom and WatchTo
+	WatchRef     int   `json:"-"` // and what the reference allowed there
 }
 
 func round1(v float64) float64 { return math.Round(v*10) / 10 }
@@ -141,8 +149,12 @@ func Run(setup Setup, tenants []Tenant, nodes int, reqs []Request, duration time
 		clock.Advance(Start.Add(r.At).Sub(clock.Now()))
 		key := Key(tenants[r.Tenant].Name)
 		res := strategies[r.Node].Decide(key, clock.Now().Add(f.Skew[r.Node]))
+		watched := r.At >= setup.WatchFrom && r.At < setup.WatchTo
 		if ref.Allow(key).Allowed {
 			out.RefAllowed++
+			if watched {
+				out.WatchRef++
+			}
 		}
 		lat = append(lat, res.Latency+LocalCost)
 		if res.Degraded {
@@ -150,6 +162,9 @@ func Run(setup Setup, tenants []Tenant, nodes int, reqs []Request, duration time
 		}
 		if res.Decision.Allowed {
 			out.Allowed++
+			if watched {
+				out.WatchAllowed++
+			}
 			admitted[r.Tenant] = append(admitted[r.Tenant], r.At)
 		}
 	}
@@ -168,6 +183,7 @@ func Run(setup Setup, tenants []Tenant, nodes int, reqs []Request, duration time
 	for _, g := range f.Guards {
 		out.FailOpen += g.Stats.FailOpens.Load()
 		out.StoreErrors += g.Stats.Errors.Load() + g.Stats.Timeouts.Load()
+		out.Timeouts += g.Stats.Timeouts.Load()
 		out.ShortCircuit += g.Stats.ShortCircuits.Load()
 	}
 	return out

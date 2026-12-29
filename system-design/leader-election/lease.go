@@ -63,8 +63,9 @@ var (
 // Lease is a time-limited right to lead.
 type Lease struct {
 	Holder string `json:"holder"`
-	// Token is the fencing token: it increases by one every time the lock
-	// changes hands, never when the same holder renews. Storage that
+	// Token is the fencing token: it increases by one with every new lease
+	// (also when the same node gets the lock again after its lease ran
+	// out), never when a holder renews. Storage that
 	// remembers the largest token it has seen can refuse writes from any
 	// earlier holder.
 	Token   uint64    `json:"token"`
@@ -307,8 +308,10 @@ func (n *LeaseNode) Step() bool {
 }
 
 // IsLeader is the node's local belief: it holds a lease that has not
-// expired by its own clock. It can be true on two nodes at once if one
-// of them was paused, which is exactly why writes need fencing tokens.
+// expired by its own clock. It is only true at the moment of the check: a
+// pause between the check and the write, or a clock that runs slow, lets a
+// node act after its lease ended, which is exactly why writes need fencing
+// tokens.
 func (n *LeaseNode) IsLeader() bool {
 	n.mu.Lock()
 	defer n.mu.Unlock()

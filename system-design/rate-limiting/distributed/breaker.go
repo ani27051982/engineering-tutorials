@@ -71,10 +71,15 @@ func (b *Breaker) Allow(now time.Time) bool {
 	return true
 }
 
-// Success records a call that answered in time.
+// Success records a call that answered in time. While the breaker is open it
+// changes nothing: that answer belongs to a call that started before it
+// opened, and only a probe after the cool-down may close it.
 func (b *Breaker) Success() {
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if b.state == Open {
+		return
+	}
 	b.state, b.failures, b.probing = Closed, 0, false
 }
 

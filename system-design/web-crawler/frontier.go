@@ -16,6 +16,8 @@ type Item struct {
 	Host   string `json:"host"`
 	Depth  int    `json:"depth"`
 	Parent string `json:"parent,omitempty"`
+	// Hops is how many redirects in a row led to this URL (0 for a link).
+	Hops int `json:"hops,omitempty"`
 	// Priority picks the front queue in a MercatorFrontier (0 is the most
 	// urgent); the simple Frontier ignores it.
 	Priority int `json:"priority,omitempty"`

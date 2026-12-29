@@ -41,9 +41,12 @@ func (f *FixedWindow) Allow(key string) Decision {
 	f.keys.mu.Lock()
 	defer f.keys.mu.Unlock()
 	s := f.keys.get(key)
-	if !s.windowStart.Equal(start) {
+	if start.After(s.windowStart) {
 		s.windowStart, s.count = start, 0
 	}
+	// If the clock stepped back over a window edge, stay in the newer window:
+	// opening the older one again would hand out a second full limit.
+	start = s.windowStart
 	reset := start.Add(f.window).Sub(now) // the counter starts again at the next window
 	if s.count >= f.limit {
 		return Decision{Limit: f.limit, RetryAfter: reset, Reset: reset}

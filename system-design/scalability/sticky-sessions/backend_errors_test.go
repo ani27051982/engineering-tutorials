@@ -100,7 +100,7 @@ func TestBackendPullAndReplicationFailures(t *testing.T) {
 	defer b.Close()
 
 	for _, from := range []string{"ghost", "failing", "garbage", "down"} {
-		if _, ok, err := b.pull(from, "s1"); err == nil || ok {
+		if _, ok, err := b.pull(from, "s1", 0); err == nil || ok {
 			t.Errorf("pull from %s = ok %v, err %v; want an error", from, ok, err)
 		}
 	}

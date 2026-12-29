@@ -26,7 +26,7 @@ golden:
 	$(GO) run ./cmd/golden
 
 # Run the shop API with the full shedding strategy on $(ADDR) (Ctrl-C drains
-# and stops it). Try -strategy none to watch it collapse:
+# and stops it). Try -strategy none to see goodput fall under overload:
 #   go run ./cmd/server -strategy none
 run:
 	$(GO) run ./cmd/server -addr $(ADDR)

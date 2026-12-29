@@ -70,12 +70,15 @@ func TestWaitEndsWithTheRequest(t *testing.T) {
 }
 
 func TestHedgeAsksTwiceOnlyWhenTheFirstIsSlow(t *testing.T) {
-	h := NewHedge(RealClock(), 5*time.Millisecond)
 	fast := func(context.Context) ([]Result, error) { return []Result{{Found: true}}, nil }
 	never := func(ctx context.Context) ([]Result, error) { <-ctx.Done(); return nil, ctx.Err() }
+	// The hour keeps a busy machine out of it: with a short delay the second
+	// request could go out here and use up the budget that is needed below.
+	h := NewHedge(RealClock(), time.Hour)
 	if _, err := h.Do(ctx0, fast, never); err != nil || h.Sent() != 0 {
 		t.Errorf("%v, %d second requests", err, h.Sent())
 	}
+	h = NewHedge(RealClock(), 5*time.Millisecond)
 	res, err := h.Do(ctx0, never, fast)
 	if err != nil || !res[0].Found || h.Sent() != 1 {
 		t.Errorf("%v %v, %d second requests", res, err, h.Sent())
@@ -140,5 +143,75 @@ func TestReplicasShareTheReadsAndCoverForEachOther(t *testing.T) {
 	r.Replicas[0].SetFault(FaultDown)
 	if _, err := c.Read(ctx0, 1, q); !errors.Is(err, ErrStoreDown) {
 		t.Errorf("both are down: %v", err)
+	}
+}
+
+// Bug: a replica that hangs got every second read for ever. The budget for
+// second requests was used up after a few of them, and the rest waited for
+// the timeout; the breaker stayed closed, because every other read was fine.
+func TestAReplicaThatHangsIsAskedLast(t *testing.T) {
+	m := NewMain(MustSchema(DefaultSchema), RealClock(), time.Hour)
+	r := NewRegion("eu", m, 2, 0, 0)
+	mustWrite(t, m, adds("doc:x#viewer@user:bob"))
+	r.Pump()
+	c := clientFor(r, RealClock(), NewHedge(RealClock(), 5*time.Millisecond))
+	q := []Query{direct(t, "doc:x#viewer@user:bob")}
+	r.Replicas[0].SetFault(FaultHang)
+	failed := 0
+	for i := 0; i < 100; i++ {
+		if _, err := c.Read(ctx0, 1, q); err != nil {
+			failed++
+		}
+	}
+	if failed > 10 { // one or two; it was about 40
+		t.Errorf("%d of 100 reads failed although one replica works", failed)
+	}
+}
+
+func TestAReplicaIsTriedAgainByOneRead(t *testing.T) {
+	m, clock := newMain(time.Hour)
+	r := NewRegion("eu", m, 2, 0, 0)
+	r.Pump()
+	c := clientFor(r, clock, nil)
+	a, b := r.Replicas[0], r.Replicas[1]
+	asked := func(n int) (to int64) {
+		before := a.Calls()
+		for i := 0; i < n; i++ {
+			_, _ = c.Read(ctx0, 0, nil)
+		}
+		return a.Calls() - before
+	}
+	if got := asked(10); got != 5 {
+		t.Errorf("%d of 10 reads: they take turns", got)
+	}
+	a.SetFault(FaultDown)
+	if got := asked(10); got != 1 {
+		t.Errorf("%d reads went to a replica that is down", got)
+	}
+	clock.Advance(skipReplica)
+	if got := asked(10); got != 1 {
+		t.Errorf("%d reads tried it again", got)
+	}
+	a.SetFault(FaultNone)
+	clock.Advance(skipReplica)
+	if got := asked(10); got != 5 {
+		t.Errorf("%d of 10 reads after it is back", got)
+	}
+	// Being slower than the second request counts only three times in a row.
+	for i, want := range []int64{1, 1, 1, 0} {
+		order := c.inOrder([]*Replica{a, b})
+		if order[0] != a {
+			order = c.inOrder([]*Replica{a, b})
+		}
+		if got := map[bool]int64{true: 1}[order[0] == a]; got != want {
+			t.Errorf("after %d misses it is asked first: %v", i, got == 1)
+		}
+		c.note(a, false, false)
+	}
+	// A caller that leaves says nothing about the replica.
+	gone, cancel := context.WithCancel(ctx0)
+	cancel()
+	if _, err := c.readReplicas(gone, []*Replica{b}, 0, nil); !errors.Is(err, context.Canceled) || c.missed[b].row != 0 {
+		t.Errorf("%v, %+v", err, c.missed[b])
 	}
 }

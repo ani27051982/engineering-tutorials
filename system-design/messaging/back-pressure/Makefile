@@ -45,7 +45,7 @@ load-test:
 SERVE_PREP = $(GO) build -o bin/server ./cmd/server && \
 	awk 'BEGIN{printf "["; for (i = 0; i < 200; i++) printf "%s{\"key\":\"k%d\"}", (i ? "," : ""), i; printf "]"}' > bin/ev200.json && \
 	awk 'BEGIN{printf "["; for (i = 0; i < 50; i++) printf "%s{\"key\":\"k%d\"}", (i ? "," : ""), i; printf "]"}' > bin/ev50.json
-SERVE_CMD = bin/server -quiet -addr $(ADDR) -entry 50 -stage 16 -submit-wait 50ms -edge-rate 100 -edge-burst 200
+SERVE_CMD = bin/server -quiet -addr $(ADDR) -entry 50 -stage 16 -submit-wait 1s -edge-rate 100 -edge-burst 200
 SERVE_URL = http://$(ADDR)/health
 POST = curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST http://$(ADDR)/events
 

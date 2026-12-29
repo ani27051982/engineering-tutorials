@@ -92,3 +92,39 @@ func TestAddShardBackfillsMovedKeysToTheNewGroupsReplicas(t *testing.T) {
 		t.Fatalf("%d keys owned by shard-2, %d moved", n, moved)
 	}
 }
+
+// The ring flips only when the new replicas have the copies, however long
+// they take to apply them; a shard that exists is left alone.
+func TestAddShardWaitsForSlowReplicasAndRefusesAnExistingName(t *testing.T) {
+	apply := 20 * time.Millisecond
+	s := NewSharded(2, 32, func(name string) *Cluster {
+		specs := StandardReplicas(1)
+		return New(Config{Replicas: specs, ApplyCost: apply}) // 50 records per second
+	})
+	keys := make([]string, 500)
+	rows := map[string]string{}
+	for i := range keys {
+		keys[i] = fmt.Sprintf("u%03d", i)
+		rows[keys[i]] = "v0"
+	}
+	s.Load(rows)
+	moved, _ := s.AddShard("shard-2", keys) // more than 100 keys: more than 2 s
+	for _, k := range keys {
+		if _, ok := s.Group(s.Owner(k)).Value("replica-1", k); !ok {
+			t.Fatalf("%s (of %d moved) is missing on the new replica after the flip", k, moved)
+		}
+	}
+	if again, bytes := s.AddShard("shard-0", keys); again != 0 || bytes != 0 || len(s.Shards()) != 3 {
+		t.Fatalf("shard-0 added again: %d keys, shards %v", again, s.Shards())
+	}
+	for _, k := range keys {
+		if _, ok := s.Group(s.Owner(k)).Value("primary", k); !ok {
+			t.Fatalf("%s is gone", k)
+		}
+	}
+	// A replica that cannot catch up: nothing changes.
+	apply = 2 * time.Hour
+	if n, _ := s.AddShard("shard-3", keys); n != 0 || len(s.Shards()) != 3 || s.Group("shard-3") != nil {
+		t.Fatalf("flipped to a shard whose replica has nothing: %d keys, shards %v", n, s.Shards())
+	}
+}

@@ -5,6 +5,9 @@
 // caller from a whole dependency, ejection removes one bad host and keeps
 // sending traffic to the healthy ones.
 //
+// This is a tool of its own: the lesson's HTTP service and its fake
+// dependency do not use it. It runs in worked example 6 and in its tests.
+//
 // Author: Animesh Kumar Dubey
 
 package breaker
@@ -21,7 +24,8 @@ type OutlierConfig struct {
 	Consecutive5xx int
 	// BaseEjection is multiplied by the number of times the host has been
 	// ejected, so a host that keeps failing stays out longer (capped at
-	// MaxEjection).
+	// MaxEjection). Each full BaseEjection back in rotation lowers that
+	// number by one, so an old fault is forgotten again.
 	BaseEjection time.Duration
 	MaxEjection  time.Duration
 	// MaxEjectionPercent is the largest share of hosts ejected at once (at
@@ -40,6 +44,7 @@ type hostState struct {
 	consecutive  int
 	timesEjected int
 	until        time.Time
+	backSince    time.Time // end of the last ejection
 	requests     int
 	failures     int
 }
@@ -72,6 +77,7 @@ func (o *OutlierEjector) ejectedLocked(h string, now time.Time) bool {
 		return false
 	}
 	if !now.Before(s.until) {
+		s.backSince = s.until
 		s.until = time.Time{} // back in rotation; one more failure streak ejects it again
 		s.consecutive = 0
 		return false
@@ -81,10 +87,13 @@ func (o *OutlierEjector) ejectedLocked(h string, now time.Time) bool {
 
 // Pick returns the next host in rotation, skipping ejected ones. If every
 // host is ejected it returns the next host anyway (panic mode: some
-// traffic beats none).
+// traffic beats none). An empty pool has no host to return: "".
 func (o *OutlierEjector) Pick() string {
 	o.mu.Lock()
 	defer o.mu.Unlock()
+	if len(o.hosts) == 0 {
+		return ""
+	}
 	now := o.clock.Now()
 	for i := 0; i < len(o.hosts); i++ {
 		h := o.hosts[(o.next+i)%len(o.hosts)]
@@ -132,6 +141,9 @@ func (o *OutlierEjector) Record(host string, ok bool) bool {
 	}
 	if ejected >= limit {
 		return false
+	}
+	if s.timesEjected > 0 && o.cfg.BaseEjection > 0 {
+		s.timesEjected -= int(min(int64(s.timesEjected), int64(now.Sub(s.backSince)/o.cfg.BaseEjection)))
 	}
 	s.timesEjected++
 	d := o.cfg.BaseEjection * time.Duration(s.timesEjected)

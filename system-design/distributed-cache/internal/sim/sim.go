@@ -8,7 +8,7 @@
 // instead of measuring is time: each network hop, each database call and
 // each timeout adds a modelled latency to the request, and the database
 // rejects work above its capacity. Nothing sleeps, so 40 simulated seconds
-// of 4,200 requests per second run in well under a second and give the
+// of 4,100 requests per second run in well under a second and give the
 // same numbers on every run (the golden file depends on that).
 //
 // The story of every run: a warm cache serves Zipf-distributed reads; at

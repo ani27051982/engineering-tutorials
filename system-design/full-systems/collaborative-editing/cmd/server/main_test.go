@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io"
 	"net"
 	"net/http"
 	"regexp"
@@ -91,6 +92,30 @@ func TestQuietServer(t *testing.T) {
 	out := stop()
 	if strings.Contains(out, `"msg"`) || !strings.Contains(out, "2 document servers") || !strings.Contains(out, "ack-before-log true") {
 		t.Errorf("output:\n%s", out)
+	}
+}
+
+// Bug: open streams and waiting long-polls were not told about the shutdown.
+// The server then needed the full 5 s and ended with an error.
+func TestStoppingEndsAnOpenStreamCleanly(t *testing.T) {
+	addr := clitest.FreeAddr(t)
+	stop := clitest.Background(t, main, "-addr", addr, "-quiet")
+	clitest.WaitHTTP(t, "http://"+addr+"/health", 20*time.Second)
+	req, err := http.NewRequest(http.MethodGet, "http://"+addr+"/docs/welcome/events?since=0", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("X-User", "alice")
+	resp, err := (&http.Client{}).Do(req) // returns with the headers: the stream is open
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if out := stop(); !strings.Contains(out, "bye") {
+		t.Errorf("output:\n%s", out)
+	}
+	if b, err := io.ReadAll(resp.Body); err != nil {
+		t.Errorf("the stream was cut off after %q: %v", b, err)
 	}
 }
 

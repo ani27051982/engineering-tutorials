@@ -129,3 +129,22 @@ func TestGossipJoinAndDeterminism(t *testing.T) {
 		t.Fatal("String")
 	}
 }
+
+// One observer with a bad link sees a healthy member dead; it takes more
+// than half of the observers to say so.
+func TestOneObserverWithABadLinkIsNotAMajority(t *testing.T) {
+	now := t0.Add(3 * time.Second)
+	g := NewGossip(five, GossipConfig{Seed: 6}, now)
+	for i, observer := range []string{"n1", "n2", "n3"} {
+		g.views[observer].heardAt["n5"] = t0
+		if got, want := g.Verdict("n5", now), []MemberState{Alive, Alive, Dead}[i]; got != want {
+			t.Fatalf("%d of 4 observers see it dead: verdict %v, want %v", i+1, got, want)
+		}
+	}
+	for _, observer := range []string{"n1", "n2", "n3"} {
+		g.views[observer].heardAt["n5"] = t0.Add(1500 * time.Millisecond)
+	}
+	if got := g.Verdict("n5", now); got != Suspect {
+		t.Fatalf("verdict %v", got)
+	}
+}

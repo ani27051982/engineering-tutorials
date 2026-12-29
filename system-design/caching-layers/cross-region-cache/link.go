@@ -1,8 +1,9 @@
 // The link from a region to the main region, with a small circuit breaker.
 // When the main region cannot be reached, every call would otherwise wait
 // for its timeout; after a few failures the breaker answers at once, and
-// one call per cool-down checks whether the link is back. The full pattern
-// is in ../../patterns/circuit-breaker.
+// one call after each cool-down checks whether the link is back. A failed
+// trial starts the cool-down again when it ends, so there is one trial per
+// timeout plus cool-down. The full pattern is in ../../patterns/circuit-breaker.
 //
 // Author: Animesh Kumar Dubey
 
@@ -31,7 +32,7 @@ type Link struct {
 }
 
 // NewLink creates a working link whose breaker opens after maxFail failures
-// in a row and lets one trial call through every coolDown.
+// in a row and lets one trial call through after each coolDown.
 func NewLink(maxFail int, coolDown time.Duration) *Link {
 	return &Link{maxFail: maxFail, coolDown: coolDown}
 }

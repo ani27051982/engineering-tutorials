@@ -187,6 +187,29 @@ func TestTransferLeadership(t *testing.T) {
 	}
 }
 
+// The chosen node lacks the newest entry when the transfer starts, so the
+// leader must wait for its answer before it sends TimeoutNow.
+func TestTransferWaitsForTheTargetToCatchUp(t *testing.T) {
+	c := newReplCluster(t, five, true, 0, 1)
+	put(t, c, "a", "1")
+	leader, term := elect(t, c)
+	to := leader%5 + 1
+	p, err := c.Propose(leader, Command{Kind: "put", Key: "a", Value: "2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.TransferLeadership(leader, to); err != nil {
+		t.Fatal(err)
+	}
+	c.Run(40)
+	if l, t2, _ := c.Leader(); l != to || t2 != term+1 {
+		t.Fatalf("leader %d term %d, want %d term %d", l, t2, to, term+1)
+	}
+	if done, err := p.Result(); !done || err != nil || c.StateMachine(to)["a"] != "2" {
+		t.Fatalf("the write before the transfer: %v %v, a=%q on the new leader", done, err, c.StateMachine(to)["a"])
+	}
+}
+
 func TestTransferToADeadNodeIsAbandoned(t *testing.T) {
 	c := newReplCluster(t, five, true, 0, 1)
 	put(t, c, "a", "1")
@@ -201,4 +224,29 @@ func TestTransferToADeadNodeIsAbandoned(t *testing.T) {
 	if _, err := c.Propose(leader, Command{Kind: "put", Key: "b"}); err != nil {
 		t.Fatalf("writes after the transfer was abandoned: %v", err)
 	}
+}
+
+// A leader that crashes before its own removal has spread is the only node
+// with an up-to-date log, so no other node can win. It must campaign although
+// the configuration in its log no longer has it, or the cluster never elects
+// again.
+func TestNodeWithItsOwnUncommittedRemovalStillCampaigns(t *testing.T) {
+	c := newReplCluster(t, []int{1, 2}, true, 0, 1)
+	put(t, c, "a", "1")
+	converge(t, c)
+	leader, _ := elect(t, c)
+	other := 3 - leader
+	if _, err := c.RemoveServer(leader); err != nil {
+		t.Fatal(err)
+	}
+	c.Crash(leader)
+	c.Restart(leader)
+	if !c.RunUntil(2000, func() bool { id, _, _ := c.Leader(); return id == other && c.Ready(id) }) {
+		t.Fatalf("no leader: %+v", c.Statuses())
+	}
+	put(t, c, "b", "2")
+	if m := c.Members(other); len(m) != 1 || m[0] != other {
+		t.Fatalf("members %v", m)
+	}
+	assertElectionSafety(t, c)
 }

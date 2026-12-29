@@ -88,10 +88,9 @@ func TestHTTPCrawlMatchesInProcessCrawl(t *testing.T) {
 		}
 	}
 	for p, n := range counts {
-		// /about is requested twice: once for itself and once at the end of
-		// the /old-about redirect, which the crawler only learns about by
-		// following it.
-		if n > 1 && p != "/about" {
+		// Not even /about, although /old-about redirects to it: the target
+		// of a redirect goes through the seen set like a link.
+		if n > 1 {
 			t.Errorf("%s requested %d times", p, n)
 		}
 	}

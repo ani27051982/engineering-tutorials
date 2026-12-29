@@ -237,7 +237,7 @@ func Bursts() []Phase {
 	return out
 }
 
-// BurstComparison: the same 0.9x average load arriving in bursts.
+// BurstComparison: 0.8x average load arriving in bursts.
 func BurstComparison() []Config {
 	var out []Config
 	for _, row := range StrategyRows[1:4] {

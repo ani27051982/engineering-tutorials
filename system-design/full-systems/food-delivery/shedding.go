@@ -97,6 +97,7 @@ type TokenBucket struct {
 	Burst   float64
 	clock   Clock
 	buckets map[string]*bucket
+	swept   time.Time
 }
 
 type bucket struct {
@@ -109,12 +110,29 @@ func NewTokenBucket(rate, burst float64, clock Clock) *TokenBucket {
 	return &TokenBucket{Rate: rate, Burst: burst, clock: clockOrReal(clock), buckets: map[string]*bucket{}}
 }
 
+// sweepLocked forgets the buckets that are full again: a new bucket starts
+// full, so nothing is lost, and the map holds only recent customers. It runs
+// at most once per time a bucket takes to fill.
+func (t *TokenBucket) sweepLocked(now time.Time) {
+	fill := time.Duration(t.Burst / t.Rate * float64(time.Second))
+	if now.Sub(t.swept) < fill {
+		return
+	}
+	t.swept = now
+	for k, b := range t.buckets {
+		if b.tokens+now.Sub(b.at).Seconds()*t.Rate >= t.Burst {
+			delete(t.buckets, k)
+		}
+	}
+}
+
 // Allow takes one token for key; when empty it returns the wait until the
 // next token.
 func (t *TokenBucket) Allow(key string) (bool, time.Duration) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	now := t.clock.Now()
+	t.sweepLocked(now)
 	b, ok := t.buckets[key]
 	if !ok {
 		b = &bucket{tokens: t.Burst, at: now}

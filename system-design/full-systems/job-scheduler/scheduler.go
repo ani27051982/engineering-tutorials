@@ -1,5 +1,6 @@
 // A scheduler node. Every node runs the same loop every tick (1 s in the
-// simulation, 25 ms in the HTTP server):
+// simulation, 25 ms in the HTTP server); steps 1 and 2 only when a third of
+// the lease TTL has passed since the last time:
 //
 //  1. Heartbeat its membership row, renew the leases it holds and drop any
 //     it lost.
@@ -42,7 +43,7 @@ type NodeConfig struct {
 	MisfireThreshold time.Duration // a fire later than this is a misfire, default 60 s
 	SmearWindow      time.Duration // spread catch-up runs over this window (0: no smearing)
 	MaxFiresPerTick  int           // runs a node commits per tick, default 10,000
-	MaxCatchUp       int           // missed fire times listed per job and tick, default 1,000
+	MaxCatchUp       int           // fire times listed per job and tick, default 1,000 (the rest follow in the next ticks)
 	UseLocalClock    bool          // bug: decide what is due by the node's own (possibly skewed) clock
 	ReadReplica      bool          // read the due jobs from the lagging read replica
 	Logger           *slog.Logger
@@ -271,7 +272,10 @@ func (n *Node) planDue() []FirePlan {
 			return plans
 		}
 		for _, job := range jobs {
-			plan := n.plan(job, decide, p, own.token)
+			if budget <= 0 {
+				break // the job stays due: the next tick goes on
+			}
+			plan := n.plan(job, decide, p, own.token, budget)
 			plans = append(plans, plan)
 			budget -= max(1, len(plan.Runs))
 		}
@@ -281,14 +285,17 @@ func (n *Node) planDue() []FirePlan {
 
 // plan decides the runs for one due job: list the fire times that are due,
 // apply the misfire policy to those later than the threshold, and set each
-// run's planned and due time (spread window, smearing of catch-up runs).
-func (n *Node) plan(job JobView, decide time.Time, p int, token uint64) FirePlan {
+// run's planned and due time (spread window, smearing of catch-up runs). It
+// lists at most MaxCatchUp times, and no more than the tick's budget.
+func (n *Node) plan(job JobView, decide time.Time, p int, token uint64, budget int) FirePlan {
 	fp := FirePlan{Partition: p, Node: n.cfg.ID, Token: token, JobID: job.ID, Version: job.Version,
 		Policy: job.Spec.Misfire}
 	window := job.Spec.Window
 	var times []time.Time
+	missed := func(t time.Time) bool { return decide.Sub(PlannedAt(job.ID, t, window)) > n.cfg.MisfireThreshold }
+	limit := min(n.cfg.MaxCatchUp, budget)
 	t := job.NextFire
-	for !t.IsZero() && !PlannedAt(job.ID, t, window).After(decide) && len(times) < n.cfg.MaxCatchUp {
+	for !t.IsZero() && !PlannedAt(job.ID, t, window).After(decide) && len(times) < limit {
 		times = append(times, t)
 		t = job.Next(t)
 	}
@@ -296,7 +303,7 @@ func (n *Node) plan(job JobView, decide time.Time, p int, token uint64) FirePlan
 	var late []time.Time
 	keep := map[time.Time]bool{}
 	for _, ft := range times {
-		if decide.Sub(PlannedAt(job.ID, ft, window)) > n.cfg.MisfireThreshold {
+		if missed(ft) {
 			late = append(late, ft)
 		} else {
 			keep[ft] = true
@@ -311,7 +318,9 @@ func (n *Node) plan(job JobView, decide time.Time, p int, token uint64) FirePlan
 	case MisfireSkip:
 		fp.Skipped = len(late)
 	default: // fire once now: the latest missed time stands for all of them
-		if len(late) > 0 {
+		if !t.IsZero() && missed(t) { // the list was cut: the latest one comes with a later tick
+			fp.Skipped = len(late)
+		} else if len(late) > 0 {
 			keep[late[len(late)-1]] = true
 			fp.Skipped = len(late) - 1
 		}
@@ -344,8 +353,6 @@ func (n *Node) Commit(plans []FirePlan) {
 			return
 		}
 		n.stats.Plans++
-		n.stats.Misfired += pl.Misfired
-		n.stats.SkippedTimes += pl.Skipped
 		res, err := n.store.CommitFire(pl)
 		switch {
 		case errors.Is(err, ErrFenced):
@@ -362,6 +369,8 @@ func (n *Node) Commit(plans []FirePlan) {
 		case err == nil:
 			n.stats.RunsCreated += len(res.Created)
 			n.stats.Duplicates += res.Duplicates
+			n.stats.Misfired += pl.Misfired - res.Left
+			n.stats.SkippedTimes += pl.Skipped
 			for _, id := range res.Created {
 				n.log.Info("fired", "node", n.cfg.ID, "job_id", pl.JobID, "run_id", id, "token", pl.Token)
 			}

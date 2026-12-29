@@ -98,6 +98,15 @@ type Tuples struct {
 	head    Version
 	horizon Version // the oldest version that can still be read
 	ranges  int
+	over    []ended // tuples whose range has ended, oldest first
+}
+
+// ended notes that a tuple was removed at a version. Clean works through
+// these notes: looking through the whole store for old ranges would stop
+// every read for as long as that takes, each time a commit gets too old.
+type ended struct {
+	at    Version
+	tuple Tuple
 }
 
 // NewTuples returns an empty store at version 0.
@@ -138,6 +147,9 @@ func (t *Tuples) Apply(v Version, changes []Change) {
 func (t *Tuples) apply(v Version, c Change) {
 	s := t.sets[c.Tuple.Set()]
 	if s == nil {
+		if !c.Add {
+			return
+		}
 		s = &tupleSet{users: map[Object]spans{}, sets: map[Subject]spans{}}
 		t.sets[c.Tuple.Set()] = s
 	}
@@ -148,6 +160,7 @@ func (t *Tuples) apply(v Version, c Change) {
 		t.ranges++
 	case !c.Add && old.open():
 		s.put(c.Tuple.Subject, old.closed(v))
+		t.over = append(t.over, ended{v, c.Tuple})
 	}
 }
 
@@ -245,7 +258,7 @@ func (t *Tuples) Dump() (Version, []Tuple) {
 func (t *Tuples) Restore(v Version, tuples []Tuple) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	t.sets, t.ranges = map[Subject]*tupleSet{}, 0
+	t.sets, t.ranges, t.over = map[Subject]*tupleSet{}, 0, nil
 	for _, x := range tuples {
 		t.apply(v, Change{Add: true, Tuple: x})
 	}
@@ -259,25 +272,34 @@ func (t *Tuples) Clean(h Version) {
 	if h = min(h, t.head); h <= t.horizon {
 		return
 	}
-	t.horizon, t.ranges = h, 0
-	for set, s := range t.sets {
-		t.ranges += cleanSpans(s.users, h) + cleanSpans(s.sets, h)
-		if len(s.users)+len(s.sets) == 0 {
-			delete(t.sets, set)
-		}
+	t.horizon = h
+	n := 0
+	for ; n < len(t.over) && t.over[n].at <= h; n++ {
+		t.forget(t.over[n].tuple, h)
 	}
+	clear(t.over[:n]) // the names in them can be freed at once
+	t.over = t.over[n:]
 }
 
-// cleanSpans applies since(h) to every value, drops the empty ones and
-// returns how many ranges are left.
-func cleanSpans[K comparable](m map[K]spans, h Version) (left int) {
-	for k, x := range m {
-		if x = x.since(h); len(x) == 0 {
-			delete(m, k)
-		} else {
-			m[k] = x
-			left += len(x)
-		}
+// forget drops the ranges of one tuple that ended at or before h.
+func (t *Tuples) forget(x Tuple, h Version) {
+	s := t.sets[x.Set()]
+	if s == nil {
+		return // the same tuple was removed twice, and the first note did it all
 	}
-	return left
+	old := s.get(x.Subject)
+	left := old.since(h)
+	t.ranges -= len(old) - len(left)
+	if len(left) > 0 {
+		s.put(x.Subject, left)
+		return
+	}
+	if x.Subject.Relation == "" {
+		delete(s.users, x.Subject.Object)
+	} else {
+		delete(s.sets, x.Subject)
+	}
+	if len(s.users)+len(s.sets) == 0 {
+		delete(t.sets, x.Set())
+	}
 }

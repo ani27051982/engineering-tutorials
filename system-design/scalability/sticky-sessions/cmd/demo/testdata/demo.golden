@@ -59,7 +59,7 @@
     replica copy v3 (duplicate)         applied: false
 
 == 5. draining a backend with sessions and long-lived connections
-   4 backends, cookie affinity; 800 users arrive over the first 60 s, send a request every 5 s for an exponential session length (mean 120 s); 80 hold a long-lived connection; b3 drains at 30 s; idle timeout 30 s
+   4 backends, cookie affinity; 800 users arrive over the first 60 s, send a request every 5 s for an exponential session length (mean 120 s); 71 hold a long-lived connection; b3 drains at 30 s; idle timeout 30 s
     max drain   90 s: ended by deadline after 90 s with 52 sessions left; 46 migrated on their next request, 0 lost; connections reconnected to b1 3, b2 3, b4 3
     max drain  600 s: ended by deadline after 600 s with 9 sessions left; 9 migrated on their next request, 0 lost; connections reconnected to b1 3, b2 3, b4 3
 

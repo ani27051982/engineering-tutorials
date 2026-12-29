@@ -4,8 +4,10 @@
 //     drives the real strategies, outlier detector and retry budget with a
 //     modelled workload, printing throughput, error rate and p50/p95/p99
 //     for round robin, least connections, P2C and P2C with outlier
-//     ejection, then a retry-storm comparison. The same numbers are in
-//     tests/regression/golden/load_test_*.json and checked by a test.
+//     ejection (without and with the success-rate check), then a
+//     retry-storm comparison. The same numbers are in
+//     load_test_simulation.json and retry_storm_simulation.json under
+//     tests/regression/golden and checked by a test.
 //
 //  2. a short real HTTP run: the proxy on a random loopback port, -clients
 //     concurrent clients and -requests requests. It prints req/s and

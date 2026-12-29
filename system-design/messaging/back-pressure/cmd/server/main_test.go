@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"net"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	bp "tutorials/system-design/messaging/back-pressure"
 	"tutorials/system-design/messaging/back-pressure/internal/clitest"
 )
 
@@ -34,7 +36,7 @@ func post(t *testing.T, url, tenant, body string) (*http.Response, string) {
 func TestServerPushesBack(t *testing.T) {
 	addr := clitest.FreeAddr(t)
 	base := "http://" + addr
-	stop := clitest.Background(t, main, "-quiet", "-addr", addr, "-entry", "50", "-stage", "16", "-submit-wait", "50ms",
+	stop := clitest.Background(t, main, "-quiet", "-addr", addr, "-entry", "50", "-stage", "16", "-submit-wait", "1s",
 		"-edge-rate", "100", "-edge-burst", "200")
 	clitest.WaitHTTP(t, base+"/health", 20*time.Second)
 	if _, body := post(t, base+"/events", "t1", `{"key":"order-1"}`); !strings.Contains(body, `"accepted":1`) {
@@ -89,6 +91,58 @@ func TestServerSpillsToDisk(t *testing.T) {
 	}
 }
 
+// TestShutdownDrainsAlthoughAClientNeverFinishes: a request that never ends
+// used to eat the time meant for the pipeline, and what was queued was lost.
+func TestShutdownDrainsAlthoughAClientNeverFinishes(t *testing.T) {
+	sink := bp.NewSink(bp.SinkConfig{Slots: 1, Base: time.Millisecond})
+	sink.Pause()
+	svc, err := bp.NewService(bp.ServiceConfig{Pipeline: bp.PipelineConfig{EntryPolicy: bp.Block, Sink: sink}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc.Start()
+	defer svc.Stop()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := newHTTPServer(svc.Handler(), time.Second)
+	go func() { _ = srv.Serve(ln) }()
+	if resp, _ := post(t, "http://"+ln.Addr().String()+"/events", "a", events(100)); resp.StatusCode != 202 {
+		t.Fatal(resp.StatusCode)
+	}
+	conn, err := net.Dial("tcp", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	// The server asks for the body once the handler reads it: it is in there now.
+	fmt.Fprint(conn, "POST /events HTTP/1.1\r\nHost: x\r\nExpect: 100-continue\r\nContent-Length: 100\r\n\r\n")
+	if line, err := bufio.NewReader(conn).ReadString('\n'); err != nil || !strings.Contains(line, "100") {
+		t.Fatal(line, err)
+	}
+	if err := shutdown(srv, svc, time.Millisecond, 5*time.Millisecond); err == nil {
+		t.Error("100 accepted events are lost, and shutdown reports no error")
+	}
+	sink.Resume()
+	if err := shutdown(srv, svc, time.Millisecond, 20*time.Second); err != nil {
+		t.Error(err)
+	}
+	if n := sink.Stats().Writes; n != 100 {
+		t.Errorf("%d of 100 accepted events written", n)
+	}
+}
+
+func TestServerHasTimeLimits(t *testing.T) {
+	srv := newHTTPServer(http.NotFoundHandler(), 3*time.Second)
+	if srv.ReadHeaderTimeout <= 0 || srv.ReadTimeout <= 0 || srv.IdleTimeout < time.Minute {
+		t.Errorf("header %v, read %v, idle %v", srv.ReadHeaderTimeout, srv.ReadTimeout, srv.IdleTimeout)
+	}
+	if srv.WriteTimeout <= srv.ReadTimeout+3*time.Second {
+		t.Errorf("a write timeout of %v cuts off requests that wait for room", srv.WriteTimeout)
+	}
+}
+
 func TestRunRejectsBadOptions(t *testing.T) {
 	good := options{addr: "127.0.0.1:0", policy: "block", limit: "vegas", limitN: 20, sinkSlots: 2,
 		sinkLatency: time.Millisecond, entry: 10, stage: 4, submitWait: time.Millisecond, quiet: true}
@@ -101,6 +155,11 @@ func TestRunRejectsBadOptions(t *testing.T) {
 	bad.limit = "psychic"
 	if err := run(bad); err == nil {
 		t.Error("run accepted an unknown limit")
+	}
+	bad = good
+	bad.limitN = 0
+	if err := run(bad); err == nil {
+		t.Error("run accepted a limit that never lets a write run")
 	}
 	busy, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

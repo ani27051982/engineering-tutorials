@@ -9,8 +9,10 @@ package breaker
 
 import (
 	"context"
+	"errors"
 	"math"
 	"math/rand/v2"
+	"net/http"
 	"sync"
 	"time"
 )
@@ -21,7 +23,8 @@ import (
 //
 // Without it, "3 attempts per request" sends a failing dependency 3x its
 // normal load from every caller, and a stack of 3 services that each retry
-// 3 times sends 27x. With a 10% budget the extra load is at most 1.1x.
+// 3 times sends 27x. With a 10% budget the load is at most 1.1x, plus the
+// floor per second.
 //
 // Each original request deposits Ratio tokens; each retry withdraws one.
 // Tokens are kept in thousandths so that ten deposits of 0.1 make exactly
@@ -137,11 +140,17 @@ func NewRetryPolicy(maxAttempts int, base, max time.Duration, budget *RetryBudge
 
 // DefaultRetryable retries failures that may succeed on a second try:
 // anything the breaker counts as a failure, except a rejection by the
-// breaker itself: retrying an open breaker only burns the budget and the
-// caller's time. (Caller.Do also stops when the caller's own context is
-// done, so only per-attempt timeouts are retried.)
+// breaker itself (retrying an open breaker only burns the budget and the
+// caller's time) and 429 Too Many Requests: the dependency asked for less
+// traffic, and a retry some milliseconds later is more. (Caller.Do also stops
+// when the caller's own context is done, so only per-attempt timeouts are
+// retried.)
 func DefaultRetryable(err error) bool {
 	if err == nil || IsRejected(err) {
+		return false
+	}
+	var se *StatusError
+	if errors.As(err, &se) && se.Code == http.StatusTooManyRequests {
 		return false
 	}
 	return DefaultIsFailure(err)
@@ -222,8 +231,7 @@ func (c *Caller) Do(ctx context.Context, key string, fn func(ctx context.Context
 			res.State = b.State()
 			return res, err
 		}
-		err = c.attempt(ctx, fn)
-		permit.Done(err)
+		err = c.attempt(ctx, permit, fn)
 		res.State = b.State()
 		if err == nil {
 			return res, nil
@@ -252,13 +260,24 @@ func (c *Caller) Do(ctx context.Context, key string, fn func(ctx context.Context
 	}
 }
 
-func (c *Caller) attempt(ctx context.Context, fn func(ctx context.Context) error) error {
-	if c.Timeout <= 0 {
-		return fn(ctx)
+// attempt makes one permitted call and records its outcome, also when fn
+// panics (as Breaker.Execute does): a half-open probe slot is never leaked.
+func (c *Caller) attempt(ctx context.Context, permit *Permit, fn func(ctx context.Context) error) error {
+	finished := false
+	defer func() {
+		if !finished {
+			permit.Done(errAbandoned)
+		}
+	}()
+	if c.Timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, c.Timeout)
+		defer cancel()
 	}
-	actx, cancel := context.WithTimeout(ctx, c.Timeout)
-	defer cancel()
-	return fn(actx)
+	err := fn(ctx)
+	finished = true
+	permit.Done(err)
+	return err
 }
 
 func (c *Caller) note(o RetryOutcome) {

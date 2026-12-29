@@ -1,5 +1,6 @@
-// Retry budgets: retries limited to a share of requests, so retries can
-// never multiply the load on a failing server by more than 1 + Ratio.
+// Retry budgets: retries limited to a share of requests, so over time retries
+// multiply the load on a failing server by at most 1 + ratio, plus the
+// saved tokens (once) and the floor of minPerSecond retries a second.
 //
 // Author: Animesh Kumar Dubey
 
@@ -13,10 +14,11 @@ import (
 )
 
 // Budget is a token bucket for retries. Every original request deposits
-// Ratio tokens (0.1 = retries may add at most 10% to the load), every retry
+// ratio tokens (0.1 = retries may add at most 10% to the load), every retry
 // withdraws one, and the balance is capped so that a long quiet period
 // cannot save up a large burst. A small floor of retries per second keeps a
-// quiet client able to retry at all. This is Finagle's RetryBudget
+// quiet client able to retry at all; it comes on top of the ratio, so at a
+// low request rate the share of retries can be far above it. This is Finagle's RetryBudget
 // (percentCanRetry plus minRetriesPerSec); gRPC's retry throttling and
 // Envoy's retry_budget express the same idea.
 //
@@ -63,7 +65,10 @@ func (b *Budget) Deposit() {
 func (b *Budget) TryWithdraw(now time.Time) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if b.window.IsZero() || now.Sub(b.window) >= time.Second || now.Before(b.window) {
+	// Concurrent callers read their clocks before they get the lock, so now
+	// can be a little before the window's start: that is still this window.
+	// Only a clock set back by a second or more starts a new one.
+	if age := now.Sub(b.window); b.window.IsZero() || age >= time.Second || age <= -time.Second {
 		b.window, b.minUsed = now, 0
 	}
 	if b.minUsed < b.minPerSecond {

@@ -482,15 +482,16 @@ func Partitioning() map[string]any {
 		sum += weights[i]
 	}
 	keyCount := map[string]int{}
-	writes := map[string]int{}
+	share := map[string]float64{} // of all writes (and reads): the popularity of the shard's keys, added up
 	for _, k := range keys {
 		keyCount[sh.Owner(k)]++
 	}
 	// Writes in proportion to popularity: 20,000 of them, deterministically.
+	// The shares come from the weights: most keys get less than half a write.
 	total := 20000
 	for i, k := range keys {
 		n := int(math.Round(weights[i] / sum * float64(total)))
-		writes[sh.Owner(k)] += n
+		share[sh.Owner(k)] += weights[i] / sum
 		for j := 0; j < n && j < 3; j++ {
 			sh.Write(k, fmt.Sprintf("v%d", j))
 		}
@@ -506,7 +507,7 @@ func Partitioning() map[string]any {
 	}
 	var rows []shardRow
 	for _, s := range sh.Shards() {
-		w := float64(writes[s]) / float64(total) * 100
+		w := share[s] * 100
 		rows = append(rows, shardRow{Shard: s, Keys: keyCount[s], WriteShare: math.Round(w*10) / 10,
 			ReadsPerRep: math.Round(w/2*10) / 10})
 	}

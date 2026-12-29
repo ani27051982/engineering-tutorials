@@ -13,7 +13,8 @@ from render_diagrams import PAL, QUIET, Canvas, golden, legend, line_height, wra
 
 PATTERN = "load-balancing"
 
-ROW_KIND = ["gray", "amber", "blue", "green"]  # round robin, least connections, P2C, P2C + ejection
+# round robin, least connections, P2C, P2C + ejection, the same with the success-rate check
+ROW_KIND = ["gray", "amber", "blue", "green", "purple"]
 
 
 def _bar(c: Canvas, x, y, w, h, kind, label, size=16):
@@ -25,7 +26,7 @@ def _bar(c: Canvas, x, y, w, h, kind, label, size=16):
 def _strategy_panel(c: Canvas) -> None:
     data = golden(PATTERN, "load_test_simulation.json")
     rows = data["results"]
-    zone(c, 20, 140, 890, 660, "1. Same workload, four strategies (load_test_simulation.json)", "blue")
+    zone(c, 20, 140, 890, 660, "1. Same workload, five setups (load_test_simulation.json)", "blue")
     y = 176
     for line in wrap("700 req/s for 30 s over 6 backends: 4 normal, 1 slow (10x service time), 1 flapping "
                      "(4 s of every 10 answering 503 in 2 ms). Virtual clock, so the numbers never change.", 17, 830):
@@ -33,17 +34,19 @@ def _strategy_panel(c: Canvas) -> None:
         y += 24
     max_err = max(r["error_rate_pct"] for r in rows)
     max_p99 = max(r["p99_ms"] for r in rows)
-    c.text(40, 240, "error rate", 18, bold=True)
-    c.text(470, 240, "p99 latency (1 s timeout)", 18, bold=True)
+    c.text(40, 236, "error rate", 18, bold=True)
+    c.text(470, 236, "p99 latency (1 s timeout)", 18, bold=True)
     for i, r in enumerate(rows):
-        yy = 278 + i * 84
+        yy = 276 + i * 62
         c.text(40, yy, r["name"], 17, bold=True)
         kind = ROW_KIND[i]
-        _bar(c, 40, yy + 28, 300 * r["error_rate_pct"] / max_err, 30, kind, f"{r['error_rate_pct']:.2f}%")
-        _bar(c, 470, yy + 28, 300 * r["p99_ms"] / max_p99, 30, kind, f"{r['p99_ms']:.0f} ms")
+        _bar(c, 40, yy + 26, 300 * r["error_rate_pct"] / max_err, 24, kind, f"{r['error_rate_pct']:.2f}%")
+        _bar(c, 470, yy + 26, 300 * r["p99_ms"] / max_p99, 24, kind, f"{r['p99_ms']:.0f} ms")
     lc = rows[1]["attempts_by_backend"]
-    note = (f"Least connections sent {lc['flaky']:,} tries to the flapping backend and {lc['n1']:,} to n1: "
-            "a backend that fails in 2 ms always looks least busy. Ejection fixes the errors.")
+    false_ejections = sum(n for name, n in rows[4]["ejections_by_backend"].items() if name.startswith("n"))
+    note = (f"Least connections sent {lc['flaky']:,} tries to the flapping backend, {lc['n1']:,} to n1: failing in "
+            f"2 ms looks idle. Ejection fixes that; the success-rate check also ejected normal backends "
+            f"{false_ejections} times.")
     lines = wrap(note, 16, 830)
     y = 650 - 24 * len(lines) - 6
     for line in lines:
@@ -65,11 +68,11 @@ def _retry_panel(c: Canvas) -> None:
         for i, r in enumerate(group):
             yy = y0 + 36 + i * 54
             c.text(930, yy + 6, labels[i], 17)
-            w = 300 * (r["attempts_per_request"] - 1) / 1.0 + 20
+            w = 160 * r["attempts_per_request"]
             _bar(c, 1080, yy, w, 30, kinds[i],
                  f"{r['attempts_per_request']:.2f} tries/req, {r['error_rate_pct']:.1f}% errors")
-    y = 612
-    c.text(930, y, "A 20% budget caps the extra load at 1.2x however bad the outage gets.", 16, color=QUIET)
+    c.text(930, 626, "The budget caps retries at 20% of requests, plus a floor of 5 per second here.", 16,
+           color=QUIET)
 
 
 def _outlier_panel(c: Canvas) -> None:
@@ -148,7 +151,8 @@ def scaling() -> Canvas:
     _outlier_panel(c)
     _zone_panel(c)
     legend(c, [("gray", "round robin / no retries"), ("amber", "least conn / zone B"), ("blue", "P2C / zone A"),
-               ("green", "P2C + ejection / budget / in rotation"), ("red", "no budget / ejected")])
+               ("green", "P2C + ejection / budget / in rotation"), ("purple", "with success rate"),
+               ("red", "no budget / ejected")])
     return c
 
 

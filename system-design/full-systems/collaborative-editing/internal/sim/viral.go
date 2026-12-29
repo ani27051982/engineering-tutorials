@@ -10,6 +10,13 @@
 // retry), so overload shows up as errors and latency instead of an endless
 // backlog.
 //
+// An editor follows the protocol of collab.Client: one operation in flight.
+// The answer to its POST is the acknowledgement (the round trip measured
+// here), but the next operation leaves only when the editor's own operation
+// has come back in the server's stream, and is based on that revision or a
+// later one. Rates (acked/s, messages/s, CPU) count what happens inside the
+// run's duration; what an overloaded run finishes later is not credited to it.
+//
 // Author: Animesh Kumar Dubey
 package sim
 
@@ -89,6 +96,7 @@ type ViralResult struct {
 	Keystrokes      int         `json:"keystrokes"`
 	OpsSent         int         `json:"ops_sent"`
 	OpsAcked        int         `json:"ops_acked"`
+	AckedInTime     int         `json:"ops_acked_within_duration"`
 	Requests        int         `json:"requests"`
 	Rejected        int         `json:"rejected_503"`
 	Unavailable     int         `json:"owner_unavailable_503"`
@@ -114,17 +122,28 @@ type vOp struct {
 	op              collab.Op
 	firstSent       float64
 	tries           int
+	acked           bool // the POST was answered
+	atOwner         bool // queued or running on the owner, no answer sent yet
 }
 
 type vClient struct {
-	id      string
-	lat     float64
-	seq     int
-	out     *vOp
-	keys    int
-	ackRev  int
-	dead    bool
-	pending bool // a request is on the wire or queued
+	id     string
+	lat    float64
+	seq    int
+	out    *vOp // in flight: until the client's own op is back in its stream
+	keys   int
+	ackRev int
+	dead   bool
+}
+
+// vRev is one committed revision: whose it is, the length after it, when it
+// was committed, and when the owner broadcast it (+Inf: not yet).
+type vRev struct {
+	c        *vClient
+	op       *vOp
+	length   int
+	commitAt float64
+	sentAt   float64
 }
 
 type vJob struct {
@@ -143,8 +162,7 @@ type vCPU struct {
 	busy     bool
 	gen      int
 	queued   float64 // estimated microseconds waiting
-	busyTime float64 // ms
-	lastEnd  float64 // ms, when the last job finished
+	busyTime float64 // ms of work inside the run's duration
 }
 
 // RunViral runs one configuration.
@@ -180,10 +198,12 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 	setClock := func() { clock.Set(collab.Epoch.Add(time.Duration(l.now * float64(time.Millisecond)))) }
 	durMs := w.DurationS * 1000
 
-	// Per revision: length, when editors get it, when viewers get it.
-	lenAt := []int{w.InitialChars}
-	sentAt := []float64{0}
-	commitAt := []float64{0}
+	revs := []vRev{{length: w.InitialChars}}
+	messages := func(n int) { // counts only inside the run
+		if l.now <= durMs {
+			res.FanoutPerS += float64(n)
+		}
+	}
 	var viewerLag []float64
 	var rtts []float64
 	acked := map[string]bool{}
@@ -196,14 +216,14 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 	}
 	knownRev := func(c *vClient, t float64) int {
 		// Highest revision whose broadcast reached c by time t.
-		r := sort.Search(len(sentAt), func(i int) bool { return sentAt[i]+c.lat > t }) - 1
+		r := sort.Search(len(revs), func(i int) bool { return revs[i].sentAt+c.lat > t }) - 1
 		return max(r, 0)
 	}
 	var pendingBroadcast []int
 	lastOwner := ""
 	crashAt := -1.0
 	var start func(node string)
-	var attempt func(c *vClient)
+	var attempt func(c *vClient, op *vOp)
 	var newOp func(c *vClient, keys int)
 
 	fanoutCost := func(items int) float64 {
@@ -224,25 +244,40 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 			start(node)
 		}
 	}
-	retryLater := func(c *vClient, delay float64) {
-		c.out.tries++
-		if c.out.tries >= w.MaxTries {
+	retryLater := func(c *vClient, op *vOp, delay float64) {
+		if c.out != op {
+			return // confirmed by the stream in the meantime
+		}
+		op.tries++
+		if op.tries >= w.MaxTries {
 			res.FailedOps++
-			c.out, c.pending = nil, false
-			c.keys = 0
+			c.out, c.keys = nil, 0
 			return
 		}
-		l.at(l.now+delay+rng.Float64()*50, func() { attempt(c) })
+		l.at(l.now+delay+rng.Float64()*50, func() { attempt(c, op) })
 	}
+	// ack: the answer to the POST arrived.
 	ack := func(c *vClient, op *vOp, rev int) {
+		if c.out != op || op.acked {
+			return
+		}
+		op.acked = true
+		rtts = append(rtts, l.now-op.firstSent)
+		res.OpsAcked++
+		if l.now <= durMs {
+			res.AckedInTime++
+		}
+		acked[fmt.Sprintf("%s/%d", c.id, op.seq)] = true
+		c.ackRev = max(c.ackRev, rev)
+	}
+	// streamed: the client's own operation came back in its stream. It may
+	// send the next one, with everything typed in the meantime.
+	streamed := func(c *vClient, op *vOp, rev int) {
 		if c.out != op {
 			return
 		}
-		rtts = append(rtts, l.now-op.firstSent)
-		res.OpsAcked++
-		acked[fmt.Sprintf("%s/%d", c.id, op.seq)] = true
-		c.ackRev = max(c.ackRev, rev)
-		c.out, c.pending = nil, false
+		ack(c, op, rev) // if the answer got lost, the stream confirms it too
+		c.out = nil
 		if c.keys > 0 && !c.dead {
 			k := c.keys
 			c.keys = 0
@@ -252,7 +287,7 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 	failover := func(node *collab.Node) {
 		rev, _, _ := node.Read(doc)
 		res.FailoverMs = math.Round(l.now - crashAt)
-		if rev < len(lenAt)-1 {
+		if rev < len(revs)-1 {
 			// Acknowledged revisions are gone: anyone who saw them must reload.
 			for _, c := range clients {
 				seen := max(knownRev(c, crashAt+c.lat), c.ackRev)
@@ -261,7 +296,14 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 					res.ClientsReload++
 				}
 			}
-			lenAt, sentAt, commitAt = lenAt[:rev+1], sentAt[:rev+1], commitAt[:rev+1]
+			revs = revs[:rev+1]
+		}
+		// What the old owner logged but had not broadcast goes out with the
+		// new owner's first batch.
+		for r := range revs {
+			if math.IsInf(revs[r].sentAt, 1) {
+				pendingBroadcast = append(pendingBroadcast, r)
+			}
 		}
 		// Load snapshot + log tail before serving.
 		entries := cl.Store.LastRev(doc)
@@ -269,6 +311,12 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 		enqueue(node.ID, &vJob{kind: 'l', est: cost})
 	}
 
+	broadcast := func(r int) {
+		revs[r].sentAt = l.now
+		if v := revs[r]; !v.c.dead {
+			l.at(l.now+v.c.lat, func() { streamed(v.c, v.op, r) })
+		}
+	}
 	start = func(node string) {
 		cpu := cpuOf(node)
 		if len(cpu.queue) == 0 {
@@ -301,68 +349,73 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 					c.dead = true
 					res.ClientsReload++
 				}
-				c.out, c.pending = nil, false
+				c.out = nil
 			case err != nil:
-				l.at(l.now+c.lat, func() { retryLater(c, 100) })
+				op.atOwner = false
+				l.at(l.now+c.lat, func() { retryLater(c, op, 100) })
 			case dup:
 				res.DupResends++
+				op.atOwner = false
 				l.at(l.now+cost/1000+c.lat, func() { ack(c, op, e.Rev) })
 			default:
+				// In the log now, even if the owner crashes before it answers.
+				revs = append(revs, vRev{c: c, op: op, length: e.Len, commitAt: l.now + cost/1000, sentAt: math.Inf(1)})
 				done = func() {
-					lenAt = append(lenAt, e.Len)
-					commitAt = append(commitAt, l.now)
 					ackSend := l.now
 					if !cfg.AckBeforeLog {
 						ackSend += w.LogMs
 					}
-					if cfg.Batch {
-						pendingBroadcast = append(pendingBroadcast, e.Rev)
-						sentAt = append(sentAt, math.Inf(1)) // set by the next fan-out
-					} else {
-						sentAt = append(sentAt, ackSend)
-						viewerLag = append(viewerLag, ackSend+w.ViewerLatency-l.now)
-						res.FanoutPerS += float64(recipients)
-					}
+					// Answer and broadcast wait for the log write (3 ms that
+					// other operations share: the log takes them in groups).
 					l.at(ackSend, func() {
 						if cpuOf(node).gen != gen {
 							return // crashed before the ack left
 						}
+						op.atOwner = false
 						l.at(l.now+c.lat, func() { ack(c, op, e.Rev) })
+						if cfg.Batch {
+							pendingBroadcast = append(pendingBroadcast, e.Rev) // the next fan-out
+							return
+						}
+						broadcast(e.Rev)
+						viewerLag = append(viewerLag, l.now+w.ViewerLatency-revs[e.Rev].commitAt)
+						messages(recipients)
 					})
 				}
 			}
 		case 'c':
-			rev := min(j.rev, len(lenAt)-1)
-			sent, _, err := n.UpdateCursor(doc, j.c.id, j.c.id, rev, j.pos%(lenAt[rev]+1))
+			// The estimate includes the fan-out; the real cost only when the
+			// move is really sent.
+			cost = w.CursorUs
+			rev := min(j.rev, len(revs)-1)
+			sent, _, err := n.UpdateCursor(doc, j.c.id, j.c.id, rev, j.pos%(revs[rev].length+1))
 			res.CursorMoves++
 			if err == nil && sent {
 				res.CursorSent++
 				if !cfg.Batch {
 					cost += fanoutCost(1)
-					res.FanoutPerS += float64(recipients)
+					messages(recipients)
 				}
 			}
 		case 't':
 			cost = fanoutCost(j.items)
-			revs := j.revs
+			batch := j.revs
 			done = func() {
-				res.FanoutPerS += float64(recipients)
-				for _, r := range revs {
-					if r < len(sentAt) {
-						sentAt[r] = l.now
-						if !cfg.Relay {
-							viewerLag = append(viewerLag, l.now+w.ViewerLatency-commitAt[r])
-						}
+				messages(recipients)
+				for _, r := range batch {
+					broadcast(r)
+					if !cfg.Relay {
+						viewerLag = append(viewerLag, l.now+w.ViewerLatency-revs[r].commitAt)
 					}
 				}
 			}
 		}
+		began := l.now
 		l.at(l.now+cost/1000, func() {
 			if cpuOf(node).gen != gen {
 				return
 			}
-			cpu.busyTime += cost / 1000
-			cpu.lastEnd = l.now
+			cpu.busyTime += max(min(l.now, durMs)-began, 0)
 			if done != nil {
 				done()
 			}
@@ -370,9 +423,11 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 		})
 	}
 
-	attempt = func(c *vClient) {
+	attempt = func(c *vClient, op *vOp) {
+		if c.out != op || c.dead {
+			return
+		}
 		res.Requests++
-		op := c.out
 		l.at(l.now+c.lat, func() {
 			setClock()
 			n, err := cl.Owner(doc)
@@ -383,7 +438,7 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 				if errors.As(err, &un) {
 					wait = float64(un.RetryAfter.Milliseconds())
 				}
-				l.at(l.now+c.lat, func() { retryLater(c, wait) })
+				l.at(l.now+c.lat, func() { retryLater(c, op, wait) })
 				return
 			}
 			if n.ID != lastOwner {
@@ -392,20 +447,21 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 				}
 				lastOwner = n.ID
 			}
-			if c.dead || c.out != op {
+			if c.dead {
 				return
 			}
 			if cpuOf(n.ID).queued > w.QueueLimitMs*1000 {
 				res.Rejected++
-				l.at(l.now+c.lat, func() { retryLater(c, 100*math.Pow(2, float64(op.tries))) })
+				l.at(l.now+c.lat, func() { retryLater(c, op, 100*math.Pow(2, float64(op.tries))) })
 				return
 			}
+			op.atOwner = true
 			enqueue(n.ID, &vJob{kind: 'o', c: c, op: op, est: opEstimate()})
 		})
 	}
 	newOp = func(c *vClient, keys int) {
 		base := knownRev(c, l.now)
-		n := lenAt[base]
+		n := revs[base].length
 		var op collab.Op
 		if keys == 1 && n > 0 && rng.Float64() < 0.2+0.4*float64(min(max(n-w.InitialChars, 0), w.InitialChars))/float64(w.InitialChars) {
 			op = collab.DeleteAt(n, rng.Intn(n), 1)
@@ -414,9 +470,8 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 		}
 		c.seq++
 		c.out = &vOp{seq: c.seq, base: base, keys: keys, op: op, firstSent: l.now}
-		c.pending = true
 		res.OpsSent++
-		attempt(c)
+		attempt(c, c.out)
 	}
 
 	// Workload: Poisson keystrokes and cursor moves per editor.
@@ -469,8 +524,8 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 			cl.Tick() // flush (ack-before-log), lease renewal, relay publish, presence batch
 			after, _ := cl.Relay.Get(doc)
 			if cfg.Relay && after.Rev > before.Rev {
-				for r := max(before.Rev+1, 1); r <= after.Rev && r < len(commitAt); r++ {
-					viewerLag = append(viewerLag, l.now+w.RelayHopMs+w.ViewerLatency-commitAt[r])
+				for r := max(before.Rev+1, 1); r <= after.Rev && r < len(revs); r++ {
+					viewerLag = append(viewerLag, l.now+w.RelayHopMs+w.ViewerLatency-revs[r].commitAt)
 				}
 			}
 			if !cfg.Batch || lastOwner == "" {
@@ -487,9 +542,8 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 			if items == 0 {
 				return
 			}
-			revs := pendingBroadcast
+			enqueue(lastOwner, &vJob{kind: 't', items: items, revs: pendingBroadcast, est: fanoutCost(items)})
 			pendingBroadcast = nil
-			enqueue(lastOwner, &vJob{kind: 't', items: items, revs: revs, est: fanoutCost(items)})
 		})
 	}
 	if cfg.CrashAtS > 0 {
@@ -503,16 +557,15 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 			cpu.queue, cpu.queued, cpu.busy = nil, 0, false
 			pendingBroadcast = nil
 			lastSent = 0
-			// Every client with a request on the dead owner gets a reset.
+			// Every client with a request on the dead owner gets a reset. A
+			// request still on its way there fails by itself when it arrives,
+			// and a client that is backing off tries again anyway: a reset for
+			// those would send the operation twice.
 			for _, c := range clients {
 				c := c
-				if c.out != nil && !c.dead {
-					op := c.out
-					l.at(l.now+c.lat, func() {
-						if c.out == op {
-							retryLater(c, 0)
-						}
-					})
+				if op := c.out; op != nil && op.atOwner && !c.dead {
+					op.atOwner = false
+					l.at(l.now+c.lat, func() { retryLater(c, op, 0) })
 				}
 			}
 		})
@@ -545,15 +598,13 @@ func RunViral(w ViralWorkload, cfg ViralConfig) (ViralResult, error) {
 		replay, _ := cl.Store.TextAt(doc, rev)
 		res.LogConsistent = replay == text
 	}
-	// CPU over the run (or longer, if an overloaded queue kept working).
-	busy, span := 0.0, durMs
+	busy := 0.0
 	for _, cpu := range cpus {
 		busy += cpu.busyTime
-		span = max(span, cpu.lastEnd)
 	}
-	res.OwnerCPUPct = round2(100 * busy / span)
+	res.OwnerCPUPct = round2(100 * busy / durMs)
 	res.FanoutPerS = math.Round(res.FanoutPerS / w.DurationS)
-	res.AckedPerS = round2(float64(res.OpsAcked) / w.DurationS)
+	res.AckedPerS = round2(float64(res.AckedInTime) / w.DurationS)
 	res.ErrorRatePct = round2(100 * float64(res.Rejected+res.Unavailable) / float64(max(res.Requests, 1)))
 	res.RTT = pct(rtts)
 	res.ViewerLag = pct(viewerLag)

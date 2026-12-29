@@ -54,7 +54,7 @@ def _cell(c: Canvas, x0, name, who):
 
 
 def architecture() -> Canvas:
-    c = Canvas(1225, "Cell-based architecture: a complete copy of the product for each group of customers",
+    c = Canvas(1255, "Cell-based architecture: a complete copy of the product for each group of customers",
                "scalability/cell-based-architecture/ (Go, standard library). A failure hits the customers of one cell; "
                "a call with an old map is refused, never served.")
     zone(c, 20, 140, 250, 710, "Clients", "gray")
@@ -74,8 +74,8 @@ def architecture() -> Canvas:
     cells = [_cell(c, xs[0], "Cell 1", "acme and others"), _cell(c, xs[1], "Cell 2", "globex and others"),
              _cell(c, xs[2], "Cell n", "up to the tested size, no more")]
 
-    zone(c, 300, 790, 1780, 1140, "", "purple")
-    c.text(318, 1102, "Control plane: changes things; customers who have a cell do not need it", 19, bold=True, color=PAL["purple"][0])
+    zone(c, 300, 790, 1780, 1170, "", "purple")
+    c.text(318, 1132, "Control plane: changes things; customers who have a cell do not need it", 19, bold=True, color=PAL["purple"][0])
     st = box(c, 320, 850, 620, 1010, "Map store", ["customer -> cell, epoch", "journal of the moves;", "both change in one commit"],
              "purple", line_size=17)
     pl = box(c, 720, 850, 1010, 1010, "Placement", ["new customers: the cell", "with the most room;", "all full: a new cell"], "green",
@@ -115,6 +115,8 @@ def architecture() -> Canvas:
     c.text_c(870, 1070, "writes each step into the journal; the change of the map is the point of no return", 15, color=QUIET, bg=WHITE)
     c.arrow([(1600, rc.y0), (1600, 690)], both=True)
     c.text_c(1600, 750, "deploys, reads health", 15, color=QUIET, bg=WHITE)
+    c.arrow([(rc.cx, rc.y1), (rc.cx, 1105), (400, 1105), (400, st.y1)], both=True)
+    c.text_c(1420, 1105, "asks how big each cell is: the smallest goes first", 15, color=QUIET, bg=WHITE)
     legend(c, [("gray", "outside"), ("blue", "edge"), ("teal", "a cell"), ("amber", "its data"), ("purple", "who lives where"), ("red", "moves"),
                ("green", "placement, releases"), ("arrow", "call"), ("dash", "polled")])
     return c
@@ -203,7 +205,7 @@ def _crash_panel(c: Canvas) -> None:
         prev = b
         y += 64
     bad = sum(s["bad"] for s in states.values())
-    _para(c, 40, y + 4, f"{len(d['rows'])} deaths, one after each call of a move. Orders lost, doubled or refused: {bad}. The long waits are the lease of "
+    _para(c, 40, y + 4, f"{len(d['rows'])} deaths, one after each call from the first page of the copy on. Orders lost, doubled or refused: {bad}. The long waits are the lease of "
                         f"{_num(d['lease_ms'])} ms: nobody may take over earlier. While the customer is fenced, going back is quicker than going on.", 830, 16)
 
 
@@ -380,8 +382,8 @@ def _capacity_panel(c: Canvas) -> None:
     y = _para(c, x + 84, 982, "Nothing by hand any more: new cells, moves and releases are programs. The map still goes to every router as a whole.", 676, 16)
     y += 24
     chip(c, x, y, "100x", "purple", size=17, h=32, bold=True)
-    y = _para(c, x + 84, y + 2, "The map is the problem: send differences, or split it. Cap the waves of a release, because the last doubling brings it to half "
-                                "of all cells at once. A dead cell is an ordinary day.", 676, 16)
+    y = _para(c, x + 84, y + 2, "The map is the problem: send differences, or split it. Cap the waves of a release, because the last one brings it to more than "
+                                "a third of all cells at once. A dead cell is an ordinary day.", 676, 16)
     _para(c, x, y + 24, f"A cell stays at {_num(d['cell_requests_per_second'])} requests/s. The system grows by getting more of something that is known, not by "
                         f"getting bigger than ever before.", 760, 16)
 

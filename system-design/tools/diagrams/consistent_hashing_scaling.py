@@ -40,7 +40,7 @@ def _schemes_panel(c: Canvas) -> None:
     max_p99 = max(r["p99_ms"] for r in rows)
     max_moved = max(r["keys_moved_on_crash"] for r in rows)
     c.text(40, 250, "p99 latency (250 ms timeout)", 18, bold=True)
-    c.text(470, 250, "keys moved when c crashes", 18, bold=True)
+    c.text(470, 250, "keys with a new owner (c crashes)", 18, bold=True)
     for i, r in enumerate(rows):
         yy = 288 + i * 82
         kind = SCHEME_KIND[i]
@@ -59,8 +59,8 @@ def _timeline_panel(c: Canvas) -> None:
     data = golden(PATTERN, "load_test_simulation.json")
     rows = data["results"]
     zone(c, 910, 140, 1780, 680, "2. p99 latency second by second (per_second_p99_ms)", "purple")
-    _para(c, 930, 176, "Requests that arrived in each second. The ring's hot node sits near its capacity; "
-                       "the crash adds load and cold keys.", 17, 830)
+    _para(c, 930, 176, "Requests that arrived in each second. The ring's hot node is at its capacity until f takes "
+                       "a key off it; then f is slow until its cache is warm.", 17, 830)
     x0, x1, y_top, y_bot = 1000, 1740, 300, 590
     top = 260.0
     sx = lambda s: x0 + (x1 - x0) * s / 30  # noqa: E731
@@ -103,8 +103,8 @@ def _hot_panel(c: Canvas) -> None:
         w = 420 * (r["max_over_mean"] - 1) / (max(x["max_over_mean"] for x in rows) - 1)
         _bar(c, 40, yy + 28, w + 20, 30, HOT_KIND[i], f"{r['max_over_mean']:.2f}x")
     b = rows[1]
-    _para(c, 40, 1176, f"Bounded load needs no change to the data but sends {b['displaced']:,} requests to a "
-                       f"second node ({b['cache_misses']:,} cache misses).", 16, 830)
+    _para(c, 40, 1176, f"Bounded load sends {b['displaced']:,} requests to another node, and every write deletes the "
+                       f"copies they left there ({b['cache_misses']:,} cache misses).", 16, 830)
 
 
 def _membership_panel(c: Canvas) -> None:

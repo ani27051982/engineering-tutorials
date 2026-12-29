@@ -122,3 +122,40 @@ func TestSumMetric(t *testing.T) {
 		t.Fatal("SumMetric")
 	}
 }
+
+// Every request goes to one cold node that cannot keep up. A request that
+// gives up in the queue has fetched nothing, so there cannot be more misses
+// than requests served. Rejected requests used to fill the cache for free.
+func TestARejectedRequestDoesNotFillTheCache(t *testing.T) {
+	c := short("ring", "")
+	c.Nodes, c.Duration, c.MissPenalty = []string{"c"}, 2*time.Second, 100*time.Millisecond
+	c.Events = []Event{{Op: "add", Node: "f"}, {Op: "crash", Node: "c"}}
+	r := Run(c)
+	if r.Failed < r.Requests/2 || r.CacheMisses > r.Succeeded {
+		t.Fatalf("%d requests, %d failed: %d misses for %d served", r.Requests, r.Failed, r.CacheMisses, r.Succeeded)
+	}
+}
+
+// Under bounded load a write has to delete the copies that displaced reads
+// left on other nodes, as replicas and salted copies have to be written.
+func TestBoundedLoadPaysForItsCopies(t *testing.T) {
+	reads := short("bounded", "")
+	reads.Events = nil
+	mixed := reads
+	mixed.WriteFraction = 0.05
+	a, b := Run(reads), Run(mixed)
+	if a.WorkPerRequest != 1 || b.WorkPerRequest <= 1.01 || b.CacheMisses <= a.CacheMisses {
+		t.Fatalf("reads only: %v work, %d misses; with writes: %v work, %d misses",
+			a.WorkPerRequest, a.CacheMisses, b.WorkPerRequest, b.CacheMisses)
+	}
+}
+
+// Past a crash jump hash is overloaded. The timeout has to turn that into
+// errors, not into a queue that grows to the end of the run.
+func TestTheTimeoutBoundsTheQueue(t *testing.T) {
+	r := Run(short("jump", ""))
+	limit := float64(Base().Timeout / time.Millisecond)
+	if r.ErrorRatePct < 1 || r.P99Ms > 1.2*limit {
+		t.Fatalf("errors %v%%, p99 %v ms with a timeout of %v ms", r.ErrorRatePct, r.P99Ms, limit)
+	}
+}

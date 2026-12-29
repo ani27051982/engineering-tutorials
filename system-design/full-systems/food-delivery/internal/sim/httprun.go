@@ -122,6 +122,9 @@ func parallel(k, n int, f func(i int)) {
 	wg.Wait()
 }
 
+// customer is who places order i.
+func customer(i int) string { return fmt.Sprintf("cust-%04d", i%600) }
+
 // RunHTTP drives the platform over loopback HTTP.
 func RunHTTP(clients, orders int) (HTTPResult, error) {
 	res := HTTPResult{Clients: clients, Orders: orders, ByStatus: map[int]int{}, Latency: map[string][]float64{},
@@ -185,7 +188,7 @@ func RunHTTP(clients, orders int) (HTTPResult, error) {
 	parallel(clients, orders, func(i int) {
 		r := rests[(i*7)%len(rests)]
 		drop := fd.Offset(r.Loc, 0.8+float64(i%5)*0.3, 0.4)
-		cust := fmt.Sprintf("cust-%04d", i%600)
+		cust := customer(i)
 		c.do("search", "GET", fmt.Sprintf("/v1/restaurants/search?city=%s&lat=%.5f&lng=%.5f&q=%s", strings.ToLower(r.City), drop.Lat, drop.Lng,
 			strings.Fields(r.Cuisines[0])[0]), nil, nil, 200)
 		c.do("menu", "GET", "/v1/restaurants/"+r.ID+"/menu", nil, nil, 200)
@@ -320,7 +323,8 @@ func RunHTTP(clients, orders int) (HTTPResult, error) {
 			}
 		})
 		parallel(clients, orders/4, func(i int) {
-			id := orderIDs[(i*4+round)%orders]
+			k := (i*4 + round) % orders
+			id := orderIDs[k]
 			if id == "" {
 				return
 			}
@@ -328,8 +332,8 @@ func RunHTTP(clients, orders int) (HTTPResult, error) {
 			if i%8 == 0 {
 				polls = 4 // an impatient app: the bucket allows a burst of 2
 			}
-			for k := 0; k < polls; k++ {
-				st, _ := c.do("track", "GET", "/v1/orders/"+id+"/track?customer_id=cust-"+id, nil, nil, 200, 429)
+			for p := 0; p < polls; p++ {
+				st, _ := c.do("track", "GET", "/v1/orders/"+id+"/track?customer_id="+customer(k), nil, nil, 200, 429)
 				if st == 429 {
 					c.mu.Lock()
 					res.RateLimited++

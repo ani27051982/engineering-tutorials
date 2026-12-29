@@ -1,5 +1,5 @@
 // Package sim is the deterministic load simulation behind make load-test:
-// the same minute of traffic against four versions of the service, on a
+// the same 30 seconds of traffic against four versions of the service, on a
 // virtual clock. The check servers, caches, index, lock table and breakers
 // are the real code; the store's speed and the distances are numbers added
 // to each request's meter, so a run gives the same result everywhere.
@@ -52,7 +52,7 @@ type Workload struct {
 	ChecksPerSec  int     `json:"checks_per_second"`
 	WritesPerSec  float64 `json:"writes_per_second"`
 	Leavers       int     `json:"leavers"` // people removed just before new content is saved, who then come back
-	Joiners       int     `json:"joiners"` // people who are let in just before that, and come at once
+	Joiners       int     `json:"joiners"` // people who are let in just before that, and come as often
 	Visits        int     `json:"visits_each"`
 	Users         int     `json:"users"`
 	Active        int     `json:"active_users"`  // of these, who open documents

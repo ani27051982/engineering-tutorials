@@ -4,6 +4,8 @@
 package main
 
 import (
+	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -44,6 +46,52 @@ func TestServerServesThreeRegions(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
 		}
+	}
+}
+
+// TestStaleLimitFlag: with a limit below the lag, no far region may answer
+// from its own copies, and the reason is in the answer.
+func TestStaleLimitFlag(t *testing.T) {
+	addr := clitest.FreeAddr(t)
+	stop := clitest.Background(t, main, "-addr", addr, "-quiet", "-lag", "1h", "-stale-limit", "1m")
+	defer stop()
+	clitest.WaitHTTP(t, "http://"+addr+"/health", 20*time.Second)
+	if _, body := clitest.Get(t, "http://"+addr+"/regions/eu-west/items/item-1"); !strings.Contains(body, `"source":"main","why":"too_old"`) {
+		t.Errorf("eu-west is an hour behind and may be a minute: %s", body)
+	}
+}
+
+// Bug: the server had no time limit for a request's body. A client that sent
+// the headers of a PUT and then nothing held its connection for ever.
+func TestHalfARequestIsCutOff(t *testing.T) {
+	readTimeout = 200 * time.Millisecond
+	defer func() { readTimeout = 10 * time.Second }()
+	addr := clitest.FreeAddr(t)
+	stop := clitest.Background(t, main, "-addr", addr, "-quiet")
+	defer stop()
+	clitest.WaitHTTP(t, "http://"+addr+"/health", 20*time.Second)
+	conn, err := net.Dial("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	fmt.Fprintf(conn, "PUT /regions/eu-west/items/item-1 HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nhalf")
+	_ = conn.SetReadDeadline(time.Now().Add(20 * time.Second))
+	answer, err := io.ReadAll(conn) // ends when the server closes the connection
+	if err != nil {
+		t.Fatalf("still open after 20 s: %v", err)
+	}
+	if strings.Contains(string(answer), " 200 OK") {
+		t.Fatalf("half a value was stored: %s", answer)
+	}
+}
+
+// Bug: a stop waited no longer than a request may take to arrive. A client
+// that had sent half of one made the stop run out of time and exit with 1.
+// (Shutdown looks for finished connections only every half second.)
+func TestAStopOutlastsHalfARequest(t *testing.T) {
+	if shutdownGrace < readTimeout+time.Second {
+		t.Fatalf("a request may take %v to arrive, but a stop waits only %v", readTimeout, shutdownGrace)
 	}
 }
 

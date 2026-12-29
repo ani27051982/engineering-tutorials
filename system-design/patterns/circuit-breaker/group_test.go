@@ -126,3 +126,35 @@ func TestGroupGivesEachBreakerItsOwnJitterSource(t *testing.T) {
 		t.Fatalf("breakers opened for the same durations %v: they would probe in lockstep", opens)
 	}
 }
+
+// Bug: the group asked each breaker for its state while holding its own
+// lock, which could fire OnEvent under that lock: a hook that used the
+// group (here Keys) hung every later call.
+func TestHookMayUseTheGroupDuringEviction(t *testing.T) {
+	clock := NewManualClock(Epoch)
+	cfg := DefaultConfig("")
+	cfg.Clock = clock
+	var g *Group
+	cfg.OnEvent = func(e Event) {
+		if e.Kind == EventTransition {
+			g.Keys()
+		}
+	}
+	g = NewGroup(cfg, 1, 1)
+	br := g.Get("a")
+	for i := 0; i < 20; i++ {
+		p, _ := br.Acquire()
+		p.Done(errTest)
+	}
+	clock.Advance(time.Second) // a is due to go half-open
+	done := make(chan string, 1)
+	go func() { done <- g.Get("b").Name() }()
+	select {
+	case name := <-done:
+		if name != OverflowKey {
+			t.Fatalf("an open breaker was evicted for %s", name)
+		}
+	case <-time.After(20 * time.Second):
+		t.Fatal("Get deadlocked: OnEvent ran under the group's lock")
+	}
+}

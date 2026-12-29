@@ -15,11 +15,13 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"math"
 	"net/http"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -32,7 +34,7 @@ type App struct {
 	Name    string
 	Types   []string // object types it may ask about, write and watch
 	Write   bool     // may change tuples
-	Explain bool     // may ask for reasons, which name the groups involved
+	Explain bool     // may ask for reasons and trees, which name the folders and groups involved
 	Lab     bool     // may break things, if the cluster allows that at all
 	Rate    float64  // requests per second (1000)
 	Burst   float64  // and at once (1000)
@@ -55,6 +57,7 @@ type bucket struct {
 
 // target is one server behind the gateway.
 type target struct {
+	name string // signed into every call, so it works on this server only
 	url  atomic.Pointer[string]
 	down atomic.Int64 // unix nanoseconds until which it is asked last
 }
@@ -73,8 +76,11 @@ type Gateway struct {
 	client  *http.Client
 	timeout time.Duration
 	log     *slog.Logger
-	lab     func(LabRequest) error // nil: off
-	metrics func(io.Writer)
+	// decisions gets the checks that no check server could decide. The others
+	// are logged where they are decided.
+	decisions *DecisionLog
+	lab       func(LabRequest) error // nil: off
+	metrics   func(io.Writer)
 
 	mu      sync.Mutex
 	buckets map[string]*bucket
@@ -83,7 +89,8 @@ type Gateway struct {
 	failovers atomic.Int64
 }
 
-// skipDown is how long a server that did not answer is asked last.
+// skipDown is how long a server that did not answer is asked last. Without
+// it every request would wait for that server again.
 const skipDown = 2 * time.Second
 
 // plan is what the gateway has understood of a request.
@@ -126,14 +133,22 @@ func (g *Gateway) Handler() http.Handler {
 		}
 		return plan{key: q.Object.String(), types: []string{q.Object.Type}, body: q}, err
 	}
+	// Reasons name the folders and groups on the way, whatever types the app
+	// may use, and so does the tree.
+	expand := func(app App, body []byte) (plan, error) {
+		if !app.Explain {
+			return plan{}, fmt.Errorf("%w: it may not ask for reasons, and a tree is one", ErrForbidden)
+		}
+		return read(app, body)
+	}
 	mux.Handle("POST /v1/check", g.route(check(false)))
 	mux.Handle("POST /v1/content-check", g.route(check(true)))
 	mux.Handle("POST /v1/read", g.route(read))
-	mux.Handle("POST /v1/expand", g.route(read))
+	mux.Handle("POST /v1/expand", g.route(expand))
 	mux.Handle("POST /v1/write", g.route(planWrite))
 	mux.Handle("POST /v1/watch", g.route(planWatch))
 	if g.lab != nil {
-		mux.HandleFunc("POST /v1/lab", g.serveLab)
+		mux.Handle("POST /v1/lab", g.logged(g.serveLab))
 	}
 	return mux
 }
@@ -204,11 +219,20 @@ func requestID(r *http.Request) string {
 	return hex.EncodeToString(RandomSecret()[:8])
 }
 
+// route is the way of every call that is forwarded.
 func (g *Gateway) route(understand func(App, []byte) (plan, error)) http.Handler {
+	return g.logged(func(w http.ResponseWriter, r *http.Request, id string) (int, App, error) {
+		return g.serve(w, r, id, understand)
+	})
+}
+
+// logged runs a call, turns its error into a refusal, counts it and writes
+// one line about it.
+func (g *Gateway) logged(serve func(w http.ResponseWriter, r *http.Request, id string) (int, App, error)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start, id, text := time.Now(), requestID(r), ""
 		w.Header().Set(HeaderRequestID, id)
-		status, app, err := g.serve(w, r, id, understand)
+		status, app, err := safely(func() (int, App, error) { return serve(w, r, id) })
 		if err != nil {
 			status = Classify(err).Status
 			text = err.Error()
@@ -219,6 +243,17 @@ func (g *Gateway) route(understand func(App, []byte) (plan, error)) http.Handler
 		g.log.Info("request", "request_id", id, "app", app.Name, "route", r.URL.Path, "region", g.region(r),
 			"status", status, "error", text, "ms", float64(time.Since(start).Microseconds())/1000)
 	})
+}
+
+// safely turns a panic into an internal error. The caller then gets a
+// refusal and the request its line in the log, like every other.
+func safely(f func() (int, App, error)) (status int, app App, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			err = fmt.Errorf("panic: %v\n%s", p, debug.Stack())
+		}
+	}()
+	return f()
 }
 
 // region is the one whose gateway the caller reached. In production that is
@@ -255,36 +290,48 @@ func (g *Gateway) serve(w http.ResponseWriter, r *http.Request, id string, under
 	ctx, cancel := g.clock.WithTimeout(r.Context(), g.timeout+p.wait)
 	defer cancel()
 	region := g.region(r)
-	var resp *http.Response
-	if !p.main || region == g.home {
-		if resp, err = g.forward(ctx, g.order(region, p.key), r.URL.Path, body, app.Name, id); err != nil {
-			return 0, app, err
+	resp, err := g.ask(ctx, region, p, r.URL.Path, body, app.Name, id)
+	if err != nil {
+		if q, ok := p.body.(CheckRequest); ok && !errors.Is(err, context.Canceled) {
+			g.refused(q, r.URL.Path, app.Name, id, region, err)
 		}
+		return 0, app, err
 	}
-	if resp == nil || resp.StatusCode == errBehind.Status {
-		// It has to happen in the main region, or this one does not have the
-		// version that the token asks for, or no working store. If the main
-		// region cannot be reached either, the answer is a refusal, never an
-		// older permission.
-		if resp != nil {
-			_ = resp.Body.Close()
-		}
-		if err := g.regions[region].Link.Cross(ctx); err != nil {
-			return 0, app, err
-		}
-		if resp, err = g.forward(ctx, g.order(g.home, p.key), r.URL.Path, body, app.Name, id); err != nil {
-			return 0, app, err
-		}
-	}
-	defer resp.Body.Close()
 	for _, h := range []string{"Content-Type", "Retry-After"} {
-		if v := resp.Header.Get(h); v != "" {
+		if v := resp.header.Get(h); v != "" {
 			w.Header().Set(h, v)
 		}
 	}
-	w.WriteHeader(resp.StatusCode)
-	_, _ = io.Copy(w, resp.Body)
-	return resp.StatusCode, app, nil
+	w.WriteHeader(resp.status)
+	_, _ = w.Write(resp.body) // the client is gone; there is nobody to tell
+	return resp.status, app, nil
+}
+
+// refused writes the decision of a check that no server has decided, because
+// none could be reached. "Bob was refused in ap-south, the link was cut" has
+// to be found in the same place as every other answer.
+func (g *Gateway) refused(q CheckRequest, path, app, id, region string, err error) {
+	g.decisions.Add(Decision{At: g.clock.Now(), RequestID: id, App: app, Server: "gateway", Region: region,
+		Kind: strings.TrimPrefix(path, "/v1/"), Object: q.Object, Relation: q.Relation, User: q.User, Refused: Classify(err).Reason})
+}
+
+// ask sends the call to the region's servers, and to the main region if it
+// has to happen there.
+func (g *Gateway) ask(ctx context.Context, region string, p plan, path string, body []byte, app, id string) (*reply, error) {
+	if !p.main || region == g.home {
+		resp, err := g.forward(ctx, g.order(region, p.key), path, body, app, id)
+		if err != nil || resp.status != errBehind.Status {
+			return resp, err
+		}
+	}
+	// It has to happen in the main region, or this one does not have the
+	// version that the token asks for, or no working store. If the main
+	// region cannot be reached either, the answer is a refusal, never an
+	// older permission.
+	if err := g.regions[region].Link.Cross(ctx); err != nil {
+		return nil, err
+	}
+	return g.forward(ctx, g.order(g.home, p.key), path, body, app, id)
 }
 
 // order returns the check servers of a region for key: ring order, but
@@ -307,33 +354,64 @@ func (g *Gateway) order(region, key string) []*target {
 	return append(up, down...)
 }
 
+// reply is a complete answer of a server behind the gateway.
+type reply struct {
+	status int
+	header http.Header
+	body   []byte
+}
+
 // forward sends the call to the first target that answers. Only a target
-// that cannot be reached is skipped: a refusal is an answer, and all
-// servers of a region share one store, so asking the next one would not
-// help. Checks change nothing, so sending one twice is harmless. Writes have
-// one target and are never sent twice.
-func (g *Gateway) forward(ctx context.Context, targets []*target, path string, body []byte, app, id string) (*http.Response, error) {
+// that gives no answer is skipped: a refusal is an answer, and all servers
+// of a region share one store, so asking the next one would not help. Checks
+// change nothing, so sending one twice is harmless. Writes have one target
+// and are never sent twice.
+//
+// A server may also accept the call and then say nothing. So while there is
+// another one to ask, a target gets half of the time that is left.
+func (g *Gateway) forward(ctx context.Context, targets []*target, path string, body []byte, app, id string) (*reply, error) {
 	end, _ := ctx.Deadline()
 	for i, t := range targets {
-		// The address and the path are the program's own, so this cannot fail.
-		req, _ := http.NewRequestWithContext(ctx, http.MethodPost, *t.url.Load()+path, bytes.NewReader(body))
-		req.Header.Set(HeaderRequestID, id)
-		// Every attempt is signed again: a nonce works once, and the time
-		// left has become less.
-		g.hop.Sign(req, body, app, time.Until(end))
-		resp, err := g.client.Do(req)
+		limit := time.Until(end)
+		if i < len(targets)-1 {
+			limit /= 2
+		}
+		resp, err := g.send(ctx, limit, t, path, body, app, id)
 		if err == nil {
 			if i > 0 {
 				g.failovers.Add(1)
 			}
 			return resp, nil
 		}
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return nil, ctx.Err() // the client left; that says nothing about the target
+		}
+		t.down.Store(g.clock.Now().Add(skipDown).UnixNano())
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		t.down.Store(g.clock.Now().Add(skipDown).UnixNano())
 	}
 	return nil, ErrNoServer
+}
+
+// send makes one call and reads the whole answer. An answer that breaks off
+// is none.
+func (g *Gateway) send(ctx context.Context, limit time.Duration, t *target, path string, body []byte, app, id string) (*reply, error) {
+	ctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	// The address and the path are the program's own, so this cannot fail.
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, *t.url.Load()+path, bytes.NewReader(body))
+	req.Header.Set(HeaderRequestID, id)
+	// Every attempt is signed again: it is for another server, a nonce works
+	// once, and the time left has become less.
+	g.hop.signFor(t.name, req, body, app, limit)
+	resp, err := g.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	out, err := io.ReadAll(resp.Body)
+	return &reply{resp.StatusCode, resp.Header, out}, err
 }
 
 // LabRequest breaks or repairs something, for trying the failures by hand.
@@ -343,7 +421,7 @@ type LabRequest struct {
 	Server int    `json:"server,omitempty"`
 }
 
-func (g *Gateway) serveLab(w http.ResponseWriter, r *http.Request) {
+func (g *Gateway) serveLab(w http.ResponseWriter, r *http.Request, _ string) (int, App, error) {
 	body, err := readBody(w, r)
 	var app App
 	if err == nil {
@@ -360,8 +438,8 @@ func (g *Gateway) serveLab(w http.ResponseWriter, r *http.Request) {
 		err = g.lab(q)
 	}
 	if err != nil {
-		writeError(w, err, "")
-		return
+		return 0, app, err
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"done": q.Do})
+	return http.StatusOK, app, nil
 }

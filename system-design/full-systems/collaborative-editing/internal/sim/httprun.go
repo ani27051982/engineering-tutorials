@@ -91,13 +91,8 @@ func (h *httpClient) do(method, path, user string, body any, out any) (int, erro
 }
 
 type pollResp struct {
-	Rev int `json:"rev"`
-	Ops []struct {
-		Rev    int       `json:"rev"`
-		Client string    `json:"client"`
-		Seq    int       `json:"seq"`
-		Op     collab.Op `json:"op"`
-	} `json:"ops"`
+	Rev int            `json:"rev"`
+	Ops []collab.Entry `json:"ops"`
 }
 
 // RunHTTP drives the real server over loopback HTTP.
@@ -154,6 +149,7 @@ func RunHTTP(clients, opsPerClient int) (HTTPResult, error) {
 			doc := docIDs[i%docs]
 			rng := rand.New(rand.NewSource(int64(i + 1)))
 			cl := collab.NewClient(fmt.Sprintf("c%02d", i), 0, "shared notes")
+			cl.User = user
 			otClients[i] = cl
 			var sites []string
 			for j := i % docs; j < clients; j += docs {
@@ -163,7 +159,7 @@ func RunHTTP(clients, opsPerClient int) (HTTPResult, error) {
 			replicas[i] = rep
 			crdtNext := 0
 			post := func(o *collab.Outgoing) error {
-				for o != nil {
+				if o != nil {
 					t0 := time.Now()
 					var ack struct {
 						Rev int  `json:"rev"`
@@ -176,7 +172,7 @@ func RunHTTP(clients, opsPerClient int) (HTTPResult, error) {
 					lat = append(lat, float64(time.Since(t0).Microseconds())/1000)
 					mu.Unlock()
 					atomic.AddInt64(&res.OpsSubmitted, 1)
-					o = nil
+					cl.Committed(o.Seq, ack.Rev)
 				}
 				return nil
 			}
@@ -186,7 +182,7 @@ func RunHTTP(clients, opsPerClient int) (HTTPResult, error) {
 					return err
 				}
 				for _, e := range pr.Ops {
-					out, err := cl.Receive(e.Rev, e.Client, e.Seq, e.Op)
+					out, err := cl.ReceiveEntry(e)
 					if err != nil {
 						return err
 					}
@@ -317,7 +313,7 @@ func RunHTTP(clients, opsPerClient int) (HTTPResult, error) {
 				break
 			}
 			for _, e := range pr.Ops {
-				if _, err := cl.Receive(e.Rev, e.Client, e.Seq, e.Op); err != nil {
+				if _, err := cl.ReceiveEntry(e); err != nil {
 					addProblem(err.Error())
 				}
 			}

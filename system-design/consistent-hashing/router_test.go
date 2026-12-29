@@ -6,6 +6,7 @@ package chash
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -89,5 +90,116 @@ func TestRouterEmptyRingIs503AndHealthz(t *testing.T) {
 	}
 	if code, _ := call(t, rt, "PUT", "/nodes", ""); code != http.StatusMethodNotAllowed {
 		t.Fatalf("wrong method: %d", code)
+	}
+}
+
+// Every answer has the JSON error shape and both headers, also when no
+// route matches, and unknown paths share one metric label.
+func TestRouterAnswersUnknownPathsAndMethodsLikeTheRest(t *testing.T) {
+	rt := NewRouter(NewRing(10, "a"), 1)
+	for _, c := range []struct {
+		method, path string
+		code         int
+		allow        string
+	}{
+		{"GET", "/nope", 404, ""}, {"GET", "/", 404, ""}, {"GET", "/route/", 404, ""}, {"GET", "/route/a/b", 404, ""},
+		{"PUT", "/nodes", 405, "GET, POST"}, {"POST", "/route/k", 405, "GET"}, {"GET", "/nodes/a", 405, "DELETE"},
+		{"GET", "/route//x", 400, ""}, {"GET", "/route/..", 400, ""}, {"GET", "/route/./x", 400, ""},
+	} {
+		rec := httptest.NewRecorder()
+		rt.ServeHTTP(rec, httptest.NewRequest(c.method, c.path, nil))
+		var body map[string]string
+		if rec.Code != c.code || json.Unmarshal(rec.Body.Bytes(), &body) != nil || body["error"] == "" ||
+			rec.Header().Get(RingVersionHeader) != "1" || rec.Header().Get("X-Request-Id") == "" || rec.Header().Get("Allow") != c.allow {
+			t.Fatalf("%s %s: %d %v %s", c.method, c.path, rec.Code, rec.Header(), rec.Body)
+		}
+	}
+	// A percent-encoded key is taken as it is.
+	for path, key := range map[string]string{"/route/%2Fx": "/x", "/route/%2e%2e": "..", "/route/a%2Fb": "a/b"} {
+		_, body := call(t, rt, "GET", path, "")
+		var got RouteResponse
+		if _ = json.Unmarshal([]byte(body), &got); got.Key != key || got.Hash != Hash32(key) {
+			t.Fatalf("%s: %s", path, body)
+		}
+	}
+	for i := 0; i < 300; i++ {
+		call(t, rt, "GET", fmt.Sprintf("/unknown-%d", i), "")
+	}
+	if got := rt.Metrics().Requests.Value("other", "404"); got != 304 {
+		t.Fatalf("other/404 = %v", got)
+	}
+	if _, body := call(t, rt, "GET", "/metrics", ""); strings.Contains(body, "unknown-") {
+		t.Fatal("a path became a label")
+	}
+}
+
+// Nobody asked for copies, so a cluster with fewer zones than the default
+// answers with what it has.
+func TestRouterDefaultReplicasClampToTheZones(t *testing.T) {
+	rt := NewRouter(NewRing(20), 2)
+	for _, n := range []string{"a", "b", "c"} {
+		call(t, rt, "POST", "/nodes", `{"name":"`+n+`","zone":"z1"}`)
+	}
+	code, body := call(t, rt, "GET", "/route/k?spread=zone", "")
+	var got RouteResponse
+	if _ = json.Unmarshal([]byte(body), &got); code != 200 || len(got.Replicas) != 1 {
+		t.Fatalf("default: %d %s", code, body)
+	}
+	if code, _ := call(t, rt, "GET", "/route/k?spread=zone&replicas=2", ""); code != 400 {
+		t.Fatalf("asked for 2: %d", code)
+	}
+}
+
+// With b coming and going, a lookup that asks for no copies must never fail
+// and GET /nodes must never mix two memberships.
+func TestRouterAnswersFromOneMembershipWhileNodesFlap(t *testing.T) {
+	ring := NewRing(20, "a", "b")
+	rt := NewRouter(ring, 2)
+	stop, stopped := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(stopped)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				ring.Remove("b")
+				_ = ring.Add("b")
+			}
+		}
+	}()
+	defer func() { close(stop); <-stopped }()
+	for i := 0; i < 5000; i++ {
+		if code, body := call(t, rt, "GET", "/route/k", ""); code != 200 {
+			t.Fatalf("lookup %d: %d %s", i, code, body)
+		}
+		_, body := call(t, rt, "GET", "/nodes", "")
+		var n NodesResponse
+		if _ = json.Unmarshal([]byte(body), &n); len(n.Nodes) != len(n.SharePPM) {
+			t.Fatalf("answer %d mixes two memberships: %s", i, body)
+		}
+	}
+}
+
+func TestRouterLimitsTheRingAndTheBody(t *testing.T) {
+	rt := NewRouterWith(NewRing(10, "a"), RouterConfig{MaxPoints: 50})
+	if code, body := call(t, rt, "POST", "/nodes", `{"name":"big","weight":5}`); code != 409 || !strings.Contains(body, "no room") {
+		t.Fatalf("60 points: %d %s", code, body)
+	}
+	if code, _ := call(t, rt, "POST", "/nodes", `{"name":"big","weight":4}`); code != 201 {
+		t.Fatalf("50 points: %d", code)
+	}
+	// Taken, not full: the ring is at its limit now.
+	if code, body := call(t, rt, "POST", "/nodes", `{"name":"a"}`); code != 409 || !strings.Contains(body, "already present") {
+		t.Fatalf("duplicate: %d %s", code, body)
+	}
+	big := `{"name":"b","zone":"` + strings.Repeat("z", 5000) + `"}`
+	if code, _ := call(t, rt, "POST", "/nodes", big); code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("big body: %d", code)
+	}
+	for _, bad := range []string{`{"name":"b"} x`, `{"name":"b"`, `{"name":"b\u0000"}`} {
+		if code, _ := call(t, rt, "POST", "/nodes", bad); code != 400 {
+			t.Fatalf("%s: %d", bad, code)
+		}
 	}
 }

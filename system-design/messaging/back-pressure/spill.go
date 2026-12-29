@@ -28,9 +28,13 @@ import (
 // SpillStore is the disk part of a SpillQueue: an append-only FIFO log.
 type SpillStore interface {
 	Append(m Message) error
-	Pop() (Message, error) // io.EOF when empty
+	// Pop removes the oldest message. It returns io.EOF when the log is
+	// empty; any other error means that the oldest message could not be read
+	// and is lost. It is removed all the same, or it would block every
+	// message behind it for ever.
+	Pop() (Message, error)
 	Len() int
-	Bytes() int64 // bytes currently on disk
+	Bytes() int64 // bytes the log takes on disk, read messages not yet cleared away included
 	Close() error
 }
 
@@ -62,18 +66,28 @@ func (s *MemStore) Len() int     { return s.d.len() }
 func (s *MemStore) Bytes() int64 { return s.bytes }
 func (s *MemStore) Close() error { return nil }
 
+// compactAfter is how many bytes of read records a FileStore leaves at the
+// start of its file before it clears them away.
+const compactAfter = 1 << 20
+
 // FileStore is a real append-only log in one file: each record is a 4-byte
 // length followed by the message as JSON. Reads move a read offset; when
 // the log is empty again the file is truncated, so a drained spill takes
-// no disk space.
+// no disk space. A log that never gets quite empty is compacted instead:
+// the file is never larger than twice the unread records plus compactAfter
+// (and the record written last).
+//
+// It extends memory, it is not a journal: the offsets live in this process
+// only, and NewFileStore starts with an empty file.
 type FileStore struct {
 	f        *os.File
 	readOff  int64
 	writeOff int64
-	n        int
+	lens     deque[int] // body length of each unread record, so that a damaged one can be skipped
 }
 
-// NewFileStore creates (or truncates) the log file dir/name.
+// NewFileStore creates the log file dir/name; what an earlier process left
+// in it is thrown away.
 func NewFileStore(dir, name string) (*FileStore, error) {
 	f, err := os.OpenFile(filepath.Join(dir, name), os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0o644)
 	if err != nil {
@@ -94,39 +108,51 @@ func (s *FileStore) Append(m Message) error {
 		return err
 	}
 	s.writeOff += int64(len(rec))
-	s.n++
+	s.lens.pushBack(len(body))
 	return nil
 }
 
 func (s *FileStore) Pop() (Message, error) {
-	if s.n == 0 {
+	if s.lens.len() == 0 {
 		return Message{}, io.EOF
 	}
-	var hdr [4]byte
-	if _, err := s.f.ReadAt(hdr[:], s.readOff); err != nil {
-		return Message{}, fmt.Errorf("spill log header at %d: %w", s.readOff, err)
-	}
-	body := make([]byte, binary.BigEndian.Uint32(hdr[:]))
-	if _, err := s.f.ReadAt(body, s.readOff+4); err != nil {
-		return Message{}, fmt.Errorf("spill log record at %d: %w", s.readOff, err)
+	at, rec := s.readOff, make([]byte, 4+s.lens.popFront())
+	s.readOff += int64(len(rec))
+	defer s.compact()
+	if _, err := s.f.ReadAt(rec, at); err != nil {
+		return Message{}, fmt.Errorf("spill log record at %d: %w", at, err)
 	}
 	var m Message
-	if err := json.Unmarshal(body, &m); err != nil {
-		return Message{}, err
-	}
-	s.readOff += 4 + int64(len(body))
-	s.n--
-	if s.n == 0 {
-		s.readOff, s.writeOff = 0, 0
-		if err := s.f.Truncate(0); err != nil {
-			return m, err
-		}
+	if err := json.Unmarshal(rec[4:], &m); err != nil {
+		return Message{}, fmt.Errorf("spill log record at %d: %w", at, err)
 	}
 	return m, nil
 }
 
-func (s *FileStore) Len() int     { return s.n }
-func (s *FileStore) Bytes() int64 { return s.writeOff - s.readOff }
+// compact clears read records away once they are at least half of the file
+// and at least compactAfter bytes (or all of it). The unread tail then fits
+// into the space in front of it, so a copy that fails halfway has only
+// overwritten read records: the offsets stay and the next Pop tries again.
+// Every byte copied was paid for by a byte read, so the cost per message
+// stays constant.
+func (s *FileStore) compact() {
+	tail := s.writeOff - s.readOff
+	if tail > 0 {
+		if s.readOff < compactAfter || s.readOff < tail {
+			return
+		}
+		if _, err := io.Copy(io.NewOffsetWriter(s.f, 0), io.NewSectionReader(s.f, s.readOff, tail)); err != nil {
+			return
+		}
+	}
+	s.readOff, s.writeOff = 0, tail
+	// If this fails the file stays longer than the log; the next records
+	// overwrite the rest, so nothing is wrong or lost.
+	_ = s.f.Truncate(tail)
+}
+
+func (s *FileStore) Len() int     { return s.lens.len() }
+func (s *FileStore) Bytes() int64 { return s.writeOff }
 func (s *FileStore) Close() error { return s.f.Close() }
 
 // SpillStats counts what a SpillQueue did.
@@ -141,7 +167,8 @@ type SpillStats struct {
 	Spilled       uint64 `json:"spilled"` // accepted onto disk
 	DroppedNewest uint64 `json:"dropped_newest"`
 	Taken         uint64 `json:"taken"`
-	DiskErrors    uint64 `json:"disk_errors"`
+	DiskErrors    uint64 `json:"disk_errors"`  // failed writes and reads
+	LostOnRead    uint64 `json:"lost_on_read"` // accepted, but could not be read back
 }
 
 // SpillQueue keeps up to memCap messages in memory and up to diskCap more
@@ -154,6 +181,7 @@ type SpillQueue struct {
 	diskCap int
 	stats   SpillStats
 	changed chan struct{}
+	onLost  func(n int) // if set: n accepted messages could not be read back
 }
 
 // NewSpillQueue builds a spill queue over store.
@@ -184,8 +212,7 @@ func (q *SpillQueue) Offer(m Message) (OfferResult, Message) {
 	case q.store.Len() < q.diskCap:
 		if err := q.store.Append(m); err != nil {
 			q.stats.DiskErrors++
-			q.stats.DroppedNewest++
-			return DroppedNewest, Message{}
+			return DroppedDiskError, Message{}
 		}
 		q.stats.Spilled++
 		if n := q.store.Len(); n > q.stats.PeakDisk {
@@ -204,47 +231,55 @@ func (q *SpillQueue) Offer(m Message) (OfferResult, Message) {
 // head of the disk log so the next message is always the oldest one.
 func (q *SpillQueue) Poll() (Message, bool) {
 	q.mu.Lock()
-	defer q.mu.Unlock()
-	return q.pollLocked()
+	m, ok, lost := q.pollLocked()
+	q.mu.Unlock()
+	q.reportLost(lost)
+	return m, ok
 }
 
-func (q *SpillQueue) pollLocked() (Message, bool) {
-	var m Message
-	switch {
-	case q.mem.len() > 0:
-		m = q.mem.popFront()
-	case q.store.Len() > 0:
-		var err error
-		if m, err = q.store.Pop(); err != nil {
-			q.stats.DiskErrors++
-			return Message{}, false
-		}
-	default:
-		return Message{}, false
+func (q *SpillQueue) reportLost(n int) {
+	if n > 0 && q.onLost != nil {
+		q.onLost(n)
 	}
-	for q.mem.len() < q.memCap && q.store.Len() > 0 {
+}
+
+// pollLocked also returns how many spilled messages turned out to be
+// unreadable; it skips them, so one damaged record cannot stop the queue.
+func (q *SpillQueue) pollLocked() (m Message, ok bool, lost int) {
+	if q.mem.len() > 0 {
+		m, ok = q.mem.popFront(), true
+	}
+	for (!ok || q.mem.len() < q.memCap) && q.store.Len() > 0 {
 		next, err := q.store.Pop()
-		if err != nil {
+		switch {
+		case err != nil:
 			q.stats.DiskErrors++
-			break
+			q.stats.LostOnRead++
+			lost++
+		case !ok:
+			m, ok = next, true
+		default:
+			q.mem.pushBack(next)
 		}
-		q.mem.pushBack(next)
 	}
-	q.stats.Taken++
-	q.notify()
-	return m, true
+	if ok {
+		q.stats.Taken++
+		q.notify()
+	}
+	return m, ok, lost
 }
 
 // Take waits for a message or for ctx to end.
 func (q *SpillQueue) Take(ctx context.Context) (Message, error) {
 	for {
 		q.mu.Lock()
-		if m, ok := q.pollLocked(); ok {
-			q.mu.Unlock()
-			return m, nil
-		}
+		m, ok, lost := q.pollLocked()
 		ch := q.changed
 		q.mu.Unlock()
+		q.reportLost(lost)
+		if ok {
+			return m, nil
+		}
 		select {
 		case <-ch:
 		case <-ctx.Done():
@@ -276,7 +311,7 @@ func (q *SpillQueue) Stats() SpillStats {
 	return s
 }
 
-// DiskBytes is what the disk log holds now.
+// DiskBytes is what the disk log takes now.
 func (q *SpillQueue) DiskBytes() int64 {
 	q.mu.Lock()
 	defer q.mu.Unlock()

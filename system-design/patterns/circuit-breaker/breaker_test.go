@@ -376,3 +376,137 @@ func TestStateStrings(t *testing.T) {
 		t.Fatal("window names")
 	}
 }
+
+// With the default 3 probes and a 50% threshold one failed (or slow) probe
+// is only a third of the probes, so it takes two to reopen the breaker.
+func TestDefaultThreeProbesNeedTwoBadOnesToReopen(t *testing.T) {
+	open := func() (*Breaker, *[]Event) {
+		b, clock, ev := newTestBreaker(t, func(c *Config) { c.HalfOpenProbes = 3 })
+		for i := 0; i < 5; i++ {
+			call(t, b, errTest, time.Millisecond)
+		}
+		clock.Advance(time.Second)
+		return b, ev
+	}
+	last := func(ev *[]Event) string {
+		tr := transitions(*ev)
+		return tr[len(tr)-1]
+	}
+	b, ev := open()
+	call(t, b, errTest, time.Millisecond)
+	if b.State() != HalfOpen {
+		t.Fatalf("1 failed probe of 3 moved the breaker to %s", b.State())
+	}
+	call(t, b, nil, time.Millisecond)
+	call(t, b, nil, time.Millisecond)
+	if last(ev) != "half_open>closed:probes_passed" {
+		t.Fatalf("1 failed and 2 passed probes: %s", last(ev))
+	}
+	b, ev = open()
+	call(t, b, nil, time.Millisecond)
+	call(t, b, errTest, time.Millisecond)
+	call(t, b, errTest, time.Millisecond)
+	if last(ev) != "half_open>open:probe_failed" {
+		t.Fatalf("2 failed probes of 3: %s", last(ev))
+	}
+	b, ev = open()
+	call(t, b, nil, 600*time.Millisecond)
+	call(t, b, nil, 600*time.Millisecond)
+	if last(ev) != "half_open>open:probe_slow" {
+		t.Fatalf("2 slow probes of 3: %s", last(ev))
+	}
+}
+
+func TestProbeTimeoutCountsFromTheOldestUnansweredProbe(t *testing.T) {
+	b, clock, ev := newTestBreaker(t, func(c *Config) { c.HalfOpenProbes, c.HalfOpenMaxWait = 3, 5*time.Second })
+	for i := 0; i < 5; i++ {
+		call(t, b, errTest, time.Millisecond)
+	}
+	clock.Advance(time.Minute)
+	first, _ := b.Acquire()
+	clock.Advance(3 * time.Second)
+	_, _ = b.Acquire() // never answers
+	first.Record(nil, time.Millisecond)
+	clock.Advance(4 * time.Second) // 7 s after the first probe, 4 s after the unanswered one
+	if b.State() != HalfOpen {
+		t.Fatalf("tripped %v although the unanswered probe is only 4 s old", transitions(*ev))
+	}
+	clock.Advance(time.Second)
+	if got := transitions(*ev); b.State() != Open {
+		t.Fatalf("a probe unanswered for 5 s must trip the breaker: %v", got)
+	}
+}
+
+func TestAnAnswerIsCountedBeforeTheProbeTimeout(t *testing.T) {
+	b, clock, _ := newTestBreaker(t, func(c *Config) { c.HalfOpenProbes, c.HalfOpenMaxWait = 1, 5*time.Second })
+	for i := 0; i < 5; i++ {
+		call(t, b, errTest, time.Millisecond)
+	}
+	clock.Advance(time.Second)
+	p, _ := b.Acquire()
+	clock.Advance(6 * time.Second) // nobody asked the breaker meanwhile
+	p.Record(nil, time.Millisecond)
+	if b.State() != Closed {
+		t.Fatalf("the only probe passed, but the breaker is %s", b.State())
+	}
+}
+
+// A cancelled call says nothing about the dependency, so it leaves no trace
+// in the window; if it had already waited SlowCallDuration, that is known to
+// be slow and counts as slow.
+func TestCancelledCallHasNoOutcomeUnlessItWasAlreadySlow(t *testing.T) {
+	b, _, ev := newTestBreaker(t, nil)
+	for i := 0; i < 10; i++ {
+		call(t, b, context.Canceled, 200*time.Millisecond)
+	}
+	s := b.Snapshot()
+	if s.Stats.Calls != 0 || s.Counters.Successes != 0 || s.Counters.Canceled != 10 || (*ev)[0].Kind != EventCanceled {
+		t.Fatalf("cancelled calls were counted: %+v", s)
+	}
+	for i := 0; i < 5; i++ {
+		call(t, b, NotAFailure(errors.New("404")), time.Millisecond)
+	}
+	if s := b.Snapshot(); s.Stats.Calls != 5 || s.Counters.Successes != 5 {
+		t.Fatalf("a 404 is an answer and counts as a success: %+v", s)
+	}
+	for i := 0; i < 5; i++ {
+		call(t, b, context.Canceled, 600*time.Millisecond)
+	}
+	if got := transitions(*ev); len(got) != 1 || got[0] != "closed>open:slow_call_rate" {
+		t.Fatalf("5 of 10 calls had waited 600 ms: %v", got)
+	}
+}
+
+func TestLongCancelledCallHasNoOutcomeWithTheSlowCheckOff(t *testing.T) {
+	b, clock, _ := newTestBreaker(t, func(c *Config) { c.SlowCallRateThreshold = 0 })
+	for i := 0; i < 5; i++ {
+		call(t, b, errTest, time.Millisecond)
+	}
+	clock.Advance(time.Second)
+	for i := 0; i < 5; i++ {
+		if !call(t, b, context.Canceled, 10*time.Second) {
+			t.Fatal("a cancelled probe must give its slot back")
+		}
+	}
+	if b.State() != HalfOpen {
+		t.Fatalf("cancelled probes moved the breaker to %s", b.State())
+	}
+}
+
+func TestJitterWithoutRandStillSpreadsTheProbes(t *testing.T) {
+	distinct := map[time.Duration]bool{}
+	for i := 0; i < 20; i++ {
+		b, _, ev := newTestBreaker(t, func(c *Config) { c.OpenJitter = 0.2 })
+		for j := 0; j < 5; j++ {
+			call(t, b, errTest, time.Millisecond)
+		}
+		d := (*ev)[len(*ev)-1].OpenFor
+		if d > time.Second || d < 800*time.Millisecond {
+			t.Fatalf("open for %s, want 0.8 s to 1 s", d)
+		}
+		distinct[d] = true
+	}
+	if len(distinct) < 2 {
+		t.Fatalf("20 breakers with OpenJitter and no Rand all open for %v", distinct)
+	}
+}

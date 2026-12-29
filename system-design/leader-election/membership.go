@@ -135,6 +135,10 @@ func (c *Cluster) TransferLeadership(from, to int) error {
 func (c *Cluster) maybeSendTimeoutNow(n *raftNode, peer int) {
 	if n.transferTo == peer && !n.timeoutSent && n.matchIndex[peer] == n.log.lastIndex() {
 		n.timeoutSent = true
+		// From here on another leader may be elected at any moment, however
+		// late this message arrives and even if the transfer is abandoned.
+		// The voters' promise that lease reads rest on is gone for this term.
+		n.handedOver = true
 		c.send(n.id, peer, TimeoutNow{Term: n.term, Leader: n.id})
 	}
 }
@@ -144,5 +148,5 @@ func (c *Cluster) handleTimeoutNow(n *raftNode, m TimeoutNow) {
 		return
 	}
 	c.record(n.id, "timeout-now", n.term, fmt.Sprintf("from leader %d", m.Leader))
-	c.startElection(n)
+	c.startElection(n, true)
 }

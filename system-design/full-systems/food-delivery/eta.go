@@ -32,17 +32,16 @@ const (
 
 // ETAModel learns preparation times per restaurant.
 type ETAModel struct {
-	mu      sync.Mutex
-	Learn   bool
-	Alpha   float64
-	prep    map[string]float64
-	samples map[string]int
-	bias    float64 // learned correction, minutes (EWMA of the remaining error)
+	mu    sync.Mutex
+	Learn bool
+	Alpha float64
+	prep  map[string]float64
+	bias  float64 // learned correction, minutes (EWMA of the remaining error)
 }
 
 // NewETAModel creates a model; learn=false always uses declared times.
 func NewETAModel(learn bool) *ETAModel {
-	return &ETAModel{Learn: learn, Alpha: 0.3, prep: map[string]float64{}, samples: map[string]int{}}
+	return &ETAModel{Learn: learn, Alpha: 0.3, prep: map[string]float64{}}
 }
 
 // PrepEstimate returns the preparation estimate in minutes.
@@ -67,7 +66,6 @@ func (m *ETAModel) ObservePrep(r *Restaurant, minutes float64) {
 		old = r.PrepMin
 	}
 	m.prep[r.ID] = old + m.Alpha*(minutes-old)
-	m.samples[r.ID]++
 }
 
 // PredictMinutes is the promised placed -> delivered time in minutes.

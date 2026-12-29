@@ -10,6 +10,7 @@
 package crawler
 
 import (
+	"context"
 	"sync"
 	"time"
 )
@@ -30,6 +31,29 @@ func (SystemClock) Now() time.Time { return time.Now() }
 
 // Sleep implements Clock.
 func (SystemClock) Sleep(d time.Duration) { time.Sleep(d) }
+
+// SleepContext sleeps for d, or until ctx is cancelled if that comes first.
+func (SystemClock) SleepContext(ctx context.Context, d time.Duration) {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+	case <-ctx.Done():
+	}
+}
+
+// sleepContext waits on clock so that a cancelled crawl does not sit out a
+// long crawl delay. A Clock without SleepContext (FakeClock never blocks)
+// just sleeps.
+func sleepContext(ctx context.Context, clock Clock, d time.Duration) {
+	if c, ok := clock.(interface {
+		SleepContext(context.Context, time.Duration)
+	}); ok {
+		c.SleepContext(ctx, d)
+		return
+	}
+	clock.Sleep(d)
+}
 
 // FakeClock is a manual clock for tests. Sleep does not block: it moves the
 // clock forward, so a crawl with a 2 s crawl delay runs in microseconds

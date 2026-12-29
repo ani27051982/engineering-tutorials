@@ -178,12 +178,16 @@ func (s *Sharded) RunFor(d time.Duration) {
 }
 
 // AddShard creates a new shard, copies every key that moves to it from its
-// old shard's primary (a backfill through the new shard's write path), lets
-// the copies replicate, and then flips the ring. keys is the key space.
+// old shard's primary (a backfill through the new shard's write path), waits
+// until every node of the new shard has applied the copies, and then flips
+// the ring. keys is the key space. It changes nothing (0, 0) if the shard
+// exists, or if a node has not caught up after an hour of the shard's time.
 func (s *Sharded) AddShard(name string, keys []string) (moved int, bytes uint64) {
+	if s.groups[name] != nil {
+		return 0, 0
+	}
 	next := NewRing(s.ring.vnodes, append(s.ring.Nodes(), name)...)
-	s.addGroup(name)
-	g := s.groups[name]
+	g := s.build(name)
 	for _, k := range keys {
 		if next.Owner(k) != name {
 			continue
@@ -197,7 +201,13 @@ func (s *Sharded) AddShard(name string, keys []string) (moved int, bytes uint64)
 		moved++
 		bytes += recordSize(k, v.Value)
 	}
-	g.RunFor(time.Second)
+	for deadline := g.Now().Add(time.Hour); !g.settled(); g.RunFor(10 * time.Millisecond) {
+		if g.Now().After(deadline) {
+			return 0, 0
+		}
+	}
+	s.groups[name] = g
+	s.names = append(s.names, name)
 	s.ring = next
 	s.Moved += moved
 	s.Bytes += bytes

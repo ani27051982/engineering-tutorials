@@ -1,9 +1,12 @@
 package main
 
 import (
+	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -60,6 +63,40 @@ func TestServerWithAGivenDownstreamAndTimeWindows(t *testing.T) {
 	out := stop()
 	if !strings.Contains(out, "breakers per host, time window") || !strings.Contains(out, "downstream "+dep.URL) {
 		t.Errorf("output:\n%s", out)
+	}
+}
+
+// TestUnfinishedAndIdleConnectionsAreClosed: a request that announces a body
+// and never sends it, and a connection that sends nothing more, must not stay
+// open for ever. The limits are shortened, the configured ones only have to exist.
+func TestUnfinishedAndIdleConnectionsAreClosed(t *testing.T) {
+	srv := newHTTPServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok\n")) }))
+	if srv.ReadHeaderTimeout <= 0 || srv.ReadTimeout <= 0 || srv.WriteTimeout <= 0 || srv.IdleTimeout <= 60*time.Second {
+		t.Fatalf("limits: header %s, read %s, write %s, idle %s", srv.ReadHeaderTimeout, srv.ReadTimeout, srv.WriteTimeout, srv.IdleTimeout)
+	}
+	srv.ReadTimeout, srv.IdleTimeout = min(srv.ReadTimeout, 50*time.Millisecond), min(srv.IdleTimeout, 50*time.Millisecond)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	defer srv.Close()
+	for name, request := range map[string]string{
+		"body never sent": "GET /health HTTP/1.1\r\nHost: x\r\nContent-Length: 1000\r\n\r\n",
+		"idle":            "GET /health HTTP/1.1\r\nHost: x\r\n\r\n",
+	} {
+		conn, err := net.Dial("tcp", ln.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.Close()
+		if _, err := conn.Write([]byte(request)); err != nil {
+			t.Fatal(err)
+		}
+		_ = conn.SetReadDeadline(time.Now().Add(20 * time.Second))
+		if _, err := io.ReadAll(conn); errors.Is(err, os.ErrDeadlineExceeded) {
+			t.Errorf("%s: the server left the connection open", name)
+		}
 	}
 }
 

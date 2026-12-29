@@ -1,6 +1,6 @@
 """Diagrams of system-design/full-systems/permission-service (Go): architecture, algorithms, scaling.
 
-Every number drawn in the algorithms and scaling images is read from
+Every measured number in the algorithms and scaling images is read from
 full-systems/permission-service/tests/regression/golden/*.json, so the images
 show what the lesson code produced: who gets in after a removal, the reads
 that the lock table saves, the walk against the index, the outage, and the
@@ -47,7 +47,7 @@ def architecture() -> Canvas:
     zone(c, 20, 140, 260, 1060, "Apps", "gray")
     docs = box(c, 40, 200, 240, 350, "docs", ["check, content-", "check, write", "doc, folder"], "gray", line_size=16)
     direc = box(c, 40, 390, 240, 520, "directory", ["write, watch", "group"], "gray", line_size=16)
-    sear = box(c, 40, 560, 240, 690, "search", ["check only", "doc"], "gray", line_size=16)
+    sear = box(c, 40, 560, 240, 690, "search", ["no write, no reasons", "doc"], "gray", line_size=16)
     _para(c, 40, 730, "An app keeps the freshness token of each piece of content next to it, and sends it with every "
                       "check for that content.", 200, 15, step=21)
 
@@ -220,7 +220,8 @@ def _hot_panel(c: Canvas) -> None:
 
 def algorithms() -> Canvas:
     c = Canvas(1310, "Permission service: versions, groups and busy moments",
-               "Every number is read from full-systems/permission-service/tests/regression/golden/ (virtual clock, fixed seeds).")
+               "Every measured number is read from full-systems/permission-service/tests/regression/golden/ (virtual clock, "
+               "fixed seeds). The versions in panel 2 are an example.")
     _enemy_panel(c)
     _version_panel(c)
     _groups_panel(c)
@@ -241,7 +242,7 @@ def _load_panel(c: Canvas) -> None:
     w = d["workload"]
     zone(c, 20, 140, 1780, 540, "1. The same traffic against four versions of the service (load.json)", "blue")
     _para(c, 40, 176, f"{w['checks_per_second']:,} checks/s for {w['seconds']} s in three regions, {w['docs']:,} documents, "
-                      f"{w['groups']} nested groups, {w['writes_per_second']} other writes/s. {w['leavers']} people are removed just "
+                      f"{w['groups']} nested groups, {w['writes_per_second']} other changes or saves/s. {w['leavers']} people are removed just "
                       f"before new content is saved and come back {w['visits_each']} times each.", 1720, 16)
     heads = [(40, "service"), (430, "store reads per check"), (850, "cache hits"), (990, "p50"), (1110, "p95"),
              (1230, "p99"), (1360, "wrongly allowed"), (1550, "wrongly denied")]
@@ -280,9 +281,10 @@ def _rounding_panel(c: Canvas) -> None:
         _bar(c, 560, y, 190 * r["max_delay_s"] / late, 24, "red", f"up to {_num(r['max_delay_s'])} s")
         y += 54
     r = d["rows"][-1]
-    _para(c, 40, 872, f"Longer steps save reads and make removals visible later, but only to checks without a token. Right after the "
-                      f"removal, a check with the token let in {r['let_in_right_after_with_token']} of {r['people_removed']} removed "
-                      f"people with every step; without it, all {r['let_in_right_after_without_token']} got in.", 830, 16)
+    _para(c, 40, 872, f"Longer steps save reads and make removals visible later, but only to checks without a token or with one from "
+                      f"before the removal. With the token of content saved right after it, {r['let_in_right_after_with_token']} of "
+                      f"{r['people_removed']} removed people got in with every step; without a token, all "
+                      f"{r['let_in_right_after_without_token']} did.", 830, 16)
 
 
 def _outage_panel(c: Canvas) -> None:
@@ -309,8 +311,8 @@ def _outage_panel(c: Canvas) -> None:
     wrong = sum(r["wrong"] for r in d["rows"])
     calls = sum(r["store_calls"] for r in d["rows"] if r["breaker"] != "closed")
     _para(c, 930, 910, f"Answers that are cached and new enough still work, everything else is refused, and {wrong} answers are "
-                       f"wrong. The breaker sent {calls} calls to the dead store in 8 s, not one per check. After the outage the "
-                       f"next probe closes it.", 830, 16)
+                       f"wrong. In this run, one check after the other, the breaker sent {calls} calls to the dead store in 8 s; "
+                       f"checks that overlap send about 20 more before it opens. After the outage the next probe closes it.", 830, 16)
 
 
 def _hedge_panel(c: Canvas) -> None:

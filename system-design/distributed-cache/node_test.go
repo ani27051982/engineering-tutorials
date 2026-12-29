@@ -171,3 +171,45 @@ func TestNodeStartStopAndHTTPNode(t *testing.T) {
 		t.Fatal("stopped node still answers")
 	}
 }
+
+// brokenBody ends after two bytes, as when a client goes away.
+type brokenBody struct{ sent bool }
+
+func (b *brokenBody) Read(p []byte) (int, error) {
+	if b.sent {
+		return 0, io.ErrUnexpectedEOF
+	}
+	b.sent = true
+	return copy(p, "ab"), nil
+}
+
+func TestBodyThatEndsEarlyIsNotAValue(t *testing.T) {
+	n := NewNode("a", 10, nil)
+	rec := httptest.NewRecorder()
+	n.ServeHTTP(rec, httptest.NewRequest("PUT", "/cache/k?version=1", &brokenBody{}))
+	if rec.Code != 400 || n.Store().Stats().Keys != 0 {
+		t.Fatalf("%d %s, %d keys", rec.Code, rec.Body, n.Store().Stats().Keys)
+	}
+}
+
+func TestServerHasTimeouts(t *testing.T) {
+	n := NewNode("a", 10, nil)
+	if _, err := n.Start(""); err != nil {
+		t.Fatal(err)
+	}
+	defer n.Stop()
+	if s := n.srv; s.ReadHeaderTimeout == 0 || s.ReadTimeout == 0 || s.WriteTimeout == 0 || s.IdleTimeout == 0 {
+		t.Fatalf("a timeout is missing: %+v", s)
+	}
+}
+
+func TestHTTPNodeRefusesKeysThatAreNotAPathSegment(t *testing.T) {
+	h := NewHTTPNode("http://127.0.0.1:1", nil)
+	for _, k := range []string{"", ".", ".."} {
+		_, getErr := h.Get(k, 0)
+		_, setErr := h.Set(k, "v", 1, 0)
+		if !errors.Is(getErr, ErrBadKey) || !errors.Is(setErr, ErrBadKey) {
+			t.Fatalf("%q: get %v, set %v", k, getErr, setErr)
+		}
+	}
+}

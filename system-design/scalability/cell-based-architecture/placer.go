@@ -20,9 +20,15 @@ type Placer struct {
 	store caller
 	cells signer
 	net   http.RoundTripper
-	// grow starts a new cell and makes it known to the map store.
-	grow func(ctx context.Context) error
+	// count counts the cells. grow starts a new one and makes it known to the
+	// map store, unless there are more than known by now.
+	count func() int
+	grow  func(known int) error
 }
+
+// growTries bounds how often a sign-up asks for one more cell. Many sign-ups
+// at once may fill the new one before this one gets into it.
+const growTries = 10
 
 // Add gives a customer of the given size (requests per second) a cell and
 // opens it there. After an error, call it again with the same customer: it
@@ -31,11 +37,13 @@ func (p *Placer) Add(ctx context.Context, customer string, size float64) (Entry,
 	place := func() (Entry, error) {
 		return controlCall[Entry](ctx, p.store, "place", storeCall{Customer: customer, Size: size})
 	}
+	known := p.count() // before the question: a cell that starts meanwhile is worth another try
 	e, err := place()
-	if errors.Is(err, ErrFull) {
-		if err := p.grow(ctx); err != nil {
+	for try := 0; errors.Is(err, ErrFull) && try < growTries; try++ {
+		if err := p.grow(known); err != nil {
 			return Entry{}, fmt.Errorf("no new cell: %w", err)
 		}
+		known = p.count()
 		e, err = place()
 	}
 	if err != nil {

@@ -91,11 +91,8 @@ func TestUniqueRunKeySuppressesASecondFire(t *testing.T) {
 	if res, _ := s.CommitFire(plan); len(res.Created) != 1 {
 		t.Fatalf("first fire: %+v", res)
 	}
-	// The job's version moved when the first fire advanced it; a zombie's
-	// plan for the same time would carry the old version, so use the new one
-	// to isolate the run key.
-	v, _ := s.GetJob(job.ID)
-	plan.Version = v.Version
+	// A fire does not change the job's version, so a zombie's plan still
+	// passes the version check: only the run key stops it here.
 	res, _ := s.CommitFire(plan)
 	if len(res.Created) != 0 || res.Duplicates != 1 {
 		t.Fatalf("second fire of 10:00: %+v, want a duplicate", res)
@@ -107,21 +104,25 @@ func TestUniqueRunKeySuppressesASecondFire(t *testing.T) {
 }
 
 func TestExecutionRecordAppliesAnEffectOnce(t *testing.T) {
-	s, _ := newTestStore(StoreConfig{})
-	if ok, _ := s.ApplyEffect("run-1", "job-1@10:00", 1); !ok {
-		t.Fatal("first apply should apply")
-	}
-	if ok, _ := s.ApplyEffect("run-1", "job-1@10:00", 2); ok {
-		t.Fatal("a redelivery must not apply the effect again")
-	}
-	if got := s.EffectCounts()["job-1@10:00"]; got != 1 {
-		t.Fatalf("effect count %d, want 1", got)
-	}
-	bug, _ := newTestStore(StoreConfig{BugNoExecutionRecord: true})
-	bug.ApplyEffect("run-1", "k", 1)
-	bug.ApplyEffect("run-1", "k", 2)
-	if got := bug.EffectCounts()["k"]; got != 2 {
-		t.Fatalf("without the record the effect count is %d, want 2", got)
+	for _, bug := range []bool{false, true} {
+		s, clock := newTestStore(StoreConfig{BugNoExecutionRecord: bug})
+		mustCreate(t, s, JobSpec{RunAt: t0})
+		clock.Set(t0)
+		fireOnce(t, s, "a")
+		l := lease(t, s)
+		if ok, err := s.ApplyEffect(l.RunID, l.Token, l.IdemKey, l.Attempt); !ok || err != nil {
+			t.Fatalf("first apply: %v %v", ok, err)
+		}
+		if ok, _ := s.ApplyEffect(l.RunID, l.Token, l.IdemKey, l.Attempt); ok != bug {
+			t.Fatalf("no execution record = %v: the second apply applied the effect = %v", bug, ok)
+		}
+		want := 1
+		if bug {
+			want = 2
+		}
+		if got := s.EffectCounts()[l.IdemKey]; got != want {
+			t.Fatalf("no execution record = %v: effect count %d, want %d", bug, got, want)
+		}
 	}
 }
 

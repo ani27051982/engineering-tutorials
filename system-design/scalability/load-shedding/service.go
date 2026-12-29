@@ -18,7 +18,9 @@ import (
 	"hash/fnv"
 	"io"
 	"log/slog"
+	"math"
 	"net/http"
+	"os"
 	"strconv"
 	"sync/atomic"
 	"time"
@@ -34,6 +36,15 @@ const (
 	HeaderRequestID  = "X-Request-Id"
 	HeaderShedReason = "X-Shed-Reason"
 	HeaderIdemKey    = "Idempotency-Key"
+)
+
+// Limits on what a caller may send. Keys and tenants of checkouts are kept
+// with the order, so their length is part of the memory the node needs.
+const (
+	maxBody       = 64 << 10
+	maxNameLen    = 200 // Idempotency-Key and X-Tenant of a checkout
+	maxRequestID  = 128
+	maxDeadlineMs = 3_600_000 // one hour
 )
 
 // Route describes one endpoint: its priority class and its cost.
@@ -77,6 +88,9 @@ type ServiceConfig struct {
 	// ReadyMinSamples is the fewest requests in the window before /ready
 	// can turn 503 (default 20).
 	ReadyMinSamples int
+	// BodyTimeout is how long a request's body may take to arrive (default
+	// 5 s, wall clock: it guards the connection, not the queue).
+	BodyTimeout time.Duration
 	// BugShedBetweenWrites re-checks the deadline between the checkout's two
 	// writes and sheds there: the bug the lesson demonstrates. Off by default.
 	BugShedBetweenWrites bool
@@ -119,6 +133,9 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 	if cfg.ReadyMinSamples <= 0 {
 		cfg.ReadyMinSamples = 20
 	}
+	if cfg.BodyTimeout <= 0 {
+		cfg.BodyTimeout = 5 * time.Second
+	}
 	clock := clockOrReal(cfg.Clock)
 	if cfg.Work == nil {
 		cfg.Work = SleepWork
@@ -159,6 +176,13 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 		out := map[string]float64{}
 		for i, l := range sh.Limiters() {
 			out[JoinLabelValues(shardLabel(i))] = float64(l.Snapshot().Busy)
+		}
+		return out
+	})
+	reg.NewGaugeFunc("workers", "Requests that may be served at once (inflight_requests / workers is the utilisation).", []string{"shard"}, func() map[string]float64 {
+		out := map[string]float64{}
+		for i, l := range sh.Limiters() {
+			out[JoinLabelValues(shardLabel(i))] = float64(l.Snapshot().Workers)
 		}
 		return out
 	})
@@ -288,7 +312,14 @@ func (s *Service) Handler() http.Handler {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 		s.metrics.Registry.WritePrometheus(w)
 	})
-	return mux
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.ContentLength != 0 {
+			// A body that never arrives must not hold the connection for
+			// ever: no limiter sees a request that is still being read.
+			_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(s.cfg.BodyTimeout))
+		}
+		mux.ServeHTTP(w, r)
+	})
 }
 
 func (s *Service) cost(rt Route) time.Duration {
@@ -308,7 +339,7 @@ type record struct {
 func (s *Service) newRequest(r *http.Request, rt Route, key string) (*Request, *record) {
 	rec := &record{route: rt.Name, start: time.Now(), shard: ShardOf(key, s.cfg.Shards)}
 	rec.id = r.Header.Get(HeaderRequestID)
-	if rec.id == "" {
+	if rec.id == "" || len(rec.id) > maxRequestID {
 		rec.id = fmt.Sprintf("ls-%08d", s.seq.Add(1))
 	}
 	rec.tenant = r.Header.Get(HeaderTenant)
@@ -321,16 +352,24 @@ func (s *Service) newRequest(r *http.Request, rt Route, key string) (*Request, *
 	}
 	rec.class = ClassForAttempt(rt.Class, rec.attempt)
 	now := s.clock.Now()
-	if ms, err := strconv.ParseFloat(r.Header.Get(HeaderDeadline), 64); err == nil {
+	// A value that is no number counts as no deadline. The rest is cut to
+	// 0..1 hour: a very large one ("no deadline") would overflow the Duration
+	// and land in the past.
+	if ms, err := strconv.ParseFloat(r.Header.Get(HeaderDeadline), 64); (err == nil || errors.Is(err, strconv.ErrRange)) && !math.IsNaN(ms) {
+		ms = math.Min(math.Max(ms, 0), maxDeadlineMs)
 		rec.deadline = now.Add(time.Duration(ms * float64(time.Millisecond)))
 	}
 	return &Request{ID: rec.id, Class: rec.class, Tenant: rec.tenant, Cost: rt.Cost, Shard: rec.shard,
 		Arrival: now, Deadline: rec.deadline}, rec
 }
 
-func (s *Service) writeShed(w http.ResponseWriter, rec *record, reason Reason) {
+// writeShed answers 503. overload says whether the refusal is a sign of
+// overload and counts against /ready.
+func (s *Service) writeShed(w http.ResponseWriter, rec *record, reason Reason, overload bool) {
 	s.metrics.Shed.Inc(rec.class.String(), string(reason))
-	s.ready.Record(true)
+	if overload {
+		s.ready.Record(true)
+	}
 	w.Header().Set(HeaderShedReason, string(reason))
 	w.Header().Set("Retry-After", "1")
 	s.writeJSON(w, rec, http.StatusServiceUnavailable, map[string]any{"error": "overloaded", "reason": reason}, 0)
@@ -350,25 +389,49 @@ func (s *Service) writeJSON(w http.ResponseWriter, rec *record, code int, body a
 	s.metrics.Requests.Inc(rec.route, strconv.Itoa(code))
 }
 
+// refuse answers a request that is wrong (4xx): counted and logged like any
+// other, but it is neither served nor shed.
+func (s *Service) refuse(w http.ResponseWriter, rec *record, code int, msg string) {
+	s.writeJSON(w, rec, code, map[string]any{"error": msg}, 0)
+	s.logger.Warn("refused", "request_id", rec.id, "route", rec.route, "class", rec.class.String(), "tenant", rec.tenant,
+		"shard", rec.shard, "attempt", rec.attempt, "error", msg, "status", code)
+}
+
 // serve runs the admission control and then fn while holding a worker.
 func (s *Service) serve(w http.ResponseWriter, r *http.Request, rt Route, key string,
 	fn func(ctx context.Context, rec *record) (any, int)) {
 	req, rec := s.newRequest(r, rt, key)
+	s.admit(w, r, req, rec, fn)
+}
+
+func (s *Service) admit(w http.ResponseWriter, r *http.Request, req *Request, rec *record,
+	fn func(ctx context.Context, rec *record) (any, int)) {
 	permit, err := s.shards.For(rec.shard).Acquire(r.Context(), req)
 	if err != nil {
 		var se *ShedError
 		if errors.As(err, &se) {
-			s.writeShed(w, rec, se.Reason)
+			// A deadline refused at arrival (never queued) is too short even
+			// for an idle server: that says nothing about this node's load.
+			doomed := se.Reason == ReasonDeadline && req.Enqueued().IsZero()
+			s.writeShed(w, rec, se.Reason, !doomed)
 			return
 		}
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 	defer permit.Release()
+	defer func() {
+		if v := recover(); v != nil {
+			s.logger.Error("panic", "request_id", rec.id, "route", rec.route, "class", rec.class.String(), "tenant", rec.tenant,
+				"shard", rec.shard, "attempt", rec.attempt, "error", fmt.Sprint(v), "status", http.StatusInternalServerError)
+			s.writeJSON(w, rec, http.StatusInternalServerError, map[string]any{"error": "internal error"}, 0)
+		}
+	}()
 	s.metrics.Served.Inc(rec.class.String())
 	s.metrics.QueueWait.Observe(permit.QueueWait.Seconds())
 	s.ready.Record(false)
 	body, code := fn(r.Context(), rec)
+	permit.Release() // the work is done: a client that reads slowly must not hold the worker
 	s.writeJSON(w, rec, code, body, permit.QueueWait)
 	elapsed := time.Since(rec.start)
 	s.metrics.Duration.Observe(elapsed.Seconds())
@@ -379,52 +442,97 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request, rt Route, key st
 
 type checkoutBody struct {
 	Item string `json:"item"`
-	Qty  int    `json:"qty"`
+	Qty  *int   `json:"qty"` // nil: not sent, means 1
+}
+
+// readCheckout reads the whole body (at most maxBody) and checks it. A body
+// that is too long, cut short or late is an error, never a shorter order.
+func readCheckout(w http.ResponseWriter, r *http.Request) (item string, qty, code int, msg string) {
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	var tooLong *http.MaxBytesError
+	switch {
+	case errors.As(err, &tooLong):
+		return "", 0, http.StatusRequestEntityTooLarge, "body over 64 KB"
+	case errors.Is(err, os.ErrDeadlineExceeded):
+		return "", 0, http.StatusRequestTimeout, "the body did not arrive in time"
+	}
+	// The body is in: the deadline must not fire while the request waits.
+	_ = http.NewResponseController(w).SetReadDeadline(time.Time{})
+	var body checkoutBody
+	if err != nil || json.Unmarshal(data, &body) != nil || body.Item == "" {
+		return "", 0, http.StatusBadRequest, `want JSON {"item":"sku-1","qty":1}`
+	}
+	if body.Qty == nil {
+		return body.Item, 1, 0, ""
+	}
+	if *body.Qty < 1 {
+		return "", 0, http.StatusBadRequest, "qty must be at least 1"
+	}
+	return body.Item, *body.Qty, 0, ""
 }
 
 // checkout is the only route with side effects. The admission decision
 // (which accounts for the whole cost of the checkout against the deadline)
 // is the last point where the request may be shed. After the first write
 // it runs to completion on a context that the client's departure cannot
-// cancel; a retry with the same Idempotency-Key gets the same order back.
+// cancel; a retry with the same Idempotency-Key gets the same order back,
+// also when it arrives while the first attempt is still queued or running.
 func (s *Service) checkout(w http.ResponseWriter, r *http.Request) {
-	var body checkoutBody
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil || body.Item == "" {
-		http.Error(w, "want JSON {\"item\":\"sku-1\",\"qty\":1}", http.StatusBadRequest)
-		return
-	}
-	if body.Qty <= 0 {
-		body.Qty = 1
-	}
-	key := r.Header.Get(HeaderIdemKey)
-	if key == "" {
-		http.Error(w, "Idempotency-Key header required", http.StatusBadRequest)
-		return
-	}
 	rt := Routes["checkout"]
-	if o, ok := s.store.OrderFor(key); ok {
+	req, rec := s.newRequest(r, rt, "")
+	item, qty, code, msg := readCheckout(w, r)
+	if code != 0 {
+		s.refuse(w, rec, code, msg)
+		return
+	}
+	rec.shard = ShardOf(item, s.cfg.Shards)
+	req.Shard = rec.shard
+	key := r.Header.Get(HeaderIdemKey)
+	if key == "" || len(key) > maxNameLen || len(rec.tenant) > maxNameLen {
+		s.refuse(w, rec, http.StatusBadRequest, "Idempotency-Key header required (it and X-Tenant at most 200 bytes)")
+		return
+	}
+	o, done, err := s.store.Claim(r.Context(), rec.tenant, key, item, qty)
+	switch {
+	case errors.Is(err, ErrKeyReused):
+		s.refuse(w, rec, http.StatusUnprocessableEntity, err.Error())
+		return
+	case errors.Is(err, ErrKeyBusy):
+		s.writeShed(w, rec, ReasonConcurrency, false)
+		return
+	case err != nil: // the client went away while it waited for the first attempt
+		s.writeShed(w, rec, ReasonCancelled, false)
+		return
+	case done:
 		// A replay costs a map lookup: answer it without taking a worker.
-		_, rec := s.newRequest(r, rt, body.Item)
 		s.writeJSON(w, rec, http.StatusOK, map[string]any{"order": o, "replayed": true}, 0)
 		s.logger.Info("replayed", "request_id", rec.id, "route", rec.route, "class", rec.class.String(),
-			"tenant", rec.tenant, "attempt", rec.attempt, "order_id", o.ID, "status", http.StatusOK)
+			"tenant", rec.tenant, "shard", rec.shard, "attempt", rec.attempt, "order_id", o.ID, "status", http.StatusOK)
 		return
 	}
-	s.serve(w, r, rt, body.Item, func(ctx context.Context, rec *record) (any, int) {
+	defer s.store.EndClaim(rec.tenant, key) // shed, failed or ordered: let the next one look
+	s.admit(w, r, req, rec, func(ctx context.Context, rec *record) (any, int) {
 		work := context.WithoutCancel(ctx) // from here on, finish what we start
 		half := s.cost(rt) / 2
 		s.cfg.Work(work, half)
-		if err := s.store.Reserve(body.Item, body.Qty); err != nil {
+		if err := s.store.Reserve(item, qty); err != nil {
 			return map[string]any{"error": err.Error()}, http.StatusConflict
 		}
+		finished := false
+		defer func() {
+			if !finished { // a panic between the writes: give the units back
+				s.store.Unreserve(item, qty)
+			}
+		}()
 		s.cfg.Work(work, half)
+		finished = true
 		if s.cfg.BugShedBetweenWrites && !rec.deadline.IsZero() && !s.clock.Now().Before(rec.deadline) {
 			// The bug: a second shed point after the first write. The
 			// reservation stays and no order exists.
 			s.metrics.Partial.Inc("after_reserve")
 			return map[string]any{"error": "overloaded", "reason": ReasonDeadline}, http.StatusServiceUnavailable
 		}
-		o := s.store.CreateOrder(key, body.Item, body.Qty, rec.shard)
+		o := s.store.CreateOrder(rec.tenant, key, item, qty, rec.shard)
 		return map[string]any{"order": o, "replayed": false}, http.StatusOK
 	})
 }

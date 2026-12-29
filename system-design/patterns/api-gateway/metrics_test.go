@@ -9,6 +9,7 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCounterAndFormat(t *testing.T) {
@@ -76,5 +77,45 @@ func TestPercentileNearestRank(t *testing.T) {
 	s := []float64{5, 1, 4, 2, 3}
 	if Percentile(s, 50) != 3 || Percentile(s, 99) != 5 || Percentile(nil, 50) != 0 {
 		t.Fatal("percentile")
+	}
+}
+
+// stuckWriter is a scraper that has stopped reading.
+type stuckWriter struct{ writing, release chan struct{} }
+
+func (w stuckWriter) Write(p []byte) (int, error) {
+	w.writing <- struct{}{}
+	<-w.release
+	return len(p), nil
+}
+
+func TestSlowScraperDoesNotStopRequests(t *testing.T) {
+	r := NewRegistry()
+	c := r.NewCounterVec("demo_total", "Demo.", "route")
+	h := r.NewHistogramVec("lat_seconds", "Latency.", nil, "route")
+	c.Inc("a")
+	h.Observe(0.1, "a")
+	w := stuckWriter{writing: make(chan struct{}, 1000), release: make(chan struct{})}
+	defer close(w.release)
+	go r.WritePrometheus(w)
+	<-w.writing
+	counted := make(chan struct{})
+	go func() {
+		c.Inc("a")
+		h.Observe(0.1, "a")
+		close(counted)
+	}()
+	select {
+	case <-counted:
+	case <-time.After(10 * time.Second):
+		t.Fatal("a request that counts something waits for the scraper to read")
+	}
+}
+
+func TestCounterFunc(t *testing.T) {
+	r := NewRegistry()
+	r.NewCounterFunc("errors_total", "Errors.", func() float64 { return 3 })
+	if want := "# HELP errors_total Errors.\n# TYPE errors_total counter\nerrors_total 3\n"; r.String() != want {
+		t.Fatalf("got\n%s", r.String())
 	}
 }

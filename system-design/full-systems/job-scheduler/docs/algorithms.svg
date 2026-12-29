@@ -135,7 +135,7 @@
 <rect x="930" y="1056" width="192.3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1130.3" y="1071.5" font-size="14" fill="#4b5563" xml:space="preserve">71 per tick, 1 per due job</text>
 <text x="930" y="1134" font-size="15" fill="#4b5563" xml:space="preserve">A scan reads every job every tick. Minute buckets read only the current bucket (a table keyed by partition and</text>
-<text x="930" y="1155" font-size="15" fill="#4b5563" xml:space="preserve">minute); the heap is cheapest but lives in one process's memory.</text>
+<text x="930" y="1155" font-size="15" fill="#4b5563" xml:space="preserve">minute); the heap reads less but lives in one process's memory.</text>
 <rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1289" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

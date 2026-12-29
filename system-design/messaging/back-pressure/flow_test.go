@@ -9,6 +9,7 @@ package backpressure
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
 	"strings"
@@ -134,6 +135,51 @@ func TestTenantLimiterKeepsTenantsApart(t *testing.T) {
 	}
 }
 
+func TestTenantLimiterForgetsIdleTenantsAndSharesABucketWhenFull(t *testing.T) {
+	clock := NewManualClock(Epoch)
+	l := NewTenantLimiter(1, 10, clock)
+	for i := 0; i < MaxTenants; i++ {
+		l.Allow(fmt.Sprintf("invented-%d", i), 1)
+	}
+	// Every bucket is one short of full: nobody can be forgotten yet, and
+	// the tenants past the bound share one bucket.
+	if ok, _ := l.Allow("late-1", 10); !ok {
+		t.Fatal("the shared bucket starts full")
+	}
+	if ok, _ := l.Allow("late-2", 1); ok {
+		t.Fatal("late-2 should share the bucket that late-1 emptied")
+	}
+	if n := len(l.tenants); n != MaxTenants {
+		t.Fatalf("%d buckets", n)
+	}
+	l.Refund("late-2", 1)
+	// After 1 s all buckets are full again and none of them is needed.
+	clock.Advance(time.Second)
+	if ok, _ := l.Allow("late-3", 10); !ok || len(l.tenants) != 1 {
+		t.Fatalf("allowed %v with %d buckets, want a bucket of its own", ok, len(l.tenants))
+	}
+	want := []TenantCounts{{"late-3", 10, 0}, {OtherTenants, MaxTenants + 10 - 1, 1}}
+	if got := l.Counts(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("counts %+v, want %+v", got, want)
+	}
+}
+
+func TestTenantLimiterRefund(t *testing.T) {
+	l := NewTenantLimiter(1, 10, NewManualClock(Epoch))
+	l.Allow("a", 10)
+	l.Refund("a", 4)
+	if ok, _ := l.Allow("a", 5); ok {
+		t.Fatal("only 4 tokens came back")
+	}
+	if ok, _ := l.Allow("a", 4); !ok {
+		t.Fatal("4 tokens came back")
+	}
+	l.Refund("a", 1000)
+	if got := l.tenants["a"].bucket.Tokens(Epoch); got != 10 {
+		t.Fatalf("%v tokens in a bucket of 10", got)
+	}
+}
+
 func rtt(ms float64) time.Duration { return time.Duration(ms * float64(time.Millisecond)) }
 
 func TestVegasGrowsWhenNoQueueAndShrinksWhenQueueing(t *testing.T) {
@@ -221,6 +267,34 @@ func TestLimiterAdmitsUpToTheLimit(t *testing.T) {
 	l.Abort()
 	if s := l.Stats(); s.Inflight != 0 || s.PeakInflight != 2 || s.Acquired != 1 || s.Refused != 1 {
 		t.Fatalf("stats %+v", s)
+	}
+}
+
+func TestLimiterLetsATimedOutWriteGoFirst(t *testing.T) {
+	v := NewVegasLimit(2, 10)
+	l := NewLimiter(v)
+	a, _ := l.TryAcquire()
+	b, _ := l.TryAcquire()
+	if _, kept := l.Retry(b, rtt(20)); kept { // the limit is 1 now, 2 are in flight
+		t.Fatal("kept a slot over the limit")
+	}
+	l.Release(a, rtt(20), false)
+	if _, ok := l.TryAcquire(); ok {
+		t.Fatal("new work took the slot a timed-out write waits for")
+	}
+	if s := l.Stats(); s.RetryWaiting != 1 || s.Inflight != 0 {
+		t.Fatalf("stats %+v", s)
+	}
+	n, ok := l.TryReacquire()
+	if !ok || n != 1 {
+		t.Fatal(n, ok)
+	}
+	if n, kept := l.Retry(n, rtt(20)); !kept || n != 1 {
+		t.Fatal("a write that fits under the limit keeps its slot")
+	}
+	l.Release(1, rtt(20), false)
+	if _, ok := l.TryAcquire(); !ok {
+		t.Fatal("no retry waits: new work may go on")
 	}
 }
 

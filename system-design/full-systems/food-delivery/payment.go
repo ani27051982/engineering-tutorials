@@ -8,7 +8,17 @@
 // order id) makes the gateway return the first charge. Refunds work the
 // same way, and a refund for a charge that never happened is answered "no
 // charge", which is what lets the saga cancel an order whose payment
-// outcome is unknown: it refunds by key and the gateway sorts it out.
+// outcome is unknown: it refunds by key and the gateway sorts it out. That
+// answer is only safe if it also closes the key: a charge that is still on its
+// way when the refund says "no charge" must be refused when it arrives, or the
+// customer pays for a cancelled order. This gateway does that; with one that
+// does not, a reconciliation job has to look again later.
+//
+// The gateway here answers at once and only reports how long a call would have
+// taken. The engine makes its calls one after another inside Tick, and the
+// timeout is checked after the call has returned. A client of a real gateway
+// needs a deadline on every request (context.WithTimeout) and a bounded pool
+// of workers, so that one slow call does not hold up the timers and dispatch.
 //
 // Author: Animesh Kumar Dubey
 
@@ -64,8 +74,8 @@ type ChargeRecord struct {
 type FakeGateway struct {
 	mu       sync.Mutex
 	charges  map[string]*ChargeRecord // key -> charge
-	declined map[string]bool
-	refunds  map[string]string // refund key -> refund id
+	declined map[string]bool          // keys that can never charge: card declined, or refunded before any charge
+	refunds  map[string]string        // refund key -> refund id
 	calls    map[string]int
 	seq      int
 	Plan     func(key string, attempt int) GatewayOutcome
@@ -121,7 +131,8 @@ func (g *FakeGateway) Charge(orderID, key string, amount Money) (string, time.Du
 }
 
 // Refund refunds up to amount of the charge made with chargeKey, once per
-// refundKey. With no such charge it answers noCharge.
+// refundKey. With no such charge it answers noCharge and closes the charge
+// key, so a charge that arrives later is refused.
 func (g *FakeGateway) Refund(refundKey, chargeKey string, amount Money) (string, bool, time.Duration, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -137,6 +148,7 @@ func (g *FakeGateway) Refund(refundKey, chargeKey string, amount Money) (string,
 	}
 	c, ok := g.charges[chargeKey]
 	if !ok {
+		g.declined[chargeKey] = true
 		return "", true, lat, nil
 	}
 	if amount > c.Amount-c.Refunded {

@@ -26,21 +26,22 @@
 <text x="650" y="477.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. miss: join this instance's flight for the key (singleflight)</text>
 <text x="650" y="503.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. the flight's leader asks for the lease; busy: poll the cache</text>
 <text x="650" y="529.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">5. store with a jittered TTL and the lease's fencing token</text>
-<rect x="310" y="660" width="212" height="160" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="416" y="707.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Near cache (L1)</text>
-<text x="416" y="733.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hottest keys only,</text>
-<text x="416" y="759.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept for 1 s; spares</text>
-<text x="416" y="785.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">their one shard</text>
-<rect x="544" y="660" width="212" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="650" y="707.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hot keys</text>
-<text x="650" y="733.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hotkeys.go: a top-K</text>
-<text x="650" y="759.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">tracker feeds the</text>
-<text x="650" y="785.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">refresh-ahead job</text>
-<rect x="778" y="660" width="212" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="884" y="710.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Warmer + ramp</text>
-<text x="884" y="735.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a deploy or flush:</text>
-<text x="884" y="759.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">load hottest first,</text>
-<text x="884" y="783.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then shift traffic</text>
+<rect x="310" y="660" width="212" height="152" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="416" y="703.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Near cache (L1)</text>
+<text x="416" y="729.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hottest keys only,</text>
+<text x="416" y="755.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept for 1 s; spares</text>
+<text x="416" y="781.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">their one shard</text>
+<rect x="544" y="660" width="212" height="152" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="650" y="703.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hot keys</text>
+<text x="650" y="729.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hotkeys.go: a top-K</text>
+<text x="650" y="755.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">tracker feeds the</text>
+<text x="650" y="781.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">refresh-ahead job</text>
+<rect x="778" y="660" width="212" height="152" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="884" y="706.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Warmer + ramp</text>
+<text x="884" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a deploy or flush:</text>
+<text x="884" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">load hottest first,</text>
+<text x="884" y="779.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then shift traffic</text>
+<text x="650" y="835.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">hotkeys.go: these three run in the simulation and the examples, not in make run</text>
 <rect x="1150" y="140" width="560" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1430" y="181" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease service (lease.go)</text>
 <text x="1430" y="207" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">one holder per key, lease TTL 1 s,</text>

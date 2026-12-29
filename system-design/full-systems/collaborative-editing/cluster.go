@@ -33,6 +33,9 @@ func (e *ErrUnavailable) Error() string {
 	return fmt.Sprintf("owner of %s unavailable, retry in %s", e.Doc, e.RetryAfter.Round(time.Millisecond))
 }
 
+// ErrNoNode means there is no document server with that name.
+var ErrNoNode = errors.New("no node")
+
 // ClusterConfig configures a cluster of document servers.
 type ClusterConfig struct {
 	Nodes            int
@@ -126,6 +129,10 @@ func (c *Cluster) Owner(doc string) (*Node, error) {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.owner(doc)
+}
+
+func (c *Cluster) owner(doc string) (*Node, error) {
 	if l, ok := c.Leases.Holder(doc); ok {
 		n := c.nodes[l.Node]
 		if n != nil && n.Has(doc) {
@@ -143,7 +150,7 @@ func (c *Cluster) Owner(doc string) (*Node, error) {
 	target := c.Placement.Owner(doc)
 	n := c.nodes[target]
 	if n == nil {
-		return nil, errors.New("no live document server")
+		return nil, fmt.Errorf("%w: no live document server", ErrNodeDown)
 	}
 	prev, hadPrev := c.Leases.Last(doc)
 	l, err := c.Leases.Acquire(doc, target)
@@ -167,7 +174,7 @@ func (c *Cluster) Owner(doc string) (*Node, error) {
 func (c *Cluster) Crash(id string) ([]Entry, error) {
 	n := c.Node(id)
 	if n == nil {
-		return nil, fmt.Errorf("no node %q", id)
+		return nil, fmt.Errorf("%w %q", ErrNoNode, id)
 	}
 	c.Placement.SetDown(id, true)
 	return n.Crash(), nil
@@ -177,7 +184,7 @@ func (c *Cluster) Crash(id string) ([]Entry, error) {
 func (c *Cluster) Restart(id string) error {
 	n := c.Node(id)
 	if n == nil {
-		return fmt.Errorf("no node %q", id)
+		return fmt.Errorf("%w %q", ErrNoNode, id)
 	}
 	n.Restart()
 	c.Placement.SetDown(id, false)
@@ -187,21 +194,46 @@ func (c *Cluster) Restart(id string) error {
 // Move hands doc to node to on purpose (rebalancing a hot document's
 // neighbours, draining a node): the old owner flushes, snapshots and
 // releases the lease; the new owner loads snapshot + tail.
+//
+// The router's lock is held from the release to the new owner's lease.
+// Otherwise a request in between would open the document again where the hash
+// puts it, and the move would report a success that did not happen. For the
+// same reason a node that is down is refused before anything is touched.
 func (c *Cluster) Move(doc, to string) error {
-	if c.Node(to) == nil {
-		return fmt.Errorf("no node %q", to)
+	if !c.Store.Exists(doc) {
+		return ErrNotFound
 	}
-	if l, ok := c.Leases.Holder(doc); ok {
-		if l.Node == to {
-			return nil
-		}
-		if err := c.Node(l.Node).Close(doc); err != nil {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	target := c.nodes[to]
+	if target == nil {
+		return fmt.Errorf("%w %q", ErrNoNode, to)
+	}
+	if !target.Alive() {
+		return fmt.Errorf("%w: %s cannot take %s", ErrNodeDown, to, doc)
+	}
+	if l, ok := c.Leases.Holder(doc); ok && l.Node != to {
+		if err := c.nodes[l.Node].Close(doc); err != nil {
 			return err
 		}
 	}
 	c.Placement.Pin(doc, to)
-	_, err := c.Owner(doc)
-	return err
+	n, err := c.owner(doc)
+	if err != nil {
+		return err
+	}
+	if n != target { // it crashed in the meantime
+		return fmt.Errorf("%w: %s went to %s, not to %s", ErrNodeDown, doc, n.ID, to)
+	}
+	return nil
+}
+
+// InvalidateRoles tells every document server that doc's sharing changed.
+// Every one, not only the owner: the document may be moving right now.
+func (c *Cluster) InvalidateRoles(doc string) {
+	for _, n := range c.Nodes() {
+		n.InvalidateRoles(doc)
+	}
 }
 
 // Tick runs every node's periodic work (flush, lease renewal, relay

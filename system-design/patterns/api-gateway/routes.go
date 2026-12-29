@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/url"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -85,6 +86,10 @@ type Route struct {
 	RouteSpec
 	hostKind int // 2 exact, 1 wildcard, 0 any
 	methods  map[string]bool
+	// since is the config version in which this route, as it is now, first
+	// appeared. It is part of the cache key: a reload that changes a route
+	// leaves the answers of the old route behind, and only those.
+	since int
 }
 
 // Timeout returns the route's request budget (default 5 s).
@@ -142,6 +147,36 @@ var (
 	ErrMethodNotAllowed = errors.New("method not allowed")
 )
 
+// UnsafePath reports whether a request path must be refused before routing.
+// The gateway picks the route (and with it: public or not) by the path it
+// sees. If the service behind it reads the same path in another way, a
+// client can match a public route and reach something else: many servers
+// turn /pub/../admin into /admin. So a path has to mean the same to
+// everybody: no "." or ".." segment (also as ".." plus a ";parameter", which
+// some servers cut off first), no encoded slash, no backslash, no empty
+// segment.
+func UnsafePath(u *url.URL) bool {
+	return unsafePath(u.Path) || strings.Contains(strings.ToLower(u.RawPath), "%2f")
+}
+
+func unsafePath(p string) bool {
+	if p == "" { // http://host without a path is the same as /
+		return false
+	}
+	if p[0] != '/' || strings.Contains(p, "//") || strings.Contains(p, `\`) {
+		return true
+	}
+	for rest := p[1:]; rest != ""; {
+		seg, next, _ := strings.Cut(rest, "/")
+		seg, _, _ = strings.Cut(seg, ";")
+		if seg == "." || seg == ".." {
+			return true
+		}
+		rest = next
+	}
+	return false
+}
+
 // Match finds the route for host and path: routes for the exact host first,
 // then wildcard hosts (most specific suffix first), then host-less routes,
 // and in each group the longest matching prefix. A path match whose methods
@@ -184,6 +219,30 @@ func (t *Table) Match(host, method, path string) (*Route, error) {
 	return nil, ErrNoRoute
 }
 
+// AllowedMethods lists, sorted, the methods of every route that matches host
+// and path: the Allow header of a 405 answer.
+func (t *Table) AllowedMethods(host, path string) []string {
+	host = normalizeHost(host)
+	set := map[string]bool{}
+	add := func(routes []*Route) {
+		for _, r := range routes {
+			if prefixMatch(r.PathPrefix, path) {
+				for m := range r.methods {
+					set[m] = true
+				}
+			}
+		}
+	}
+	add(t.exact[host])
+	for suffix, routes := range t.wild {
+		if strings.HasSuffix(host, suffix) {
+			add(routes)
+		}
+	}
+	add(t.any)
+	return sortedKeys(set)
+}
+
 // Routes returns every route, in match order within each host group.
 func (t *Table) Routes() []*Route {
 	var out []*Route
@@ -214,6 +273,9 @@ func normalizeHost(h string) string {
 // Compile validates cfg and builds a Table. It rejects the whole config on
 // the first problem, so a bad reload can never replace a good table.
 func Compile(cfg Config) (*Table, error) {
+	if len(cfg.Routes) == 0 {
+		return nil, errors.New("config has no routes: every request would get a 404")
+	}
 	ups := map[string]bool{}
 	for _, u := range cfg.Upstreams {
 		if u.Name == "" || u.URL == "" {
@@ -235,6 +297,9 @@ func Compile(cfg Config) (*Table, error) {
 		if !strings.HasPrefix(spec.PathPrefix, "/") {
 			return nil, fmt.Errorf("route %q: path_prefix must start with /", spec.Name)
 		}
+		if unsafePath(spec.PathPrefix) { // such requests are refused, so it could never match
+			return nil, fmt.Errorf("route %q: path_prefix %q has an empty or dot segment", spec.Name, spec.PathPrefix)
+		}
 		if len(spec.Aggregate) == 0 && !ups[spec.Upstream] {
 			return nil, fmt.Errorf("route %q: unknown upstream %q", spec.Name, spec.Upstream)
 		}
@@ -243,12 +308,12 @@ func Compile(cfg Config) (*Table, error) {
 				return nil, fmt.Errorf("route %q part %q: unknown upstream %q", spec.Name, p.Name, p.Upstream)
 			}
 		}
-		r := &Route{RouteSpec: spec, methods: map[string]bool{}}
+		r := &Route{RouteSpec: spec, methods: map[string]bool{}, since: cfg.Version}
 		for _, m := range spec.Methods {
 			r.methods[strings.ToUpper(m)] = true
 		}
 		host := strings.ToLower(spec.Host)
-		key := host + " " + strings.TrimSuffix(spec.PathPrefix, "/") + " " + strings.Join(spec.Methods, ",")
+		key := host + " " + strings.TrimSuffix(spec.PathPrefix, "/") + " " + strings.Join(sortedKeys(r.methods), ",")
 		if seen[key] {
 			return nil, fmt.Errorf("route %q: same host, prefix and methods as another route", spec.Name)
 		}

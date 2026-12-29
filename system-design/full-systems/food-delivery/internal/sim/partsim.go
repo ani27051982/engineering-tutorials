@@ -3,10 +3,10 @@
 //
 // 20,000 riders in one big city ping every 5 s for 60 s (240,000 updates,
 // 1% of them delivered late and out of order). 35% of riders are in three
-// business districts at dinner time. The real RiderIndex is run with 1, 4
-// and 16 shards, and with 16 shards rebalanced after the first 30 s (the
+// business districts at dinner time. The real RiderIndex is run with 1 and
+// 16 shards, and with 16 shards rebalanced after the first 30 s (the
 // hottest cells moved off the busiest shards); load is measured over the
-// last 30 s.
+// last 30 s. This is the load offered to a shard, not what a shard could take.
 //
 // Author: Animesh Kumar Dubey
 

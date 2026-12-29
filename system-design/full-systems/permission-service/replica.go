@@ -102,16 +102,23 @@ func NewRegion(name string, main *Main, n int, lag, rtt time.Duration) *Region {
 	return r
 }
 
-// Pump lets the replicas and then the index apply what has arrived. The
-// index reads the log that replica 0 has already applied, so it is never
-// built from commits that the region does not have.
+// Pump lets the replicas and then the index apply what has arrived. If the
+// index has to start again, it does so from the replica that is furthest
+// ahead: one that is stuck must not hold the index back.
 func (r *Region) Pump() {
 	for _, x := range r.Replicas {
 		x.Pump()
 	}
-	if !r.Link.Cut() {
-		r.Index.Pump(r.main, r.Replicas[0])
+	if r.Link.Cut() {
+		return
 	}
+	from := r.Replicas[0]
+	for _, x := range r.Replicas[1:] {
+		if x.tuples.Head() > from.tuples.Head() {
+			from = x
+		}
+	}
+	r.Index.Pump(r.main, from)
 }
 
 // Position returns the position of the replica that is furthest ahead. One

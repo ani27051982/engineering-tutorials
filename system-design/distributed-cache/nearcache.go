@@ -41,7 +41,9 @@ type nearEntry struct {
 // owning node (a conditional get carrying the cached version). The
 // client's own writes and deletes drop its local entry at once. Writes by
 // other clients are seen at the latest RevalidateAfter later: that is the
-// staleness the near cache trades for its speed.
+// staleness the near cache trades for its speed. It does not know the
+// entry's TTL either, so an entry can be served up to RevalidateAfter
+// longer than the cluster would.
 //
 // NearCache is safe for concurrent use.
 type NearCache struct {
@@ -50,6 +52,11 @@ type NearCache struct {
 	clock  Clock
 	data   *lru[nearEntry]
 	counts map[string]int // reads seen per key, for hot-key admission
+	// writes counts this client's own writes, in one of 256 counters
+	// picked by the key's hash. A read that was on its way while the
+	// counter moved may carry the value from before the write, so its
+	// result is not kept.
+	writes [256]uint64
 }
 
 func newNearCache(cfg NearConfig, clock Clock) *NearCache {
@@ -86,10 +93,30 @@ func (n *NearCache) recordRead(key string) bool {
 	return n.counts[key] >= n.cfg.HotAfter
 }
 
-// put stores a value that was just read from the cluster.
-func (n *NearCache) put(key, value string, version uint64) {
+// generation returns the key's write counter. Take it before the read whose
+// result goes to put.
+func (n *NearCache) generation(key string) uint64 {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	return n.writes[hash32(key)%256]
+}
+
+// wrote drops key before and after a write by this client.
+func (n *NearCache) wrote(key string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.writes[hash32(key)%256]++
+	n.data.remove(key)
+}
+
+// put stores a value that was just read from the cluster, unless this
+// client wrote the key since generation was gen.
+func (n *NearCache) put(key, value string, version, gen uint64) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.writes[hash32(key)%256] != gen {
+		return
+	}
 	n.data.put(key, nearEntry{value: value, version: version, checkedAt: n.clock.Now()})
 }
 

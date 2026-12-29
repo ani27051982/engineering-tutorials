@@ -85,11 +85,12 @@ func (r Results) Print(w io.Writer) {
 
 	rows = nil
 	for _, f := range r.Fail {
-		rows = append(rows, []string{f.Name, i(f.Allowed), f1(f.OverAdmitPct), d(f.FailOpen), d(f.StoreErrors),
-			d(f.ShortCircuit), i(f.Opens), d(f.P50us), d(f.P95us), d(f.P99us)})
+		rows = append(rows, []string{f.Name, i(f.Allowed), f1(f.OverAdmitPct), f1(f.OutageOverAdmitPct), d(f.FailOpen),
+			d(f.StoreErrors), d(f.SlowAnswers), d(f.ShortCircuit), i(f.Opens), d(f.P50us), d(f.P95us), d(f.P99us)})
 	}
 	table(w, fmt.Sprintf("3. Store outage from %s to %s (central GCRA, %d nodes)", OutageFrom, OutageTo, CompareNodes),
-		[]string{"config", "allowed", "over-admit%", "fail-open", "store-errors", "short-circuits", "breaker-opens",
+		[]string{"config", "allowed", "over-admit%", "in-outage%", "fail-open", "store-errors", "slow-answers", "short-circuits",
+			"breaker-opens",
 			"p50us", "p95us", "p99us"}, rows)
 
 	rows = nil

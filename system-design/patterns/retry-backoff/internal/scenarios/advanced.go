@@ -60,18 +60,12 @@ func zipfKeys() []string {
 // retries paid from one shared budget or from a budget per shard.
 func runPartition(name string, ring *retry.Ring, keys []string, dead string, perShard bool) PartitionRow {
 	newBudget := func() *retry.Budget { return retry.NewBudget(0.1, 10, 0) }
-	shared := &retry.Policy{MaxAttempts: 3, Budget: newBudget()}
-	policies := map[string]*retry.Policy{}
+	budgets := retry.NewBudgetSet(newBudget)
 	policyFor := func(shard string) *retry.Policy {
 		if !perShard {
-			return shared
+			shard = "all shards"
 		}
-		p, ok := policies[shard]
-		if !ok {
-			p = &retry.Policy{MaxAttempts: 3, Budget: newBudget()}
-			policies[shard] = p
-		}
-		return p
+		return &retry.Policy{MaxAttempts: 3, Budget: budgets.For(shard)}
 	}
 	rng := retry.NewRand(8)
 	row := PartitionRow{Name: name, DeadShard: dead}
