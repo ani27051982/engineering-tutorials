@@ -36,7 +36,9 @@ keeps the API's answer word for word what the sign-in forms show:
 `["Enter a valid email", "Password must be at least 8 characters"]`.
 
 The secret comes from `JWT_SECRET` through `ConfigService` (default
-`dev-only-secret`, for local runs only). No Passport: Nest's own docs show
+`dev-only-secret`, for local runs only). Whoever knows it can sign a token for
+any user, and the default is public, so `jwtSecret()` stops the start when
+`NODE_ENV` is `production` and the secret is still the default. No Passport: Nest's own docs show
 this guard-only approach, and it keeps the moving parts visible.
 
 ## Common mistakes

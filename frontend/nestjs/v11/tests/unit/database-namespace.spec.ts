@@ -136,6 +136,12 @@ describe('database-config main (prints the resolved options)', () => {
     expect(lines.join('\n')).not.toContain('hunter2');
   });
 
+  it('hides a password that itself contains : or @', () => {
+    process.env = { ...saved, DB_TYPE: 'mysql', DATABASE_URL: 'mysql://app:hun:ter@2@db:3306/x' };
+    main();
+    expect(JSON.parse(lines[1]).url).toBe('mysql://app:***@db:3306/x');
+  });
+
   it('prints sql.js options as they are when there is no password', () => {
     process.env = { ...saved };
     delete process.env.DB_TYPE;

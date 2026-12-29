@@ -32,7 +32,7 @@ LOG_FORMAT=json npm run start:prod   # the same, logging one JSON object per lin
 
 Configuration (environment or a `.env` file, see `.env.example`):
 `PORT` (default 3000), `JWT_SECRET` (default `dev-only-secret`, local use
-only), `DATA_DIR` (default `./data`), `LOG_FORMAT` (`json` for JSON logs),
+only: with `NODE_ENV=production` the app refuses to start on it), `DATA_DIR` (default `./data`), `LOG_FORMAT` (`json` for JSON logs),
 `DB_TYPE` (default `sqljs`; `postgres`, `mysql`, `oracle`, `mssql`, see
 [Databases](#databases)) and the connection settings for each database.
 
@@ -106,7 +106,7 @@ What changed in this code compared with [`../v10`](../v10/README.md):
 | `@nestjs/*` | 10.4.22 | 11.2.14 (`@nestjs/config` 4, `@nestjs/jwt` 11, `@nestjs/typeorm` 11) |
 | HTTP | Express 4 | Express 5; `@types/express` 5 |
 | GraphQL | `@nestjs/graphql`/`apollo` 12, Apollo Server 4 | 13, Apollo Server 5 + `@as-integrations/express5` |
-| Cache | `@nestjs/cache-manager` 2 + cache-manager 5, built-in memory store | `@nestjs/cache-manager` 3 + cache-manager 7 (v6+ API), `stores: [new Keyv()]` in `app.module.ts` |
+| Cache | `@nestjs/cache-manager` 2 + cache-manager 5, built-in memory store | `@nestjs/cache-manager` 3 + cache-manager 7 (v6+ API), `stores: [new Keyv()]` in `app.module.ts`, `@CacheKey()` on the cached routes (the Map behind Keyv has no size limit) |
 | Logging | default `ConsoleLogger` | `main.ts` passes `new ConsoleLogger({ json })`, switched by `LOG_FORMAT` |
 | `GET /api/orders` | `status` only | adds `from` through `ParseDatePipe`; `DashboardService.list` takes `{ status, from }` |
 | What's new | `build` (SWC check) | `docs/*path`, `json-log`; the SWC builder stays on in `nest-cli.json` |
@@ -244,6 +244,14 @@ That is the trap that makes synchronize dangerous even when nobody edits an
 entity: a column type the database reports back differently (say `int` read
 back as `integer`) is "changed" on every start.
 
+This folder shows the danger itself. Its first version declared `todo.title`
+with `length: 100`; now it is 300. On a `t_nestjsv11` namespace that still
+holds todos from then, synchronize drops the column and adds it again: MySQL
+starts and every title is gone, PostgreSQL stops at startup (`column "title" of
+relation "todo" contains null values`). Drop the old namespace first (see
+above). A migration would have run `ALTER COLUMN "title" TYPE varchar(300)` and
+kept the titles.
+
 To switch to migrations: export one `DataSource` from a file
 (`export default new DataSource({ ...databaseOptions(), entities: ENTITIES, synchronize: false, migrations: ['dist/migrations/*.js'] })`),
 generate with `npx typeorm migration:generate src/migrations/Init -d dist/<that file>.js`
@@ -272,8 +280,16 @@ Why these forms:
   Oracle 23ai has a real `BOOLEAN` type, but TypeORM 0.3 still maps to `NUMBER`.
 - **Text**: always give a length. `type: String` becomes `nvarchar` on SQL
   Server (Unicode; plain `varchar` there depends on the collation's code
-  page). On Oracle, `VARCHAR2(100)` means 100 *bytes* by default, so
-  multi-byte characters fit fewer.
+  page). On Oracle, `VARCHAR2(100)` means 100 *bytes* by default. A title may
+  have 100 characters, and 100 Hindi letters are 300 bytes in UTF-8, so
+  `todo.title` has `length: 300`: with 100, Oracle refused a valid title
+  (`ORA-12899`, a 500 for the caller). Do not reach for
+  `NLS_LENGTH_SEMANTICS = CHAR` with `synchronize` instead: TypeORM 0.3 reads
+  such a column back as 400 long, not 100, and drops and re-adds it on every
+  start.
+- **Ids**: 32-bit integers. PostgreSQL and SQL Server fail a query for
+  `id = 2147483648` instead of finding nothing, so
+  [`isPossibleId`](src/common/integer-id.ts) answers 404 first.
 - **Timestamps**: none of the default types stores a time zone, so the value
   is the server's local time. Keep servers on UTC (the containers are); for
   real zone handling use `timestamptz` on PostgreSQL, `datetimeoffset` on SQL
@@ -348,9 +364,9 @@ choice; the MongoDB lessons themselves are in
 |---|---|---|
 | unit | `tests/unit` | `databaseOptions` per database, services with mocked repositories, the guard with hand-made `ExecutionContext`s, DTO validation, the resolver with a mocked service, the what's-new service and `ConsoleLogger({ json: true })` |
 | integration | `tests/integration` | `Test.createTestingModule({ imports: [AppModule] })` with the real sql.js database, no HTTP: REST controller and GraphQL schema agree, login + guard with the real `JwtService`, per-user todos, dashboard stats, `overrideModule` |
-| regression | `tests/regression` | `logic.regression.spec.ts` + `fixtures.ts` (synced from `frontend/shared`, do not edit) and named bugs: todo ids reused, GraphQL args stripped by `whitelist`, the public route list, login message order, the Express 5 wildcard |
+| regression | `tests/regression` | `logic.regression.spec.ts` + `fixtures.ts` (synced from `frontend/shared`, do not edit) and named bugs: todo ids reused, GraphQL args stripped by `whitelist`, the public route list, login message order, a PATCH with `null` or of a todo that is being deleted, GraphQL errors without stack traces, one cache entry per route, the Express 5 wildcard |
 | e2e | `tests/e2e` | supertest over HTTP against the full app (`configureApp` exactly as in `main.ts`): every route and status code in `api.md`, `from` dates, GraphQL queries, the what's-new demos |
-| database | `tests/database` | `make test-db DB=...`: the app over HTTP on a real PostgreSQL, MySQL, Oracle or SQL Server; stable schema, seeding, filters in SQL, booleans and timestamps, collation, the demo; skipped without `DB_TYPE` |
+| database | `tests/database` | `make test-db DB=...`: the app over HTTP on a real PostgreSQL, MySQL, Oracle or SQL Server; stable schema, seeding, filters in SQL, text in any language, ids out of range, booleans and timestamps, collation, the demo; skipped without `DB_TYPE` |
 
 `tests/support/app.ts` builds the app the same way `main.ts` does. Jest runs
 with ts-jest (`jest.config.js`) and `--maxWorkers=2`.

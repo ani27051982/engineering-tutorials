@@ -108,8 +108,9 @@ resolution for Jest.
 
 ## Common mistakes
 
-- Checking a resource's `isLoading()` first and showing the empty state for
-  the moment it is still idle; check `error()` and `hasValue()`.
+- Showing "loading" only while `isLoading()` is true. A resource whose
+  `request` returns `undefined` is idle, neither loading nor loaded (up to 19.1
+  every resource also started out idle); check `error()` and `hasValue()`.
 - Keeping an `effect()` that copies one signal into another where a
   `computed()` (read-only) or `linkedSignal()` (writable) belongs.
 - Printing `resource.status()` and getting a number (19's enum is numeric).

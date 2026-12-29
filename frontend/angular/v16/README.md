@@ -5,8 +5,8 @@
 Angular 16 was released on 3 May 2023. Its headline is **signals**
 (`signal`, `computed`, `effect`, developer preview), with RxJS interop
 (`toSignal`, `toObservable`), **required inputs**, **router input binding**,
-`DestroyRef` / `takeUntilDestroyed()`, input transforms (16.1) and a first
-esbuild-based builder (developer preview).
+`DestroyRef` / `takeUntilDestroyed()`, input transforms (16.1) and the
+esbuild-based builder in developer preview (experimental since 14).
 
 This folder builds the same five screens as every other version (todos,
 catalogue with a cart, sign-in, a protected dashboard, what's new) as a

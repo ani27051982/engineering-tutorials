@@ -16,6 +16,14 @@ import { CartSummaryComponent } from './cart-summary.component';
 import { ProductService } from './product.service';
 
 /**
+ * A query parameter as text. The router passes an array when the URL gives it
+ * twice (`?category=toys&category=books`); that is ignored, like a missing one.
+ */
+function singleValue(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+/**
  * The catalogue: products from HTTP, filtered by three signals, plus a cart.
  *
  * The filter state is plain signals bound with `[(ngModel)]="search"`.
@@ -83,7 +91,7 @@ export class CatalogComponent {
   readonly sortOptions = SORT_OPTIONS;
 
   /** `?category=toys`, delivered by router input binding into a signal input. */
-  readonly category = input<string>();
+  readonly category = input(undefined, { transform: singleValue });
 
   /** What the user typed. */
   readonly search = signal('');

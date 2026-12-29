@@ -21,7 +21,7 @@ export function injectDocumentTitle(): () => string {
 }
 ```
 
-Also listed on the page: extended diagnostics, protected members in
+Also listed on the page: more extended diagnostics (14.1), protected members in
 templates, `ng completion`, the experimental esbuild builder, and the 14.1/14.2
 additions (`setInput()`, `CanMatch`, `NgOptimizedImage` in developer preview).
 

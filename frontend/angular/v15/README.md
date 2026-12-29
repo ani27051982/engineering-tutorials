@@ -7,11 +7,11 @@ the framework and **15.2.11** for the CLI, the last patches). Its headline
 changes: **standalone APIs are stable**, so an app can run with no NgModule at
 all (`bootstrapApplication`, `provideRouter`, `provideHttpClient`); the
 **directive composition API** (`hostDirectives`); **`NgOptimizedImage`**
-stable; **functional router guards and HTTP interceptors**; the router
+stable; **functional HTTP interceptors** (router guards may be plain functions
+since 14.2, and this app now uses both); the router
 unwraps **default exports** in `loadComponent`/`loadChildren`; better stack
-traces; and leaner `ng new` output (no `environments/`, no `polyfills.ts`,
-no `.browserslistrc`). 15.2 added `RouterTestingHarness` and deprecated
-class-based guards.
+traces; and leaner `ng new` output (no `environments/`, no `polyfills.ts`).
+15.2 added `RouterTestingHarness` and deprecated class-based guards.
 
 This app is **fully standalone**: there is no `@NgModule` anywhere.
 

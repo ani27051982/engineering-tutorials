@@ -1,6 +1,6 @@
 /**
- * Helper that runs a call into the shared logic and turns any plain Error it
- * throws into a 400 Bad Request.
+ * Helper that runs a call into the shared logic and turns a plain Error it
+ * throws into a 400 Bad Request, leaving bugs such as a TypeError alone.
  *
  * @author Animesh Kumar Dubey
  */
@@ -20,7 +20,9 @@ export function asBadRequest<T>(fn: () => T): T {
   try {
     return fn();
   } catch (error) {
-    if (error instanceof Error) throw new BadRequestException(error.message);
+    // Exactly `Error`, not `instanceof`: a TypeError or RangeError is an Error too, but it is
+    // our bug, and its text ("Cannot read properties of null") is not for the client.
+    if (error instanceof Error && error.constructor === Error) throw new BadRequestException(error.message);
     throw error;
   }
 }

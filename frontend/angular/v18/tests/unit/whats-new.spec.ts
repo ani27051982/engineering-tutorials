@@ -21,25 +21,26 @@ describe("What's new in 18", () => {
     expect(allByTestId(fixture.nativeElement, 'whatsnew-demo')).toHaveLength(5);
   });
 
-  it('zoneless demo: a timer updates the signal on screen but not the plain field', async () => {
+  it('zoneless demo: a timer shows a new signal value, but not a new plain field value', async () => {
     const fixture = TestBed.createComponent(ZonelessDemoComponent);
     fixture.componentRef.setInput('delayMs', 5);
     fixture.autoDetectChanges(); // let the zoneless scheduler render, as in the app
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
-    button(root, 'Increment both after 5 ms').click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    await fixture.whenStable();
+    const pressAndWait = async (name: string) => {
+      button(root, name).click();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await fixture.whenStable();
+    };
+    await pressAndWait('Add 1 to the signal after 5 ms');
     expect(byTestId(root, 'zoneless-signal')?.textContent).toBe('1');
-    // The signal write re-rendered the view, so the field is read again too.
-    // Prove the field alone would not: change only the field and wait.
-    fixture.componentInstance.fromField = 41;
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    await fixture.whenStable();
+
+    await pressAndWait('Add 1 to the field after 5 ms');
+    expect(fixture.componentInstance.fromField).toBe(1);
+    expect(byTestId(root, 'zoneless-field')?.textContent).toBe('0'); // changed, but nobody told Angular
+
+    await pressAndWait('Just re-render');
     expect(byTestId(root, 'zoneless-field')?.textContent).toBe('1');
-    button(root, 'Just re-render').click();
-    await fixture.whenStable();
-    expect(byTestId(root, 'zoneless-field')?.textContent).toBe('41');
   });
 
   it('@let demo: each @let is recomputed from the signals on every render', async () => {

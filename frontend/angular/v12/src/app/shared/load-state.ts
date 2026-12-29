@@ -16,8 +16,9 @@ export interface LoadState<T> {
 
 /**
  * Wraps a one-shot request so the template can render all three states from
- * one async pipe. catchError comes before startWith so an error replaces the
- * loading state instead of ending the stream.
+ * one async pipe. catchError turns a failed request into the error state;
+ * without it the error would end the stream (and the view model that combines
+ * it with the filters and the cart), and the page would stay on "Loading…".
  */
 export function toLoadState<T>(source: Observable<T>): Observable<LoadState<T>> {
   return source.pipe(

@@ -46,7 +46,8 @@ async submit(): Promise<void> {
 ## Common mistakes
 
 - Calling `router.navigate()` inside a guard and returning `false`: return a
-  `UrlTree` instead so the router redirects in one navigation.
+  `UrlTree` instead, so the redirect belongs to the navigation that caused it
+  (its `navigateByUrl()` promise resolves to `true`, not `false`).
 - Providing the guard or `AuthService` in a lazy module: the guard runs before
   the module is loaded, and a second `AuthService` would not know the user.
 - Trusting `sessionStorage`: parse it defensively (`readStoredUser`).

@@ -14,8 +14,9 @@ import { AuthService } from './auth.service';
  *
  * Still a class implementing CanActivate, registered by class in the route's
  * `canActivate` array, but its dependencies come from inject() in field
- * initializers (Angular 14) instead of a constructor. Angular 15 turns the
- * whole guard into a plain function built on the same inject().
+ * initializers (Angular 14) instead of a constructor. Since 14.2 the
+ * whole guard can also be a plain function built on the same inject(); the
+ * Angular 15 folder writes it that way.
  *
  * Returning a UrlTree (rather than calling router.navigate() and returning
  * false) lets the router cancel the navigation and redirect in one step.

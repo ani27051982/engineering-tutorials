@@ -60,3 +60,16 @@ describe('auth: login issues a token the global guard accepts', () => {
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });
+
+describe('the signing secret', () => {
+  const saved = { ...process.env };
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+
+  it('refuses to start in production with the default secret, which everyone can read in this repository', async () => {
+    delete process.env.JWT_SECRET;
+    process.env.NODE_ENV = 'production';
+    await expect(createApp()).rejects.toThrow('Set JWT_SECRET');
+  });
+});

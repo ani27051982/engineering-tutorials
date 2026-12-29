@@ -3,6 +3,7 @@
  *
  * @author Animesh Kumar Dubey
  */
+import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 import { INestApplication } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
@@ -38,8 +39,11 @@ describe('e2e: dashboard and orders (signed in)', () => {
     });
     const cached = (await http.get('/api/dashboard').set(auth).expect(200)).body;
     expect(cached).toEqual(before);
-    // A different URL is a different cache entry, so the query string bypasses it.
-    const fresh = (await http.get('/api/dashboard?fresh=1').set(auth).expect(200)).body;
+    // The guard runs before the interceptor: the cached body is not for callers without a token.
+    await http.get('/api/dashboard').expect(401);
+    // The entry goes (here by hand, in the app after the TTL) and the next call computes again.
+    await app.get<Cache>(CACHE_MANAGER).clear();
+    const fresh = (await http.get('/api/dashboard').set(auth).expect(200)).body;
     expect(fresh.revenueCents).toBe(before.revenueCents + 100);
     await app.get<Repository<OrderEntity>>(getRepositoryToken(OrderEntity)).delete({ id: 2001 });
   });

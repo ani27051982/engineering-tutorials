@@ -24,11 +24,14 @@ export class FavoriteButtonComponent {
 ```
 
 Also listed on the page: standalone APIs stable (the whole app), default
-export unwrapping in the router, better stack traces, `ariaCurrentWhenActive`,
+export unwrapping in the router, better stack traces,
 and 15.2's `RouterTestingHarness` and deprecation of class guards.
 
 ## Common mistakes
 
+- `role="button"` on an element that is not a `<button>` and only a `(click)`
+  listener: a keyboard user can focus it but not press it. The component also
+  listens for Enter and Space.
 - `hostDirectives` only accepts **standalone** directives, and their inputs
   and outputs are not exposed unless listed.
 - Using `src` instead of `ngSrc`, or leaving out `width`/`height`: the

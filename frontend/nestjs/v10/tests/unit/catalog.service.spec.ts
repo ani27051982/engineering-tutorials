@@ -48,6 +48,13 @@ describe('CatalogService (unit)', () => {
     expect((await service.findOne(4))?.name).toBe('Mechanical Keyboard');
   });
 
+  it('answers null for an id no integer column can hold, without asking the database', async () => {
+    // PostgreSQL and SQL Server fail such a query instead of finding nothing.
+    expect(await service.findOne(2_147_483_648)).toBeNull();
+    expect(await service.findOne(1e20)).toBeNull();
+    expect(repo.findOneBy).not.toHaveBeenCalled();
+  });
+
   it('lists distinct categories A to Z', async () => {
     expect(await service.categories()).toEqual(['books', 'electronics', 'kitchen', 'toys']);
   });

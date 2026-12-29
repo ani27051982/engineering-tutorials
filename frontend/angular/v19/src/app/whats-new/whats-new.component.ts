@@ -31,7 +31,7 @@ import { StandaloneDemoComponent } from './standalone-demo.component';
       <h2>linkedSignal()</h2>
       <p>
         A writable signal that is reset by a computation when its source changes: state that depends on other state but
-        can still be edited. Experimental in 19.0, developer preview in later 19.x releases. The catalogue's category
+        can still be edited. Developer preview in 19. The catalogue's category
         select is a <code>linkedSignal</code> of the <code>?category=</code> input.
       </p>
       <div class="demo" data-testid="whatsnew-demo"><app-linked-signal-demo /></div>
@@ -82,7 +82,7 @@ import { StandaloneDemoComponent } from './standalone-demo.component';
         <li><code>&#64;let</code> is stable.</li>
         <li><code>effect()</code> stays in developer preview but its timing changed, and <code>allowSignalWrites</code> is no longer needed.</li>
         <li>Zoneless change detection is still experimental; this app keeps it on, as in 18.</li>
-        <li>Hot module replacement for styles (templates behind a flag), and route-level render modes for SSR.</li>
+        <li>Hot module replacement for component styles, and since 19.1 for templates too, and route-level render modes for SSR.</li>
       </ul>
     </section>
   `,

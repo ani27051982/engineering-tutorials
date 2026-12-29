@@ -6,8 +6,7 @@ Angular 14.0 shipped on 2 June 2022 (this project pins **14.3.0** for the
 framework and **14.2.13** for the CLI, the last patches). Its headline
 features: **typed reactive forms**, **standalone components** (developer
 preview), **`Route.title`** with a pluggable `TitleStrategy`, `inject()`
-usable in field initializers and plain functions, extended template
-diagnostics, and `ng completion`.
+usable in field initializers and plain functions, and `ng completion`.
 
 The app is still NgModule-based, with the first standalone pieces mixed in:
 the What's new page is a standalone component loaded with `loadComponent`,
@@ -83,8 +82,8 @@ What changed in this code compared with `../v13`:
   `tutorial-title.strategy.spec.ts` replaces `app.component.spec.ts`.
 
 Unchanged on purpose: feature NgModules for four lessons, `AppModule`
-bootstrapping, the class guard and the class interceptor (Angular 15 turns
-those into functions).
+bootstrapping, the class guard (14.2 already accepts a plain function there)
+and the class interceptor. The Angular 15 folder turns both into functions.
 
 ## Tests
 

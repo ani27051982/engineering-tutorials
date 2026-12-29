@@ -15,6 +15,14 @@ import { CartSummaryComponent } from './cart-summary.component';
 import { ProductService } from './product.service';
 
 /**
+ * A query parameter as text. The router passes an array when the URL gives it
+ * twice (`?category=toys&category=books`); that is ignored, like a missing one.
+ */
+function singleValue(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+/**
  * The catalogue: products from HTTP, filtered by signals, plus a cart.
  *
  * Angular 19 replaces two pieces of plumbing from v18:
@@ -32,7 +40,7 @@ import { ProductService } from './product.service';
   template: `
     <h1>Catalog</h1>
     <!-- Ask for what is there (error, value) rather than for isLoading(): a
-         resource is "idle" for a moment before its loader starts. -->
+         resource can also be "idle" (up to 19.1 each one was, until its loader started). -->
     @if (products.error()) {
       <p role="alert">Could not load products</p>
     } @else if (products.hasValue()) {
@@ -87,7 +95,7 @@ export class CatalogComponent {
   private readonly productService = inject(ProductService);
 
   /** `?category=toys`, delivered by router input binding. */
-  readonly category = input<string>();
+  readonly category = input(undefined, { transform: singleValue });
 
   /** The product request. With no `request` option it loads once; `products.reload()` would fetch again. */
   readonly products = rxResource({ loader: () => this.productService.getProducts() });

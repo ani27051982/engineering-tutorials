@@ -37,6 +37,10 @@ describe("What's new in Angular 14", () => {
       expect(textOf(byTestId(fixture, 'typed-value'))).toBe('{"name":"Grace","nickname":"ada"}');
     });
 
+    it('says on the page what reset() really does', () => {
+      expect(textOf(fixture.nativeElement)).toContain("goes back to its initial value, 'Ada'");
+    });
+
     it('resets a non-nullable control to its initial value and a nullable one to null', () => {
       typeInto(byLabel(fixture, 'Name (FormControl<string>)'), 'Grace');
       button(fixture, 'Reset').click();

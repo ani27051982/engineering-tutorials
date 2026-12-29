@@ -11,7 +11,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 /**
  * Typed reactive forms (Angular 14). The form below is a
  * `FormGroup<{ name: FormControl<string>; nickname: FormControl<string | null> }>`:
- * `name` is non-nullable (reset() restores ''), `nickname` keeps the old
+ * `name` is non-nullable (reset() restores the initial 'Ada'), `nickname` keeps the old
  * behaviour (reset() sets null), and the compiler knows both types.
  */
 @Component({
@@ -23,8 +23,8 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
     <section class="demo" data-testid="whatsnew-demo">
       <h2>Typed reactive forms</h2>
       <p>
-        Type in both fields, then reset. The non-nullable control goes back to <code>''</code>; the
-        nullable one becomes <code>null</code>, and its type says so.
+        Type in both fields, then reset. The non-nullable control goes back to its initial value,
+        <code>'Ada'</code>; the nullable one becomes <code>null</code>, and its type says so.
       </p>
       <form [formGroup]="form">
         <label for="typed-name">Name (FormControl&lt;string&gt;)</label>

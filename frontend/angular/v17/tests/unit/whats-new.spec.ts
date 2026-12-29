@@ -6,7 +6,8 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ControlFlowDemoComponent } from '../../src/app/whats-new/control-flow-demo.component';
-import { DeferDemoComponent, firstPrimes } from '../../src/app/whats-new/defer-demo.component';
+import { DeferDemoComponent } from '../../src/app/whats-new/defer-demo.component';
+import { firstPrimes } from '../../src/app/whats-new/prime-table.component';
 import { SignalInputsDemoComponent } from '../../src/app/whats-new/signal-inputs-demo.component';
 import { WhatsNewComponent } from '../../src/app/whats-new/whats-new.component';
 import { allByTestId, button, byTestId, heading, settle, text } from '../helpers';

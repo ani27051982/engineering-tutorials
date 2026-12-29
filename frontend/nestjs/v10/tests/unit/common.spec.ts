@@ -20,6 +20,10 @@ describe('asBadRequest (unit)', () => {
     ).toThrow(new BadRequestException('Title is required'));
   });
 
+  it('leaves a bug (TypeError and friends) alone, so it stays a 500', () => {
+    expect(() => asBadRequest(() => (null as unknown as string).trim())).toThrow(TypeError);
+  });
+
   it('rethrows non-Error values untouched', () => {
     expect(() =>
       asBadRequest(() => {

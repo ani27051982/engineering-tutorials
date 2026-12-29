@@ -34,6 +34,12 @@ type Query {
   `JwtAuthGuard`, which knows how to find it in a GraphQL context.
 - An unknown sort throws `BadRequestException` in the service; Apollo returns
   it as an entry in `errors` with HTTP 200, the GraphQL convention.
+- Two settings keep server internals out of `errors`.
+  `includeStacktraceInErrorResponses: false`: by default Apollo Server adds the
+  stack trace, file paths included, unless `NODE_ENV` is `production` or
+  `test`. `formatError: hideUnexpectedError`: the text of an unexpected error
+  (a database host, a piece of SQL) becomes "Internal server error", as REST
+  does it; Nest logs the original.
 
 ```bash
 curl -s localhost:3000/graphql -H 'content-type: application/json' \

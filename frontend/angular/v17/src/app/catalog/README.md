@@ -23,7 +23,7 @@
 ```
 
 ```ts
-readonly category = input<string>();   // ?category=toys, via withComponentInputBinding()
+readonly category = input(undefined, { transform: singleValue }); // ?category=toys; an array (given twice) is ignored
 readonly selectedCategory = signal('all');
 constructor() {
   effect(() => { const c = this.category(); if (c) this.selectedCategory.set(c); }, { allowSignalWrites: true });

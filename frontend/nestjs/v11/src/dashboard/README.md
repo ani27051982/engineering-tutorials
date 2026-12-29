@@ -25,12 +25,24 @@ import Keyv from 'keyv';
 CacheModule.register({ isGlobal: true, ttl: 5_000, stores: [new Keyv()] }), // in-memory Map
 // shared between instances: stores: [new KeyvRedis('redis://localhost:6379')] (@keyv/redis)
 
-// dashboard.controller.ts: unchanged from Nest 10
+// dashboard.controller.ts: @CacheKey is new here, the rest as in Nest 10
 @Get('dashboard')
 @UseInterceptors(CacheInterceptor)
+@CacheKey('dashboard')
 @CacheTTL(5_000)
 stats() { return this.dashboard.stats(); }
 ```
+
+**One key per route.** `CacheInterceptor` uses the whole URL as the key, so
+`?n=1`, `?n=2`, ... are separate entries. In Nest 10 that was bounded: the
+memory store of cache-manager 5 is an LRU of 500 entries. `new Keyv()` is a
+plain `Map` that removes an expired entry only when its key is read again: we
+stored 20,000 keys with a TTL of 10 ms, and 200 ms later all 20,000 were still
+there. Anyone could fill the memory through a public cached route, so both
+cached routes here name their key with `@CacheKey()`. The alternative is a
+store with a size limit, such as
+`new Keyv({ store: new KeyvCacheableMemory({ lruSize: 500 }) })` from the
+`cacheable` package, or Redis.
 
 **`ParseDatePipe`.** `GET /api/orders?from=2026-11-20` keeps orders created
 on or after that day; `from=not-a-date` is a 400 (`Validation failed

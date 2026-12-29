@@ -57,7 +57,7 @@ lesson logic synced from `frontend/shared/logic` (do not edit it here).
 
 | Feature | Demo |
 |---|---|
-| Zoneless change detection (experimental) | a timer changes a signal and a plain field; only the signal reaches the screen until the next render |
+| Zoneless change detection (experimental) | one timer changes a signal, another a plain field; only the signal reaches the screen, the field waits for the next render |
 | `@let` (18.1, developer preview) | a quantity × price calculation written as `@let` lines |
 | Redirect functions | links to `/shop/toys` and `/shop/kitchen` that land on `/catalog?category=...` |
 | `<ng-content>` default content | `<app-notice />` versus `<app-notice>projected text</app-notice>` |

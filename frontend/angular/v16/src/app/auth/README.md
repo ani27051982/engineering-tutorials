@@ -33,7 +33,9 @@ The subscription ends with the component. Before 16 this needed a
 - Calling `takeUntilDestroyed()` with no argument outside an injection
   context; pass `inject(DestroyRef)` when subscribing later.
 - Navigating inside the guard (`router.navigate`) instead of returning a
-  `UrlTree`: the first navigation then finishes and a second one starts.
+  `UrlTree`: the router then drops the first navigation as superseded, and the
+  caller's `navigateByUrl()` promise resolves to `false`. With a `UrlTree` the
+  redirect belongs to the same call, which resolves to `true`.
 - Letting the browser validate: the form has `novalidate`, so the app's own
   messages (the contract's) are the ones the user sees.
 - Writing sessionStorage from an `effect()`: effects run later, after the

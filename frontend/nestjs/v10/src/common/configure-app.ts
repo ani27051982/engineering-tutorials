@@ -24,7 +24,8 @@ export function configureApp(app: INestApplication): INestApplication {
       // Drop properties that no DTO declares, so a client cannot sneak extra
       // columns (an `owner`, say) into an entity.
       whitelist: true,
-      // Turn plain JSON into DTO instances and query strings into numbers etc.
+      // Turn plain JSON into DTO instances, and a single `@Param('id') id: number` into a number.
+      // A DTO field keeps its type (`?n=5` stays "5") unless it has @Type(() => Number).
       transform: true,
       // One message per field: the first rule that fails wins, as in validateLogin.
       stopAtFirstError: true,

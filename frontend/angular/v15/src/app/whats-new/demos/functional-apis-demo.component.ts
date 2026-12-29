@@ -14,8 +14,8 @@ import { AuthService } from '../../auth/auth.service';
 import { HttpActivityService } from '../../core/http/http-activity.service';
 
 /**
- * Functional guards and interceptors (Angular 15). Both are plain functions
- * that call inject(); this demo runs the real authGuard on demand and shows
+ * Functional guards (since 14.2) and interceptors (new in 15). Both are plain
+ * functions that call inject(); this demo runs the real authGuard on demand and shows
  * the requests the real apiInterceptor tagged.
  */
 @Component({

@@ -12,7 +12,7 @@ import { AuthService } from './auth.service';
 /**
  * Keeps signed-out users away from the dashboard.
  *
- * A functional guard (Angular 15): a plain function typed CanActivateFn,
+ * A functional guard (Angular 14.2+): a plain function typed CanActivateFn,
  * listed in `canActivate` like a class guard was. It runs in an injection
  * context, so it gets its dependencies with inject(); there is no class to
  * write, provide or mock.

@@ -123,6 +123,24 @@ describeDb(`database e2e on ${type}`, () => {
     expect(b.id).toBeGreaterThan(a.id);
   });
 
+  it('stores any language and emoji unchanged, up to 100 characters', async () => {
+    // UTF-8 needs 3 bytes for a Devanagari letter and 4 for an emoji: a VARCHAR column in a
+    // Latin code page would store "?", and a length that counts bytes would refuse the second title.
+    for (const title of ['खरीदारी 買い物 😀', 'क'.repeat(100)]) {
+      const created = (await http.post('/api/todos').set(auth).send({ title }).expect(201)).body;
+      const row = await ds.getRepository(TodoEntity).findOneByOrFail({ id: created.id });
+      expect(row.title).toBe(title);
+    }
+  });
+
+  it('answers 404 for an id that does not fit the integer column', async () => {
+    for (const id of ['2147483648', '-2147483649', '99999999999999999999']) {
+      await http.get(`/api/products/${id}`).expect(404);
+      await http.patch(`/api/todos/${id}`).set(auth).send({ done: true }).expect(404);
+      await http.delete(`/api/todos/${id}`).set(auth).expect(404);
+    }
+  });
+
   it('compares text with the database’s collation: owners are case-insensitive on MySQL and SQL Server', async () => {
     const todos = app.get(TodosService);
     await todos.create(`Case-${run}@example.com`, 'Whose is this?');

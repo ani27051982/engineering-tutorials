@@ -4,7 +4,7 @@
  *
  * @author Animesh Kumar Dubey
  */
-import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
+import { CacheInterceptor, CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { Controller, Get, ParseDatePipe, Query, UseInterceptors } from '@nestjs/common';
 import { DashboardStats, Order } from '../logic/dashboard';
 import { DashboardService } from './dashboard.service';
@@ -19,17 +19,20 @@ export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 
   /**
-   * `GET /api/dashboard`. `CacheInterceptor` stores the response under the
-   * URL for a few seconds; in Nest 11 the store behind it is a Keyv instance
-   * (cache-manager v6+), configured once in AppModule.
+   * `GET /api/dashboard`. `CacheInterceptor` stores the response for a few
+   * seconds. `@CacheKey` gives it one fixed key: the default key is the whole
+   * URL, so every `?n=1`, `?n=2` would be an entry of its own, and `new Keyv()`
+   * never drops an expired entry that nobody reads again. The store is that
+   * Keyv instance (cache-manager v6+), configured once in AppModule.
    *
    * Safe here because the stats are the same for every user. Never cache a
-   * per-user route (like /api/todos) by URL alone: user B would get user A's
-   * data. The global guard still runs *before* the interceptor, so a cached
+   * per-user route (like /api/todos) under a key all users share: user B would
+   * get user A's data. The global guard still runs *before* the interceptor, so a cached
    * response is never served to a caller without a valid token.
    */
   @Get('dashboard')
   @UseInterceptors(CacheInterceptor)
+  @CacheKey('dashboard')
   @CacheTTL(DASHBOARD_TTL_MS)
   stats(): Promise<DashboardStats> {
     return this.dashboard.stats();

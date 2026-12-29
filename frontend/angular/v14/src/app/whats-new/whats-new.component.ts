@@ -29,11 +29,11 @@ import { TypedFormsDemoComponent } from './demos/typed-forms-demo.component';
 
     <h2>Also in Angular 14</h2>
     <ul>
-      <li><strong>Extended diagnostics</strong>: the compiler warns about mistakes such as <code>([ngModel])</code> (an inverted "banana in a box") or <code>??</code> on a non-nullable value.</li>
+      <li><strong>More extended diagnostics</strong>: since 13.2 the compiler warns about mistakes such as <code>([ngModel])</code> (an inverted "banana in a box"); 14.1 added more checks, such as a missing <code>let</code> in <code>*ngFor</code>.</li>
       <li><strong>Protected members</strong> of a component can be used in its template.</li>
       <li><code>ng completion</code> sets up shell autocompletion for the CLI.</li>
       <li>An experimental <strong>esbuild</strong>-based builder (<code>@angular-devkit/build-angular:browser-esbuild</code>).</li>
-      <li>Angular 14.1 and 14.2 added <code>ComponentRef.setInput()</code>, the <code>CanMatch</code> guard and the <code>NgOptimizedImage</code> directive (developer preview).</li>
+      <li>Angular 14.1 and 14.2 added <code>ComponentRef.setInput()</code>, the <code>CanMatch</code> guard, guards written as plain functions and the <code>NgOptimizedImage</code> directive (developer preview).</li>
     </ul>
   `,
 })

@@ -32,6 +32,8 @@ With `provideRouter(routes, withComponentInputBinding())` the query string
 
 ## Common mistakes
 
+- Trusting the declared type of a router input: `?q=a&q=b` arrives as an array,
+  whatever `@Input() q: string` says, and `q.trim()` then breaks the page.
 - Calling `toSignal()` outside an injection context (in `ngOnInit`): it needs
   a field initializer, the constructor, or an explicit `injector`.
 - Forgetting `initialValue`: the signal is `undefined` until the first emission.

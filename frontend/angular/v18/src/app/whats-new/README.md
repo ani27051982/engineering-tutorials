@@ -6,7 +6,7 @@ Angular 18 shipped in May 2024 and 18.1 in July 2024. Each demo lives on
 
 | Feature | Status | Demo |
 |---|---|---|
-| Zoneless change detection, `provideExperimentalZonelessChangeDetection()` | experimental | `zoneless-demo.component.ts`: a timer updates a signal (shown) and a plain field (not shown until the next render) |
+| Zoneless change detection, `provideExperimentalZonelessChangeDetection()` | experimental | `zoneless-demo.component.ts`: one timer updates a signal (shown), another a plain field (not shown until the next render, whatever causes it) |
 | `@let` template variables (18.1) | developer preview | `let-demo.component.ts`: a price calculation built from `@let` lines |
 | `redirectTo` as a function | stable | links to `/shop/toys` and `/shop/kitchen` (see `app.routes.ts`) |
 | Default content in `<ng-content>` | stable | `../shared/notice.component.ts`, toggled between default and projected text |

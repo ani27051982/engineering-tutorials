@@ -149,6 +149,13 @@ describe('the app with its router', () => {
     expect(textsByTestId(root, 'product-name')).toEqual(['Cast Iron Skillet', "Chef's Knife", 'Pour-Over Coffee Set']);
   });
 
+  it('catalog: a parameter given twice (an array) is ignored instead of breaking the page', async () => {
+    const harness = await RouterTestingHarness.create('/catalog?q=a&q=b&category=toys&category=books');
+    http.expectOne(PRODUCTS_URL).flush(demoProducts());
+    await settle(harness.fixture);
+    expect(harness.routeNativeElement!.querySelectorAll('[data-testid="product"]')).toHaveLength(12);
+  });
+
   it('the dashboard redirects to /login when signed out', async () => {
     const harness = await RouterTestingHarness.create('/dashboard');
     expect(TestBed.inject(Router).url).toBe('/login');

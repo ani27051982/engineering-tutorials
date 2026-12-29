@@ -35,7 +35,14 @@ export class ToggleDirective {
   selector: 'app-favorite-button',
   standalone: true,
   hostDirectives: [{ directive: ToggleDirective, inputs: ['on: favorite'], outputs: ['toggled: favoriteChange'] }],
-  host: { role: 'button', tabindex: '0', class: 'favorite-button' },
+  // A real <button> answers Enter and Space by itself; role="button" is only a promise, so keep it here.
+  host: {
+    role: 'button',
+    tabindex: '0',
+    class: 'favorite-button',
+    '(keydown.enter)': 'toggle.toggle()',
+    '(keydown.space)': '$event.preventDefault(); toggle.toggle()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `{{ toggle.on ? '★ Saved' : '☆ Save' }}`,
 })

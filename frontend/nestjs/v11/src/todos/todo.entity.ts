@@ -31,7 +31,13 @@ export class TodoEntity {
   @Column({ type: String, length: 255 })
   owner: string;
 
-  @Column({ type: String, length: 100 })
+  /**
+   * `validateTitle` allows 100 characters; the column has room for 300 because
+   * Oracle counts a VARCHAR2 length in *bytes*, and one character (one unit of
+   * a JavaScript string's `length`) takes up to three bytes in UTF-8. With
+   * `length: 100` a valid title of 100 Hindi letters failed there (ORA-12899).
+   */
+  @Column({ type: String, length: 300 })
   title: string;
 
   /**

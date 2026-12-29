@@ -37,6 +37,17 @@ async create(owner: string, title: string | undefined): Promise<Todo> {
   way (`boolean`, `tinyint`, `NUMBER`, `bit`) and TypeORM turns back into
   `true` / `false`; `createdAt` is a `@CreateDateColumn` the database fills.
 
+- `update` is one `UPDATE ... WHERE id = ? AND owner = ?`, then a read:
+
+```ts
+if (Object.keys(columns).length > 0) await this.todos.update({ id, owner }, columns);
+return toTodo(await this.findOwned(owner, id)); // 404 when it is gone
+```
+
+  Reading the entity, changing it and calling `save()` is the more common form,
+  and it has a hole: `save()` inserts an entity it does not find, so a todo
+  that another request deletes in between comes back.
+
 ## In NestJS 11
 
 Unchanged from the NestJS 10 folder. One Express 5 detail worth knowing:
@@ -46,6 +57,9 @@ Unchanged from the NestJS 10 folder. One Express 5 detail worth knowing:
 ## Common mistakes
 
 - `findOneBy({ id })` without the owner: any signed-in user could edit any todo.
+- `@IsOptional()` on a PATCH field: it skips the checks for `null` too, so
+  `{"done": null}` reaches the NOT NULL column (500). `UpdateTodoDto` uses
+  `@ValidateIf((dto) => dto.done !== undefined)`.
 - Returning the entity itself: the client sees `owner` and every future column.
 - `ValidationPipe({ whitelist: true })` strips undecorated fields, so every
   DTO property needs at least one class-validator decorator.

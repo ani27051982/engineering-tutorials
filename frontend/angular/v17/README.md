@@ -96,7 +96,8 @@ browser, so the tests just wait with `fixture.whenStable()`.
   interceptor) with only the network mocked; `RouterTestingHarness` drives
   URLs, and the nav is clicked in the real `AppComponent`. Same journeys as
   `frontend/e2e`.
-- `tests/regression/`: the synced shared suite replaying `frontend/fixtures/regression`.
+- `tests/regression/`: the synced shared suite replaying `frontend/fixtures/regression`,
+  plus `defer-chunk.regression.spec.ts`: deferred components have their own file.
 
 `npm run test:unit`, `test:integration`, `test:regression`, or `npm test`.
 

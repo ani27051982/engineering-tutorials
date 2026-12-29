@@ -21,11 +21,13 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
       Signal: <strong data-testid="zoneless-signal">{{ fromSignal() }}</strong> ·
       plain field: <strong data-testid="zoneless-field">{{ fromField }}</strong>
     </p>
-    <button type="button" (click)="later()">Increment both after {{ delayMs() }} ms</button>
+    <button type="button" (click)="addToSignal()">Add 1 to the signal after {{ delayMs() }} ms</button>
+    <button type="button" (click)="addToField()">Add 1 to the field after {{ delayMs() }} ms</button>
     <button type="button" (click)="rerender()">Just re-render</button>
     <p class="muted">
-      After the timer only the signal is updated on screen. "Just re-render" is a click handler, and every template
-      event triggers change detection, so then the field catches up.
+      The signal's timer updates the screen, the field's timer does not: the field has changed, but nothing told Angular.
+      "Just re-render" is a click handler, and every template event triggers change detection, so then the field catches
+      up. So does it when the signal changes, because that renders the whole view.
     </p>
   `,
 })
@@ -39,11 +41,13 @@ export class ZonelessDemoComponent {
   /** Does nothing: the click itself is what makes Angular check this view. */
   rerender(): void {}
 
-  /** Starts a timer that changes both values. */
-  later(): void {
-    setTimeout(() => {
-      this.fromSignal.update((n) => n + 1);
-      this.fromField += 1;
-    }, this.delayMs());
+  /** A timer that writes the signal, which schedules a render. */
+  addToSignal(): void {
+    setTimeout(() => this.fromSignal.update((n) => n + 1), this.delayMs());
+  }
+
+  /** A timer that changes the plain field, which nothing notices. */
+  addToField(): void {
+    setTimeout(() => (this.fromField += 1), this.delayMs());
   }
 }

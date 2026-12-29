@@ -21,7 +21,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   template: `
     <header class="site-header">
       <span class="brand">Engineering tutorials · Angular {{ major }}</span>
-      <!-- ariaCurrentWhenActive (new in 15) sets aria-current on the active link. -->
+      <!-- ariaCurrentWhenActive (Angular 14+) sets aria-current on the active link. -->
       <nav aria-label="Lessons">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Home</a>
         <a routerLink="/todos" routerLinkActive="active" ariaCurrentWhenActive="page">Todos</a>

@@ -18,13 +18,18 @@ describe('TodosService (unit)', () => {
   let service: TodosService;
 
   beforeEach(() => {
+    const stored = rows.map((r) => ({ ...r }));
     repo = {
-      find: jest.fn(async () => rows.map((r) => ({ ...r }))),
-      findOneBy: jest.fn(async ({ id, owner }) => rows.find((r) => r.id === id && r.owner === owner) ?? null),
+      find: jest.fn(async () => stored),
+      findOneBy: jest.fn(async ({ id, owner }) => stored.find((r) => r.id === id && r.owner === owner) ?? null),
       create: jest.fn((partial) => ({ ...partial })),
       save: jest.fn(async (entity) => ({ id: 3, ...entity })),
-      remove: jest.fn(async (entity) => entity),
-      delete: jest.fn(async () => ({ affected: 1, raw: [] })),
+      update: jest.fn(async ({ id, owner }, columns) => {
+        const row = stored.find((r) => r.id === id && r.owner === owner);
+        if (row) Object.assign(row, columns);
+        return { affected: row ? 1 : 0, raw: [] };
+      }),
+      delete: jest.fn(async ({ owner }) => ({ affected: owner === 'a@example.com' ? 1 : 0, raw: [] })),
     };
     service = new TodosService(repo as unknown as Repository<TodoEntity>);
   });
@@ -61,6 +66,15 @@ describe('TodosService (unit)', () => {
   it('renames and ticks in one update', async () => {
     const updated = await service.update('a@example.com', 1, { title: ' Write more tests ', done: true });
     expect(updated).toEqual({ id: 1, title: 'Write more tests', done: true });
+    expect(repo.update).toHaveBeenCalledWith({ id: 1, owner: 'a@example.com' }, { title: 'Write more tests', done: true });
+  });
+
+  it('sends no UPDATE for an empty change, and none for an id no column can hold', async () => {
+    await expect(service.update('a@example.com', 1, {})).resolves.toEqual({ id: 1, title: 'Write tests', done: false });
+    await expect(service.update('a@example.com', 2_147_483_648, { done: true })).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.remove('a@example.com', 2_147_483_648)).rejects.toBeInstanceOf(NotFoundException);
+    expect(repo.update).not.toHaveBeenCalled();
+    expect(repo.delete).not.toHaveBeenCalled();
   });
 
   it('reports how many completed todos were cleared', async () => {

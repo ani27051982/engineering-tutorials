@@ -21,13 +21,18 @@ export class CreateTodoDto {
   title?: string;
 }
 
-/** Body of `PATCH /api/todos/:id`: rename, tick, or both. */
+/**
+ * Body of `PATCH /api/todos/:id`: rename, tick, or both.
+ *
+ * `ValidateIf`, not `@IsOptional()`: that one skips the checks for `null` as
+ * well as for a missing field, and `{"done": null}` would reach the database.
+ */
 export class UpdateTodoDto {
-  @IsOptional()
+  @ValidateIf((dto: UpdateTodoDto) => dto.title !== undefined)
   @IsString()
   title?: string;
 
-  @IsOptional()
+  @ValidateIf((dto: UpdateTodoDto) => dto.done !== undefined)
   @IsBoolean()
   done?: boolean;
 }

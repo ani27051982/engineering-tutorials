@@ -16,7 +16,7 @@
 ## The Angular 19 idioms
 
 ```ts
-readonly category = input<string>();   // ?category=toys
+readonly category = input(undefined, { transform: singleValue }); // ?category=toys; an array (given twice) is ignored
 readonly products = rxResource({ loader: () => this.productService.getProducts() });
 readonly selectedCategory = linkedSignal(() => this.category() || 'all');
 ```
@@ -40,9 +40,10 @@ readonly selectedCategory = linkedSignal(() => this.category() || 'all');
 
 ## Common mistakes
 
-- Testing `isLoading()` first: before its loader starts a resource is idle,
-  neither loading nor loaded. Check `error()` and `hasValue()` and treat the
-  rest as loading.
+- Testing `isLoading()` first: a resource can also be idle, neither loading nor
+  loaded. In 19.2 that is when `request` returns `undefined`; up to 19.1 every
+  resource was idle until its loader started. Check `error()` and `hasValue()`
+  and treat the rest as loading.
 - Writing a `linkedSignal` from an `effect()` "to keep it in sync": that is
   exactly what its computation already does.
 - Expecting `resource()`'s loader to re-run when a signal it reads changes:

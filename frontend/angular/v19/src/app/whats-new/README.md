@@ -7,7 +7,7 @@ Angular 19 shipped in November 2024; 19.1 (January 2025) and 19.2
 
 | Feature | Status | Demo file |
 |---|---|---|
-| `linkedSignal()` | experimental in 19.0, developer preview in later 19.x | `linked-signal-demo.component.ts`: a delivery option that survives or resets when the country changes |
+| `linkedSignal()` | developer preview | `linked-signal-demo.component.ts`: a delivery option that survives or resets when the country changes |
 | `resource()` / `rxResource()` | experimental | `resource-demo.component.ts`: a Promise loader with abort, status and reload |
 | `afterRenderEffect()` | experimental | `after-render-effect-demo.component.ts`: focus an input after it is rendered (with `viewChild()`) |
 | Standalone by default | stable | `standalone-demo.component.ts`: `isStandalone()` on classes without the flag |

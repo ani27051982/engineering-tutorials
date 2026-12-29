@@ -20,8 +20,8 @@ export function loadingState<T>(): LoadState<T> {
 
 /**
  * Wraps a one-shot request so a template can render all three states.
- * catchError comes before startWith so an error replaces the loading state
- * instead of ending the stream with an exception.
+ * catchError turns a failed request into the error state; without it toSignal()
+ * would throw the error at every template that reads the signal.
  */
 export function toLoadState<T>(source: Observable<T>): Observable<LoadState<T>> {
   return source.pipe(

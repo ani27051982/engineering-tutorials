@@ -65,7 +65,7 @@ import { SignalInputsDemoComponent } from './signal-inputs-demo.component';
           projects. This project uses it: <code>npm run build</code> writes <code>dist/angular-v17/browser</code>.
         </li>
         <li><code>signal()</code> and <code>computed()</code> are stable; <code>effect()</code> stays in developer preview.</li>
-        <li>View transitions for router navigations with <code>withViewTransitions()</code> (developer preview).</li>
+        <li>View transitions for router navigations with <code>withViewTransitions()</code> (experimental).</li>
         <li><code>afterRender()</code> and <code>afterNextRender()</code> hooks (developer preview).</li>
         <li>Hydration for server-side rendering is stable, and <code>ng new</code> asks whether to enable SSR.</li>
         <li>New projects are standalone by default, and angular.dev launched (in preview) as the new documentation site.</li>

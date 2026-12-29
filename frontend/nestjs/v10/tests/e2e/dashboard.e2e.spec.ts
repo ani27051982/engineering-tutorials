@@ -38,6 +38,8 @@ describe('e2e: dashboard and orders (signed in)', () => {
     });
     const cached = (await http.get('/api/dashboard').set(auth).expect(200)).body;
     expect(cached).toEqual(before);
+    // The guard runs before the interceptor: the cached body is not for callers without a token.
+    await http.get('/api/dashboard').expect(401);
     // A different URL is a different cache entry, so the query string bypasses it.
     const fresh = (await http.get('/api/dashboard?fresh=1').set(auth).expect(200)).body;
     expect(fresh.revenueCents).toBe(before.revenueCents + 100);

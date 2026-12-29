@@ -98,15 +98,17 @@ export class CatalogComponent {
   /**
    * Router input binding (Angular 16): with withComponentInputBinding(), the
    * query parameter `?category=toys` arrives here as an input. The router
-   * sets it to undefined when the parameter is absent.
+   * sets it to undefined when the parameter is absent, and to an array when it
+   * is given twice (`?category=toys&category=books`). No compiler checks what a
+   * URL holds, so the setters take only a string.
    */
-  @Input() set category(value: string | undefined) {
-    if (value) this.filters.controls.category.setValue(value);
+  @Input() set category(value: string | string[] | undefined) {
+    if (typeof value === 'string' && value) this.filters.controls.category.setValue(value);
   }
 
   /** `?q=code` pre-fills the search box, through the same router input binding. */
-  @Input() set q(value: string | undefined) {
-    if (value) this.filters.controls.search.setValue(value);
+  @Input() set q(value: string | string[] | undefined) {
+    if (typeof value === 'string' && value) this.filters.controls.search.setValue(value);
   }
 
   /** trackBy keeps each product's DOM when the list is filtered. */

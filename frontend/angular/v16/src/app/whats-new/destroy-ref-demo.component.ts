@@ -34,7 +34,8 @@ export class DemoBus {
  * Subscribes in its constructor and never calls unsubscribe():
  * takeUntilDestroyed() does it when the component is destroyed, and
  * DestroyRef.onDestroy() runs a callback at the same moment. Both are new in
- * 16 and work in services and functions too, unlike ngOnDestroy.
+ * 16 and work in a plain function too, where there is no class to give an
+ * ngOnDestroy method.
  */
 @Component({
   selector: 'app-listener',

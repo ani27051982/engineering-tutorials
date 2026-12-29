@@ -62,6 +62,20 @@ describe("What's new in Angular 15", () => {
       expect(textOf(byTestId(fixture, 'favorite-log'))).toBe('Clean Code removed');
     });
 
+    it('works from the keyboard, as role="button" promises', () => {
+      const press = (key: string) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        buttons[0].dispatchEvent(event);
+        fixture.detectChanges();
+        return event;
+      };
+      press('Enter');
+      expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+      // Space scrolls the page unless the button takes it.
+      expect(press(' ').defaultPrevented).toBe(true);
+      expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    });
+
     it('exposes the composed directive to the host component', () => {
       const debug = fixture.debugElement.query((d) => d.name === 'app-favorite-button');
       expect(debug.injector.get(ToggleDirective).on).toBe(false);

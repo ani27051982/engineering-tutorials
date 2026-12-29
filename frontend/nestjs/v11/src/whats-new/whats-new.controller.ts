@@ -4,7 +4,7 @@
  *
  * @author Animesh Kumar Dubey
  */
-import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
+import { CacheInterceptor, CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 import { Public } from '../auth/public.decorator';
 import { WhatsNewService } from './whats-new.service';
@@ -56,6 +56,7 @@ export class WhatsNewController {
    */
   @Get('cached-clock')
   @UseInterceptors(CacheInterceptor)
+  @CacheKey('cached-clock') // one entry, whatever the query string (see DashboardController)
   @CacheTTL(CLOCK_TTL_MS)
   cachedClock() {
     return this.whatsNew.readClock();

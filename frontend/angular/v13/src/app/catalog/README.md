@@ -36,7 +36,9 @@ this.view$ = combineLatest([products$, query$, cart.cart$]).pipe(map(([load, que
   pipe does both.
 - Forgetting `startWith`: `valueChanges` only fires on change, so nothing
   renders until the user types.
-- `catchError` after `startWith`, or not at all: one failed request ends the
-  stream and the page stays on "Loading…".
+- No `catchError` on the request: a failure ends the whole `combineLatest`
+  stream, and the page stays on "Loading…". A `catchError` after
+  `combineLatest` shows the error, but then the stream is over too, and the
+  filters and the cart no longer do anything.
 - Providing `CartStore` in a component: the cart would reset every time you
   leave the page.

@@ -8,7 +8,7 @@ and 17.3 (March) added signal-based component APIs. Each demo lives on
 | Feature | Status | Demo file |
 |---|---|---|
 | Built-in control flow: `@if`, `@for` (with `track`, `@empty`, `$index`, `$last`), `@switch` | developer preview in 17.0, stable in 18 | `control-flow-demo.component.ts` |
-| Deferrable views: `@defer` with `@placeholder`, `@loading`, `@error`, `on interaction` | developer preview in 17.0, stable in 18 | `defer-demo.component.ts` |
+| Deferrable views: `@defer` with `@placeholder`, `@loading`, `@error`, `on interaction` | developer preview in 17.0, stable in 18 | `defer-demo.component.ts`, `prime-table.component.ts` |
 | `input()` (17.1), `model()` (17.2), `output()` (17.3), two-way binding to signals (17.2) | developer preview | `signal-inputs-demo.component.ts` |
 
 Mentioned, not demoed: the esbuild/Vite **application builder** as the
@@ -32,3 +32,7 @@ default (this project uses it), `signal()`/`computed()` becoming stable
 - Literal `@`, `{` or `}` in template text: escape them as `&#64;`, `&#123;`, `&#125;`.
 - Expecting `@defer` to lazy-load a component that is also imported and used
   elsewhere eagerly.
+- Declaring the deferred component in the same file as the `@defer` block: there
+  is no `import` to turn into a dynamic one, so it stays in the parent's chunk
+  and nothing complains. Look for its name under "Lazy chunk files" in the
+  build output (`prime-table-component` here).

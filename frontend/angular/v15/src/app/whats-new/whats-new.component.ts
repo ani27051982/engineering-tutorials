@@ -32,7 +32,6 @@ import { OptimizedImageDemoComponent } from './demos/optimized-image-demo.compon
       <li><strong>Standalone APIs are stable</strong>: this whole app is standalone, booted with <code>bootstrapApplication()</code> and configured with <code>provideRouter()</code> and <code>provideHttpClient()</code>.</li>
       <li>The router <strong>unwraps default exports</strong> in <code>loadComponent</code> and <code>loadChildren</code> (this page is loaded that way).</li>
       <li><strong>Better stack traces</strong>: errors show your code and skip framework and zone.js frames.</li>
-      <li><code>routerLinkActive</code> gained <code>ariaCurrentWhenActive</code> (used in the nav above).</li>
       <li>Angular 15.2 added <code>RouterTestingHarness</code> (used in this project's tests) and deprecated class-based guards in favour of functions.</li>
     </ul>
   `,

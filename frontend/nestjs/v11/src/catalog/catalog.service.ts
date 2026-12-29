@@ -8,6 +8,7 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { readDataFile } from '../common/data-file';
+import { isPossibleId } from '../common/integer-id';
 import { asBadRequest } from '../common/logic-errors';
 import { CatalogQuery, Product, SortKey, categories, filterProducts } from '../logic/catalog';
 import { ProductEntity } from './product.entity';
@@ -60,7 +61,7 @@ export class CatalogService implements OnModuleInit {
 
   /** The product with this id, or `null`: callers decide between 404 and GraphQL `null`. */
   async findOne(id: number): Promise<Product | null> {
-    return this.products.findOneBy({ id });
+    return isPossibleId(id) ? this.products.findOneBy({ id }) : null;
   }
 
   /** Distinct categories, A to Z. */

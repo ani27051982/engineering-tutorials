@@ -7,6 +7,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { isPossibleId } from '../common/integer-id';
 import { asBadRequest } from '../common/logic-errors';
 import { Todo, TodoFilter, TodoState, remainingCount, remainingLabel, validateTitle, visibleTodos } from '../logic/todos';
 import { TodoEntity, toTodo } from './todo.entity';
@@ -54,17 +55,27 @@ export class TodosService {
     return toTodo(saved);
   }
 
-  /** Renames and/or ticks one of the owner's todos. */
+  /**
+   * Renames and/or ticks one of the owner's todos.
+   *
+   * One UPDATE with the owner in its WHERE, then a read of the result. Reading
+   * the row first and calling `save()` looks the same, but `save()` inserts an
+   * entity it does not find: a todo deleted in between would come back.
+   */
   async update(owner: string, id: number, changes: TodoChanges): Promise<Todo> {
-    const todo = await this.findOwned(owner, id);
-    if (changes.title !== undefined) todo.title = asBadRequest(() => validateTitle(changes.title as string));
-    if (changes.done !== undefined) todo.done = changes.done;
-    return toTodo(await this.todos.save(todo));
+    const { title, done } = changes;
+    const columns: TodoChanges = {};
+    if (title !== undefined) columns.title = asBadRequest(() => validateTitle(title));
+    if (done !== undefined) columns.done = done;
+    // An UPDATE without columns is a syntax error, so an empty PATCH only reads.
+    if (isPossibleId(id) && Object.keys(columns).length > 0) await this.todos.update({ id, owner }, columns);
+    return toTodo(await this.findOwned(owner, id));
   }
 
   /** Deletes one of the owner's todos. */
   async remove(owner: string, id: number): Promise<void> {
-    await this.todos.remove(await this.findOwned(owner, id));
+    const result = isPossibleId(id) ? await this.todos.delete({ id, owner }) : null;
+    if (!result?.affected) throw notFound(id);
   }
 
   /** Deletes the owner's completed todos and says how many went. */
@@ -74,9 +85,13 @@ export class TodosService {
   }
 
   private async findOwned(owner: string, id: number): Promise<TodoEntity> {
-    const todo = await this.todos.findOneBy({ id, owner });
-    // Same wording as the shared logic's error for an unknown id.
-    if (!todo) throw new NotFoundException(`No todo with id ${id}`);
+    const todo = isPossibleId(id) ? await this.todos.findOneBy({ id, owner }) : null;
+    if (!todo) throw notFound(id);
     return todo;
   }
+}
+
+/** Same wording as the shared logic's error for an unknown id. */
+function notFound(id: number): NotFoundException {
+  return new NotFoundException(`No todo with id ${id}`);
 }
