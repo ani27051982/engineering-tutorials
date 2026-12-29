@@ -3,9 +3,10 @@
  *
  * @author Animesh Kumar Dubey
  */
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { CartSummary } from '@/catalog/CartSummary';
 import { CatalogControls } from '@/catalog/CatalogControls';
+import { CatalogView } from '@/catalog/CatalogView';
 import { ProductList } from '@/catalog/ProductList';
 import { DEFAULT_QUERY, Product } from '@/logic/catalog';
 
@@ -73,5 +74,19 @@ describe('CartSummary', () => {
     expect(screen.getByTestId('cart-total')).toHaveTextContent('$39.98');
     fireEvent.click(screen.getByRole('button', { name: 'Clear cart' }));
     expect(onClear).toHaveBeenCalled();
+  });
+});
+
+describe('CatalogView', () => {
+  it('two adds in one batch never exceed the stock', () => {
+    render(<CatalogView products={products} />);
+    const add = screen.getByRole('button', { name: 'Add Kite to cart' });
+    // Both clicks land before React has rendered (and disabled) the button.
+    act(() => {
+      add.click();
+      add.click();
+    });
+    expect(screen.getByTestId('cart-count')).toHaveTextContent('1');
+    expect(add).toBeDisabled();
   });
 });

@@ -35,8 +35,16 @@ async function fileFor(urlPath) {
 }
 
 createServer(async (req, res) => {
-  const urlPath = new URL(req.url, 'http://localhost').pathname;
-  let file = await fileFor(urlPath);
+  let urlPath, file;
+  try {
+    urlPath = new URL(`http://localhost${req.url}`).pathname;
+    file = await fileFor(urlPath);
+  } catch {
+    // A path that cannot be parsed or decoded ("/%"). Left uncaught, one such
+    // request would end the whole process.
+    res.writeHead(400, { 'content-type': 'text/plain' }).end('Bad request');
+    return;
+  }
   if (!file && !extname(urlPath)) file = join(root, 'index.html');
   if (!file) {
     res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');

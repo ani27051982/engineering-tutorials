@@ -32,7 +32,8 @@ export const productShape = PropTypes.shape({
  * `PureComponent` (React 15.3) implements `shouldComponentUpdate` with a
  * shallow comparison of props and state, so the list skips rendering when
  * it gets the same objects as last time. That only works because the
- * parent never mutates arrays and passes a stable `onAdd`.
+ * parent never mutates arrays, passes a stable `onAdd` and hands over the
+ * same filtered array until the query changes.
  */
 export class ProductList extends PureComponent<ProductListProps, {}> {
   static propTypes = {

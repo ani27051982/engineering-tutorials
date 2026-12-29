@@ -101,7 +101,8 @@ tests/integration/   the real route table in a memory router: navigation, todos 
                      real HTTP layer with fetch mocked at the edge (tests/helpers/mockFetch.ts serves
                      public/api), sign in → dashboard → "reload" → sign out, guard redirect
 tests/regression/    logic.regression.spec.ts + fixtures.ts (synced: every golden case in
-                     frontend/fixtures/regression) and session-snapshot-cache.spec.ts (named bug)
+                     frontend/fixtures/regression) and session-snapshot-cache.spec.ts,
+                     late-sign-in.spec.tsx (named bugs)
 ```
 
 Vitest runs in jsdom with `globals: true` (the synced suite uses `describe`

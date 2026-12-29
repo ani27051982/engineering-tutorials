@@ -1,10 +1,10 @@
 /**
  * The middleware's decision, as a pure function so it is easy to test.
  *
- * It only checks that the session cookie is present. Verifying the HMAC
- * signature needs the secret and Node's crypto module, and middleware runs in
- * the Edge runtime; more importantly, middleware is a first, cheap filter, not
- * the security boundary. The dashboard's getServerSideProps verifies the
+ * It only checks that the session cookie is present. session.ts signs with
+ * Node's crypto module, which the Edge runtime does not have. Middleware could
+ * verify the HMAC with Web Crypto (`crypto.subtle`) instead, but it is a first,
+ * cheap filter, not the security boundary. The dashboard's getServerSideProps verifies the
  * signature again before it reads any data.
  *
  * @author Animesh Kumar Dubey

@@ -88,7 +88,7 @@ What changed in this code compared with `../v13`:
 | `app/api/logout/route.ts` + `SignOutButton` (`fetch`, client) | `signOut` Server Action; `SignOutForm` is a Server Component |
 | `response.cookies.set()` in a route handler | `cookies().set()` inside the action |
 | `window.location.assign('/dashboard')` after sign-in | `redirect('/dashboard')` in the action; setting the cookie clears the router cache |
-| sign-in button disabled until hydration | not needed: the form posts natively before hydration (progressive enhancement) |
+| sign-in form disabled until hydration | not needed: the form posts natively before hydration (progressive enhancement) |
 | `pending` state by hand | `useFormStatus()` in `SubmitButton` |
 | What's new: RSC, streaming, route handlers, image, link, metadata | Server Actions, form hooks, `revalidatePath`, `viewport` |
 | `metadata` only | plus `export const viewport` (theme colour) |

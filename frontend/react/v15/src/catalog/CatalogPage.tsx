@@ -33,7 +33,8 @@ interface CatalogState {
  * - Every control is a *controlled* input whose value comes from state.
  * - Updates use the updater form `setState((prev) => next)`, so an update
  *   always starts from the latest state, never a stale `this.state`.
- * - The visible list is computed in `render`, not stored.
+ * - The visible list is computed in `render`, not stored in state; the last
+ *   result is remembered so that `ProductList` can skip rendering.
  */
 export class CatalogPage extends Component<CatalogPageProps, CatalogState> {
   static propTypes = { loadProducts: PropTypes.func.isRequired };
@@ -69,6 +70,19 @@ export class CatalogPage extends Component<CatalogPageProps, CatalogState> {
     // Check against the latest state: a double click must not exceed the stock.
     this.setState((prev) => ({ cart: canAdd(prev.cart, prev.products, id) ? addToCart(prev.cart, prev.products, id) : prev.cart }));
   };
+
+  // `filterProducts` builds a new array on every call, and a new array defeats
+  // the PureComponent. So keep the last result until the products or the query
+  // change (hooks later made this one line: useMemo).
+  private lastVisible: { products: Product[]; query: CatalogQuery; result: Product[] } | null = null;
+
+  private visibleProducts(products: Product[], query: CatalogQuery): Product[] {
+    const last = this.lastVisible;
+    if (last && last.products === products && last.query === query) return last.result;
+    const result = filterProducts(products, query);
+    this.lastVisible = { products, query, result };
+    return result;
+  }
 
   onClearCart = () => this.setState(() => ({ cart: clearCart() }));
 
@@ -121,7 +135,7 @@ export class CatalogPage extends Component<CatalogPageProps, CatalogState> {
                 </select>
               </label>
             </div>
-            <ProductList products={filterProducts(products, query)} cart={cart} allProducts={products} onAdd={this.onAdd} />
+            <ProductList products={this.visibleProducts(products, query)} cart={cart} allProducts={products} onAdd={this.onAdd} />
             <CartSummary cart={cart} products={products} onClear={this.onClearCart} />
           </div>
         )}

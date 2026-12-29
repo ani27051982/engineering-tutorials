@@ -63,4 +63,28 @@ describe('LoginForm (Server Action + useFormState)', () => {
     finish({ error: 'Invalid email or password', fieldErrors: null });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled());
   });
+
+  it('sends what was typed before hydration, not the empty state', async () => {
+    const action = jest.fn<ReturnType<Action>, Parameters<Action>>(async () => ({
+      error: 'Invalid email or password',
+      fieldErrors: null,
+    }));
+    // The server HTML is on screen and a password manager fills it in; React comes later.
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML =
+      '<form class="stack" novalidate=""><div class="field"><label for="login-email">Email</label>' +
+      '<input id="login-email" type="email" autocomplete="username" name="email" value=""></div>' +
+      '<div class="field"><label for="login-password">Password</label>' +
+      '<input id="login-password" type="password" autocomplete="current-password" name="password" value=""></div>' +
+      '<button type="submit">Sign in</button></form>';
+    screen.getByLabelText<HTMLInputElement>('Email').value = 'demo@example.com';
+    screen.getByLabelText<HTMLInputElement>('Password').value = 'WrongPass1';
+    render(<LoginForm action={action} />, { container, hydrate: true });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
+    expect(action.mock.calls[0][1].get('email')).toBe('demo@example.com');
+    expect(screen.queryByTestId('email-error')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveValue('demo@example.com');
+  });
 });

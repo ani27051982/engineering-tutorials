@@ -8,6 +8,7 @@
  * @author Animesh Kumar Dubey
  */
 import { renderToString } from 'react-dom/server';
+import { LoginForm } from '@/auth/LoginForm';
 import { CatalogView } from '@/catalog/CatalogView';
 import { TodoApp } from '@/todos/TodoApp';
 
@@ -25,5 +26,12 @@ describe('server HTML before hydration', () => {
     expect(html).toContain('data-testid="product-name">Kite<');
     expect(html).toMatch(/data-testid="search"[^>]*disabled=""/);
     expect(html).toMatch(/aria-label="Add Kite to cart" disabled=""/);
+  });
+
+  it('renders the sign-in fields disabled, so nothing typed before hydration gets lost', () => {
+    const html = renderToString(<LoginForm />);
+    expect(html).toMatch(/<input[^>]*id="login-email"[^>]*disabled=""/);
+    expect(html).toMatch(/<input[^>]*id="login-password"[^>]*disabled=""/);
+    expect(html).toMatch(/<button type="submit" disabled="">Sign in<\/button>/);
   });
 });

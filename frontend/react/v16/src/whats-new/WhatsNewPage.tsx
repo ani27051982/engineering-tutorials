@@ -27,7 +27,7 @@ function Feature({ title, children, demo }: { title: string; children: ReactNode
 }
 
 /**
- * React 16 spans two and a half years of minor releases, from 16.0
+ * React 16 spans three years of minor releases, from 16.0
  * (September 2017, the Fiber rewrite) to 16.14 (October 2020). Each demo names
  * the minor version that introduced the feature.
  */

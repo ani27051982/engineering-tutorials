@@ -50,7 +50,9 @@ Create React App or a hand-written config); the React code is written the
 way React 15 code was. Two consequences:
 
 - **Classic JSX runtime.** `<div />` compiles to `React.createElement('div')`,
-  so every file with JSX imports React. React 15 has no `react/jsx-runtime`.
+  so every file with JSX imports React. (15.7.0 did back-port
+  `react/jsx-runtime` in October 2020, but React 15 apps were not written
+  that way; the switch is the React 17 lesson.)
 - **No Fast Refresh** (it needs React 16.9+). `vite.config.ts` makes the
   dev server reload the page on every edit instead.
 
@@ -127,9 +129,11 @@ tests/regression/    logic.regression.spec.ts + fixtures.ts (synced: every golde
                      frontend/fixtures/regression) and late-sign-in.spec.tsx (named bug)
 ```
 
-**Why no @testing-library/react.** Every version of `@testing-library/react`
-needs React 16.8 or later (it uses `act`, and v13+ uses `createRoot`). So
-these tests use **@testing-library/dom** (the same `screen`, queries,
+**Why no @testing-library/react.** It was written for React 16 and later:
+`act()`, which it builds on, arrived in 16.8, and v13+ needs `createRoot`.
+(Versions 8 to 12 fall back to a stand-in when `act` is missing and can still
+mount a React 15 class.) React 15 needs so little help that these tests do
+without it: they use **@testing-library/dom** (the same `screen`, queries,
 `findBy...`, `waitFor`) plus **user-event**, and mount components with a
 ten-line helper, `tests/helpers/render.tsx`: `ReactDOM.render` into a
 `<div>` attached to `document.body` (React 15 listens for events on

@@ -29,7 +29,8 @@ data loads, `error.tsx` if it fails, and `layout.tsx` keeps the heading.
 // src/catalog/CatalogPage.tsx (Server Component, the page itself)
 export async function CatalogPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [products, params] = await Promise.all([loadProducts(), searchParams]);
-  return <CatalogView products={products} initialQuery={parseCatalogQuery(params)} />;
+  const query = parseCatalogQuery(params);
+  return <CatalogView key={JSON.stringify(query)} products={products} initialQuery={query} />;
 }
 
 // src/catalog/CatalogControls.tsx (Client Component)
@@ -48,8 +49,12 @@ still filters live in the browser as you type; submitting the `<Form>`
 on the server. `parseCatalogQuery` treats the URL as user input (an unknown
 `sort` falls back to name).
 
-Submitting is a navigation, so the in-memory cart starts empty again, like
-following any link.
+**Why the `key`.** When only the search params change, the App Router keeps
+the page mounted: `useState(initialQuery)` would ignore the new prop, and
+following the *Catalog* link from `/catalog?search=set` would show `/catalog`
+in the address bar above a list that is still filtered. The `key` ties the
+state to the URL. The price is that the in-memory cart starts empty again
+whenever the URL's query changes.
 
 ## Common mistakes
 
@@ -58,6 +63,8 @@ following any link.
 - `error.tsx` without `'use client'`: error boundaries are client code.
 - Calling only `reset()` in `error.tsx`: it re-renders the boundary but does
   not re-run the Server Component. Refresh the router as well.
+- Starting state from the URL (`useState(initialQuery)`) without a `key`: the
+  state outlives a navigation that only changes the search params.
 - Reading `searchParams.search` without awaiting `searchParams` first.
 - Using `<Form>` for a POST: it is for GET navigations; give a mutation a
   Server Action instead.

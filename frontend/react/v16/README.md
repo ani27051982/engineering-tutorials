@@ -111,7 +111,8 @@ tests/integration/   <App /> in a MemoryRouter with the real SessionProvider: na
                      (tests/helpers/mockFetch.ts serves public/api), sign in → dashboard → "reload" →
                      sign out, guard redirect, lazy-route fallback and error boundary
 tests/regression/    logic.regression.spec.ts + fixtures.ts (synced: every golden case in
-                     frontend/fixtures/regression) and aborted-request.spec.tsx (named bug)
+                     frontend/fixtures/regression) and aborted-request.spec.tsx, late-sign-in.spec.tsx
+                     (named bugs)
 ```
 
 Vitest runs in jsdom with `globals: true` and at most two workers. The

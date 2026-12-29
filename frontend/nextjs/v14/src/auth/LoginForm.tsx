@@ -37,6 +37,14 @@ export function LoginForm({ action }: LoginFormProps) {
   const [clientErrors, setClientErrors] = useState<LoginErrors>(NO_ERRORS);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    // Read the fields, not the state: the form is usable before hydration, and
+    // what was typed (or filled in by a password manager) by then never
+    // reached React's state. Copy it there, or the next render would wipe it.
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get('email') ?? '');
+    const password = String(data.get('password') ?? '');
+    setEmail(email);
+    setPassword(password);
     const found = validateLogin({ email, password });
     setClientErrors(found);
     if (hasErrors(found)) event.preventDefault();

@@ -100,7 +100,7 @@ What changed in this code compared with `../v12`:
 | `request.cookies.get(name)` returns a string | returns `{ name, value }`; use `.has(name)` |
 | `next/future/image` | `next/image` |
 | on-demand ISR demo | removed (still available: `revalidatePath` in 13.4+) |
-| everything is client code | only `'use client'` files ship JavaScript |
+| everything is client code | only `'use client'` files and what they import ship JavaScript |
 
 ## Tests
 
@@ -122,7 +122,8 @@ module in Jest. Jest runs with `--maxWorkers=2`.
 
 ## Common mistakes
 
-- Adding `'use client'` high up the tree: everything below becomes client code.
+- Adding `'use client'` high up the tree: everything that file imports becomes
+  client code. (Server Components passed in as `children` do not.)
 - Importing `src/server/data.ts` from a Client Component: `server-only` turns
   that into a build error (on purpose).
 - Assuming GET route handlers and pages without dynamic functions run per

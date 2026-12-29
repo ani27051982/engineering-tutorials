@@ -33,6 +33,6 @@ export const FEATURES = {
   later: {
     title: 'Also in 15, not demoed here',
     release: '15.0 to 15.5',
-    text: 'Turbopack for next dev is stable (this project\'s npm start runs next dev --turbopack); next build --turbopack reached beta in 15.5. next.config.ts is supported (this project uses one). Node.js middleware is stable in 15.5, typed routes and the React Compiler are experimental, and Node.js 18.18 is the minimum.',
+    text: 'Turbopack for next dev is stable (this project\'s npm start runs next dev --turbopack); next build --turbopack reached beta in 15.5. next.config.ts is supported (this project uses one). Node.js middleware and typed routes are stable in 15.5, the React Compiler is experimental, and Node.js 18.18 is the minimum.',
   },
 } as const;

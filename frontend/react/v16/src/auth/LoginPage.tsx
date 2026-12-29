@@ -4,7 +4,7 @@
  *
  * @author Animesh Kumar Dubey
  */
-import React, { useState, type FormEvent } from 'react';
+import React, { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useHistory } from 'react-router-dom';
 import { hasErrors, validateLogin, type LoginErrors } from '../logic/auth';
 import { authService as defaultAuthService, type AuthService } from './authService';
@@ -33,6 +33,14 @@ export function LoginPage({ authService = defaultAuthService }: LoginPageProps) 
   const [errors, setErrors] = useState<LoginErrors>(NO_ERRORS);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Is this page still on screen? The answer below may arrive after it was left.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,12 +50,15 @@ export function LoginPage({ authService = defaultAuthService }: LoginPageProps) 
     setServerError(null);
     if (hasErrors(found)) return;
     setPending(true);
-    const user = await authService.signIn(email, password);
+    // null means "wrong password"; undefined means the request itself failed.
+    const user = await authService.signIn(email, password).catch(() => undefined);
+    // The visitor went elsewhere: do not sign them in or pull them to /dashboard.
+    if (!mounted.current) return;
     // After an `await` we are outside React's event handler, so React 16
     // renders once per setState below (React 18 batches them).
     setPending(false);
     if (!user) {
-      setServerError('Invalid email or password');
+      setServerError(user === null ? 'Invalid email or password' : 'Could not sign in. Try again.');
       return;
     }
     session.signIn(user);

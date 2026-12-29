@@ -48,6 +48,33 @@ describe("What's new in React 18", () => {
     expect(screen.getByRole('button', { name: 'Posts' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('useTransition is interruptible: a click during the slow render abandons it', async () => {
+    // act() renders everything in one go, which would hide what this test is
+    // about, so switch React's test mode off and let its scheduler slice the work.
+    const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    render(<TransitionDemo rowDelayMs={10} />); // 100 rows: at least 1,000 ms of rendering
+    env.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      const clicked = performance.now();
+      screen.getByRole('button', { name: 'Posts' }).click();
+      await new Promise((r) => setTimeout(r, 50));
+      // The timer ran long before the rows were done: React pauses between
+      // components, so the page still answers while it renders.
+      expect(performance.now() - clicked).toBeLessThan(1000);
+      expect(screen.getByText(/Loading/)).toBeInTheDocument();
+      expect(screen.queryByTestId('transition-posts')).not.toBeInTheDocument();
+      screen.getByRole('button', { name: 'Contact' }).click();
+      const seen: Element[] = [];
+      const observer = new MutationObserver(() => seen.push(...document.querySelectorAll('[data-testid="transition-posts"]')));
+      observer.observe(document.body, { childList: true, subtree: true });
+      expect(await screen.findByText(/another fast tab/, {}, { timeout: 5000 })).toBeInTheDocument();
+      observer.disconnect();
+      expect(seen).toEqual([]); // the half-done Posts tab never reached the screen
+    } finally {
+      env.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+  });
+
   it('useDeferredValue: the results catch up with the input', async () => {
     const user = userEvent.setup();
     render(<DeferredValueDemo />);

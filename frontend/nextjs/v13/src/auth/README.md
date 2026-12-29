@@ -56,6 +56,8 @@ cache), see the v14 tutorial.
 
 - Calling `cookies().set()` in a Server Component: it can only read. Set
   cookies in a route handler, middleware or (from 14) a Server Action.
+- Going to `/login` whatever `/api/logout` answered: if the request failed the
+  cookie is still valid, and the visitor only looks signed out.
 - Clearing a cookie without `path: '/'`: the browser treats it as a
   different cookie and keeps the old one.
 - Catching the error that `redirect()` throws in a `try/catch`.

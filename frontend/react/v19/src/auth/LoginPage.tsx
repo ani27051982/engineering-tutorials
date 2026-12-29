@@ -52,8 +52,13 @@ export function LoginPage({ authService = defaultAuthService }: LoginPageProps) 
     // Validate first: no point asking the server about "short".
     const errors = validateLogin({ email, password });
     if (hasErrors(errors)) return { email, errors, serverError: null };
-    const user = await authService.signIn(email, password);
-    if (!user) return { email, errors: INITIAL.errors, serverError: 'Invalid email or password' };
+    // An error thrown here would replace the page with the error screen, so a
+    // failed request becomes state too (undefined; null means wrong password).
+    const user = await authService.signIn(email, password).catch(() => undefined);
+    if (!user) {
+      const serverError = user === null ? 'Invalid email or password' : 'Could not sign in. Try again.';
+      return { email, errors: INITIAL.errors, serverError };
+    }
     sessionStore.signIn(user);
     navigate('/dashboard');
     return INITIAL;

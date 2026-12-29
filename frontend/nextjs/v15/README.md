@@ -97,8 +97,9 @@ default: you opt in to caching per call (`fetch(url, { cache:
 'force-cache' })`), per route (`export const dynamic = 'force-static'`,
 `export const revalidate = 60`) or with `'use cache'` (experimental). The
 client router cache also stopped reusing page segments for 30 seconds
-(`staleTimes.dynamic` is now 0), so navigating back to a page shows fresh
-server data. Static pages (`/`, `/todos`, `/login` here) are still
+(`staleTimes.dynamic` is now 0), so following a link to a page you already
+visited shows fresh server data (the browser's Back and Forward buttons still
+reuse the cached page). Static pages (`/`, `/todos`, `/login` here) are still
 prerendered: what changed is the default for data, not for pages.
 
 ## Upgrading from v14

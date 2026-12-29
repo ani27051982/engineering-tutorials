@@ -24,9 +24,10 @@ function fullReloadOnEdit(): Plugin {
 /**
  * One config for the dev server, the production build and Vitest.
  *
- * React 15 only has the *classic* JSX runtime: `<div />` compiles to
+ * React 15 code used the *classic* JSX runtime: `<div />` compiles to
  * `React.createElement('div')`, so every file with JSX must
- * `import React from 'react'` (there is no `react/jsx-runtime` in 15).
+ * `import React from 'react'`. (15.7.0 also ships `react/jsx-runtime`, back-
+ * ported in October 2020; we keep the runtime React 15 apps were written with.)
  */
 export default defineConfig({
   plugins: [react({ jsxRuntime: 'classic' }), fullReloadOnEdit()],

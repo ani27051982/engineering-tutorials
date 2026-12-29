@@ -10,6 +10,7 @@
  */
 import { getURLFromRedirectError } from 'next/dist/client/components/redirect';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
+import { after } from 'next/server';
 import { signIn, signOut } from '@/auth/actions';
 import { readSessionToken } from '@/auth/session';
 import { clearEvents, recentEvents } from '@/whats-new/server-log';
@@ -69,7 +70,9 @@ describe('signIn', () => {
   });
 
   it('logs the sign-in with after(), not before the redirect', async () => {
+    jest.mocked(after).mockClear();
     await redirectOf(signIn(EMPTY, form('demo@example.com', 'Passw0rd!')));
+    expect(after).toHaveBeenCalledTimes(1); // a direct call would hold up the redirect
     expect(recentEvents()).toEqual([expect.objectContaining({ kind: 'sign-in' })]);
   });
 });

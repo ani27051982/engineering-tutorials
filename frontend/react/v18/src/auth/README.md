@@ -40,6 +40,10 @@ The guard runs before rendering, so there is no flash of the dashboard:
   `tests/regression/session-snapshot-cache.spec.ts` guards this.
 - Hard-coded ids (`id="email"`): two forms on a page clash, and SSR ids
   must match. Use `useId` (but not for list keys).
+- Handling only "right" and "wrong": a request can also fail, or be
+  answered after the visitor left. Without a `catch` the button stays
+  disabled for good; without the `mounted` check a late answer pulls the
+  visitor to `/dashboard` (`tests/regression/late-sign-in.spec.tsx`).
 - Forgetting `noValidate`: the browser shows its own bubble for
   `type="email"` and your validation never runs.
 - Treating the client-side guard as security. It is UX; the server must

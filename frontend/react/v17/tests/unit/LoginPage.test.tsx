@@ -70,6 +70,13 @@ describe('LoginPage', () => {
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
   });
 
+  it('says so when the request itself fails, and lets the visitor try again', async () => {
+    const { user } = setup({ signIn: () => Promise.reject(new Error('offline')) });
+    await fill(user, 'demo@example.com', 'Passw0rd!');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not sign in. Try again.');
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+  });
+
   it('stores the user and goes to /dashboard on success', async () => {
     const { user } = setup();
     await fill(user, '  DEMO@example.com ', 'Passw0rd!');

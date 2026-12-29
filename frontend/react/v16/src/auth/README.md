@@ -40,6 +40,10 @@ API propagates through such components.
 - Reading `sessionStorage` on every render instead of in the lazy
   `useState` initialiser.
 - `<Redirect push>` in a guard: it adds a history entry and Back loops.
+- Handling only "right" and "wrong": a request can also fail, or be
+  answered after the visitor left. Without a `catch` the button stays
+  disabled for good; without the `mounted` check a late answer pulls the
+  visitor to `/dashboard` (`tests/regression/late-sign-in.spec.tsx`).
 - Forgetting `noValidate`: the browser shows its own bubbles instead of the
   app's messages.
 - Treating the client-side guard as security; the server must still check.

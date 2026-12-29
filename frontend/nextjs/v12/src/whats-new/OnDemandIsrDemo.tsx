@@ -18,7 +18,7 @@ async function readGeneratedAt(): Promise<string> {
  * On-demand Incremental Static Regeneration (Next.js 12.1): /whats-new/isr is
  * built once by getStaticProps and served as a static file. POSTing to
  * /api/revalidate calls `res.revalidate('/whats-new/isr')`, which rebuilds it
- * in the background; the next request gets the new HTML.
+ * and resolves when that is done, so the next request gets the new HTML.
  */
 export function OnDemandIsrDemo() {
   const [stamp, setStamp] = useState<string | null>(null);
@@ -33,8 +33,11 @@ export function OnDemandIsrDemo() {
   }
 
   async function revalidate() {
-    const response = await fetch('/api/revalidate', { method: 'POST' });
-    setStatus(response.ok ? 'Regenerated' : 'Revalidation failed');
+    const ok = await fetch('/api/revalidate', { method: 'POST' }).then(
+      (response) => response.ok,
+      () => false, // no answer at all
+    );
+    setStatus(ok ? 'Regenerated' : 'Revalidation failed');
     await check();
   }
 

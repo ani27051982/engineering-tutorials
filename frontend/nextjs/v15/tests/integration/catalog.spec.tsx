@@ -77,6 +77,22 @@ describe('catalog route', () => {
     expect(screen.getByTestId('sort')).toHaveValue('name');
   });
 
+  it('a new URL on the same page replaces the query, like the Catalog link on /catalog?search=set', async () => {
+    // The router keeps a page mounted when only its search params change, so
+    // the new props arrive in a component that already has state.
+    const page = async (searchParams: Record<string, string>) => (
+      <CatalogLayout>{await CatalogPage({ searchParams: Promise.resolve(searchParams) })}</CatalogLayout>
+    );
+    const { rerender } = render(await page({ search: 'set' }));
+    expect(names()).toEqual(['Building Blocks Set', 'Pour-Over Coffee Set']);
+    await userEvent.click(screen.getByRole('button', { name: 'Add Building Blocks Set to cart' }));
+
+    rerender(await page({}));
+    expect(screen.getByTestId('search')).toHaveValue('');
+    expect(screen.getAllByTestId('product')).toHaveLength(12);
+    expect(screen.getByTestId('cart-count')).toHaveTextContent('0');
+  });
+
   it('a failing data source throws, and error.tsx shows the alert under the heading', async () => {
     process.env.TUTORIAL_DATA_DIR = '/nonexistent/tutorial-data';
     const failure = await CatalogPage({ searchParams: Promise.resolve({}) }).catch((e: Error) => e);

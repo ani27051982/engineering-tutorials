@@ -25,5 +25,9 @@ export interface CatalogPageProps {
  */
 export async function CatalogPage({ searchParams }: CatalogPageProps) {
   const [products, params] = await Promise.all([loadProducts(), searchParams]);
-  return <CatalogView products={products} initialQuery={parseCatalogQuery(params)} />;
+  const query = parseCatalogQuery(params);
+  // The router keeps the page mounted when only the search params change, so
+  // CatalogView would keep its old filters under a new URL. A new key per query
+  // makes it start again from the URL.
+  return <CatalogView key={JSON.stringify(query)} products={products} initialQuery={query} />;
 }

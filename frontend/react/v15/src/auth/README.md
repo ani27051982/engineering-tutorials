@@ -33,9 +33,11 @@ against it in application code. The API was expected to change (React 16.3
 replaced it with `createContext`), and changes to a context value are not
 reliably delivered: if any component between provider and consumer returns
 `false` from `shouldComponentUpdate` (every `PureComponent` can), the
-consumer never re-renders. Hence the pattern used here (and by react-redux
-and React Router 4): put a *stable* object on context, and let each
-consumer subscribe to it. The alternative is plain prop passing, which is
+consumer never re-renders. Hence the pattern used here (and by
+react-redux): put a *stable* object on context, and let each consumer
+subscribe to it. React Router 4 does not do this, which is why a
+`PureComponent` around its links or routes can block a location change
+(see the comment in `app/Layout.tsx`). The alternative is plain prop passing, which is
 fine for one or two levels.
 
 **Callback refs.**
@@ -56,6 +58,8 @@ were already discouraged; React 16.3 added `createRef`.
   consumer keeps a listener and React warns on the next change.
 - `ref="email"` string refs: they tie the ref to the owner component and
   are removed in later versions.
+- Handling only "right" and "wrong": a request can also fail. Without a
+  rejection handler the form stays pending and the button disabled for good.
 - Forgetting `noValidate`: the browser shows its own bubble for
   `type="email"` and your validation never runs.
 - Treating the client-side guard as security. It is UX; the server must

@@ -30,6 +30,6 @@ export const FEATURES = {
   swc: {
     title: 'The SWC compiler',
     release: '12.0; minification with swcMinify is opt-in in 12, the default from 13',
-    text: 'Babel and Terser were replaced by SWC, a compiler written in Rust: much faster builds and refreshes. Nothing to click: it compiled this page, the tests (through next/jest) and, with swcMinify, minified the bundle.',
+    text: 'SWC, a compiler written in Rust, replaces Babel and can replace Terser: much faster builds and refreshes. Nothing to click: it compiled this page, the tests (through next/jest) and, with swcMinify, minified the bundle.',
   },
 } as const;

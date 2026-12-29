@@ -12,11 +12,11 @@ Router turning into the App Router and then Server Actions.
 | [Angular](angular/) | [12](angular/v12) · [13](angular/v13) · [14](angular/v14) · [15](angular/v15) · [16](angular/v16) · [17](angular/v17) · [18](angular/v18) · [19](angular/v19) | 14 → 22 | Jest + jest-preset-angular, Playwright |
 | [React](react/) | [15](react/v15) · [16](react/v16) · [17](react/v17) · [18](react/v18) · [19](react/v19) | 20, 22 | Vitest + Testing Library, Playwright |
 | [Next.js](nextjs/) | [12](nextjs/v12) · [13](nextjs/v13) · [14](nextjs/v14) · [15](nextjs/v15) | 16 → 22 | Jest + Testing Library, Playwright |
-| [NestJS](nestjs/) | [10](nestjs/v10) · [11](nestjs/v11) | 20, 22 | Jest, supertest; `make test-db DB=postgres|mysql|oracle|mssql` |
+| [NestJS](nestjs/) | [10](nestjs/v10) · [11](nestjs/v11) | 20, 22 | Jest, supertest; `make test-db DB=postgres\|mysql\|oracle\|mssql` |
 
 Every version folder is a complete project: its own `package.json` with
 exact versions, its own lockfile, and an `.nvmrc` with the Node.js version
-that release was built for. Copy one out of the repo and it still works.
+the folder is built and tested with. Copy one out of the repo and it still works.
 
 ## The five lessons
 

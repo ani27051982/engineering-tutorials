@@ -41,6 +41,10 @@ guard is now an ordinary component.
 - Reading `sessionStorage` on every render instead of once, in the lazy
   `useState` initialiser.
 - Forgetting `replace` on `<Navigate>`: Back returns to the guard and loops.
+- Handling only "right" and "wrong": a request can also fail, or be
+  answered after the visitor left. Without a `catch` the button stays
+  disabled for good; without the `mounted` check a late answer pulls the
+  visitor to `/dashboard` (`tests/regression/late-sign-in.spec.tsx`).
 - Forgetting `noValidate`: the browser validates `type="email"` itself and
   your messages never show.
 - Treating the client-side guard as security. It is UX; the server must

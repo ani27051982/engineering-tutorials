@@ -71,4 +71,14 @@ describe("What's new", () => {
     expect(screen.getByTestId('isr-status')).toHaveTextContent('Regenerated');
     expect(fetchMock).toHaveBeenCalledWith('/api/revalidate', { method: 'POST' });
   });
+
+  it('OnDemandIsrDemo says so when the revalidation request fails', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === '/api/revalidate') throw new Error('offline');
+      return fakeResponse(200, '<time data-testid="isr-generated-at">2026-01-01T00:00:00.000Z</time>');
+    });
+    render(<OnDemandIsrDemo />);
+    await userEvent.click(screen.getByRole('button', { name: 'Revalidate it now' }));
+    expect(await screen.findByTestId('isr-status')).toHaveTextContent('Revalidation failed');
+  });
 });

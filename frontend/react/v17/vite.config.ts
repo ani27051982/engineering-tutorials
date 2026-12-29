@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react';
 /**
  * One config for the dev server, the production build and Vitest.
  *
- * React 18 uses the automatic JSX runtime (the plugin's default), so
+ * React 17 uses the automatic JSX runtime (the plugin's default), so
  * components do not import React just to write JSX.
  */
 export default defineConfig({

@@ -22,7 +22,8 @@ export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'ref' | 'i
  *
  * React 19 idiom: `ref` arrives in props like any other prop, so the
  * component just passes it on. In React 16-18 this needed
- * `forwardRef((props, ref) => ...)`, which 19 is deprecating.
+ * `forwardRef((props, ref) => ...)`, which still works in 19
+ * but is due to be deprecated.
  */
 export function TextField({ id, label, error, ref, errorTestId, ...input }: TextFieldProps) {
   const errorId = `${id}-error`;

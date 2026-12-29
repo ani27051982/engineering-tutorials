@@ -51,4 +51,6 @@ makes the browser ask the server again with the new cookie.
 - Comparing signatures with `===` (timing leak); use `timingSafeEqual`.
 - Shipping the dev secret: set `SESSION_SECRET` (and `SESSION_COOKIE_SECURE=true`
   behind HTTPS) in production.
+- Going to `/login` whatever `/api/logout` answered: if the request failed the
+  cookie is still valid, and the visitor only looks signed out.
 - Skipping server-side validation because the form already validated.

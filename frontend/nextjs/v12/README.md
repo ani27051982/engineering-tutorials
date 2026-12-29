@@ -4,7 +4,7 @@
 
 Next.js 12 (October 2021, last minor 12.3 in September 2022) is the last
 major release built only on the **Pages Router**. Its headline changes: the
-Rust-based **SWC** compiler replaced Babel and Terser, **middleware**
+Rust-based **SWC** compiler replaced Babel (and, opt-in, Terser), **middleware**
 arrived (stable in 12.2), **React 18** became supported, `next/future/image`
 previewed the modern image component, and **on-demand ISR** let you rebuild
 static pages when data changes.

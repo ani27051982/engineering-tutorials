@@ -18,8 +18,9 @@
  * because any component in between whose `shouldComponentUpdate` returns
  * false (a `PureComponent`, for example) stops the update from flowing
  * down. So the context carries something that never changes (the store)
- * and each consumer subscribes to it, the same trick react-redux and React
- * Router 4 use.
+ * and each consumer subscribes to it, the trick react-redux uses. (React
+ * Router 4 does not: its location only travels down with re-renders, so a
+ * `PureComponent` in between can leave a link or route stale.)
  *
  * @author Animesh Kumar Dubey
  */

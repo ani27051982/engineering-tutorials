@@ -4,7 +4,7 @@
  *
  * @author Animesh Kumar Dubey
  */
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { hasErrors, validateLogin, type LoginErrors } from '../logic/auth';
 import { authService as defaultAuthService, type AuthService } from './authService';
@@ -34,6 +34,14 @@ export function LoginPage({ authService = defaultAuthService, sessionStore = def
   const [errors, setErrors] = useState<LoginErrors>(NO_ERRORS);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Is this page still on screen? The answer below may arrive after it was left.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,13 +51,16 @@ export function LoginPage({ authService = defaultAuthService, sessionStore = def
     setServerError(null);
     if (hasErrors(found)) return;
     setPending(true);
-    const user = await authService.signIn(email, password);
+    // null means "wrong password"; undefined means the request itself failed.
+    const user = await authService.signIn(email, password).catch(() => undefined);
+    // The visitor went elsewhere: do not sign them in or pull them to /dashboard.
+    if (!mounted.current) return;
     // Automatic batching: these updates run after an `await`, outside React's
     // event handler, yet React 18 still renders once for both of them.
     // React 17 rendered once per setState here.
     setPending(false);
     if (!user) {
-      setServerError('Invalid email or password');
+      setServerError(user === null ? 'Invalid email or password' : 'Could not sign in. Try again.');
       return;
     }
     sessionStore.signIn(user);

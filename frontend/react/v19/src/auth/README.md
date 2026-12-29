@@ -22,8 +22,8 @@ const [state, formAction] = useActionState(async (_previous, formData: FormData)
   const password = String(formData.get('password') ?? '');
   const errors = validateLogin({ email, password });
   if (hasErrors(errors)) return { email, errors, serverError: null };   // field errors first
-  const user = await authService.signIn(email, password);
-  if (!user) return { email, errors: NO_ERRORS, serverError: 'Invalid email or password' };
+  const user = await authService.signIn(email, password).catch(() => undefined);  // undefined: request failed
+  if (!user) return { email, errors: NO_ERRORS, serverError: user === null ? 'Invalid ...' : 'Could not sign in ...' };
   sessionStore.signIn(user);
   navigate('/dashboard');
   return INITIAL;
@@ -51,6 +51,9 @@ after an early return or inside a condition.
   reads a *parent* form, so it always says "not pending". Use a child.
 - Expecting typed values to survive a failed action: the form resets
   after every action; return what you want to keep.
+- Letting the action throw when the request fails: React hands the error to
+  the nearest error boundary, which replaces the whole form. Return it as
+  state instead.
 - Keeping `forwardRef` in new code: it still works in 19 but is on the way
   out. Note that `ref` is only a prop for function components; class
   components still get it as an instance ref.

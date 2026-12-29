@@ -1,6 +1,7 @@
 /**
- * Entry point. Same `createRoot` as React 18, plus two React 19 options:
- * `onUncaughtError` and `onCaughtError` report errors once, in one place
+ * Entry point. Same `createRoot` as React 18, plus a React 19 option:
+ * `onUncaughtError` (and its twin `onCaughtError`, not used here) reports
+ * errors once, in one place
  * (React 18 re-threw caught errors and logged them twice).
  *
  * @author Animesh Kumar Dubey

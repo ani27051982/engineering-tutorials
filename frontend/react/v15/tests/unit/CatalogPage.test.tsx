@@ -8,6 +8,7 @@ import { screen, waitFor } from '@testing-library/dom';
 import { render } from '../helpers/render';
 import userEvent from '@testing-library/user-event';
 import { CatalogPage } from '../../src/catalog/CatalogPage';
+import { ProductList } from '../../src/catalog/ProductList';
 import type { Product } from '../../src/logic/catalog';
 import { apiData } from '../helpers/mockFetch';
 
@@ -100,6 +101,19 @@ describe('CatalogPage', () => {
 });
 
 describe('CatalogPage lifecycle', () => {
+  it('a parent re-render does not re-render the PureComponent list', async () => {
+    const load = () => Promise.resolve(products);
+    const { rerender } = render(<CatalogPage loadProducts={load} />);
+    await screen.findAllByTestId('product');
+    const listRender = vi.spyOn(ProductList.prototype, 'render');
+    rerender(<CatalogPage loadProducts={load} />);
+    expect(listRender).not.toHaveBeenCalled();
+    // A new query is a new list, so the comparison lets that one through.
+    await userEvent.setup().type(screen.getByLabelText('Search'), 'k');
+    expect(listRender).toHaveBeenCalledTimes(1);
+    listRender.mockRestore();
+  });
+
   it('loads in componentDidMount exactly once, even when re-rendered', async () => {
     const load = vi.fn(() => Promise.resolve(products));
     const { rerender } = render(<CatalogPage loadProducts={load} />);

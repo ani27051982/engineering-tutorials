@@ -42,6 +42,11 @@ export async function signIn(_previous: SignInState, formData: FormData): Promis
 // LoginForm.tsx
 const [state, formAction] = useFormState(action, INITIAL_STATE);
 function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const data = new FormData(event.currentTarget);   // what is really in the fields
+  const email = String(data.get('email') ?? '');    // (the state misses text typed
+  const password = String(data.get('password') ?? ''); // before hydration)
+  setEmail(email);
+  setPassword(password);
   const found = validateLogin({ email, password });
   setClientErrors(found);
   if (hasErrors(found)) event.preventDefault(); // stops the action: nothing is sent
@@ -58,7 +63,9 @@ POST endpoint.
 `action` and hidden fields naming the action, so a click before hydration
 (or with JavaScript off) posts it natively: the response shows the action's
 errors, or a `303` to `/dashboard` with the cookie. That is why this form
-needs no "disabled until hydrated" guard, unlike the v13 fetch form.
+needs no "disabled until hydrated" guard, unlike the v13 fetch form. The
+price: `onSubmit` must read the fields themselves, because React's state never
+saw what was typed before hydration.
 
 **No full navigation needed.** In v13 the router could reuse a `/dashboard`
 prefetched while signed out. Setting a cookie inside a Server Action clears

@@ -25,7 +25,8 @@ export function LoginForm() {
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   // Until hydration a click would submit the form natively (a GET with the
-  // password in the URL), so the button starts disabled.
+  // password in the URL), and typed text would never reach React's state (and
+  // is wiped by the next render), so the fields and the button start disabled.
   const hydrated = useHydrated();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -61,6 +62,7 @@ export function LoginForm() {
           id="login-email"
           type="email"
           name="email"
+          disabled={!hydrated}
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -79,6 +81,7 @@ export function LoginForm() {
           id="login-password"
           type="password"
           name="password"
+          disabled={!hydrated}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

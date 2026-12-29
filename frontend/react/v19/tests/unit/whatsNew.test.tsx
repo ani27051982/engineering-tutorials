@@ -57,7 +57,8 @@ describe("What's new in React 19", () => {
 
   it('useOptimistic: the count rolls back when the server fails', async () => {
     const user = userEvent.setup();
-    render(<OptimisticDemo delayMs={20} />);
+    // 300 ms, so the optimistic value is still up when it is checked on a slow machine.
+    render(<OptimisticDemo delayMs={300} />);
     await user.click(screen.getByRole('checkbox', { name: 'Make the server fail' }));
     await user.click(screen.getByRole('button', { name: /Like/ }));
     expect(screen.getByTestId('optimistic-likes')).toHaveTextContent('11');

@@ -7,7 +7,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CartState, addToCart, clearCart, initialCart } from '@/logic/cart';
+import { CartState, addToCart, canAdd, clearCart, initialCart } from '@/logic/cart';
 import { CatalogQuery, DEFAULT_QUERY, Product, categories, filterProducts } from '@/logic/catalog';
 import { CartSummary } from './CartSummary';
 import { CatalogControls } from './CatalogControls';
@@ -29,10 +29,14 @@ export function CatalogView({ products, initialQuery = DEFAULT_QUERY }: { produc
   const allCategories = useMemo(() => categories(products), [products]);
   const shown = useMemo(() => filterProducts(products, query), [products, query]);
 
+  // An updater must not throw, and addToCart does when the stock is used up:
+  // check against the latest cart, not the one this render saw.
+  const add = (id: number) => setCart((c) => (canAdd(c, products, id) ? addToCart(c, products, id) : c));
+
   return (
     <>
       <CatalogControls query={query} categories={allCategories} onChange={setQuery} />
-      <ProductList shown={shown} all={products} cart={cart} onAdd={(id) => setCart((c) => addToCart(c, products, id))} />
+      <ProductList shown={shown} all={products} cart={cart} onAdd={add} />
       <CartSummary cart={cart} products={products} onClear={() => setCart(clearCart())} />
     </>
   );

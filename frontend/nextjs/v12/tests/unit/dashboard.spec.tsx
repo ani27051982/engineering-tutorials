@@ -59,4 +59,17 @@ describe('SignOutButton', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/logout', { method: 'POST' });
     await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith('/login'));
   });
+
+  it.each([
+    ['the server answers with an error', () => Promise.resolve(fakeResponse(500))],
+    ['the network is down', () => Promise.reject(new Error('offline'))],
+  ])('stays and says so when %s: the visitor is still signed in', async (_name, answer) => {
+    jest.mocked(hardNavigate).mockReset();
+    global.fetch = jest.fn(answer) as unknown as typeof fetch;
+    render(<SignOutButton />);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not sign out. Try again.');
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
+    expect(hardNavigate).not.toHaveBeenCalled();
+  });
 });

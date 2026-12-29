@@ -10,8 +10,8 @@ const NUMBERS = Array.from({ length: 5000 }, (_, i) => i + 1);
 
 /**
  * React 18 (supported from Next.js 12): `useTransition` marks the list update
- * as non-urgent, so the input stays responsive while React renders thousands
- * of rows; `isPending` is true until the deferred render finishes. `useId`
+ * as non-urgent, so the input shows each keystroke before React filters the
+ * 5,000 numbers for the list; `isPending` is true until the deferred render finishes. `useId`
  * makes an id that matches between the server HTML and the browser.
  */
 export function TransitionDemo() {

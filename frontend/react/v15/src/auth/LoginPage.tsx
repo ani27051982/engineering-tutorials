@@ -88,15 +88,21 @@ export class LoginPageView extends Component<LoginPageProps, LoginState> {
     }
     this.setState(() => ({ pending: true }));
     // `!`: TypeScript's React 15 types do not know about defaultProps.
-    this.props.authService!.signIn(email, password).then((user) => {
-      if (!this.mounted) return;
-      if (!user) {
-        this.setState(() => ({ pending: false, serverError: 'Invalid email or password' }));
-        return;
-      }
-      this.props.session.signIn(user);
-      this.props.history.push('/dashboard');
-    });
+    this.props.authService!.signIn(email, password).then(
+      (user) => {
+        if (!this.mounted) return;
+        if (!user) {
+          this.setState(() => ({ pending: false, serverError: 'Invalid email or password' }));
+          return;
+        }
+        this.props.session.signIn(user);
+        this.props.history.push('/dashboard');
+      },
+      () => {
+        // No answer at all (offline, server down): that is not a wrong password.
+        if (this.mounted) this.setState(() => ({ pending: false, serverError: 'Could not sign in. Try again.' }));
+      },
+    );
   };
 
   render() {

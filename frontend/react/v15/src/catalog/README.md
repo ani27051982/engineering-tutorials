@@ -6,7 +6,7 @@ derived from three pieces of state: the products, the query and the cart.
 | File | What it shows |
 |---|---|
 | `productsApi.ts` | the one function that knows the URL (`/api/products.json`) |
-| `CatalogPage.tsx` | loading in `componentDidMount`, a `mounted` flag, controlled search and selects, `setState` updaters, `propTypes` + `defaultProps`, the filtered list computed in `render` |
+| `CatalogPage.tsx` | loading in `componentDidMount`, a `mounted` flag, controlled search and selects, `setState` updaters, `propTypes` + `defaultProps`, the filtered list computed in `render` and remembered for the `PureComponent` |
 | `ProductList.tsx` | a `PureComponent` (15.3) with `propTypes` built from a `PropTypes.shape` |
 | `CartSummary.tsx` | a presentational class fed by props |
 
@@ -38,7 +38,10 @@ The request starts in `componentDidMount`: the component is in the DOM,
 and on a server render (where `componentDidMount` never runs) nothing is
 fetched twice. `onAdd` is a class-property arrow function, created once per
 instance, so `ProductList`'s shallow comparison sees the same function on
-every render.
+every render. The filtered list needs the same care: `filterProducts`
+returns a new array each time, so `visibleProducts()` keeps the last result
+until the products or the query change. One prop that is new on every render
+is enough to make a `PureComponent` render every time.
 
 (The `!` after `loadProducts` is for TypeScript: the React 15 type
 definitions do not know that `defaultProps` fills the prop in.)
@@ -51,7 +54,8 @@ definitions do not know that `defaultProps` fills the prop in.)
   "Can only update a mounted or mounting component".
 - Storing the filtered list in state and updating it in
   `componentWillReceiveProps`: compute it in `render` instead.
-- `onAdd={(id) => this.add(id)}` written inline: a new function each render
-  defeats `PureComponent`.
+- `onAdd={(id) => this.add(id)}` or `products={products.filter(...)}`
+  written inline: a new function or array each render defeats
+  `PureComponent`.
 - Mutating the cart object and calling `setState({ cart })`: the
   `PureComponent` list sees the same reference and never updates.

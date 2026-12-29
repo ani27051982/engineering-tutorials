@@ -30,5 +30,8 @@ createRoot(document.getElementById('root')!).render(<App />);
 - Upgrading the package but keeping `ReactDOM.render`: none of the
   concurrent features (or automatic batching) apply.
 - Wrapping a controlled input's own `setState` in `startTransition`.
+- Expecting a transition to interrupt one long function: React pauses between
+  components, not inside one. `TransitionDemo.tsx` makes every slow row a
+  component for that reason.
 - "Fixing" the double effect in development by removing StrictMode instead
   of adding the missing cleanup.
