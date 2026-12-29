@@ -215,12 +215,14 @@ fn server_answers_http_until_killed() {
         .stderr(Stdio::null())
         .spawn()
         .expect("start the server");
+    // Keep the pipe open until the server is stopped: it prints a line per
+    // replica after the first one, and a print to a closed pipe ends it.
+    let mut out = BufReader::new(child.stdout.take().expect("stdout"));
     let mut first = String::new();
-    BufReader::new(child.stdout.take().expect("stdout"))
-        .read_line(&mut first)
-        .expect("read the first line");
+    out.read_line(&mut first).expect("read the first line");
     let answer = http_get(&printed_addr(&first), HEALTH);
     child.kill().expect("stop the server");
+    drop(out);
     child.wait().expect("wait for the server");
     assert!(
         first.contains(STARTED),
