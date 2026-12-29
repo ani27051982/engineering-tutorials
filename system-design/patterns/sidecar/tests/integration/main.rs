@@ -10,6 +10,8 @@
 //! * [`lifecycle_http`]: the two ordering bugs over real HTTP: the app that
 //!   calls out before its sidecar is ready, and the sidecar that exits
 //!   before its app has drained; and the fix for each.
+//! * [`wire`]: what passes through a sidecar byte for byte, and what a
+//!   caller must not get past it, over raw sockets.
 //! * [`failures`]: failure injection on the virtual clock (a black-hole
 //!   endpoint, the control plane down, a retry storm, a slow config push),
 //!   the consistency anomaly of a non-atomic config apply, and key rotation.
@@ -25,3 +27,4 @@ mod failures;
 mod lifecycle_http;
 mod mesh_http;
 mod support;
+mod wire;

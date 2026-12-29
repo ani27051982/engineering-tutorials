@@ -2,7 +2,7 @@
 //!
 //! Author: Animesh Kumar Dubey
 
-use kvstore::cluster::{Cluster, Config, KvError};
+use kvstore::cluster::{Cluster, Config, Consistency, KvError, MAX_SIBLINGS};
 use kvstore::merkle::MerkleTree;
 use kvstore::node::{reconcile, Node, StoreOutcome, Versioned};
 use kvstore::ring::Ring;
@@ -41,6 +41,144 @@ fn regression_blind_write_is_ignored_as_stale_but_reported_ok() {
     let blind = c.put("k", "v3", &VClock::new()).unwrap();
     assert!(blind.clock.get(&blind.coordinator) > 2);
     assert!(c.get("k").unwrap().values().contains(&"v3"));
+}
+
+/// Bug: a clock keeps one number per node, so of two clients that read the
+/// same version and write through the same coordinator (the default) the
+/// second replaces the first, and one update is lost.
+#[test]
+fn regression_same_context_same_coordinator_loses_one_update() {
+    let mut c = cluster(Config::default());
+    let base = c.put("cart", "milk", &VClock::new()).unwrap().clock;
+    let eggs = c.put("cart", "milk,eggs", &base).unwrap();
+    let bread = c.put("cart", "milk,bread", &base).unwrap();
+    assert_eq!(eggs.coordinator, bread.coordinator);
+    let r = c.get("cart").unwrap();
+    assert_eq!(r.values(), vec!["milk,bread", "milk,eggs"]);
+    // The answer to a write covers that write and what it had read, not the
+    // sibling: going on from it does not replace what nobody has seen.
+    c.put("cart", "milk,bread,jam", &bread.clock).unwrap();
+    assert_eq!(
+        c.get("cart").unwrap().values(),
+        vec!["milk,bread,jam", "milk,eggs"]
+    );
+    let all = c.get("cart").unwrap().context;
+    c.put("cart", "milk,eggs,bread,jam", &all).unwrap();
+    assert_eq!(c.get("cart").unwrap().versions.len(), 1);
+}
+
+/// Bug: two clients create a key at the same time, neither with a context,
+/// and the first value is gone.
+#[test]
+fn regression_two_first_writes_of_a_key_lose_one() {
+    let mut c = cluster(Config::default());
+    c.put("k", "from-1", &VClock::new()).unwrap();
+    c.put("k", "from-2", &VClock::new()).unwrap();
+    assert_eq!(c.get("k").unwrap().values(), vec!["from-1", "from-2"]);
+}
+
+/// Bug: a coordinator whose disk was replaced counts from 1 again, the
+/// other replicas take its new write for an old one, and the client is told
+/// it has three copies. Also when the replica that knows the old counter is
+/// down at that moment.
+#[test]
+fn regression_wiped_coordinator_reuses_its_old_counters() {
+    for knowing_replica_down in [false, true] {
+        let mut c = cluster(Config::default());
+        let p = c.preference_list("k");
+        c.fail(&p[2]).unwrap();
+        let w1 = c.put("k", "v1", &VClock::new()).unwrap();
+        c.put("k", "v2", &w1.clock).unwrap();
+        c.recover(&p[2]).unwrap(); // its hints are not delivered yet
+        c.wipe(&p[0]).unwrap();
+        if knowing_replica_down {
+            c.fail(&p[1]).unwrap();
+        }
+        c.put("k", "v3", &VClock::new()).unwrap();
+        c.recover(&p[1]).unwrap();
+        c.handoff();
+        c.anti_entropy_all();
+        assert_eq!(c.get("k").unwrap().values(), vec!["v2", "v3"]);
+    }
+}
+
+/// Bug: a counter from a client's context is used as sent. The largest one
+/// wraps to 0 (or panics), and one that is merely too large hides every
+/// later write.
+#[test]
+fn regression_context_with_an_impossible_counter_accepted() {
+    let mut c = cluster(Config::default());
+    let p = c.preference_list("k");
+    c.put("k", "v1", &VClock::new()).unwrap();
+    let context = |node: &str, n: u64| vc(&[(node, n)]);
+    for bad in [
+        context(&p[0], u64::MAX),
+        context(&p[0], 2),
+        context(&p[1], u64::MAX),
+        context("nobody", 1),
+        VClock::parse(&format!("{}~2:1", p[1])).unwrap(),
+        VClock::parse(&format!("{}~1:1", p[1])).unwrap(), // it signs without "~1"
+        VClock::parse(&format!("{}~x:1", p[1])).unwrap(),
+    ] {
+        let r = c.put("k", "bad", &bad);
+        assert!(matches!(r, Err(KvError::BadContext(_))), "{bad}: {r:?}");
+        assert!(matches!(c.delete("k", &bad), Err(KvError::BadContext(_))));
+    }
+    // The coordinator cannot know what another replica has written since.
+    c.put("k", "v2", &context(&p[1], 7)).unwrap();
+    assert_eq!(c.get("k").unwrap().values(), vec!["v1", "v2"]);
+}
+
+/// Bug: every write without a context adds a sibling for ever, and every
+/// read and write of the key copies them all.
+#[test]
+fn regression_siblings_grow_without_a_limit() {
+    let mut c = cluster(Config::default());
+    for i in 0..MAX_SIBLINGS {
+        c.put("k", &format!("v{i}"), &VClock::new()).unwrap();
+    }
+    assert_eq!(
+        c.put("k", "one more", &VClock::new()),
+        Err(KvError::TooManySiblings("k".into()))
+    );
+    let read = c.get("k").unwrap();
+    assert_eq!(read.values().len(), MAX_SIBLINGS, "nothing was dropped");
+    c.put("k", "merged", &read.context).unwrap();
+    assert_eq!(c.get("k").unwrap().values(), vec!["merged"]);
+}
+
+/// Bug: a node name with a blank at its end is accepted, but the clock's
+/// text form trims it, so after a flush the node no longer knows its own
+/// counters.
+#[test]
+fn regression_node_name_that_a_clock_cannot_spell() {
+    for bad in ["a ", " a", "a b", "a\n", "a~2", "a+1", "", "\u{e9}"] {
+        assert!(
+            Cluster::new(Config::default(), &["x", "y", "z", bad]).is_err(),
+            "{bad:?}"
+        );
+        assert!(cluster(Config::default()).add_node(bad).is_err(), "{bad:?}");
+    }
+    assert!(Cluster::new(Config::default(), &["eu-1.n_1", "B", "c"]).is_ok());
+}
+
+/// Bug: with every replica of the key down the error names the cluster's W
+/// instead of the level the request asked for.
+#[test]
+fn regression_quorum_error_names_the_wrong_level() {
+    let mut c = cluster(Config::default());
+    for n in c.preference_list("k") {
+        c.fail(&n).unwrap();
+    }
+    for (level, needed) in [(Consistency::One, 1), (Consistency::All, 3)] {
+        let want = Err(KvError::Quorum {
+            op: "write",
+            needed,
+            got: 0,
+        });
+        assert_eq!(c.put_at("k", "v", &VClock::new(), level), want);
+        assert_eq!(c.delete_at("k", &VClock::new(), level), want);
+    }
 }
 
 /// Bug: the preference list takes the next N *points* instead of the next N

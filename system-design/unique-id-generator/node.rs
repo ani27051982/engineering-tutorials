@@ -156,9 +156,12 @@ pub enum Rollback {
         /// How far ahead of the wall clock the timestamps may run.
         max_ahead_ms: u64,
     },
-    /// Switch to a spare worker number that has never issued an ID (the
-    /// node holds its lease too), so no history can collide. Spares are
-    /// used up; with none left, refuse.
+    /// Switch to a spare worker number that has never issued an ID, so no
+    /// history can collide, and stay on it. Spares are used up; with none
+    /// left, refuse. The node's lease covers its first number only, so a
+    /// spare must belong to this node alone (set aside for it, or leased
+    /// for as long as the node runs). Issuing still stops when the lease
+    /// ends, on a spare too.
     SpareWorker,
 }
 
@@ -290,7 +293,8 @@ pub struct NodeStats {
 }
 
 /// A Snowflake generator with a configurable layout, rollback strategy and
-/// lease fence. One per process; not `Sync` (wrap it in a `Mutex`).
+/// lease fence. One per process; `next_id` takes `&mut self`, so threads
+/// share it behind a `Mutex`.
 pub struct IdNode {
     clock: Arc<dyn Clock>,
     epoch_ms: u64,
@@ -302,6 +306,8 @@ pub struct IdNode {
     lease: LeaseWindow,
     last_ms: Option<u64>,
     sequence: u64,
+    /// Set while on a spare: the number the lease is for, and its last ms.
+    parked: Option<(u64, Option<u64>)>,
     in_rollback: bool,
     stats: NodeStats,
 }
@@ -351,13 +357,14 @@ impl IdNode {
             lease: LeaseWindow::Static,
             last_ms: None,
             sequence: 0,
+            parked: None,
             in_rollback: false,
             stats: NodeStats::default(),
         })
     }
 
     /// Give the node spare worker numbers for [`Rollback::SpareWorker`]
-    /// (used from the end of the list). The caller must own them.
+    /// (used from the end of the list). No other node may use them.
     pub fn with_spares(mut self, spares: Vec<u64>) -> Result<IdNode, NodeError> {
         if let Some(&w) = spares.iter().find(|&&w| w > self.layout.max_worker()) {
             return Err(NodeError::InvalidNode {
@@ -370,7 +377,9 @@ impl IdNode {
     }
 
     /// Take a (new or renewed) lease. A different worker number starts a
-    /// fresh history; the same number keeps it.
+    /// fresh history; the same number keeps it. A node that has switched to
+    /// a spare stays there when its own number is renewed: the clock may
+    /// still be behind that number's last ID.
     pub fn assign(
         &mut self,
         worker: u64,
@@ -383,11 +392,13 @@ impl IdNode {
                 worker,
             });
         }
-        if worker != self.worker || self.lease == LeaseWindow::Lost {
+        let leased = self.parked.map_or(self.worker, |(w, _)| w);
+        if worker != leased || self.lease == LeaseWindow::Lost {
             self.last_ms = None;
             self.sequence = 0;
+            self.parked = None;
+            self.worker = worker;
         }
-        self.worker = worker;
         self.lease = LeaseWindow::Held {
             valid_from_ms,
             expires_ms,
@@ -424,10 +435,12 @@ impl IdNode {
     pub fn epoch_ms(&self) -> u64 {
         self.epoch_ms
     }
-    /// The first Unix ms this node has not put in an ID (its last ID's
-    /// timestamp + 1), for a clean lease release; `None` before any ID.
+    /// The first Unix ms this node has not put in an ID with its leased
+    /// worker number (that number's last timestamp + 1; IDs made on a spare
+    /// do not count), for a clean lease release; `None` before any ID.
     pub fn issued_below_ms(&self) -> Option<u64> {
-        self.last_ms.map(|l| l + self.epoch_ms + 1)
+        let last = self.parked.map_or(self.last_ms, |(_, last)| last);
+        last.map(|l| l + self.epoch_ms + 1)
     }
 
     fn wall(&self) -> Result<u64, NodeError> {
@@ -441,6 +454,12 @@ impl IdNode {
             self.stats.lease_refusals += 1;
         }
         Err(e)
+    }
+
+    /// Sleep 1 ms and read the clock again.
+    fn sleep_once(&self) -> Result<u64, NodeError> {
+        self.clock.sleep_ms(1);
+        self.wall()
     }
 
     /// The next ID, or why not. State only changes when an ID is issued.
@@ -464,79 +483,110 @@ impl IdNode {
                         valid_from_ms,
                     });
                 }
-                while wall < from {
-                    self.clock.sleep_ms(1);
-                    wall = self.wall()?;
+                // Bounded even if the clock steps back during the wait.
+                for _ in 0..MAX_VALID_FROM_WAIT_MS {
+                    if wall >= from {
+                        break;
+                    }
+                    wall = match self.sleep_once() {
+                        Ok(w) => w,
+                        Err(e) => return self.refuse(e),
+                    };
+                }
+                if wall < from {
+                    let now_ms = wall + self.epoch_ms;
+                    return self.refuse(NodeError::NotYetValid {
+                        now_ms,
+                        valid_from_ms,
+                    });
                 }
             }
         }
 
-        // 1. Clock rollback.
-        let mut now = wall;
-        let mut borrowing = false;
-        let mut worker = self.worker;
-        let mut last = self.last_ms;
-        if let Some(l) = last {
-            if now < l {
-                if !self.in_rollback {
-                    self.in_rollback = true;
-                    self.stats.rollback_events += 1;
-                }
-                let backwards = NodeError::ClockMovedBackwards {
-                    last_ms: l + self.epoch_ms,
-                    now_ms: now + self.epoch_ms,
-                };
-                match self.strategy {
-                    Rollback::Refuse => return self.refuse(backwards),
-                    Rollback::Wait { max_ms } => {
-                        if l - now > max_ms {
-                            return self.refuse(backwards);
-                        }
-                        while now < l {
-                            self.clock.sleep_ms(1);
-                            self.stats.rollback_wait_ms += 1;
-                            now = self.wall()?;
-                        }
-                        wall = now;
-                    }
-                    Rollback::Borrow { .. } => {
-                        now = l; // logical time: stay on the last millisecond
-                        borrowing = true;
-                    }
-                    Rollback::SpareWorker => match self.spares.last() {
-                        Some(&w) => {
-                            worker = w;
-                            last = None; // a spare has no history
-                        }
-                        None => return self.refuse(backwards),
-                    },
-                }
-            } else {
-                self.in_rollback = false;
-            }
-        }
-
-        // 2. Sequence inside the millisecond.
+        let mut now;
+        let mut borrowing;
+        let mut worker;
         let mut exhausted = false;
-        let sequence = match last {
-            Some(l) if now == l => {
-                let next = (self.sequence + 1) & self.layout.max_sequence();
-                if next == 0 {
-                    exhausted = true;
-                    if borrowing {
-                        now = l + 1; // borrow the next millisecond
-                    } else {
-                        while now <= l {
-                            self.clock.sleep_ms(1);
-                            self.stats.exhaustion_wait_ms += 1;
-                            now = self.wall()?;
-                        }
-                        wall = now;
+        let sequence = loop {
+            // 1. Clock rollback.
+            now = wall;
+            borrowing = false;
+            worker = self.worker;
+            let mut last = self.last_ms;
+            if let Some(l) = last {
+                if now < l {
+                    if !self.in_rollback {
+                        self.in_rollback = true;
+                        self.stats.rollback_events += 1;
                     }
+                    let backwards = |now: u64| NodeError::ClockMovedBackwards {
+                        last_ms: l + self.epoch_ms,
+                        now_ms: now + self.epoch_ms,
+                    };
+                    match self.strategy {
+                        Rollback::Refuse => return self.refuse(backwards(now)),
+                        Rollback::Wait { max_ms } => {
+                            if l - now > max_ms {
+                                return self.refuse(backwards(now));
+                            }
+                            let mut slept = 0;
+                            while now < l {
+                                // The clock stepped back again meanwhile.
+                                if slept >= max_ms {
+                                    return self.refuse(backwards(now));
+                                }
+                                slept += 1;
+                                self.stats.rollback_wait_ms += 1;
+                                now = match self.sleep_once() {
+                                    Ok(t) => t,
+                                    Err(e) => return self.refuse(e),
+                                };
+                            }
+                            wall = now;
+                        }
+                        Rollback::Borrow { .. } => {
+                            now = l; // logical time: stay on the last millisecond
+                            borrowing = true;
+                        }
+                        Rollback::SpareWorker => match self.spares.last() {
+                            Some(&w) => {
+                                worker = w;
+                                last = None; // a spare has no history
+                            }
+                            None => return self.refuse(backwards(now)),
+                        },
+                    }
+                } else {
+                    self.in_rollback = false;
                 }
-                next
             }
-            _ => 0,
+
+            // 2. Sequence inside the millisecond.
+            let Some(l) = last.filter(|&l| l == now) else {
+                break 0;
+            };
+            let next = (self.sequence + 1) & self.layout.max_sequence();
+            if next > 0 {
+                break next;
+            }
+            exhausted = true;
+            if borrowing {
+                now = l + 1; // borrow the next millisecond
+                break 0;
+            }
+            while now == l {
+                self.stats.exhaustion_wait_ms += 1;
+                now = match self.sleep_once() {
+                    Ok(t) => t,
+                    Err(e) => return self.refuse(e),
+                };
+            }
+            wall = now;
+            if now > l {
+                break 0;
+            }
+            // The clock stepped back during the wait. Sleeping on could take
+            // hours, so this is a rollback like any other: back to step 1.
         };
         if borrowing {
             let ahead = now - wall;
@@ -568,6 +618,7 @@ impl IdNode {
         // 4. Commit.
         if worker != self.worker {
             self.spares.pop();
+            self.parked.get_or_insert((self.worker, self.last_ms));
             self.worker = worker;
             self.stats.spare_switches += 1;
         }

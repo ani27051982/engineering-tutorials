@@ -4,7 +4,7 @@
 //!
 //! Author: Animesh Kumar Dubey
 
-use kvstore::cluster::{Cluster, Config, Consistency};
+use kvstore::cluster::{Cluster, Config, Consistency, KvError};
 use kvstore::engine::{Compaction, Engine, EngineConfig};
 use kvstore::failure::{evaluate, PhiAccrual, TimeoutDetector};
 use kvstore::node::Versioned;
@@ -294,4 +294,228 @@ fn regression_hints_lost_when_their_holder_is_removed() {
     c.remove_node(&holder).unwrap();
     c.handoff();
     assert!(!c.node(&target).unwrap().versions("k").is_empty());
+}
+
+/// Bug: one replica's compaction has purged a tombstone that the others
+/// still hold; as coordinator it then counts from 1 again, and the others
+/// ignore the new write as older than the delete.
+#[test]
+fn regression_counter_restarts_after_the_tombstone_is_purged() {
+    let mut c = Cluster::new(Config::default(), &NODES).unwrap();
+    let p = c.preference_list("k");
+    let w = c.put("k", "old", &VClock::new()).unwrap();
+    c.delete("k", &w.clock).unwrap();
+    c.advance(c.config().storage.gc_grace_ms);
+    c.compact(&p[0]).unwrap();
+    assert!(c.node(&p[0]).unwrap().versions("k").is_empty(), "purged");
+    assert_eq!(c.node(&p[1]).unwrap().versions("k").len(), 1);
+    c.put("k", "new", &VClock::new()).unwrap();
+    assert_eq!(c.get("k").unwrap().values(), vec!["new"]);
+}
+
+/// Bug: the same after a crash with group commit: the coordinator has lost
+/// the end of its log, but the other replicas have not.
+#[test]
+fn regression_counter_reused_after_group_commit_lost_the_write() {
+    let mut c = Cluster::new(
+        Config {
+            read_repair: false,
+            storage: EngineConfig {
+                wal_sync_every: 100,
+                ..roomy()
+            },
+            ..Config::default()
+        },
+        &NODES,
+    )
+    .unwrap();
+    let p = c.preference_list("k");
+    c.put("k", "v1", &VClock::new()).unwrap();
+    c.crash(&p[0], 0).unwrap();
+    c.recover(&p[0]).unwrap();
+    c.put("k", "v2", &VClock::new()).unwrap();
+    assert_eq!(
+        c.get_at("k", Consistency::All).unwrap().values(),
+        vec!["v1", "v2"]
+    );
+}
+
+/// Bug: a coordinator that the failure detector suspects sends its own copy
+/// to a stand-in, so it does not know its own last counter and gives it to
+/// the next write as well.
+#[test]
+fn regression_suspected_coordinator_keeps_no_copy_of_its_write() {
+    let mut c = Cluster::new(Config::default(), &NODES).unwrap();
+    c.use_failure_detector(true);
+    let p = c.preference_list("k");
+    c.set_suspected(&p[1], true).unwrap();
+    for v in ["v1", "v2"] {
+        let w = c.put_via(&p[1], "k", v, &VClock::new()).unwrap();
+        assert!(w.written.contains(&p[1]), "{w:?}");
+    }
+    assert_eq!(c.get("k").unwrap().values(), vec!["v1", "v2"]);
+}
+
+/// A cluster and a key whose first replica stops being one when `f` joins.
+fn key_that_moves(cfg: Config) -> (Cluster, String, String) {
+    let c = Cluster::new(cfg, &NODES).unwrap();
+    let mut after = c.clone();
+    after.add_node("f").unwrap();
+    let (key, moved) = (0..)
+        .map(|i| format!("key-{i}"))
+        .find_map(|k| {
+            let first = c.preference_list(&k)[2].clone();
+            (!after.preference_list(&k).contains(&first)).then_some((k, first))
+        })
+        .expect("some key moves");
+    (c, key, moved)
+}
+
+/// Bug: a node joins while a replica is down; the replica could not be a
+/// source of the streaming, but is told to drop the keys that moved away,
+/// and with them the only copy of an acknowledged write.
+#[test]
+fn regression_join_drops_the_only_copy_on_a_down_node() {
+    let (mut c, key, moved) = key_that_moves(Config {
+        hinted_handoff: false,
+        w: 1,
+        ..Config::default()
+    });
+    let p = c.preference_list(&key);
+    c.fail(&p[0]).unwrap();
+    c.fail(&p[1]).unwrap();
+    assert_eq!(
+        c.put(&key, "v", &VClock::new()).unwrap().written,
+        vec![moved.clone()]
+    );
+    c.fail(&moved).unwrap();
+    c.recover(&p[0]).unwrap();
+    c.recover(&p[1]).unwrap();
+    c.add_node("f").unwrap();
+    c.recover(&moved).unwrap();
+    let passed_on = c.handoff();
+    assert!(passed_on.iter().all(|d| d.from == moved && d.key == key));
+    assert_eq!(passed_on.len(), 3);
+    for n in c.preference_list(&key) {
+        assert_eq!(c.node(&n).unwrap().versions(&key).len(), 1, "{n}");
+    }
+    assert!(c.node(&moved).unwrap().versions(&key).is_empty());
+    assert!(c.handoff().is_empty(), "once");
+}
+
+/// Bug: a membership change writes to a node that has crashed and not
+/// restarted; the flush that follows drops its write-ahead log, which still
+/// holds acknowledged writes.
+#[test]
+fn regression_membership_change_empties_a_crashed_nodes_log() {
+    let mut c = Cluster::new(Config::default(), &NODES).unwrap();
+    let keys: Vec<String> = (0..60).map(|i| format!("key-{i:02}")).collect();
+    for k in &keys {
+        c.put(k, "v", &VClock::new()).unwrap();
+    }
+    let log = c.node("c").unwrap().engine().wal_bytes();
+    assert!(log > 0);
+    c.crash("c", 0).unwrap();
+    c.remove_node("a").unwrap();
+    c.add_node("f").unwrap();
+    assert_eq!(c.node("c").unwrap().engine().wal_bytes(), log);
+    c.recover("c").unwrap();
+    assert!(c.node("c").unwrap().last_recovery().unwrap().replayed > 0);
+    c.handoff();
+    for k in &keys {
+        for n in c.nodes() {
+            let home = c.preference_list(k).contains(&n.name().to_string());
+            assert_eq!(!n.versions(k).is_empty(), home, "{k} on {}", n.name());
+        }
+    }
+}
+
+/// Bug: a hint waits for a node that a membership change has relieved of
+/// the key: it is delivered to a node that nobody asks, or, if the node is
+/// gone, lost.
+#[test]
+fn regression_hint_for_a_node_that_no_longer_has_the_key() {
+    let (mut c, key, moved) = key_that_moves(Config::default());
+    c.fail(&moved).unwrap();
+    let w = c.put(&key, "v", &VClock::new()).unwrap();
+    assert_eq!(w.hinted[0].1, moved);
+    c.add_node("f").unwrap();
+    assert_eq!(c.nodes().map(|n| n.hints().len()).sum::<usize>(), 0);
+    c.recover(&moved).unwrap();
+    c.handoff();
+    assert!(c.node(&moved).unwrap().versions(&key).is_empty());
+    for n in c.preference_list(&key) {
+        assert_eq!(c.node(&n).unwrap().versions(&key).len(), 1, "{n}");
+    }
+}
+
+/// Bug: a node that is down is removed, and what only it held is gone
+/// without a word; or so many are down that its keys find no new home.
+#[test]
+fn regression_down_node_removed_with_its_data() {
+    let mut c = Cluster::new(Config::default(), &NODES).unwrap();
+    c.fail("b").unwrap();
+    assert_eq!(c.remove_node("b"), Err(KvError::NodeDown("b".into())));
+    c.recover("b").unwrap();
+    for n in ["a", "c", "d"] {
+        c.fail(n).unwrap();
+    }
+    let too_few = KvError::Quorum {
+        op: "write",
+        needed: 2,
+        got: 1,
+    };
+    assert_eq!(c.remove_node("b"), Err(too_few));
+    c.recover("a").unwrap();
+    assert!(c.remove_node("b").is_ok());
+}
+
+/// Bug: a name that is used again starts counting at 1 like the first node
+/// of that name, whose writes the other replicas still hold.
+#[test]
+fn regression_node_name_used_again_repeats_its_counters() {
+    let mut c = Cluster::new(Config::default(), &NODES).unwrap();
+    let p = c.preference_list("k");
+    c.put("k", "v1", &VClock::new()).unwrap();
+    c.remove_node(&p[0]).unwrap();
+    for n in c.preference_list("k") {
+        c.fail(&n).unwrap(); // nobody can stream k to the new node
+    }
+    c.add_node(&p[0]).unwrap();
+    assert_eq!(c.preference_list("k"), p);
+    let _ = c.put("k", "v2", &VClock::new());
+    for n in NODES {
+        c.recover(n).unwrap();
+    }
+    c.handoff();
+    c.anti_entropy_all();
+    assert_eq!(c.get("k").unwrap().values(), vec!["v1", "v2"]);
+}
+
+/// Bug: a huge `keep_unsynced` overflows, and the crash cuts the last
+/// *synced* record in two (or panics halfway).
+#[test]
+fn regression_crash_that_keeps_everything_tears_a_synced_record() {
+    let mut e = Engine::new(roomy());
+    e.put("k", val("v", 1));
+    e.crash(usize::MAX);
+    let r = e.recover();
+    assert_eq!((r.replayed, r.damage), (1, None));
+}
+
+/// Bug: a replaced disk sets the node's clock back to 0, so a delete that
+/// reaches it next looks old enough to be purged at once.
+#[test]
+fn regression_wiped_node_purges_fresh_tombstones() {
+    let mut c = Cluster::new(Config::default(), &NODES).unwrap();
+    let p = c.preference_list("k");
+    let w = c.put("k", "v", &VClock::new()).unwrap();
+    c.advance(2 * c.config().storage.gc_grace_ms);
+    c.wipe(&p[0]).unwrap();
+    c.delete("k", &w.clock).unwrap();
+    c.advance(1);
+    c.compact_all();
+    for n in &p {
+        assert_eq!(c.node(n).unwrap().versions("k").len(), 1, "{n}");
+    }
 }

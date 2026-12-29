@@ -41,13 +41,15 @@
 <text x="1607.5" y="237" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clock</text>
 <text x="1607.5" y="265" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SystemClock / FakeClock (tests)</text>
 <rect x="1440" y="460" width="335" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1607.5" y="509" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rng</text>
-<text x="1607.5" y="537" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SplitMix64 seeded (tests)</text>
+<text x="1607.5" y="495.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rng</text>
+<text x="1607.5" y="523.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">/dev/urandom (idserver)</text>
+<text x="1607.5" y="550.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SplitMix64, seeded (tests)</text>
 <rect x="1440" y="615" width="335" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1607.5" y="672" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ticket servers</text>
-<text x="1607.5" y="700" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">A: 1, 3, 5, ...  (offset 1)</text>
-<text x="1607.5" y="727" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">B: 2, 4, 6, ...  (offset 2)</text>
-<text x="1607.5" y="754" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">increment 2, failover</text>
+<text x="1607.5" y="658.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ticket servers</text>
+<text x="1607.5" y="686.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">A: 1, 3, 5, ...  (offset 1)</text>
+<text x="1607.5" y="713.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">B: 2, 4, 6, ...  (offset 2)</text>
+<text x="1607.5" y="740.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">in turn; one covers for the other</text>
+<text x="1607.5" y="767.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">counters kept in two files</text>
 <polyline points="245,280 285,280 285,400 300,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="310,400 295.4,406.5 295.4,393.5" fill="#646e7d"/>
 <polyline points="245,430 285,430 285,400 300,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

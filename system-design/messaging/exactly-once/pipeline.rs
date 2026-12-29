@@ -3,7 +3,8 @@
 //!
 //! 1. **API idempotency key** (`Idempotency-Key` header, defaulting to the
 //!    payment id): a repeated request gets the stored response; the same key
-//!    with a different body is refused (`409`).
+//!    with a different body is refused (`409`), and so is a payment id that
+//!    comes back under a new key with another account or amount.
 //! 2. **Idempotent producer**: the payment is appended to the `payments`
 //!    topic (partition by account) with a producer id and sequence number;
 //!    with `lose_ack` the first ack is lost and the retry is recognised by
@@ -20,10 +21,18 @@
 //! ledger. Everything is in one process behind one mutex, which keeps the
 //! lesson readable; [`crate::sim`] is where the stages run separately.
 //!
+//! **How long a payment is remembered.** The card API forgets a key 24 hours
+//! after the charge. The payment's fingerprint and its inbox row live
+//! exactly as long, on the same clock ([`Pipeline::advance_to`]). If the
+//! inbox forgot first, a late copy would be credited while the card only
+//! replays the old charge, and the ledger would be ahead of the card. That
+//! is why the rows are dropped by age and never by count: with
+//! [`PAYMENTS_KEPT`] payments younger than that, a new one is refused.
+//!
 //! Author: Animesh Kumar Dubey
 
 use crate::broker::{partition_for, AppendError, Appended, Broker, Isolation, Kind};
-use crate::external::{ApiResult, ExternalApi};
+use crate::external::{ApiResult, ExternalApi, DAY_MS};
 use crate::group::ConsumerGroup;
 use crate::ledger::{Inbox, LedgerDb, Payment};
 use crate::producer::{Producer, SendError};
@@ -34,9 +43,12 @@ use std::collections::{BTreeMap, VecDeque};
 pub const TOPIC: &str = "payments";
 /// The ledger sink's consumer group.
 pub const GROUP: &str = "ledger";
-/// Inbox rows kept per partition before the oldest are forgotten.
-pub const INBOX_WINDOW: usize = 100_000;
-/// API idempotency keys kept.
+/// Payments remembered at once (fingerprint, charge id and inbox row), all
+/// partitions together. When it is reached and none is 24 hours old, a new
+/// payment is refused.
+pub const PAYMENTS_KEPT: usize = 400_000;
+/// API idempotency keys kept; the oldest are forgotten first. A repeat whose
+/// key is forgotten goes on to the inbox, which stops it.
 pub const API_KEYS_KEPT: usize = 100_000;
 
 /// One-shot faults: each counter is the number of times the fault fires.
@@ -90,11 +102,12 @@ pub enum Outcome {
     Applied(Receipt),
     /// The same request was seen before: its stored answer (`200`).
     Replayed(Receipt),
-    /// The key was used for a different request (`409`).
+    /// The key, or the payment id, was used for a different request (`409`).
     Conflict,
     /// The payment id is already in the ledger (sent under another key): not applied again (`200`).
     AlreadyApplied(Receipt),
-    /// The broker refused the payment (`503`).
+    /// The broker refused the payment, or the service cannot remember one
+    /// more (`503`).
     Unavailable(String),
 }
 
@@ -130,8 +143,18 @@ pub struct Totals {
     pub caught: BTreeMap<Layer, u64>,
     /// Sink crashes injected.
     pub sink_crashes: u64,
-    /// Requests refused for a reused key.
+    /// Requests refused for a reused key or payment id.
     pub conflicts: u64,
+}
+
+/// What the service remembers about one payment id.
+struct Known {
+    /// `id|account|amount`.
+    fingerprint: String,
+    /// The card charge, once made.
+    charge_id: Option<String>,
+    /// The ledger shard that holds its inbox row.
+    partition: u32,
 }
 
 /// The service state.
@@ -145,6 +168,11 @@ pub struct Pipeline {
     positions: Vec<u64>,
     api_keys: BTreeMap<String, (String, Receipt)>,
     api_key_order: VecDeque<String>,
+    known: BTreeMap<String, Known>,
+    known_order: VecDeque<(u64, String)>,
+    payments_kept: usize,
+    /// Produce requests each partition still refuses (no leader).
+    no_leader: Vec<u32>,
     /// One-shot faults.
     pub faults: Faults,
     totals: Totals,
@@ -164,12 +192,16 @@ impl Pipeline {
             broker,
             coord,
             producer,
-            ledger: LedgerDb::new(partitions, || Inbox::bounded(INBOX_WINDOW)),
+            ledger: LedgerDb::new(partitions, Inbox::unbounded),
             card: ExternalApi::new("ch"),
             group: ConsumerGroup::new(partitions, &members),
             positions: vec![0; partitions as usize],
             api_keys: BTreeMap::new(),
             api_key_order: VecDeque::new(),
+            known: BTreeMap::new(),
+            known_order: VecDeque::new(),
+            payments_kept: PAYMENTS_KEPT,
+            no_leader: vec![0; partitions as usize],
             faults: Faults::default(),
             totals: Totals::default(),
             partitions,
@@ -207,6 +239,18 @@ impl Pipeline {
         self.api_keys.len()
     }
 
+    /// Payments remembered (never more than [`PAYMENTS_KEPT`]).
+    pub fn payments_remembered(&self) -> usize {
+        self.known.len()
+    }
+
+    /// Move the pipeline's clock to `now_ms` (it never goes back). The
+    /// service calls this with real time before each payment; without it no
+    /// time passes and no key expires.
+    pub fn advance_to(&mut self, now_ms: u64) {
+        self.clock_ms = self.clock_ms.max(now_ms);
+    }
+
     /// Running totals.
     pub fn totals(&self) -> &Totals {
         &self.totals
@@ -230,7 +274,7 @@ impl Pipeline {
 
     /// Handle one payment request under idempotency key `key`.
     pub fn pay(&mut self, key: &str, p: &Payment) -> Outcome {
-        self.clock_ms += 1;
+        self.forget_old_payments();
         let mut caught = BTreeMap::new();
         let fingerprint = format!("{}|{}|{}", p.id, p.account, p.amount);
         if let Some((fp, receipt)) = self.api_keys.get(key).cloned() {
@@ -245,16 +289,37 @@ impl Pipeline {
                 ..receipt
             });
         }
+        // The inbox cannot see this one: another account usually means
+        // another partition, whose inbox has never heard of the payment id.
+        let is_new = match self.known.get(&p.id) {
+            Some(k) if k.fingerprint != fingerprint => {
+                self.totals.conflicts += 1;
+                return Outcome::Conflict;
+            }
+            k => k.is_none(),
+        };
+        if is_new && self.known.len() >= self.payments_kept {
+            return Outcome::Unavailable(format!(
+                "{} payments in the last 24 h, no room to remember another",
+                self.known.len()
+            ));
+        }
         let part = partition_for(&p.account, self.partitions);
         let batch = self
             .producer
             .batch(TOPIC, part, vec![(p.id.clone(), p.value())]);
         let mut attempts = 0;
+        let mut written = false;
         let offset = loop {
             attempts += 1;
             self.totals.produce_requests += 1;
             if attempts > 1 {
                 self.totals.producer_retries += 1;
+            }
+            let refuse = self.no_leader[part as usize] > 0;
+            if refuse {
+                self.no_leader[part as usize] -= 1;
+                self.broker.partition_mut(TOPIC, part).set_available(false);
             }
             let r = self.producer.send(
                 &mut self.coord,
@@ -264,8 +329,12 @@ impl Pipeline {
                 &batch,
                 self.clock_ms,
             );
+            if refuse {
+                self.broker.partition_mut(TOPIC, part).set_available(true);
+            }
             match r {
                 Ok(a) => {
+                    written = true;
                     if matches!(a, Appended::Duplicate(_)) {
                         self.catch(Layer::BrokerSequence, &mut caught);
                     }
@@ -276,12 +345,24 @@ impl Pipeline {
                     }
                     break a.offset();
                 }
-                Err(SendError::Append(AppendError::NotLeader)) if attempts < 3 => continue,
-                Err(e) => return Outcome::Unavailable(crate::producer::describe(&e)),
+                // Once it is written, giving up would answer "not taken"
+                // for a payment that will be applied.
+                Err(SendError::Append(AppendError::NotLeader)) if attempts < 3 || written => {}
+                Err(e) => {
+                    // Refused every time, so it is certainly not in the log.
+                    self.producer.take_back(TOPIC, part, &batch);
+                    return Outcome::Unavailable(crate::producer::describe(&e));
+                }
             }
         };
+        self.remember_payment(&p.id, &fingerprint, part);
         let already = self.ledger.shards[&part].inbox.contains(&p.id);
         self.consume(part, &mut caught);
+        let Some(charge_id) = self.known.get(&p.id).and_then(|k| k.charge_id.clone()) else {
+            // The card knows the id for another charge: nothing was credited.
+            self.totals.conflicts += 1;
+            return Outcome::Conflict;
+        };
         let (balance, _) = self.balance(&p.account);
         let receipt = Receipt {
             payment_id: p.id.clone(),
@@ -289,13 +370,7 @@ impl Pipeline {
             offset,
             attempts,
             balance_cents: balance,
-            charge_id: self
-                .card
-                .effects()
-                .iter()
-                .find(|e| e.key.as_deref() == Some(p.id.as_str()))
-                .map(|e| e.id.clone())
-                .unwrap_or_default(),
+            charge_id,
             caught: caught.into_iter().collect(),
         };
         self.remember_key(key, fingerprint, receipt.clone());
@@ -303,6 +378,34 @@ impl Pipeline {
             Outcome::AlreadyApplied(receipt)
         } else {
             Outcome::Applied(receipt)
+        }
+    }
+
+    fn remember_payment(&mut self, id: &str, fingerprint: &str, partition: u32) {
+        if !self.known.contains_key(id) {
+            self.known_order.push_back((self.clock_ms, id.to_string()));
+            self.known.insert(
+                id.to_string(),
+                Known {
+                    fingerprint: fingerprint.to_string(),
+                    charge_id: None,
+                    partition,
+                },
+            );
+        }
+    }
+
+    /// Drop payments whose card key has expired: from then on the card would
+    /// charge again, so the ledger must be willing to credit again.
+    fn forget_old_payments(&mut self) {
+        while let Some((at, _)) = self.known_order.front() {
+            if self.clock_ms - at < DAY_MS {
+                break;
+            }
+            let (_, id) = self.known_order.pop_front().expect("non-empty");
+            if let Some(k) = self.known.remove(&id) {
+                self.ledger.shard(k.partition).inbox.forget(&id);
+            }
         }
     }
 
@@ -340,7 +443,7 @@ impl Pipeline {
                     continue;
                 }
                 // The card call, retried with the same key until answered.
-                loop {
+                let res = loop {
                     let res =
                         self.card
                             .call(Some(&pay.id), &pay.account, pay.amount, self.clock_ms);
@@ -351,14 +454,21 @@ impl Pipeline {
                         self.faults.card_timeout -= 1;
                         continue;
                     }
-                    break;
+                    break res;
+                };
+                // Refused: no charge was made for this payment, so none of
+                // it may reach the ledger.
+                let Some(charge_id) = res.effect_id() else {
+                    continue;
+                };
+                if let Some(k) = self.known.get_mut(&pay.id) {
+                    k.charge_id = Some(charge_id.to_string());
                 }
                 let shard = self.ledger.shard(part);
                 let mut t = shard.begin();
                 t.credit(&pay.account, pay.amount);
                 t.remember(&pay.id, r.offset);
-                shard.commit(t);
-                self.totals.applied += 1;
+                self.totals.applied += u64::from(shard.commit(t));
             }
             if self.faults.crash_before_commit > 0 {
                 // Crash: the local transactions are committed, the offset
@@ -379,6 +489,13 @@ impl Pipeline {
     /// table from its log). Returns records lost (0 with `acks=all`).
     pub fn fail_over(&mut self, p: u32) -> u64 {
         self.broker.partition_mut(TOPIC, p).fail_over(true)
+    }
+
+    /// [`Pipeline::fail_over`], and the election takes a while: the
+    /// partition refuses the next `requests` produce requests.
+    pub fn fail_over_slowly(&mut self, p: u32, requests: u32) -> u64 {
+        self.no_leader[p as usize] = requests;
+        self.fail_over(p)
     }
 
     /// Write a payment in a transaction and abort it: visible to
@@ -508,6 +625,72 @@ mod tests {
         assert_eq!(pl.card().effects().len(), 4);
         assert_eq!(pl.totals().applied, 4);
         assert_eq!(pl.balance("acct-1").0, 500);
+    }
+
+    #[test]
+    fn a_payment_the_card_refuses_is_not_credited() {
+        let mut pl = Pipeline::new(4, 2);
+        // The card has the id from elsewhere, for another charge.
+        pl.card.call(Some("p-1"), "acct-9", 1, 0);
+        let p = pay("p-1", "acct-1", 500);
+        assert_eq!(pl.pay("p-1", &p), Outcome::Conflict);
+        assert_eq!((pl.ledger().total(), pl.card().total()), (0, 1));
+        assert_eq!(pl.totals().applied, 0);
+    }
+
+    #[test]
+    fn a_slow_election_refuses_and_then_goes_on() {
+        let mut pl = Pipeline::new(1, 1);
+        pl.pay("p-1", &pay("p-1", "acct-1", 1));
+        // Two refused requests: the producer's retries bridge them.
+        pl.fail_over_slowly(0, 2);
+        let r = pl.pay("p-2", &pay("p-2", "acct-1", 1));
+        assert_eq!(receipt(&r).attempts, 3);
+        // Three: the payment is refused, and nothing of it stays behind.
+        pl.fail_over_slowly(0, 3);
+        let p3 = pay("p-3", "acct-1", 1);
+        assert!(matches!(pl.pay("p-3", &p3), Outcome::Unavailable(_)));
+        assert_eq!((pl.ledger().total(), pl.payments_remembered()), (2, 2));
+        // The leader is back: the retry, and every later payment, goes through.
+        assert!(matches!(pl.pay("p-3", &p3), Outcome::Applied(_)));
+        assert!(matches!(
+            pl.pay("p-4", &pay("p-4", "acct-1", 1)),
+            Outcome::Applied(_)
+        ));
+        assert_eq!((pl.ledger().total(), pl.card().total()), (4, 4));
+    }
+
+    #[test]
+    fn a_payment_is_remembered_exactly_as_long_as_the_card_key() {
+        let mut pl = Pipeline::new(4, 2);
+        pl.advance_to(1_000);
+        let p1 = pay("p-1", "acct-1", 500);
+        pl.pay("k-1", &p1);
+        pl.advance_to(1_000 + DAY_MS - 1);
+        assert!(matches!(pl.pay("k-2", &p1), Outcome::AlreadyApplied(_)));
+        pl.advance_to(1_000 + DAY_MS);
+        pl.advance_to(5); // the clock never goes back
+        let r = pl.pay("k-3", &p1);
+        assert!(matches!(r, Outcome::Applied(_)), "a new payment by now");
+        assert_eq!(receipt(&r).charge_id, "ch_2");
+        assert_eq!((pl.ledger().total(), pl.card().total()), (1_000, 1_000));
+        assert_eq!((pl.payments_remembered(), pl.ledger().inbox_rows()), (1, 1));
+    }
+
+    #[test]
+    fn a_full_memory_refuses_instead_of_forgetting() {
+        let mut pl = Pipeline::new(2, 1);
+        pl.payments_kept = 2;
+        let p1 = pay("p-1", "acct-1", 1);
+        pl.pay("p-1", &p1);
+        pl.pay("p-2", &pay("p-2", "acct-2", 1));
+        let p3 = pay("p-3", "acct-3", 1);
+        assert!(matches!(pl.pay("p-3", &p3), Outcome::Unavailable(_)));
+        // What is remembered is still answered, under any key.
+        assert!(matches!(pl.pay("k-2", &p1), Outcome::AlreadyApplied(_)));
+        pl.advance_to(DAY_MS);
+        assert!(matches!(pl.pay("p-3", &p3), Outcome::Applied(_)));
+        assert_eq!((pl.ledger().total(), pl.card().total()), (3, 3));
     }
 
     #[test]

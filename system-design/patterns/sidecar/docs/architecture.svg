@@ -80,8 +80,8 @@
 <polygon points="1205,630 1190.4,636.5 1190.4,623.5" fill="#dc2626"/>
 <polyline points="1015,675 1095,675 1095,793 1195,793" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1205,793 1190.4,799.5 1190.4,786.5" fill="#646e7d"/>
-<text x="1148" y="918" font-size="17" fill="#4b5563" xml:space="preserve">inventory-1 is ejected for 10 s: no calls. Every try carries a</text>
-<text x="1148" y="940" font-size="17" fill="#4b5563" xml:space="preserve">fresh signed token and the traceparent.</text>
+<text x="1148" y="918" font-size="17" fill="#4b5563" xml:space="preserve">inventory-1 is ejected for 10 s: no calls. Every request carries</text>
+<text x="1148" y="940" font-size="17" fill="#4b5563" xml:space="preserve">a fresh signed token and the traceparent.</text>
 <polyline points="502.5,550 502.5,487" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="502.5,477 509,491.6 496,491.6" fill="#646e7d"/>
 <text x="514.5" y="520" font-size="18" fill="#4b5563" xml:space="preserve">in and out: counts, logs</text>
@@ -93,7 +93,8 @@
 <text x="948" y="279" font-size="18" fill="#7c3aed" text-anchor="end" xml:space="preserve">POST /admin/config, the reply is ACK or NACK</text>
 <polyline points="1220,182.5 1400,182.5 1400,342" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1400,352 1393.5,337.4 1406.5,337.4" fill="#7c3aed"/>
-<text x="30" y="985" font-size="16" fill="#4b5563" xml:space="preserve">If the control plane is down, every sidecar keeps routing with its last good config. A bad config is NACKed and never replaces it. Per hop the mesh adds two proxies; the measured cost is in docs/scaling.png.</text>
+<text x="30" y="985" font-size="16" fill="#4b5563" xml:space="preserve">If the control plane is down, every sidecar keeps routing with its last good config. A bad config is NACKed and never replaces it. /outbound/ and /admin/ are answered only on loopback: to the pod's own app and, in</text>
+<text x="30" y="1009" font-size="16" fill="#4b5563" xml:space="preserve">this one-machine demo, the control plane. The cost of two proxies per hop is in docs/scaling.png.</text>
 <rect x="20" y="1014" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1044" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1027" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>

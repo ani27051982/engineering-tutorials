@@ -208,8 +208,9 @@ impl RangeTable {
 
     /// Close a load window: split every range that served more than
     /// `max_load` at its load median and move the upper half to the node
-    /// with the least load (among `nodes`); report ranges whose load is one
-    /// key. Then reset the window's counters.
+    /// with the least load (among `nodes`); report ranges where one key has
+    /// more than half of the load. The window's counters are kept for the
+    /// caller to read: call [`RangeTable::reset_window`] before the next.
     pub fn end_window(&mut self, nodes: &[Node]) -> Vec<RangeEvent> {
         let mut events = Vec::new();
         let mut i = 0;
@@ -235,19 +236,26 @@ impl RangeTable {
                 continue;
             }
             // Load median: the first key at which the running sum reaches
-            // half the load; the split goes just above the lower half.
-            let half = r.load / 2;
-            let mut sum = 0;
+            // half the load. Cut before or after that key, whichever leaves
+            // the less busy bigger half; both sides must hold a key.
+            let half = r.load.div_ceil(2);
+            let mut below = 0;
             let mut at = None;
             let keys: Vec<(&String, &u64)> = r.hits.iter().collect();
             for (j, (_, v)) in keys.iter().enumerate() {
-                sum += **v;
-                if sum >= half {
-                    // The split point must leave both sides non-empty.
-                    let j = if j + 1 < keys.len() { j + 1 } else { j };
-                    at = Some(keys[j].0.clone());
+                let with = below + **v;
+                if with >= half {
+                    let before = below.max(r.load - below);
+                    let after = with.max(r.load - with);
+                    let cut = if j + 1 == keys.len() || (j > 0 && before < after) {
+                        j
+                    } else {
+                        j + 1
+                    };
+                    at = Some(keys[cut].0.clone());
                     break;
                 }
+                below = with;
             }
             let at = at.expect("split point");
             if at <= r.start {
@@ -431,6 +439,26 @@ mod tests {
             }
             e => panic!("{e:?}"),
         }
+    }
+
+    #[test]
+    fn a_load_split_cuts_on_the_better_side_of_the_median_key() {
+        let mut t = RangeTable::new(0, 10_000, 99);
+        for (k, n) in [("a", 49), ("b", 50), ("c", 1)] {
+            t.insert(k);
+            (0..n).for_each(|_| t.record(k));
+        }
+        let ev = t.end_window(&[0, 1]);
+        match &ev[0] {
+            RangeEvent::LoadSplit { at, loads, .. } => {
+                assert_eq!((at.as_str(), *loads), ("b", (49, 51)));
+            }
+            e => panic!("{e:?}"),
+        }
+        // The counters stay readable until the caller resets them.
+        assert_eq!(t.node_loads(&[0, 1]), vec![49, 51]);
+        t.reset_window();
+        assert_eq!(t.node_loads(&[0, 1]), vec![0, 0]);
     }
 
     #[test]

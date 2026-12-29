@@ -24,15 +24,29 @@ fn small_workload() -> Workload {
     }
 }
 
-/// Four writers and eight readers on 4 instances, same 20 keys, real
-/// threads. With versioned entries no reader ever sees a version older
-/// than one it already saw on the same instance, and after the last write
-/// every instance reads the last version.
+/// Four writers and eight readers on 4 instances, same 16 keys, real
+/// threads, once with an L1 that holds every key and once with one that
+/// evicts all the time. With versioned entries no reader ever sees a version
+/// older than one it already saw on the same instance, and after the last
+/// write every instance reads the last version.
 #[test]
 fn versioned_entries_never_go_back_in_time_under_concurrency() {
+    for l1_capacity in [1_000, 8] {
+        write_and_read_with_threads(l1_capacity);
+    }
+}
+
+/// 16 keys: as many as the smallest floor table holds.
+const KEYS: u64 = 16;
+
+fn write_and_read_with_threads(l1_capacity: usize) {
     let f: Arc<Fleet<String>> = Arc::new(Fleet::new(
         FleetConfig {
-            catalog: 20,
+            catalog: KEYS,
+            l1: Some(L1Config {
+                capacity: l1_capacity,
+                ..L1Config::default()
+            }),
             ..FleetConfig::default()
         },
         |id| format!("{id}"),
@@ -43,7 +57,7 @@ fn versioned_entries_never_go_back_in_time_under_concurrency() {
             let f = f.clone();
             thread::spawn(move || {
                 for n in 0..300u64 {
-                    f.write(w, 1 + (n * 7 + w as u64) % 20, format!("w{w}-{n}"), 0);
+                    f.write(w, 1 + (n * 7 + w as u64) % KEYS, format!("w{w}-{n}"), 0);
                 }
             })
         })
@@ -53,10 +67,10 @@ fn versioned_entries_never_go_back_in_time_under_concurrency() {
             let (f, stop) = (f.clone(), stop.clone());
             thread::spawn(move || {
                 let inst = r % 4;
-                let mut seen = [0u64; 21];
+                let mut seen = [0u64; KEYS as usize + 1];
                 let mut reads = 0;
                 while !stop.load(Ordering::Relaxed) || reads < 1_000 {
-                    let key = 1 + (reads * 3 + r as u64) % 20;
+                    let key = 1 + (reads * 3 + r as u64) % KEYS;
                     let got = f.read(inst, key, 0).version;
                     assert!(
                         got >= seen[key as usize],
@@ -81,7 +95,7 @@ fn versioned_entries_never_go_back_in_time_under_concurrency() {
     for r in readers {
         r.join().unwrap();
     }
-    for key in 1..=20 {
+    for key in 1..=KEYS {
         let latest = f.db().version(key);
         for i in 0..4 {
             assert_eq!(f.read(i, key, 0).version, latest, "instance {i} key {key}");

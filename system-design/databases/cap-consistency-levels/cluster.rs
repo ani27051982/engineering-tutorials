@@ -59,6 +59,10 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, VecDeque};
 use std::sync::Arc;
 
+/// Siblings a coordinator lets a key collect before it refuses writes that
+/// do not merge them (see [`ClusterConfig::max_siblings`]).
+pub const MAX_SIBLINGS: usize = 8;
+
 /// A per-request consistency level.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Cl {
@@ -154,6 +158,10 @@ pub struct ClusterConfig {
     pub vnodes: usize,
     /// Last writer wins or vector clocks.
     pub resolution: Resolution,
+    /// With vector clocks: a coordinator whose own copy of the key would
+    /// hold more siblings than this refuses the write
+    /// ([`Outcome::Conflict`]) until somebody merges them.
+    pub max_siblings: usize,
     /// Coordinator timeout.
     pub timeout_ms: u64,
     /// Read repair mode.
@@ -187,6 +195,7 @@ impl ClusterConfig {
             rf: vec![3, 2],
             vnodes: 16,
             resolution: Resolution::Lww,
+            max_siblings: MAX_SIBLINGS,
             timeout_ms: 1_000,
             read_repair: ReadRepair::Blocking,
             hints: true,
@@ -330,15 +339,19 @@ pub enum Outcome {
     Unavailable,
     /// No answer in time: a write may or may not have been applied.
     Timeout,
+    /// Refused: the key already has [`ClusterConfig::max_siblings`] siblings
+    /// that this write's context has not seen (nothing was written).
+    Conflict,
 }
 
 impl Outcome {
-    /// `ok`, `unavailable` or `timeout`.
+    /// `ok`, `unavailable`, `timeout` or `conflict`.
     pub fn as_str(&self) -> &'static str {
         match self {
             Outcome::Ok => "ok",
             Outcome::Unavailable => "unavailable",
             Outcome::Timeout => "timeout",
+            Outcome::Conflict => "conflict",
         }
     }
 }
@@ -410,6 +423,19 @@ impl OpResult {
             c.merge(&v.clock);
         }
         c
+    }
+
+    /// [`OpResult::context`] in at most `max` entries: the returned
+    /// versions' own entries first (so a write with this context replaces
+    /// all of them), then the latest others.
+    pub fn context_within(&self, max: usize) -> VClock {
+        let own: Vec<u64> = self
+            .versions
+            .iter()
+            .filter_map(|v| v.dot)
+            .map(|d| d.0)
+            .collect();
+        self.context().bounded(&own, max)
     }
 }
 
@@ -576,6 +602,16 @@ struct Pending {
     background_done: bool,
 }
 
+impl Pending {
+    /// The home replica that target `n` stands in for (sloppy quorum). A
+    /// repair must say so too, or the stand-in would keep the copy as its
+    /// own: never handed off, never updated, never dropped.
+    fn stands_in_for(&self, n: NodeId) -> Option<NodeId> {
+        let i = self.targets.iter().position(|t| *t == n)?;
+        self.hint_for[i]
+    }
+}
+
 /// Counters the service exports and the reports read.
 #[derive(Debug, Clone, Default)]
 pub struct Stats {
@@ -585,6 +621,8 @@ pub struct Stats {
     pub unavailable: u64,
     /// Answered `Timeout`.
     pub timeouts: u64,
+    /// Answered `Conflict` (too many siblings).
+    pub conflicts: u64,
     /// Messages sent between nodes, by kind.
     pub messages: BTreeMap<&'static str, u64>,
     /// Hints stored.
@@ -649,7 +687,6 @@ pub struct Cluster {
     pending: HashMap<u64, Pending>,
     replies: HashMap<u64, OpResult>,
     done: VecDeque<OpResult>,
-    client_seq: HashMap<u64, u64>,
     /// Counters.
     pub stats: Stats,
 }
@@ -677,7 +714,6 @@ impl Cluster {
             pending: HashMap::new(),
             replies: HashMap::new(),
             done: VecDeque::new(),
-            client_seq: HashMap::new(),
             stats: Stats::default(),
             cfg,
         };
@@ -806,6 +842,8 @@ impl Cluster {
             .filter(up)
             .find(|&n| self.ring.region(n) == req.region)
             .or_else(|| self.region_nodes(req.region).into_iter().find(up))
+            // The client's whole region is down: any home replica that is up.
+            .or_else(|| home.iter().copied().find(up))
             .unwrap_or(home[0])
     }
 
@@ -922,6 +960,7 @@ impl Cluster {
         match outcome {
             Outcome::Unavailable => self.stats.unavailable += 1,
             Outcome::Timeout => self.stats.timeouts += 1,
+            Outcome::Conflict => self.stats.conflicts += 1,
             Outcome::Ok => {}
         }
         let op = match req.kind {
@@ -1040,6 +1079,10 @@ impl Cluster {
             );
             return;
         }
+        if self.too_many_siblings(coord, &req) {
+            self.finish(id, &req, coord, start, Outcome::Conflict, Vec::new(), 0, 0);
+            return;
+        }
         let mut written = Vec::new();
         match &req.kind {
             ReqKind::Get => {
@@ -1094,6 +1137,24 @@ impl Cluster {
         );
     }
 
+    /// Would this write be one sibling too many in the coordinator's own
+    /// copy? The siblings its context has seen do not count: it replaces
+    /// them.
+    fn too_many_siblings(&self, coord: NodeId, req: &Request) -> bool {
+        let ReqKind::Put { context, .. } = &req.kind else {
+            return false;
+        };
+        if self.cfg.resolution != Resolution::VectorClock {
+            return false;
+        }
+        let stay = self.nodes[coord]
+            .read(&req.key, self.cfg.resolution)
+            .iter()
+            .filter(|v| v.dot.is_none_or(|d| !context.covers(d)))
+            .count();
+        stay >= self.cfg.max_siblings
+    }
+
     fn make_version(&mut self, id: u64, coord: NodeId, req: &Request, kind: &ReqKind) -> Version {
         let node = &mut self.nodes[coord];
         let clock_now = (self.now as i64 + node.skew_us).max(1) as u64;
@@ -1105,14 +1166,15 @@ impl Cluster {
         };
         match kind {
             ReqKind::Put { value, context } => {
-                let seq = self.client_seq.entry(req.client).or_insert(0);
-                *seq += 1;
+                // Request ids only go up, so they are a counter per client
+                // without a table of clients to keep.
                 let mut clock = context.clone();
-                clock.bump(req.client, *seq);
+                clock.bump(req.client, id);
                 Version {
                     val: Val::Str(value.clone()),
                     ts,
                     clock,
+                    dot: Some((req.client, id)),
                     deps: req.deps.clone(),
                     write_id: id,
                 }
@@ -1141,6 +1203,7 @@ impl Cluster {
                     val,
                     ts,
                     clock: VClock::new(),
+                    dot: None,
                     deps: req.deps.clone(),
                     write_id: 0,
                 }
@@ -1188,7 +1251,7 @@ impl Cluster {
                 let mut changed = false;
                 match hint_for {
                     Some(home) if home != to => {
-                        self.stats.fallback_writes += 1;
+                        self.stats.fallback_writes += u64::from(cause == Cause::Client);
                         let h = node.held_for.entry((home, key.clone())).or_insert(Held {
                             versions: Vec::new(),
                             retry_at: 0,
@@ -1302,23 +1365,24 @@ impl Cluster {
                 let merged = reconcile(p.answers.iter().map(|(_, v)| v.as_slice()), mode);
                 if newest(&merged) >= p.req.min_version {
                     let d = digest(&merged);
-                    let stale: Vec<NodeId> = p
+                    let stale: Vec<(NodeId, Option<NodeId>)> = p
                         .answers
                         .iter()
                         .filter(|(_, v)| digest(v) != d)
-                        .map(|(n, _)| *n)
+                        .map(|(n, _)| (*n, p.stands_in_for(*n)))
                         .collect();
                     if self.cfg.read_repair == ReadRepair::Blocking && !stale.is_empty() {
-                        p.repairing = Some((stale.clone(), merged.clone()));
+                        let waiting = stale.iter().map(|(n, _)| *n).collect();
+                        p.repairing = Some((waiting, merged.clone()));
                         p.repaired = stale.len();
                         let (coord, key) = (p.coord, p.req.key.clone());
-                        for n in stale {
+                        for (n, hint_for) in stale {
                             self.stats.read_repairs_sent += 1;
                             let msg = Msg::Write {
                                 req: id,
                                 key: key.clone(),
                                 versions: merged.clone(),
-                                hint_for: None,
+                                hint_for,
                                 cause: Cause::BlockingRepair,
                             };
                             self.send(coord, n, msg);
@@ -1392,25 +1456,25 @@ impl Cluster {
         if self.cfg.read_repair != ReadRepair::Off && !p.answers.is_empty() {
             let merged = reconcile(p.answers.iter().map(|(_, v)| v.as_slice()), mode);
             let d = digest(&merged);
-            let mut stale: Vec<NodeId> = p
+            let mut stale: Vec<(NodeId, Option<NodeId>)> = p
                 .answers
                 .iter()
                 .filter(|(_, v)| digest(v) != d)
-                .map(|(n, _)| *n)
+                .map(|(n, _)| (*n, p.stands_in_for(*n)))
                 .collect();
             if let Some((waiting, _)) = &p.repairing {
                 // Those are being repaired before the reply already.
                 let repairing: Vec<NodeId> = waiting.clone();
-                stale.retain(|n| !repairing.contains(n));
+                stale.retain(|(n, _)| !repairing.contains(n));
             }
             let (coord, key) = (p.coord, p.req.key.clone());
-            for n in stale {
+            for (n, hint_for) in stale {
                 self.stats.read_repairs_sent += 1;
                 let msg = Msg::Write {
                     req: 0,
                     key: key.clone(),
                     versions: merged.clone(),
-                    hint_for: None,
+                    hint_for,
                     cause: Cause::ReadRepair,
                 };
                 self.send(coord, n, msg);
@@ -1618,16 +1682,16 @@ impl Cluster {
     pub fn divergent_keys(&self) -> Vec<String> {
         self.keys()
             .into_iter()
-            .filter(|k| {
-                let ds: BTreeSet<u64> = self
-                    .ring
-                    .replicas(k)
-                    .iter()
-                    .map(|&n| digest(&self.replica_versions(n, k)))
-                    .collect();
-                ds.len() > 1
-            })
+            .filter(|k| !self.converged(k))
             .collect()
+    }
+
+    /// Do the key's home replicas all hold the same versions?
+    pub fn converged(&self, key: &str) -> bool {
+        let home = self.ring.replicas(key);
+        let mut held = home.iter().map(|&n| digest(&self.replica_versions(n, key)));
+        let first = held.next();
+        held.all(|d| Some(d) == first)
     }
 
     /// The oldest newest-timestamp among a key's home replicas (all replicas

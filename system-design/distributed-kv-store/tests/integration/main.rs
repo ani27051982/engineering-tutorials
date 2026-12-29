@@ -14,7 +14,8 @@
 //!   per-request consistency levels, crash and membership endpoints, and a
 //!   short real-HTTP load test (correctness only).
 //!
-//! Nothing here sleeps or depends on timing: failures happen exactly where
+//! Apart from the raw-socket tests of the HTTP limits, which wait for a
+//! deadline of the server to pass, nothing here sleeps or depends on timing: failures happen exactly where
 //! a test injects them, and "random" choices come from a seeded generator.
 //!
 //! Run with `make test-integration` or `cargo test --test integration`.
@@ -23,6 +24,8 @@
 
 mod cluster_scenarios;
 mod http_front_end;
+mod http_limits;
 mod observability_http;
+mod random_failures;
 mod storage_and_membership;
 mod support;

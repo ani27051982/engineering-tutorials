@@ -8,8 +8,9 @@
 //! increments of a counter key done as read-modify-write (read `n`, write
 //! `n + 1`, no compare-and-set). The regions are cut apart from 10 s to 20 s;
 //! the clients stop at 30 s and the run continues until the replicas have
-//! converged (or 10 s more). A failed request is retried after an
-//! exponential backoff with full jitter.
+//! converged (or 10 s more). After a failed request a client waits (an
+//! exponential backoff with full jitter) and then goes on with its next
+//! random operation; the failed one is not repeated.
 //!
 //! Each run reports availability (overall and per region during the
 //! partition), latency outside the partition per region (where the
@@ -391,7 +392,7 @@ pub fn run(w: &Workload, cfg: &SimConfig) -> SimReport {
                     by_region[r.region].observe(r.latency_us());
                 }
             }
-            Outcome::Unavailable => rep.unavailable += 1,
+            Outcome::Unavailable | Outcome::Conflict => rep.unavailable += 1,
             Outcome::Timeout => rep.timeouts += 1,
         }
     }

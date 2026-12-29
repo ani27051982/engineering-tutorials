@@ -147,6 +147,13 @@ impl LabeledGauge {
             .insert(key, v);
     }
 
+    /// Replace every series at once: one that is not in `now` is gone (a
+    /// gauge of something that no longer exists would keep its last value).
+    pub fn replace(&self, now: Vec<(Vec<String>, i64)>) {
+        assert!(now.iter().all(|(k, _)| k.len() == self.names.len()));
+        *self.values.lock().unwrap_or_else(|p| p.into_inner()) = now.into_iter().collect();
+    }
+
     /// The value of one series (0 if never set).
     pub fn get(&self, labels: &[&str]) -> i64 {
         let key: Vec<String> = labels.iter().map(|s| s.to_string()).collect();

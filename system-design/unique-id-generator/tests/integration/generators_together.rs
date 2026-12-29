@@ -95,8 +95,10 @@ fn many_workers_in_one_millisecond_never_collide() {
 }
 
 /// A client that crashes loses its cached segment, and the next client to
-/// use the same ticket databases never reissues it: gaps, never duplicates. (The pair is moved from one allocator
-/// to the next, standing for "the same two databases".)
+/// use the same ticket databases never reissues it: gaps, never duplicates.
+/// (The pair is moved from one allocator to the next, standing for "the same
+/// two databases", which keep running. A restart of the ticket servers
+/// themselves is tested in ticket.rs and in tests/cmd.)
 #[test]
 fn a_crashed_client_leaves_gaps_never_duplicates() {
     let mut a = SegmentAllocator::new(TicketPair::new(), 50, 10).unwrap();

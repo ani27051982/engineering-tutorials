@@ -103,7 +103,7 @@ fn main() {
         f(&c0["detect_ms"]), f(&c0["routing_rto_ms"])
     );
     println!(
-        "(routing RTO, bounded by the 5 s DNS TTL); after recovery the backlog drained in {:.0} ms and us-east rejoined rotation after {:.0} ms;",
+        "(routing RTO, bounded by detection plus the 5 s DNS TTL); after recovery the backlog drained in {:.0} ms and us-east rejoined rotation after {:.0} ms;",
         f(&c0["catch_up_ms"]), f(&c0["failback_ms"])
     );
     println!(

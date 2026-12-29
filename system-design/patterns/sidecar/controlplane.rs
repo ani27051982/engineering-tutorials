@@ -18,8 +18,12 @@
 //!   sidecars that call it.
 //! * **Subsetting:** for a very large service (a hot key: hundreds of
 //!   endpoints that every pod calls), each client gets a deterministic
-//!   subset of the endpoints, so one endpoint change reaches k/n of the
+//!   subset of the endpoints, so replacing one endpoint reaches k/n of the
 //!   clients ([`deterministic_subset`]).
+//! * **Restart:** versions live in memory and start at 1 again, but the
+//!   sidecars kept their config and refuse older versions. The first `stale`
+//!   answer tells the control plane how far the mesh was; it continues from
+//!   there ([`ControlPlane::on_reply`]).
 //! * **Sharding the control plane:** sidecars are spread over replicas by
 //!   rendezvous hashing ([`rendezvous`]): adding a replica moves about 1/n
 //!   of the sidecars (each move is a reconnect and a full push), where
@@ -78,9 +82,18 @@ impl Push {
 
 #[derive(Debug, Clone)]
 struct Sub {
+    /// The newest version this sidecar is known to match: the one it ACKed,
+    /// or a later one that changed nothing in its scope.
     acked: u64,
     scope: Option<usize>,
-    force_full: bool,
+    /// The config it really runs, the base of its next delta. Not the same
+    /// as `acked`: a skipped version was never sent. `None`: not known, so
+    /// the next push is a full one.
+    running: Option<Arc<Snapshot>>,
+    /// The last push, until it is answered.
+    sent: Option<Arc<Snapshot>>,
+    /// A push whose answer was lost: the sidecar may run it or not.
+    lost: Option<u64>,
     /// The newest version this sidecar refused as invalid: not resent.
     refused: u64,
 }
@@ -101,19 +114,24 @@ pub struct PushStats {
     pub nacks: u64,
 }
 
-type PushKey = (Option<usize>, u64, u64, bool);
+/// Scope, base version (0: a full push).
+type PushKey = (Option<usize>, u64);
 
-/// Versions, subscribers and what each one has acknowledged.
+/// Versions, subscribers and what each one has acknowledged. Only the newest
+/// snapshot is kept, plus the ones some sidecar still runs, so memory does
+/// not grow with the number of versions.
 #[derive(Debug)]
 pub struct ControlPlane {
     /// Full or incremental.
     pub mode: PushMode,
-    history: BTreeMap<u64, Arc<Snapshot>>,
+    newest: Option<Arc<Snapshot>>,
     latest: u64,
     scopes: Vec<Arc<BTreeSet<String>>>,
     scope_ids: HashMap<Vec<String>, usize>,
     subs: BTreeMap<String, Sub>,
-    scoped_cache: HashMap<(usize, u64), Arc<Snapshot>>,
+    /// Views of the newest snapshot, by scope.
+    scoped_cache: HashMap<usize, Arc<Snapshot>>,
+    /// Encoded pushes of the newest snapshot.
     push_cache: HashMap<PushKey, (Payload, usize)>,
     /// Totals.
     pub stats: PushStats,
@@ -124,7 +142,7 @@ impl ControlPlane {
     pub fn new(mode: PushMode) -> Self {
         ControlPlane {
             mode,
-            history: BTreeMap::new(),
+            newest: None,
             latest: 0,
             scopes: Vec::new(),
             scope_ids: HashMap::new(),
@@ -157,18 +175,26 @@ impl ControlPlane {
             Sub {
                 acked: 0,
                 scope,
-                force_full: false,
+                running: None,
+                sent: None,
+                lost: None,
                 refused: 0,
             },
         );
     }
 
     /// Publish a new snapshot; it gets the next version, which is returned.
-    pub fn publish(&mut self, mut s: Snapshot) -> u64 {
-        self.latest += 1;
-        s.version = self.latest;
-        self.history.insert(self.latest, Arc::new(s));
-        self.latest
+    pub fn publish(&mut self, s: Snapshot) -> u64 {
+        self.publish_as(self.latest + 1, s)
+    }
+
+    fn publish_as(&mut self, version: u64, mut s: Snapshot) -> u64 {
+        self.latest = version;
+        s.version = version;
+        self.newest = Some(Arc::new(s));
+        self.scoped_cache.clear();
+        self.push_cache.clear();
+        version
     }
 
     /// The newest version.
@@ -178,15 +204,17 @@ impl ControlPlane {
 
     /// The newest snapshot.
     pub fn snapshot(&self) -> Option<&Arc<Snapshot>> {
-        self.history.get(&self.latest)
+        self.newest.as_ref()
     }
 
-    /// The version `pod` has acknowledged (0: none).
+    /// The newest version `pod` is known to match: acknowledged, or later
+    /// with no change in its scope (0: none).
     pub fn acked(&self, pod: &str) -> u64 {
         self.subs.get(pod).map_or(0, |s| s.acked)
     }
 
-    /// Subscribers running the newest version.
+    /// Subscribers that need nothing: they run the newest version, or one
+    /// that is the same as far as their scope goes.
     pub fn converged(&self) -> usize {
         self.subs
             .values()
@@ -199,62 +227,58 @@ impl ControlPlane {
         self.subs.len()
     }
 
-    fn view(&mut self, scope: Option<usize>, version: u64) -> Arc<Snapshot> {
-        let full = self.history[&version].clone();
-        match scope {
+    /// The newest snapshot as `scope` sees it.
+    fn view(&mut self, scope: Option<usize>) -> Option<Arc<Snapshot>> {
+        let full = self.newest.clone()?;
+        Some(match scope {
             None => full,
             Some(id) => self
                 .scoped_cache
-                .entry((id, version))
+                .entry(id)
                 .or_insert_with(|| Arc::new(full.scoped(&self.scopes[id])))
                 .clone(),
-        }
+        })
     }
 
-    /// What to send `pod` now: `None` if it is up to date, or if the newest
-    /// change is outside its scope (then it is counted as converged without
-    /// a push).
+    /// What to send `pod` now: `None` if it is up to date, or if nothing
+    /// changed inside its scope since the version it runs (then it is
+    /// counted as converged without a push).
     pub fn push_for(&mut self, pod: &str) -> Option<Push> {
-        let sub = self.subs.get(pod)?.clone();
-        if sub.acked >= self.latest || sub.refused >= self.latest || self.latest == 0 {
+        let sub = self.subs.get(pod)?;
+        let latest = self.latest;
+        if sub.acked >= latest || sub.refused >= latest {
             return None;
         }
-        let latest = self.latest;
-        let have_base = sub.acked > 0 && self.history.contains_key(&sub.acked);
-        if sub.scope.is_some() && have_base {
-            let old = self.view(sub.scope, sub.acked);
-            let new = self.view(sub.scope, latest);
+        let (scope, base) = (sub.scope, sub.running.clone());
+        let new = self.view(scope)?;
+        if let Some(old) = base.as_ref().filter(|_| scope.is_some()) {
             if old.clusters == new.clusters && old.routes == new.routes {
-                self.subs.get_mut(pod).unwrap().acked = latest;
+                self.subs.get_mut(pod)?.acked = latest;
                 self.stats.skipped += 1;
                 return None;
             }
         }
-        let full = self.mode == PushMode::Full || !have_base || sub.force_full;
-        let key = (sub.scope, if full { 0 } else { sub.acked }, latest, full);
-        let (payload, bytes) = match self.push_cache.get(&key) {
-            Some(hit) => hit.clone(),
-            None => {
-                let new = self.view(sub.scope, latest);
-                let made = if full {
-                    let b = encode(&new).len();
-                    (Payload::Full(new), b)
-                } else {
-                    let old = self.view(sub.scope, sub.acked);
-                    let d = diff(&old, &new);
+        let base = base.filter(|_| self.mode == PushMode::Incremental);
+        let key = (scope, base.as_ref().map_or(0, |b| b.version));
+        let (payload, bytes) = self
+            .push_cache
+            .entry(key)
+            .or_insert_with(|| match &base {
+                None => (Payload::Full(new.clone()), encode(&new).len()),
+                Some(old) => {
+                    let d = diff(old, &new);
                     let b = encode_delta(&d).len();
                     (Payload::Delta(Arc::new(d)), b)
-                };
-                self.push_cache.insert(key, made.clone());
-                made
-            }
-        };
-        if full {
+                }
+            })
+            .clone();
+        if base.is_none() {
             self.stats.full += 1;
         } else {
             self.stats.delta += 1;
         }
         self.stats.bytes += bytes as u64;
+        self.subs.get_mut(pod)?.sent = Some(new);
         Some(Push {
             version: latest,
             payload,
@@ -262,29 +286,68 @@ impl ControlPlane {
         })
     }
 
-    /// Record a sidecar's ACK or NACK.
+    /// Record what a sidecar answered to a push, or that no answer came.
     pub fn on_reply(&mut self, pod: &str, reply: &Applied) {
+        let latest = self.latest;
         let Some(sub) = self.subs.get_mut(pod) else {
             return;
         };
+        let sent = sub.sent.take();
+        let sent_version = sent.as_ref().map_or(0, |s| s.version);
+        let lost = sub.lost.take();
         match reply {
             Applied::Ack(v) => {
                 sub.acked = *v;
-                sub.force_full = false;
+                sub.running = sent.filter(|s| s.version == *v);
             }
-            Applied::Nack { kept, error, .. } => {
+            Applied::Nack {
+                kept,
+                rejected,
+                error,
+            } => {
                 self.stats.nacks += 1;
                 sub.acked = *kept;
+                let wrong_base = error.starts_with(BASE_MISMATCH);
                 // A delta on the wrong base: resync with a full snapshot.
+                if wrong_base || sub.running.as_ref().is_some_and(|r| r.version != *kept) {
+                    sub.running = None;
+                }
                 // Any other NACK is a bad config: sending it again would be
                 // refused again, so nothing is resent until a new version.
-                if error.starts_with(BASE_MISMATCH) {
-                    sub.force_full = true;
-                } else {
-                    sub.refused = self.latest;
+                // It is the refused version that is bad: a fix published
+                // while this answer was on its way must still go out. (A
+                // document that cannot be parsed has no version: 0.)
+                if !wrong_base {
+                    let bad = if *rejected > 0 {
+                        *rejected
+                    } else {
+                        sent_version
+                    };
+                    sub.refused = sub.refused.max(bad);
                 }
             }
-            Applied::Stale { kept, .. } => sub.acked = *kept,
+            // The answer to a push of which another answer said the same.
+            Applied::Stale { kept, .. } if *kept == sub.acked && *kept == latest => {}
+            // The push whose answer was lost had arrived after all.
+            Applied::Stale { kept, .. } if *kept == latest && lost == Some(latest) => {
+                sub.acked = latest;
+                sub.running = None;
+            }
+            // The sidecar runs a version this control plane has not reached,
+            // or has just now given out for the first time: they come from
+            // before a restart. Continue above it, or the mesh would ignore
+            // every change until the count has caught up.
+            Applied::Stale { kept, .. } => {
+                sub.acked = 0;
+                sub.running = None;
+                if *kept >= latest {
+                    if let Some(s) = self.newest.clone() {
+                        self.publish_as(*kept + 1, (*s).clone());
+                    }
+                }
+            }
+            // Nothing is known: leave everything as it is and push again.
+            Applied::Lost { version } => sub.lost = Some(*version),
         }
     }
 }
@@ -319,7 +382,9 @@ pub fn reassignments(keys: &[String], before: &[String], after: &[String]) -> (u
 /// Datacenter"): client `client` gets `k` of the `backends`. Clients are
 /// grouped in rounds of `n / k`; each round shuffles the backends with its
 /// own seed and hands out disjoint slices, so every backend gets the same
-/// number of clients and a client's subset never changes.
+/// number of clients. A client's subset stays the same while the list keeps
+/// its length (a backend replaced in place changes one entry for its own
+/// clients); adding or removing a backend shuffles nearly every subset.
 pub fn deterministic_subset(backends: &[String], client: u64, k: usize) -> Vec<String> {
     let k = k.clamp(1, backends.len().max(1));
     let subsets = (backends.len() / k).max(1) as u64;
@@ -480,6 +545,212 @@ mod tests {
         assert_eq!((d.base, d.version), (2, 4));
         cp.on_reply("p", &fresh.apply_delta(d));
         assert_eq!(cp.converged(), 1);
+    }
+
+    /// One delivery of whatever `cp` has for `p`, over the text format.
+    fn deliver(cp: &mut ControlPlane, p: &str, c: &mut ConfigClient) -> Option<Applied> {
+        let push = cp.push_for(p)?;
+        let r = c.apply_text(&push.text());
+        cp.on_reply(p, &r);
+        Some(r)
+    }
+
+    #[test]
+    fn an_in_scope_change_after_a_skipped_one_is_one_delta() {
+        let mut cp = ControlPlane::new(PushMode::Incremental);
+        cp.subscribe("calls-a", Some(&["a".to_string()]));
+        let mut c = ConfigClient::new();
+        cp.publish(mesh(3));
+        deliver(&mut cp, "calls-a", &mut c);
+        for round in 0..3 {
+            let mut other = cp.snapshot().unwrap().as_ref().clone();
+            let b = Cluster::new("b", &[&format!("10.0.1.{round}:80")]);
+            other.clusters.insert("b".into(), Arc::new(b));
+            cp.publish(other);
+            assert!(cp.push_for("calls-a").is_none(), "b is not in its scope");
+            assert_eq!(cp.converged(), 1);
+            cp.publish(mesh(4 + round));
+            let r = deliver(&mut cp, "calls-a", &mut c);
+            assert_eq!(r, Some(Applied::Ack(cp.latest())));
+        }
+        assert_eq!((cp.stats.full, cp.stats.delta, cp.stats.nacks), (1, 3, 0));
+    }
+
+    #[test]
+    fn a_lost_answer_is_pushed_again_whether_or_not_the_push_arrived() {
+        for arrived in [false, true] {
+            let mut cp = ControlPlane::new(PushMode::Incremental);
+            cp.subscribe("p", None);
+            let mut c = ConfigClient::new();
+            cp.publish(mesh(3));
+            deliver(&mut cp, "p", &mut c);
+            cp.publish(mesh(4));
+            let push = cp.push_for("p").unwrap();
+            if arrived {
+                c.apply_text(&push.text());
+            }
+            cp.on_reply("p", &Applied::Lost { version: 2 });
+            assert_eq!(cp.acked("p"), 1);
+            deliver(&mut cp, "p", &mut c).expect("pushed again");
+            assert_eq!((c.version(), cp.converged(), cp.latest()), (2, 1, 2));
+            cp.publish(mesh(5));
+            deliver(&mut cp, "p", &mut c);
+            assert_eq!((c.version(), cp.converged()), (3, 1));
+        }
+    }
+
+    #[test]
+    fn a_late_nack_does_not_hold_back_the_fixed_version() {
+        for text in [None, Some("no config at all")] {
+            let mut cp = ControlPlane::new(PushMode::Incremental);
+            cp.subscribe("p", None);
+            let mut c = ConfigClient::new();
+            cp.publish(mesh(3));
+            deliver(&mut cp, "p", &mut c);
+            let mut bad = mesh(4);
+            bad.routes[0].cluster = "missing".into();
+            cp.publish(bad);
+            let push = cp.push_for("p").unwrap();
+            cp.publish(mesh(5)); // the fix, while the bad push is in flight
+            let r = c.apply_text(text.unwrap_or(&push.text()));
+            assert!(matches!(r, Applied::Nack { kept: 1, .. }), "{r:?}");
+            cp.on_reply("p", &r);
+            assert_eq!(deliver(&mut cp, "p", &mut c), Some(Applied::Ack(3)));
+        }
+    }
+
+    #[test]
+    fn a_restarted_control_plane_continues_above_the_versions_the_mesh_runs() {
+        for changes_before in [0, 1, 7, 8, 9] {
+            let mut clients = vec![ConfigClient::new(), ConfigClient::new()];
+            let pods = ["p", "q"];
+            let fresh = || {
+                let mut cp = ControlPlane::new(PushMode::Incremental);
+                cp.subscribe("p", None);
+                cp.subscribe("q", Some(&["a".to_string()]));
+                cp
+            };
+            let mut cp = fresh();
+            for i in 0..8 {
+                cp.publish(mesh(2 + i));
+                drive(&mut cp, &pods, &mut clients);
+            }
+            assert_eq!(clients[0].version(), 8);
+            // The new one starts at version 1 and knows no sidecar's state.
+            let mut cp = fresh();
+            cp.publish(mesh(20));
+            for i in 0..changes_before {
+                cp.publish(mesh(21 + i));
+            }
+            // Twice: a sidecar can answer with a version the other one was
+            // already brought to.
+            drive(&mut cp, &pods, &mut clients);
+            drive(&mut cp, &pods, &mut clients);
+            assert_eq!(cp.converged(), 2, "{changes_before}");
+            for c in &clients {
+                assert_eq!(
+                    c.current().unwrap().clusters["a"].endpoints.len(),
+                    20 + changes_before
+                );
+            }
+            cp.publish(mesh(5));
+            let before = cp.stats.delta;
+            drive(&mut cp, &pods, &mut clients);
+            assert_eq!((cp.converged(), cp.stats.delta - before), (2, 2));
+        }
+    }
+
+    #[test]
+    fn memory_does_not_grow_with_the_number_of_versions() {
+        let mut cp = ControlPlane::new(PushMode::Incremental);
+        let pods = ["p", "q"];
+        cp.subscribe("p", None);
+        cp.subscribe("q", Some(&["b".to_string()]));
+        let mut clients = vec![ConfigClient::new(), ConfigClient::new()];
+        let first = Arc::new(mesh(1));
+        let weak = Arc::downgrade(&first.clusters["a"]);
+        cp.publish((*first).clone());
+        drop(first);
+        for i in 0..50 {
+            drive(&mut cp, &pods, &mut clients);
+            cp.publish(mesh(2 + i % 3));
+        }
+        assert!(weak.upgrade().is_none(), "version 1 is still held");
+        assert!(cp.scoped_cache.len() <= 1 && cp.push_cache.len() <= 2);
+    }
+
+    /// Random changes (some invalid), lost requests and answers, restarts of
+    /// a sidecar and of the control plane: once the trouble stops, one round
+    /// of pushes brings every sidecar to the newest config of its scope.
+    #[test]
+    fn whatever_is_lost_or_restarted_every_sidecar_converges() {
+        for seed in 0..400u64 {
+            let mut rng = SplitMix64::new(seed);
+            let pods = ["whole", "a-only", "b-only"];
+            let scopes = [None, Some(vec!["a".to_string()]), Some(vec!["b".into()])];
+            let start = || {
+                let mut cp = ControlPlane::new(PushMode::Incremental);
+                for (p, s) in pods.iter().zip(&scopes) {
+                    cp.subscribe(p, s.as_deref());
+                }
+                cp
+            };
+            let mut cp = start();
+            let mut clients: Vec<ConfigClient> = pods.iter().map(|_| ConfigClient::new()).collect();
+            let mut want = mesh(3);
+            cp.publish(want.clone());
+            for _ in 0..40 {
+                let i = rng.below(3) as usize;
+                match rng.below(10) {
+                    0..=2 => {
+                        want = mesh(1 + rng.below(6) as usize);
+                        cp.publish(want.clone());
+                    }
+                    3 => {
+                        let mut bad = want.clone();
+                        bad.routes[rng.below(2) as usize].cluster = "missing".into();
+                        cp.publish(bad);
+                    }
+                    4 => clients[i] = ConfigClient::new(),
+                    5 => {
+                        cp = start();
+                        cp.publish(want.clone());
+                    }
+                    k => {
+                        if let Some(push) = cp.push_for(pods[i]) {
+                            let mut r = Applied::Lost {
+                                version: push.version,
+                            };
+                            if k != 6 {
+                                r = clients[i].apply_text(&push.text());
+                            }
+                            if k == 7 {
+                                r = Applied::Lost {
+                                    version: push.version,
+                                };
+                            }
+                            cp.on_reply(pods[i], &r);
+                        }
+                    }
+                }
+            }
+            want = mesh(9);
+            want.clusters
+                .insert("b".into(), Arc::new(Cluster::new("b", &["10.7.7.7:80"])));
+            cp.publish(want.clone());
+            // A sidecar's stale answer may move the version once per round.
+            for _ in 0..4 {
+                drive(&mut cp, &pods, &mut clients);
+            }
+            assert_eq!(cp.converged(), 3, "seed {seed}");
+            for (c, s) in clients.iter().zip(&scopes) {
+                let got = c.current().unwrap();
+                let set: Option<BTreeSet<String>> = s.as_ref().map(|s| s.iter().cloned().collect());
+                let expect = set.map_or(want.clone(), |s| want.scoped(&s));
+                assert_eq!(got.clusters, expect.clusters, "seed {seed}");
+                assert_eq!(got.routes, expect.routes, "seed {seed}");
+            }
+        }
     }
 
     #[test]

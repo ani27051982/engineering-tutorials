@@ -6,9 +6,9 @@
 //! | `GET /health` | `{"status":"ok"}` |
 //! | `GET /call/<dep>?tenant=<t>` | `200 {"dep":"a","tenant":"t1","latency_ms":5}`; `503` + `Retry-After` when the pool is full; `429` when the tenant holds its share of the pool; `504` when the dependency did not answer in time |
 //! | `GET /pools` | every pool: kind, limit, in flight, waiting, rejections, tenants in flight |
-//! | `GET /route?tenant=<t>` | the tenant's shuffle shard and cell |
+//! | `GET /route?tenant=<t>` | the tenant's shuffle shard, and its cell in this process's own demo directory |
 //! | `POST /admin/latency?dep=c&ms=2000` | make a dependency slow (or fast again) |
-//! | `POST /admin/hold?dep=c`, `POST /admin/release?dep=c` | make calls to a dependency hang until released (for demos and tests) |
+//! | `POST /admin/hold?dep=c`, `POST /admin/release?dep=c` | make calls to a dependency hang until released or timed out (for demos and tests) |
 //! | `GET /metrics` | Prometheus text: pool occupancy gauges, rejections by pool and reason, calls by outcome, a latency histogram |
 //!
 //! A call goes through two bulkheads: the tenant's cap in that pool
@@ -17,8 +17,14 @@
 //! dependency call and released (with the call's round-trip time, for an
 //! adaptive limit) however the call ends.
 //!
-//! Every response carries an `X-Request-Id` (the client's, if sane, or
-//! `req-<n>`) and every request writes one JSON log line with it.
+//! Every request that could be parsed gets an `X-Request-Id` (the client's,
+//! if sane, or `req-<n>`) and writes one JSON log line with it. One that
+//! could not is answered in [`crate::http`] and never gets here.
+//!
+//! There is no login: the caller names its own tenant and the admin
+//! endpoints are open. A real gateway takes the tenant from a verified
+//! credential (otherwise a new name per call walks past the cap) and keeps
+//! such endpoints off the public port.
 //!
 //! Author: Animesh Kumar Dubey
 
@@ -28,6 +34,7 @@ use crate::limit::{FixedLimit, GradientLimit, Limit};
 use crate::metrics::{render_scalar, Histogram, LabeledCounter, LabeledGauge, LogBuffer, LogLine};
 use crate::semaphore::{Rejection, Semaphore};
 use crate::shard::{CellRouter, ShuffleSharder};
+use std::io::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -128,6 +135,30 @@ impl Dep {
     fn tenants(&self) -> MutexGuard<'_, TenantLimiter<String>> {
         self.tenants.lock().unwrap_or_else(|p| p.into_inner())
     }
+
+    /// Count one more call for `tenant`, unless it is at its cap.
+    fn enter<'a>(&'a self, tenant: &'a String, pool_limit: usize) -> Option<TenantSlot<'a>> {
+        // Built only after a yes: a slot made for a refused call would leave
+        // on drop and give away a place that somebody else still holds.
+        if !self.tenants().try_enter(tenant, pool_limit) {
+            return None;
+        }
+        Some(TenantSlot { dep: self, tenant })
+    }
+}
+
+/// One call counted against a tenant's share. Dropping it leaves, so an
+/// early return or a panic in the dependency's client cannot keep the count
+/// (the permit has the same guard, see [`crate::semaphore::Permit`]).
+struct TenantSlot<'a> {
+    dep: &'a Dep,
+    tenant: &'a String,
+}
+
+impl Drop for TenantSlot<'_> {
+    fn drop(&mut self) {
+        self.dep.tenants().leave(self.tenant);
+    }
 }
 
 /// The gateway's own metrics.
@@ -156,6 +187,10 @@ pub struct Gateway {
 
 /// Lines kept by [`Gateway::recent_logs`].
 pub const LOG_LINES_KEPT: usize = 512;
+
+/// Most tenants the demo cell directory remembers. `GET /route` places a new
+/// name, so without a bound anybody could fill the memory with made-up ones.
+pub const MAX_PLACED_TENANTS: usize = 10_000;
 
 const ENDPOINTS: [&str; 6] = ["health", "metrics", "call", "pools", "route", "admin"];
 
@@ -245,7 +280,9 @@ impl Gateway {
 
     fn log(&self, line: String) {
         if self.log_to_stderr.load(Ordering::Relaxed) {
-            eprintln!("{line}");
+            // Not `eprintln!`: it panics when standard error is closed, and a
+            // lost log reader must not fail requests.
+            let _ = writeln!(std::io::stderr(), "{line}");
         }
         self.logs.push(line);
     }
@@ -331,7 +368,8 @@ impl Gateway {
         };
         let tenant = tenant.to_string();
         let limit = dep.sem.snapshot().limit;
-        if !dep.tenants().try_enter(&tenant, limit) {
+        // Held until this function returns, whichever way it does.
+        let Some(_slot) = dep.enter(&tenant, limit) else {
             self.reject(dep, Reason::TenantCap);
             return Response::json(
                 429,
@@ -341,11 +379,10 @@ impl Gateway {
                 ),
             )
             .with_header("Retry-After", "1");
-        }
+        };
         let permit = match dep.sem.acquire(Duration::from_millis(self.cfg.max_wait_ms)) {
             Ok(p) => p,
             Err(Rejection(reason)) => {
-                dep.tenants().leave(&tenant);
                 self.reject(dep, reason);
                 return Response::json(
                     503,
@@ -362,7 +399,6 @@ impl Gateway {
         let ok = dep.invoke(Duration::from_millis(self.cfg.call_timeout_ms));
         let ms = started.elapsed().as_millis() as u64;
         permit.finish(!ok);
-        dep.tenants().leave(&tenant);
         let outcome = if ok { "ok" } else { "timeout" };
         self.metrics.calls.add(&[&dep.name, outcome], 1);
         if !ok {
@@ -391,8 +427,13 @@ impl Gateway {
         };
         let shard = self.sharder.shard(tenant);
         let mut cells = self.cells.lock().unwrap_or_else(|p| p.into_inner());
-        let cell = cells.place(tenant);
-        let workers = cells.cells()[cell].workers.clone();
+        let cell = match cells.cell_of(tenant) {
+            None if cells.tenants() < MAX_PLACED_TENANTS => Some(cells.place(tenant)),
+            known => known,
+        };
+        let workers = cell.map_or(Vec::new(), |c| cells.cells()[c].workers.clone());
+        drop(cells);
+        let cell = cell.map_or("null".to_string(), |c| c.to_string());
         let list = |v: &[usize]| {
             v.iter()
                 .map(|w| w.to_string())
@@ -634,6 +675,32 @@ mod tests {
         assert_eq!(a.body, b.body);
         assert!(a.body.contains("\"combinations\":28"), "{}", a.body);
         assert_eq!(g.handle(&get("/route")).status, 400);
+    }
+
+    #[test]
+    fn a_held_call_ends_at_the_call_timeout() {
+        let g = Gateway::new(GatewayConfig {
+            call_timeout_ms: 20,
+            ..GatewayConfig::default()
+        });
+        g.dep("c").unwrap().set_hold(true);
+        assert_eq!(g.handle(&get("/call/c?tenant=t")).status, 504);
+        assert_eq!(g.dep("c").unwrap().sem.snapshot().in_flight, 0);
+    }
+
+    #[test]
+    fn a_panicking_call_gives_back_the_tenants_share() {
+        let g = fast();
+        let dep = g.dep("c").unwrap();
+        let tenant = "t".to_string();
+        for _ in 0..10 {
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _slot = dep.enter(&tenant, 8).expect("under the cap of 4");
+                panic!("dependency client blew up");
+            }));
+            assert!(r.is_err());
+        }
+        assert_eq!(dep.tenants().held(&tenant), 0);
     }
 
     #[test]

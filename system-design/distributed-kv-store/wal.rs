@@ -178,7 +178,10 @@ impl Wal {
     /// the first `keep_unsynced` reach the disk (0 = none, which is the
     /// usual case; a value that cuts a record in two is a torn write).
     pub fn crash(&mut self, keep_unsynced: usize) {
-        let end = (self.synced + keep_unsynced).min(self.bytes.len());
+        let end = self
+            .synced
+            .saturating_add(keep_unsynced)
+            .min(self.bytes.len());
         self.bytes.truncate(end);
         self.synced = end;
         self.unsynced_records = 0;

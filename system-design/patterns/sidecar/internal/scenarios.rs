@@ -110,6 +110,7 @@ fn applied(a: &Applied) -> String {
             error,
         } => format!("NACK {rejected} (keeps {kept}): {error}"),
         Applied::Stale { kept, offered } => format!("stale {offered} ignored (keeps {kept})"),
+        Applied::Lost { version } => format!("no answer to {version}"),
     }
 }
 
@@ -255,7 +256,7 @@ pub fn routing() -> Value {
     c.retry.min_retries_per_s = 1;
     c.outlier.consecutive_errors = 3;
     c.outlier.base_ejection_ms = 10_000;
-    let mut ob = Outbound::new(7);
+    let mut ob = Outbound::new(7).starting_at(0);
     ob.set_snapshot(Arc::new(Snapshot::new(1).with("/inventory/", c.clone())));
     let ob = Mutex::new(ob);
     let now = Cell::new(0u64);

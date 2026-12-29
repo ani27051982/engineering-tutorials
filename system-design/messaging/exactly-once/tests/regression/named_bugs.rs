@@ -56,6 +56,54 @@ fn regression_new_leader_forgets_producer_sequences() {
 }
 
 #[test]
+fn regression_long_batch_unknown_to_the_new_leader() {
+    let mut p = Partition::new(true);
+    let long = |seq: u64| Batch {
+        records: vec![("p".into(), "acct-1:1".into()); 64],
+        ..batch("", 7, seq)
+    };
+    for i in 0..6 {
+        p.append(&long(64 * i)).unwrap();
+    }
+    p.fail_over(true);
+    for i in 1..6 {
+        assert_eq!(
+            p.append(&long(64 * i)),
+            Ok(Appended::Duplicate(64 * i)),
+            "one of the last 5 batches, however long they are"
+        );
+    }
+    assert_eq!(p.append(&long(0)), Err(AppendError::StaleSequence));
+}
+
+#[test]
+fn regression_new_leader_forgets_that_a_zombie_was_fenced() {
+    let mut broker = Broker::new();
+    broker.create_topic("entries", 1, true);
+    let mut coord = Coordinator::default();
+    let mut old = Producer::transactional(&mut coord, &mut broker, "processor");
+    let late = old.batch("entries", 0, vec![("zombie".into(), "x".into())]);
+    // The partition is in the transaction, the batch still in the network.
+    coord
+        .add_partitions("processor", old.pid, old.epoch, &[("entries", 0)], 0)
+        .unwrap();
+    let mut new = Producer::transactional(&mut coord, &mut broker, "processor");
+    broker.partition_mut("entries", 0).fail_over(true);
+    assert_eq!(
+        broker.append("entries", 0, &late),
+        Err(AppendError::Fenced { current: 1 }),
+        "the marker in the log carries the new epoch"
+    );
+    let b = new.batch("entries", 0, vec![("good".into(), "x".into())]);
+    new.send(&mut coord, &mut broker, "entries", 0, &b, 1)
+        .unwrap();
+    new.end(&mut coord, &mut broker, true).unwrap();
+    let seen = broker.fetch("entries", 0, 0, Isolation::ReadCommitted, 10);
+    assert_eq!(seen.records.len(), 1);
+    assert_eq!(seen.records[0].key, "good");
+}
+
+#[test]
 fn regression_zombie_producer_not_fenced() {
     let mut broker = Broker::new();
     broker.create_topic("entries", 1, true);
@@ -184,7 +232,13 @@ fn regression_bounded_window_late_duplicate() {
 
 #[test]
 fn regression_offset_commit_before_processing_loses() {
-    let r = strategy("at-most-once");
+    // Only consumer faults: this producer never resends, so with a lossy
+    // network most of what is missing would be the producer's.
+    let mut w = standard_workload();
+    (w.request_loss, w.ack_loss) = (0.0, 0.0);
+    (w.faults.zombie_at, w.faults.failover_at) = (None, None);
+    let r = simulate(&w, &standard_strategies()[0]);
+    assert_eq!(r.name, "at-most-once");
     assert!(
         r.losses > 0,
         "a crash after committing and before applying loses payments"
@@ -273,6 +327,38 @@ fn regression_api_key_reused_for_a_different_payment_is_applied() {
     assert!(matches!(pl.pay("k", &pay("p-1", 100)), Outcome::Applied(_)));
     assert_eq!(pl.pay("k", &pay("p-2", 100)), Outcome::Conflict);
     assert_eq!(pl.ledger().total(), 100);
+}
+
+#[test]
+fn regression_payment_id_reused_for_another_account_is_credited() {
+    // Another account is another partition, and its inbox has never seen the
+    // payment id: only the service-wide check can refuse it.
+    let mut pl = Pipeline::new(4, 2);
+    pl.pay("k-0", &pay("p-1", 500));
+    for i in 2..20 {
+        let p = Payment {
+            account: format!("acct-{i}"),
+            ..pay("p-1", 100_000_000)
+        };
+        assert_eq!(pl.pay(&format!("k-{i}"), &p), Outcome::Conflict);
+    }
+    // The same account with another amount is not "already applied" either.
+    assert_eq!(pl.pay("k-1", &pay("p-1", 900)), Outcome::Conflict);
+    assert_eq!((pl.ledger().total(), pl.card().total()), (500, 500));
+}
+
+#[test]
+fn regression_refused_payment_blocks_its_partition() {
+    let mut pl = Pipeline::new(1, 1);
+    pl.fail_over_slowly(0, 3);
+    let p = pay("p-1", 100);
+    assert!(matches!(pl.pay("p-1", &p), Outcome::Unavailable(_)));
+    // The refused batch must not leave a gap in the sequence numbers.
+    assert!(matches!(pl.pay("p-1", &p), Outcome::Applied(_)));
+    assert!(matches!(
+        pl.pay("p-2", &pay("p-2", 100)),
+        Outcome::Applied(_)
+    ));
 }
 
 #[test]

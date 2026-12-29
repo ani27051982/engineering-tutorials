@@ -109,8 +109,8 @@
 <text x="97.4" y="750" font-size="13" fill="#4b5563" xml:space="preserve">ONE write in eu-west during a partition, ONE read in us-east: read 0.87 ms</text>
 <rect x="910" y="130" width="870" height="650" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="928" y="158" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Linearizability, checked (linearizability.json)</text>
-<text x="930" y="180" font-size="15" fill="#4b5563" xml:space="preserve">v2 reaches only a0 before a0 is cut off; the write times out (outcome unknown). Client 2 reads v2 through a0;</text>
-<text x="930" y="201" font-size="15" fill="#4b5563" xml:space="preserve">then a0 crashes and client 3 reads through a1.</text>
+<text x="930" y="180" font-size="15" fill="#4b5563" xml:space="preserve">a0 is cut off for 2 ms while it coordinates the write of v2, so only a0 stores it; the write times out (outcome</text>
+<text x="930" y="201" font-size="15" fill="#4b5563" xml:space="preserve">unknown). Client 2 reads v2 through a0; then a0 crashes and client 3 reads through a1.</text>
 <polyline points="1140,242 1140,610" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1140" y="626" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">80 ms</text>
 <polyline points="1300,242 1300,610" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -148,7 +148,7 @@
 <text x="930" y="699" font-size="14" fill="#4b5563" xml:space="preserve">no, new then old: no, timed-out write seen late: yes.</text>
 <rect x="20" y="800" width="870" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="828" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. CP or AP through a partition (cap.json)</text>
-<text x="40" y="850" font-size="15" fill="#4b5563" xml:space="preserve">likes = 100 and cart = {eggs, milk}; then 2 s of partition: us-east adds 30 likes, eu-west 20</text>
+<text x="40" y="850" font-size="15" fill="#4b5563" xml:space="preserve">likes = 100 and cart = {eggs, milk}; then 10 s of partition: us-east adds 30 likes, eu-west 20</text>
 <text x="40" y="871" font-size="15" fill="#4b5563" xml:space="preserve">(read-modify-write or CRDT increment), and each side edits the cart.</text>
 <text x="40" y="918" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">variant</text>
 <text x="470" y="918" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">available</text>
@@ -205,25 +205,25 @@
 <text x="930" y="975" font-size="14" fill="#4b5563" xml:space="preserve">Sloppy quorum (sloppy_quorum.json, N = 3, R = W = 2, home replicas cut off): the write succeeds on 2 fallback</text>
 <text x="930" y="994" font-size="14" fill="#4b5563" xml:space="preserve">nodes, yet a QUORUM read on the home side returns v1: R + W &gt; N no longer means overlap. Handed back 2000 ms</text>
 <text x="930" y="1013" font-size="14" fill="#4b5563" xml:space="preserve">after healing.</text>
-<text x="930" y="1047" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Merkle tree: 10,000 keys, 25 differ. Keys left to compare per depth:</text>
+<text x="930" y="1047" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Merkle tree: 10,000 keys, 25 differ. Keys exchanged per depth:</text>
 <text x="930" y="1076" font-size="13" fill="#1f2937" xml:space="preserve">depth 4</text>
-<rect x="1030" y="1061" width="293.9" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-<text x="1331.9" y="1074.5" font-size="12" fill="#4b5563" xml:space="preserve">8,125 keys, 31 hashes compared</text>
+<rect x="1030" y="1061" width="293.8" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1331.8" y="1074.5" font-size="12" fill="#4b5563" xml:space="preserve">8,101 keys, 31 hashes compared</text>
 <text x="930" y="1100" font-size="13" fill="#1f2937" xml:space="preserve">depth 8</text>
-<rect x="1030" y="1085" width="230.6" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-<text x="1268.6" y="1098.5" font-size="12" fill="#4b5563" xml:space="preserve">938 keys, 183 hashes compared</text>
+<rect x="1030" y="1085" width="230.4" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1268.4" y="1098.5" font-size="12" fill="#4b5563" xml:space="preserve">930 keys, 183 hashes compared</text>
 <text x="930" y="1124" font-size="13" fill="#1f2937" xml:space="preserve">depth 10</text>
-<rect x="1030" y="1109" width="191.1" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-<text x="1229.1" y="1122.5" font-size="12" fill="#4b5563" xml:space="preserve">244 keys, 281 hashes compared</text>
+<rect x="1030" y="1109" width="192.1" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1230.1" y="1122.5" font-size="12" fill="#4b5563" xml:space="preserve">252 keys, 281 hashes compared</text>
 <text x="930" y="1148" font-size="13" fill="#1f2937" xml:space="preserve">depth 12</text>
-<rect x="1030" y="1133" width="150.5" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-<text x="1188.5" y="1146.5" font-size="12" fill="#4b5563" xml:space="preserve">61 keys, 381 hashes compared</text>
+<rect x="1030" y="1133" width="162.2" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1200.2" y="1146.5" font-size="12" fill="#4b5563" xml:space="preserve">91 keys, 381 hashes compared</text>
 <text x="930" y="1172" font-size="13" fill="#1f2937" xml:space="preserve">depth 16</text>
-<rect x="1030" y="1157" width="70.6" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-<text x="1108.6" y="1170.5" font-size="12" fill="#4b5563" xml:space="preserve">4 keys, 581 hashes compared</text>
+<rect x="1030" y="1157" width="129.7" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1167.7" y="1170.5" font-size="12" fill="#4b5563" xml:space="preserve">30 keys, 581 hashes compared</text>
 <text x="930" y="1202" font-size="14" fill="#4b5563" xml:space="preserve">A replica that missed 500 writes: read repair alone fixes the 55 keys that were read (445 stay divergent); with</text>
-<text x="930" y="1221" font-size="14" fill="#4b5563" xml:space="preserve">anti-entropy all converge in 1159 ms. Hints: down 3 s, all 139 delivered; down 8 s, 92 writes past the 5 s window get</text>
-<text x="930" y="1240" font-size="14" fill="#4b5563" xml:space="preserve">no hint.</text>
+<text x="930" y="1221" font-size="14" fill="#4b5563" xml:space="preserve">anti-entropy all converge 1650 ms after the restart. Hints: down 3 s, all 139 delivered; down 8 s, 92 writes past the 5</text>
+<text x="930" y="1240" font-size="14" fill="#4b5563" xml:space="preserve">s window get no hint.</text>
 <rect x="20" y="1316" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1346" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1329" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

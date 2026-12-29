@@ -12,7 +12,7 @@
 //! | `GET /routing` | the routing table (version, epoch and replicas per partition) |
 //! | `GET /stats` | partitions, leaders, keys and bytes per node, and the skew |
 //! | `GET /rebalance` | moves running (phase, bytes) and pending, totals, throttle |
-//! | `POST /admin/nodes?id=5` | add a node and rebalance onto it |
+//! | `POST /admin/nodes?id=5` | add a node (or bring back a dead or drained one, empty) and rebalance onto it |
 //! | `POST /admin/decommission?node=2` | drain a node (its replicas move away) |
 //! | `POST /admin/kill?node=2` | crash a node (detected after the failure timeout) |
 //! | `POST /admin/throttle?bytes_per_s=N` | change the copy bandwidth cap (0 = unthrottled) |
@@ -20,15 +20,17 @@
 //!
 //! One mutex guards the cluster and the rebalancer; no request holds it
 //! while sleeping. Every response carries an `X-Request-Id` and every
-//! request writes one JSON log line with it.
+//! request writes one JSON log line with it, also one the HTTP layer
+//! refuses. There is no login: the `/admin` endpoints must not be reachable
+//! from outside.
 //!
 //! Author: Animesh Kumar Dubey
 
-use crate::cluster::{node_name, Advance, Cluster, ClusterConfig, NodeId, Op, Reply};
-use crate::http::{json_string, Handler, Request, Response};
+use crate::cluster::{node_name, Advance, Cluster, ClusterConfig, NodeId, NodeState, Op, Reply};
+use crate::http::{json_string, Handler, Refusal, RefusalHandler, Request, Response};
 use crate::metrics::{render_scalar, Histogram, LabeledCounter, LogBuffer, LogLine};
 use crate::planner::{Pacer, RebalanceConfig, Rebalancer};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -91,6 +93,8 @@ struct State {
     /// The gateway's cached view: (epoch, leader) per partition.
     cache: Vec<(u64, Option<NodeId>)>,
     flip_due: BTreeMap<u64, u64>,
+    /// Migrations started and not yet seen to end.
+    running: BTreeSet<u64>,
 }
 
 /// The service.
@@ -105,6 +109,14 @@ pub struct Service {
     stop: AtomicBool,
 }
 
+/// Largest number of node ids the admin API accepts. Every node has its own
+/// time series in `/metrics`, and removed nodes keep theirs.
+pub const MAX_NODES: usize = 100;
+/// Largest throttle accepted, 1 TiB/s (0 turns the throttle off).
+pub const MAX_THROTTLE: u64 = 1 << 40;
+/// Every node refreshes its view from the routing table this often (only
+/// the unfenced flip needs it).
+pub const NODE_REFRESH_MS: u64 = 5_000;
 /// Lines kept by [`Service::recent_logs`].
 pub const LOG_LINES_KEPT: usize = 1024;
 
@@ -126,6 +138,15 @@ fn endpoint(path: &str) -> &'static str {
         .find(|e| **e == first)
         .copied()
         .unwrap_or("other")
+}
+
+/// `s` cut to `max` characters for a log line.
+fn short(s: &str, max: usize) -> String {
+    s.chars().take(max).collect()
+}
+
+fn parse_node(s: &str) -> Option<NodeId> {
+    s.strip_prefix('n').unwrap_or(s).parse().ok()
 }
 
 fn sane_id(s: &str) -> bool {
@@ -186,6 +207,7 @@ impl Service {
                 reb: Rebalancer::new(cfg.rebalance.clone()),
                 cache,
                 flip_due: BTreeMap::new(),
+                running: BTreeSet::new(),
             }),
             cfg,
             started: Instant::now(),
@@ -240,8 +262,12 @@ impl Service {
         let me = self.clone();
         thread::spawn(move || {
             let mut next_tick = 0u64;
+            let mut next_refresh = NODE_REFRESH_MS * 1000;
             while !me.stop.load(Ordering::Relaxed) {
                 let now_us = me.now_us();
+                // Written after the lock is released: a slow stderr must not
+                // hold up requests.
+                let mut lines = Vec::new();
                 {
                     let mut st = me.lock();
                     if now_us >= next_tick {
@@ -251,7 +277,7 @@ impl Service {
                             let st = &mut *st;
                             let planned = st.reb.replan(&st.cluster, "node failed");
                             for n in dead {
-                                me.emit(
+                                lines.push(
                                     LogLine::new(wall_ms(), "warn", "node declared dead")
                                         .str("node", &node_name(n))
                                         .num("moves_planned", planned as u64)
@@ -262,7 +288,14 @@ impl Service {
                     } else {
                         st.cluster.set_now(now_us / 1000);
                     }
-                    me.rebalance_step(&mut st, now_us);
+                    if now_us >= next_refresh {
+                        next_refresh = now_us + NODE_REFRESH_MS * 1000;
+                        st.cluster.refresh_all_nodes();
+                    }
+                    me.rebalance_step(&mut st, now_us, &mut lines);
+                }
+                for l in lines {
+                    me.emit(l);
                 }
                 thread::sleep(Duration::from_millis(1));
             }
@@ -274,17 +307,19 @@ impl Service {
         self.stop.store(true, Ordering::Relaxed);
     }
 
-    fn rebalance_step(&self, st: &mut State, now_us: u64) {
+    fn rebalance_step(&self, st: &mut State, now_us: u64, lines: &mut Vec<String>) {
         let State {
             cluster,
             reb,
             flip_due,
+            running,
             ..
         } = st;
         let (started, transfers) = reb.start_ready(cluster);
         for id in started {
+            running.insert(id);
             let m = &cluster.migrations()[&id];
-            self.emit(
+            lines.push(
                 LogLine::new(wall_ms(), "info", "migration started")
                     .num("migration", id)
                     .num("partition", m.partition as u64)
@@ -295,7 +330,7 @@ impl Service {
             );
         }
         for a in transfers {
-            self.emit(
+            lines.push(
                 LogLine::new(wall_ms(), "info", "leader transfer")
                     .str("action", &a.describe())
                     .finish(),
@@ -305,21 +340,18 @@ impl Service {
             if let Some(&due) = flip_due.get(&id) {
                 if now_us >= due {
                     flip_due.remove(&id);
-                    let ok = cluster.flip(id).is_ok();
-                    let m = &cluster.migrations()[&id];
-                    self.emit(
-                        LogLine::new(
-                            wall_ms(),
-                            if ok { "info" } else { "error" },
-                            "migration flipped",
-                        )
-                        .num("migration", id)
-                        .num("partition", m.partition as u64)
-                        .str("to", &node_name(m.to))
-                        .num("epoch", cluster.table().routes[m.partition as usize].epoch)
-                        .num("bytes", m.bytes_copied + m.log_bytes)
-                        .finish(),
-                    );
+                    if cluster.flip(id).is_ok() {
+                        let m = &cluster.migrations()[&id];
+                        lines.push(
+                            LogLine::new(wall_ms(), "info", "migration flipped")
+                                .num("migration", id)
+                                .num("partition", m.partition as u64)
+                                .str("to", &node_name(m.to))
+                                .num("epoch", cluster.table().routes[m.partition as usize].epoch)
+                                .num("bytes", m.bytes_copied + m.log_bytes)
+                                .finish(),
+                        );
+                    }
                 }
                 continue;
             }
@@ -342,9 +374,26 @@ impl Service {
                 Advance::Idle => {}
             }
         }
-        // Forget flips of migrations that were aborted.
+        // Forget the moves that ended, and say why one was given up.
         let active = cluster.active_migrations();
         flip_due.retain(|id, _| active.contains(id));
+        running.retain(|id| {
+            if active.contains(id) {
+                return true;
+            }
+            let m = cluster.migrations().get(id);
+            if let Some((m, why)) = m.and_then(|m| Some((m, m.abort_reason.as_ref()?))) {
+                lines.push(
+                    LogLine::new(wall_ms(), "warn", "migration aborted")
+                        .num("migration", *id)
+                        .num("partition", m.partition as u64)
+                        .str("to", &node_name(m.to))
+                        .str("reason", why)
+                        .finish(),
+                );
+            }
+            false
+        });
     }
 
     /// Run the rebalancer until it is idle (for tests and the load test),
@@ -368,24 +417,49 @@ impl Service {
         Arc::new(move |req: &Request| self.handle(req))
     }
 
+    /// Answers for what the HTTP layer refuses: counted, logged and with an
+    /// `X-Request-Id`, like every other request.
+    pub fn refusal_handler(self: Arc<Self>) -> RefusalHandler {
+        Arc::new(move |r: &Refusal| {
+            let resp = Response::error(r.status, r.message);
+            self.finish("-", "-", self.next_id(), Instant::now(), resp, None)
+        })
+    }
+
+    fn next_id(&self) -> String {
+        format!("req-{}", self.next_request.fetch_add(1, Ordering::Relaxed))
+    }
+
     /// Serve one request: route it, then count, time and log it.
     pub fn handle(&self, req: &Request) -> Response {
         let t0 = Instant::now();
         let id = match req.header("x-request-id") {
             Some(v) if sane_id(v) => v.to_string(),
-            _ => format!("req-{}", self.next_request.fetch_add(1, Ordering::Relaxed)),
+            _ => self.next_id(),
         };
-        let (resp, node, partition, redirects) = match self.route(req) {
-            Ok(o) => (o.resp, o.node, Some(o.partition), o.redirects),
-            Err(r) => (r, None, None, 0),
+        let (resp, at) = match self.route(req) {
+            Ok(o) => (o.resp, Some((o.partition, o.node, o.redirects))),
+            Err(r) => (r, None),
         };
+        self.finish(&req.method, &req.path, id, t0, resp, at)
+    }
+
+    /// Count, time and log an answer, and give it its request id. `at` is
+    /// the partition, node and redirects of a key request.
+    fn finish(
+        &self,
+        method: &str,
+        path: &str,
+        id: String,
+        t0: Instant,
+        resp: Response,
+        at: Option<(u32, Option<NodeId>, u32)>,
+    ) -> Response {
         let resp = resp.with_header("X-Request-Id", &id);
         let us = t0.elapsed().as_micros() as u64;
         self.metrics.latency_us.observe(us);
         let status = resp.status.to_string();
-        self.metrics
-            .requests
-            .add(&[endpoint(&req.path), &status], 1);
+        self.metrics.requests.add(&[endpoint(path), &status], 1);
         let level = match resp.status {
             421 | 503 => "warn",
             500.. => "error",
@@ -393,25 +467,46 @@ impl Service {
         };
         let mut line = LogLine::new(wall_ms(), level, "request")
             .str("request_id", &id)
-            .str("method", &req.method)
-            .str("path", &req.path)
+            .str("method", &short(method, 16))
+            .str("path", &short(path, 512))
             .num("status", resp.status as u64)
             .num("duration_us", us);
-        if let Some(p) = partition {
-            line = line.num("partition", p as u64);
-        }
-        if let Some(n) = node {
-            line = line
-                .str("node", &node_name(n))
-                .num("redirects", redirects as u64);
+        if let Some((partition, node, redirects)) = at {
+            line = line.num("partition", partition as u64);
+            if let Some(n) = node {
+                line = line
+                    .str("node", &node_name(n))
+                    .num("redirects", redirects as u64);
+            }
         }
         self.emit(line.finish());
         resp
     }
 
     fn route(&self, req: &Request) -> Result<KvOutcome, Response> {
-        let parts: Vec<&str> = req.path.trim_matches('/').splitn(4, '/').collect();
+        let path = req.path.strip_prefix('/').unwrap_or(&req.path);
         let method = req.method.as_str();
+        // The key is everything after the prefix, exactly as sent: "kv/a",
+        // "a/" and "a" are three keys, here and at the node endpoint.
+        let direct = path
+            .strip_prefix("node/")
+            .and_then(|rest| rest.split_once("/kv/"));
+        let key = path.strip_prefix("kv/").or(direct.map(|(_, key)| key));
+        if let Some(key) = key {
+            if !matches!(method, "GET" | "PUT") {
+                return Err(Response::error(405, "method not allowed"));
+            }
+            let Some((n, _)) = direct.filter(|_| !path.starts_with("kv/")) else {
+                return self.gateway(method, key, req);
+            };
+            let n = parse_node(n).ok_or_else(|| Response::error(400, "bad node id"))?;
+            let epoch = match req.header("x-epoch") {
+                Some(e) => e.parse().map_err(|_| Response::error(400, "bad X-Epoch"))?,
+                None => 0,
+            };
+            return self.direct(method, n, key, epoch, req);
+        }
+        let parts: Vec<&str> = path.trim_end_matches('/').splitn(3, '/').collect();
         let plain = |resp: Response| -> Result<KvOutcome, Response> { Err(resp) };
         match (method, parts.as_slice()) {
             ("GET", ["health"]) => plain(Response::json(200, "{\"status\":\"ok\"}".into())),
@@ -424,29 +519,9 @@ impl Service {
             ("GET", ["stats"]) => plain(Response::json(200, self.stats_json())),
             ("GET", ["rebalance"]) => plain(Response::json(200, self.rebalance_json())),
             ("POST", ["admin", what]) => plain(self.admin(what, req)),
-            (m @ ("GET" | "PUT"), ["kv", _, ..]) => {
-                let key = req
-                    .path
-                    .trim_start_matches('/')
-                    .trim_start_matches("kv/")
-                    .to_string();
-                self.gateway(m, &key, req)
+            (_, ["health" | "metrics" | "routing" | "stats" | "rebalance"]) | (_, ["admin", _]) => {
+                plain(Response::error(405, "method not allowed"))
             }
-            (m @ ("GET" | "PUT"), ["node", n, "kv", key]) => {
-                let n: NodeId = n
-                    .trim_start_matches('n')
-                    .parse()
-                    .map_err(|_| Response::error(400, "bad node id"))?;
-                let epoch = match req.header("x-epoch") {
-                    Some(e) => e.parse().map_err(|_| Response::error(400, "bad X-Epoch"))?,
-                    None => 0,
-                };
-                self.direct(m, n, key, epoch, req)
-            }
-            (_, ["health" | "metrics" | "routing" | "stats" | "rebalance"])
-            | (_, ["admin", _])
-            | (_, ["kv", ..])
-            | (_, ["node", _, "kv", _]) => plain(Response::error(405, "method not allowed")),
             _ => plain(Response::error(404, "not found")),
         }
     }
@@ -455,7 +530,7 @@ impl Service {
         if !sane_key(key) {
             return Err(Response::error(
                 400,
-                "key must be 1 to 256 characters with no control characters",
+                "key must be 1 to 256 bytes with no control characters",
             ));
         }
         if method == "PUT" {
@@ -633,20 +708,25 @@ impl Service {
 
     fn admin(&self, what: &str, req: &Request) -> Response {
         let node = |name: &str| -> Result<NodeId, Response> {
-            req.param(name)
-                .ok_or_else(|| Response::error(400, &format!("missing {name}")))?
-                .trim_start_matches('n')
-                .parse()
-                .map_err(|_| Response::error(400, &format!("bad {name}")))
+            let v = req
+                .param(name)
+                .ok_or_else(|| Response::error(400, &format!("missing {name}")))?;
+            parse_node(v).ok_or_else(|| Response::error(400, &format!("bad {name}")))
         };
         let mut st = self.lock();
         let st = &mut *st;
         let r = match what {
             "nodes" => node("id").and_then(|n| {
-                if st.cluster.nodes().contains_key(&n) {
-                    return Err(Response::error(409, "node exists"));
+                // A dead node, or a drained one, may come back under its old
+                // id, as a new and empty process.
+                let gone = |s: &NodeState| s.declared_dead || (s.draining && s.replicas.is_empty());
+                match st.cluster.nodes().get(&n) {
+                    Some(s) if !gone(s) => return Err(Response::error(409, "node exists")),
+                    None if st.cluster.nodes().len() >= MAX_NODES => {
+                        return Err(Response::error(409, "too many nodes"))
+                    }
+                    _ => st.cluster.add_node(n),
                 }
-                st.cluster.add_node(n);
                 let planned = st.reb.replan(&st.cluster, "node added");
                 Ok(format!(
                     "{{\"node\":\"{}\",\"moves_planned\":{planned}}}",
@@ -654,9 +734,17 @@ impl Service {
                 ))
             }),
             "decommission" => node("node").and_then(|n| {
-                if !st.cluster.drain(n) {
+                if !st.cluster.nodes().contains_key(&n) {
                     return Err(Response::error(404, "no such node"));
                 }
+                let left = st.cluster.live_nodes().iter().filter(|&&l| l != n).count();
+                if left < st.cluster.config().replication {
+                    return Err(Response::error(
+                        409,
+                        "the nodes left could not hold every replica: add one first",
+                    ));
+                }
+                st.cluster.drain(n);
                 let planned = st.reb.replan(&st.cluster, "node removed");
                 Ok(format!(
                     "{{\"node\":\"{}\",\"draining\":true,\"moves_planned\":{planned}}}",
@@ -675,12 +763,15 @@ impl Service {
                 ))
             }),
             "throttle" => match req.param("bytes_per_s").and_then(|v| v.parse::<u64>().ok()) {
-                Some(b) => {
+                Some(b) if b <= MAX_THROTTLE => {
                     st.reb.pacer = Pacer::new(if b == 0 { None } else { Some(b) });
                     st.reb.cfg.bytes_per_s = st.reb.pacer.bytes_per_s;
                     Ok(format!("{{\"bytes_per_s\":{b}}}"))
                 }
-                None => Err(Response::error(400, "bytes_per_s must be a number")),
+                _ => Err(Response::error(
+                    400,
+                    "bytes_per_s must be a number up to 2^40",
+                )),
             },
             _ => Err(Response::error(404, "unknown admin action")),
         };
@@ -721,7 +812,7 @@ impl Service {
     fn stats_json(&self) -> String {
         let st = self.lock();
         let c = &st.cluster;
-        let (reps, leaders, usage) = (c.replica_counts(), c.leader_counts(), c.node_usage());
+        let (held, usage) = (c.table_counts(), c.node_usage());
         let nodes: Vec<String> = c
             .nodes()
             .iter()
@@ -733,12 +824,12 @@ impl Service {
                     s.up,
                     s.declared_dead,
                     s.draining,
-                    reps.get(&n).copied().unwrap_or(0),
-                    leaders.get(&n).copied().unwrap_or(0)
+                    held[&n].0,
+                    held[&n].1
                 )
             })
             .collect();
-        let skew = skew(&reps);
+        let skew = skew(&c.replica_counts());
         format!(
             "{{\"nodes\":[{}],\"replica_skew\":{skew:.3}}}",
             nodes.join(",")
@@ -786,7 +877,7 @@ impl Service {
         {
             let st = self.lock();
             let c = &st.cluster;
-            let (reps, leaders, usage) = (c.replica_counts(), c.leader_counts(), c.node_usage());
+            let (held, usage) = (c.table_counts(), c.node_usage());
             let gauge = |out: &mut String, name: &str, help: &str, f: &dyn Fn(NodeId) -> u64| {
                 let _ = writeln!(out, "# HELP {name} {help}\n# TYPE {name} gauge");
                 for &n in c.nodes().keys() {
@@ -796,23 +887,20 @@ impl Service {
             gauge(
                 &mut out,
                 "pr_node_up",
-                "1 if the node is up and not declared dead.",
-                &|n| {
-                    let s = &c.nodes()[&n];
-                    u64::from(s.up && !s.declared_dead)
-                },
+                "0 once the placement driver has declared the node dead.",
+                &|n| u64::from(!c.nodes()[&n].declared_dead),
             );
             gauge(
                 &mut out,
                 "pr_node_partitions",
                 "Partition replicas on the node.",
-                &|n| reps.get(&n).copied().unwrap_or(0) as u64,
+                &|n| held[&n].0 as u64,
             );
             gauge(
                 &mut out,
                 "pr_node_leaders",
                 "Partitions the node leads.",
-                &|n| leaders.get(&n).copied().unwrap_or(0) as u64,
+                &|n| held[&n].1 as u64,
             );
             gauge(
                 &mut out,
@@ -829,7 +917,7 @@ impl Service {
             let _ = writeln!(
                 out,
                 "# HELP pr_replica_skew_ratio Most replicas on one node over the mean.\n# TYPE pr_replica_skew_ratio gauge\npr_replica_skew_ratio {:.3}",
-                skew(&reps)
+                skew(&c.replica_counts())
             );
             let active = c.active_migrations();
             let mut by_phase: BTreeMap<&str, i64> = ["copying", "catching_up", "frozen"]

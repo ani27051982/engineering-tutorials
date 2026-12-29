@@ -43,7 +43,7 @@ fn a_fixed_pool_per_dependency_keeps_the_healthy_path_up() {
 }
 
 #[test]
-fn the_adaptive_limit_shrinks_c_and_lets_more_c_calls_through() {
+fn the_adaptive_limit_shrinks_c_and_leaves_it_able_to_recover() {
     let fixed = report("fixed per dependency");
     let adaptive = report("adaptive (gradient)");
     assert!(adaptive.healthy_success_pct > 90.0);
@@ -54,12 +54,31 @@ fn the_adaptive_limit_shrinks_c_and_lets_more_c_calls_through() {
     assert!(adaptive.slow_dep_success_pct > fixed.slow_dep_success_pct);
     // C turns slow at 5 s; the first timeouts land a second later (the
     // timeout is 1 s), and from 7 s to 14 s the limit on C stays far below
-    // its starting value of 10.
+    // its starting value of 7.
     let c_limits_in_window: Vec<usize> = adaptive.limits_w0[14..28].iter().map(|l| l[2]).collect();
     assert!(
         c_limits_in_window.iter().all(|&l| l <= 6),
         "{c_limits_in_window:?}"
     );
+}
+
+/// Why C's success differs over the whole run although no call to C
+/// succeeds while C is slow: a call that was abandoned at its deadline still
+/// occupies C. Fixed pools keep sending seven calls per worker and leave a
+/// backlog that outlasts the run; the shrunken limit leaves almost none.
+#[test]
+fn nothing_gets_through_slow_c_but_a_small_backlog_lets_it_recover() {
+    for r in standard() {
+        let t = &r.slow_dep_timeline;
+        assert!(t[..4].iter().all(|&p| p == 100.0), "{}: {t:?}", r.name);
+        assert!(t[5..15].iter().all(|&p| p == 0.0), "{}: {t:?}", r.name);
+        let after = &t[16..];
+        if r.name.starts_with("adaptive") {
+            assert!(after.iter().all(|&p| p > 90.0), "{}: {t:?}", r.name);
+        } else {
+            assert!(after.iter().all(|&p| p == 0.0), "{}: {t:?}", r.name);
+        }
+    }
 }
 
 /// Shuffle sharding: only tenants whose whole shard is the noisy tenant's
@@ -95,9 +114,17 @@ fn a_per_tenant_cap_protects_everyone_else() {
     );
 }
 
+/// The simulated client retries a refused call once. Checked on the totals,
+/// also in a run that refuses two calls of three: a second retry of each
+/// would push the total over the number of requests.
 #[test]
 fn retries_are_bounded() {
-    for r in standard() {
+    let w = standard_workload();
+    let mut harsh = standard_configs(&w).remove(3);
+    harsh.tenant_share = Some(0.25);
+    let harsh = simulate(&w, &harsh);
+    assert!(harsh.rejected * 3 > harsh.requests * 2 - harsh.requests / 10);
+    for r in standard().iter().chain([&harsh]) {
         assert!(
             r.retries <= r.requests,
             "{}: at most one retry per request",

@@ -142,7 +142,7 @@ def architecture() -> Canvas:
     c.arrow([(1410, m.cy), (m.x1, m.cy)], dash=True, color=green)
     c.text_c(1354, m.cy - 15, "status", 16, color=green)
 
-    zone(c, 20, 860, 1300, 1165, "Cloud: many buildings, one service, one partition per building (fleet.rs)", "teal")
+    zone(c, 20, 860, 1300, 1165, "Cloud (a model, not part of the service): many buildings, partitioned by building (fleet.rs)", "teal")
     eg = box(c, 1410, 870, 1780, 1165, "Edge gateway per building",
              ["sequence numbers and", "cumulative counters,", "store and forward while",
               "the link is down:", "", "a buffer of 10,000 events,", "the oldest is dropped first"], "teal",
@@ -213,7 +213,7 @@ def _state_panel(c: Canvas) -> None:
                     (690, 330, "CloseDoors"), (600, 287, "Reopen"), (166, 419, "Fault"), (271, 419, "Repair"),
                     (425, 419, "FireReset"), (592, 419, "FireRecall"), (342, 459, "Fault")):
         c.text_c(x, y, ev, 15, color=QUIET)
-    _para(c, 640, 412, "Every state in the frame accepts Fault and FireRecall. A car out of service stays so in a fire recall.",
+    _para(c, 640, 412, "Every state in the frame accepts Fault and FireRecall. A broken car stays out of service in a fire recall.",
           225, 15, step=21)
     dy = 125
     c.text(40, 395 + dy, "Trip of one car (floor over time): two passengers, 0 -> 30 and 10 -> 20.", 15, bold=True)
@@ -317,12 +317,12 @@ def _ddpanel(c: Canvas) -> None:
     hv = {r["config"]: r for r in d["runs"] if r["pattern"] == "heavy up-peak"}
     box(c, 930, 885, 1340, 1065, "Collective control",
               ["everyone boards the first car;", "it stops at almost every floor:",
-               f"{hv['collective (LOOK)']['stops']:,} stops in 30 minutes,",
+               f"{hv['collective (LOOK)']['stops']:,} stops for {hv['collective (LOOK)']['passengers']:,} people,",
                f"journey {hv['collective (LOOK)']['journey_avg_s']:.0f} s average"], "amber",
               title_size=17, line_size=15)
     box(c, 1360, 885, 1760, 1065, "Destination dispatch",
              ["people say their floor first;", "a car serves a few floors only:",
-              f"{hv['destination dispatch']['stops']:,} stops in 30 minutes,",
+              f"{hv['destination dispatch']['stops']:,} stops for {hv['destination dispatch']['passengers']:,} people,",
               f"journey {hv['destination dispatch']['journey_avg_s']:.0f} s average"], "green",
              title_size=17, line_size=15)
     y = _para(c, 930, 1085, "ETD cost of giving a new call to car k (dispatch.rs): the extra time it adds for everyone "
@@ -458,7 +458,7 @@ def _failover_panel(c: Canvas) -> None:
     y += 150
     tt = "   ".join(f"TTL {r['ttl_s']:g} s: {r['leaderless_s']:g} s leaderless"
                     for r in fo["lease_length_vs_crash_takeover"])
-    c.text(40, y, "After a crash: " + tt, 14, color=QUIET)
+    c.text(40, y, "After a crash at 200 s: " + tt, 14, color=QUIET)
     blip = cases["store unreachable 1.5 s, 1.2 s lease"]
     c.text(40, y + 24, f"But a 1.5 s network blip makes a 1.2 s lease fail over ({len(blip['grants']) - 1} needless "
                        "takeover); 3 s rides it out.", 14, color=QUIET)
@@ -491,9 +491,10 @@ def _fleet_panel(c: Canvas) -> None:
                          f"goes back in time {t['naive']['status_went_back_in_time']:,} times.", 830, 15, step=21)
     y += 8
     m = fl["capacity"]["round_trip_model_8_cars"]
+    sim = [r["hc5_peak"] for r in _g("dispatch_comparison")["runs"] if r["pattern"] == "heavy up-peak"]
     y = _para(c, 930, y, f"Up-peak model, 8 cars: round trip {m['rtt_s']:g} s, interval {m['interval_s']:g} s, "
                          f"{m['hc5']:.0f} people per 5 min = {m['hc5_pct_of_population']:g}% of 3,120 (the "
-                         "simulation measured 183 to 230).", 830, 15, step=21)
+                         f"simulation measured {min(sim)} to {max(sim)} at heavy up-peak).", 830, 15, step=21)
     y += 8
     c.text(930, y, "Cars to carry 12% in 5 min with an interval of at most 30 s:", 14, bold=True)
     y += 26
@@ -509,7 +510,7 @@ def _fleet_panel(c: Canvas) -> None:
 
 def scaling() -> Canvas:
     c = Canvas(1180, "Elevator system at scale: a working day, controller failover, a fleet of buildings",
-               "Virtual clock, seed 42. Numbers from full-systems/elevator-system/tests/regression/golden/.")
+               "Virtual clock, fixed seeds (42 for the day). Numbers from full-systems/elevator-system/tests/regression/golden/.")
     _day_panel(c)
     _table_panel(c)
     _failover_panel(c)

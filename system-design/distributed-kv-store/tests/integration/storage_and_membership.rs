@@ -146,8 +146,9 @@ fn deletes_survive_an_outage_and_are_purged_after_the_grace_period() {
     }
 }
 
-/// A seeded mix of writes, a node joining, a crash, a node leaving and
-/// recoveries: every acknowledged write is readable at ALL at the end.
+/// A seeded mix of writes while a node joins and another leaves, both with
+/// a third node crashed: every acknowledged write is readable at ALL at the
+/// end.
 #[test]
 fn membership_changes_under_failures_keep_every_acknowledged_write() {
     let mut c = Cluster::new(Config::default(), &NODES).unwrap();
@@ -165,14 +166,14 @@ fn membership_changes_under_failures_keep_every_acknowledged_write() {
         }
     };
     step(&mut c, &mut rng, 0);
-    c.add_node("f").unwrap();
-    step(&mut c, &mut rng, 1);
     c.crash("c", 0).unwrap();
+    step(&mut c, &mut rng, 1);
+    c.add_node("f").unwrap();
     step(&mut c, &mut rng, 2);
-    c.recover("c").unwrap();
-    c.handoff();
     c.remove_node("a").unwrap();
     step(&mut c, &mut rng, 3);
+    c.recover("c").unwrap();
+    step(&mut c, &mut rng, 4);
     c.handoff();
     c.anti_entropy_all();
     for (k, l) in ks.iter().zip(&latest) {

@@ -96,11 +96,11 @@ def architecture() -> Canvas:
         kind, x0, x1 = REGION_KIND[reg], zx[i] + 20, zx[i] + zw - 20
         zone(c, zx[i], 470, zx[i] + zw, 972, f"{reg}: reads and writes", kind, size=19)
         http = box(c, x0, 515, x1, 625, "HTTP service", ["/kv, /counters, /sets, /usernames, /metrics",
-                                                         "worker queue, shedding"], kind, title_size=19, line_size=16)
+                                                         "session token in and out, JSON log"], kind, title_size=19, line_size=16)
         store = box(c, x0, 685, x0 + 215, 805, "Store", ["LWW register on HLC", "PN-counter, OR-set",
                                                          "version vector applied"], kind, title_size=19, line_size=16)
-        tree = box(c, x1 - 185, 685, x1, 805, "Merkle tree", ["1,024 leaf buckets", "anti-entropy when",
-                                                              "a log was truncated"], kind, title_size=19,
+        tree = box(c, x1 - 185, 685, x1, 805, "Merkle tree", ["1,024 leaf buckets", "after a truncated",
+                                                              "log or a failover"], kind, title_size=19,
                    line_size=16)
         log = box(c, x0, 865, x1, 952, "Replication log", ["one log per origin, seqs; 5 ms batches, window,",
                                                            "go-back-N retransmit"], kind, title_size=19, line_size=16)
@@ -122,7 +122,7 @@ def architecture() -> Canvas:
                        "region per key"]),
         ("Session token", ["a version vector the", "client sends back; a read", "waits up to 250 ms,",
                            "then forwards"]),
-        ("Home directory", ["groups user:, uname:,", "shard:; safe move =", "fence, drain, flip;", "range fences"]),
+        ("Home directory", ["groups user:, uname:,", "shard:; safe move =", "fence, drain, flip;", "failover: 2 of 3 agree"]),
         ("Usernames", ["local claim, a single", "home, or a majority of", "the 3 regions", "(no double owners)"]),
         ("Failure handling", ["evacuate and fail back;", "crash, partition, split", "brain; backlog and",
                               "catch-up"]),
@@ -131,7 +131,8 @@ def architecture() -> Canvas:
         x0 = 105 + i * 322
         box(c, x0, 1080, x0 + 302, 1225, title, lines, "green", title_size=19, line_size=16)
     c.text(105, 1236, "Virtual clock and seeded RNG (sim.rs, rng.rs): every scenario and the load test replay "
-                      "exactly; the HTTP service drives the same engine.", 16, color=QUIET)
+                      "exactly; the HTTP service drives the same engine, without the simulation's worker queues and "
+                      "shedding.", 16, color=QUIET)
     for i in range(3):
         cx = zx[i] + zw / 2
         c.arrow([(cx, 1035), (cx, 972)], color=PAL["green"][0], dash=True)
@@ -223,7 +224,8 @@ def _session_panel(c: Canvas) -> None:
          (f"{m['then_india_with_token']['value']} after a {m['then_india_with_token']['session_wait_ms']:g} ms "
           "wait", "green")),
         (["eu-west / us-east link", "cut, read from the us"],
-         None,
+         (f"{s['eu_west_us_east_link_cut_without_token']['outcome'].replace('_', ' ')}, "
+          f"{s['eu_west_us_east_link_cut_without_token']['latency_ms']:g} ms", "red"),
          (f"forwarded to {s['eu_west_us_east_link_cut']['executed_at']}, "
           f"{s['eu_west_us_east_link_cut']['latency_ms']:g} ms", "green")),
         (["writer region cut off,", "read from the us"],
@@ -254,8 +256,8 @@ def _session_panel(c: Canvas) -> None:
 def _uniqueness_panel(c: Canvas) -> None:
     u = _g("uniqueness")
     zone(c, 20, 720, 890, 1170, "3. Globally unique usernames (uniqueness.json)", "amber")
-    _para(c, 40, 756, "asha (india) and ben (us) claim \"neo\" at the same moment. Then 30 claims from each "
-                      "side with us-east down, and with us-east cut off from the others.", 830, 15, step=21)
+    _para(c, 40, 756, "asha (india) and ben (us) claim \"neo\" at the same moment. Then 30 claims from "
+                      "india with us-east down, and 30 from the us with us-east cut off from the others.", 830, 15, step=21)
     y = 820
     cols = [(40, "mode", "l"), (330, "p50 india / europe / us", "r"), (480, "told yes", "r"),
             (620, "lost it later", "r"), (750, "us-east down", "r"), (870, "us-east cut off", "r")]
@@ -313,12 +315,13 @@ def _replication_panel(c: Canvas) -> None:
     p = g["partition_10s"]
     pc = g["partition_10s_log_cap_500"]
     y = _para(c, 930, y, f"A {p['partition_s']} s partition: the backlog grows to {p['backlog_at_heal']} entries each "
-                         f"way and drains in {p['catch_up_ms']:g} ms after healing. With the log capped at "
+                         f"way and drains {p['catch_up_ms']:g} ms after this heal, up to 1 s later if the "
+                         f"retransmit timer has just started. With the log capped at "
                          f"{pc['log_cap']} entries the gap cannot be replayed: {pc['anti_entropy_runs']} anti-entropy "
                          f"runs send {_n(pc['anti_entropy']['keys_sent'])} keys instead of "
                          f"{_n(pc['anti_entropy']['keys_a_full_copy_would_send'])}.", 830, 14, step=19)
     mk = g["merkle"]
-    y += 14
+    y += 6
     c.text(930, y, f"Merkle compare, {_n(mk['keys_per_region'])} keys per region, {mk['keys_differing']} differ:", 14,
            bold=True)
     y += 26
@@ -417,8 +420,8 @@ def _latency_panel(c: Canvas) -> None:
         y += 40
     y += 26
     _para(c, 930, y, f"{_n(lww['local']['count'])} local and {_n(lww['remote']['count'])} remote requests. The "
-                     "remote tail is the outage: requests that paid a connect timeout before the health check "
-                     "pulled us-east, then the 80 ms trip to eu-west. A home region pays the trip on every write "
+                     "remote tail is the outage: requests that paid a connect timeout until the health check "
+                     "pulled us-east and the cached DNS answer expired, then the 80 ms trip to eu-west. A home region pays the trip on every write "
                      "away from home; no headroom (N capacity) adds queueing.", 830, 14, step=19)
 
 

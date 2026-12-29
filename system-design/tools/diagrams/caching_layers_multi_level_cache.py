@@ -102,8 +102,8 @@ def architecture() -> Canvas:
     c.text_c(212, l1w.cy - 16, "C", 17, color=blue, bold=True)
 
     zone(c, 830, 190, 1370, 690, "L2: shared cluster (l2.rs)", "green")
-    _para(c, 848, 228, "Consistent hashing, 128 virtual nodes each, every key on 2 distinct nodes. Writes and "
-                       "fills are set-if-newer.", 505, 16, step=22)
+    _para(c, 848, 228, "Consistent hashing, 128 virtual nodes each, every key written to 2 distinct nodes. "
+                       "Writes and fills are set-if-newer.", 505, 16, step=22)
     for k in range(6):
         col, row = k % 3, k // 3
         x0, y0 = 850 + col * 170, 310 + row * 115
@@ -247,7 +247,7 @@ def _admission_panel(c: Canvas) -> None:
         c.text(gx + 16, yp(r["lru_pct"]) - 20, f"{r['lru_pct']:.1f}", 12, color=QUIET, anchor="m")
     y = 510
     y = _para(c, 930, y, "Gray LRU, amber segmented LRU, teal W-TinyLFU (1% window, a 4-bit count-min sketch that "
-                         "halves every 10 x capacity). The Mattson curve equals the real LRU at every size.",
+                         "halves after 10 x capacity reads, then every 5 x). The Mattson curve equals the real LRU at every size.",
               830, 15, step=21)
     y += 6
     c.text(930, y, "Hit ratio at 1,000 entries as crawler traffic grows:", 15, bold=True)
@@ -387,8 +387,8 @@ def _load_panel(c: Canvas) -> None:
     tiny = [x for x in lt["configs"] if x["name"] == "L1 W-TinyLFU + L2"][0]
     cut = 100 * (1 - tiny["l2_requests_per_s"] / base["l2_requests_per_s"])
     _para(c, 40, y, f"W-TinyLFU L1 removes {cut:.0f}% of the L2 traffic and the network hop from "
-                    f"{tiny['l1_hit_pct']:.0f}% of the reads; it does not reduce database reads (L1 holds a subset "
-                    "of what L2 holds). That is L2's job.", 830, 15, step=21)
+                    f"{tiny['l1_hit_pct']:.0f}% of the reads; it does not reduce database reads (L1 holds almost "
+                    "only what L2 also holds). That is L2's job.", 830, 15, step=21)
 
 
 def _stale_panel(c: Canvas) -> None:
@@ -412,8 +412,8 @@ def _stale_panel(c: Canvas) -> None:
     tiny = [x for x in lt["configs"] if x["name"] == "L1 W-TinyLFU + L2"][0]
     ttl = [x for x in lt["configs"] if x["name"].endswith("TTL only")][0]
     y = _para(c, 930, y, f"Invalidation cuts stale reads {ttl['stale_reads'] // max(tiny['stale_reads'], 1)}x. "
-                         f"What is left comes from the {tiny['invalidations_lost']} lost messages (0.2% loss) and "
-                         "from reads that joined a fetch started before a write; both end by the L1 TTL "
+                         f"What is left are L1 hits in the few ms before a message arrives, and L1 hits after one "
+                         f"of the {tiny['invalidations_lost']} lost messages (0.2% loss), which end by the L1 TTL "
                          "(11 s at most).", 830, 15, step=21)
     y += 14
     c.text(930, y, "Memory", 15, bold=True)
@@ -450,7 +450,7 @@ def _failure_panel(c: Canvas) -> None:
         stroke = PAL[FAIL_KIND[cfg["name"]]][0]
         c.line([(40, y + 9), (64, y + 9)], stroke, 4)
         c.text(72, y, cfg["name"], 14)
-        c.text(560, y, f"DB peak {_n(cfg['db_reads_per_s'][6])}/s", 14, color=QUIET)
+        c.text(560, y, f"DB reads that second {_n(cfg['db_reads_per_s'][6])}", 14, color=QUIET)
         c.text(800, y, f"p99 that second {cfg['p99_us_per_s'][6] / 1000:.0f} ms", 14, color=QUIET)
         c.text(1170, y, f"{_n(cfg['l2_timeouts'])} timeouts", 14, color=QUIET, anchor="r")
         y += 26
@@ -477,9 +477,10 @@ def _ring_panel(c: Canvas) -> None:
                           "every instance keeps its own copy.", 520, 15, step=21)
     y += 10
     y = _para(c, 1240, y, "With one copy a node loss costs twice: its sixth of the keys is refetched when it dies "
-                          "and again when it returns empty (the 14 s bump). A second copy doubles L2 memory but "
-                          "turns the loss into a non-event (green line): reads fail over after the 0.5 s detection "
-                          "and the empty node refills from the other copy.", 520, 15, step=21)
+                          "and again when it returns empty (the 14 s bump). A second copy, with twice "
+                          "the memory per node (30,000 entries here), turns the loss into a non-event (green line): "
+                          "reads fail over at once, at the cost of one timeout each until the 0.5 s detection, and "
+                          "the empty node refills from the other copy.", 520, 15, step=21)
 
 
 def scaling() -> Canvas:

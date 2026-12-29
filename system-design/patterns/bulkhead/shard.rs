@@ -221,6 +221,11 @@ impl CellRouter {
         l
     }
 
+    /// How many tenants the directory knows.
+    pub fn tenants(&self) -> usize {
+        self.map.len()
+    }
+
     /// The cell of a known tenant.
     pub fn cell_of(&self, tenant: &str) -> Option<usize> {
         self.map.get(tenant).copied()

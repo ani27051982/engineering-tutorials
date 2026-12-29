@@ -11,15 +11,21 @@
 //! curl -X POST 'http://127.0.0.1:18109/admin/demo/fault?replica=1&mode=fail'
 //! curl http://127.0.0.1:18109/admin/clusters
 //! curl http://127.0.0.1:18109/metrics
+//! curl -X POST http://127.0.0.1:18109/admin/drain              # not ready; the program ends after 5 s
 //! ```
+//!
+//! SIGTERM and Ctrl-C end the program at once: the standard library has no
+//! signal handling. A real sidecar starts its drain on SIGTERM.
 //!
 //! Flags: `--addr HOST:PORT` (the only fixed port), `--replicas N`.
 //! The other sidecars and apps listen on ports the OS picks.
 //!
 //! Author: Animesh Kumar Dubey
 
+use sidecar::lifecycle::Phase;
 use sidecar::mesh::{Mesh, MeshOptions};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 fn usage() -> ! {
     eprintln!("usage: mesh [--addr HOST:PORT] [--replicas N]");
@@ -28,6 +34,7 @@ fn usage() -> ! {
 
 fn main() {
     let mut opts = MeshOptions::new("127.0.0.1:18109");
+    opts.inbound_grace_ms = 5_000;
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
         let value = args.next().unwrap_or_else(|| usage());
@@ -65,7 +72,20 @@ fn main() {
             println!("  {} sidecar {} -> app {}", r.name, a, r.app_addr());
         }
     }
-    loop {
-        std::thread::park(); // serve until the process is killed
+    // Serve until drained or killed. Every 2 s, push again to a sidecar whose
+    // last answer was lost (nothing is sent if there is none).
+    let mut last_push = Instant::now();
+    while mesh.orders.phase() != Phase::Draining {
+        std::thread::sleep(Duration::from_millis(50));
+        if last_push.elapsed() >= Duration::from_secs(2) {
+            mesh.push();
+            last_push = Instant::now();
+        }
     }
+    // POST /admin/drain, the stand-in for SIGTERM: leave when the grace
+    // period is over and the app has nothing in flight.
+    mesh.orders
+        .wait_until_exit_allowed(Duration::from_millis(20));
+    mesh.wait_idle(Duration::from_secs(2));
+    println!("drained: the orders sidecar exits");
 }

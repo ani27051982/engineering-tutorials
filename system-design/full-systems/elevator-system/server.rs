@@ -6,7 +6,7 @@
 //! | Method and path | Answer |
 //! |---|---|
 //! | `GET /health` | `{"status":"ok"}` |
-//! | `POST /v1/destination-requests` `{"from":0,"to":17}` (header `Idempotency-Key`) | `202 {"id","car",...}`; a retry with the same key returns the same request (`200`, `"duplicate":true`); the same key with another body is `409` |
+//! | `POST /v1/destination-requests` `{"from":0,"to":17}` (optional `mass_kg`, 20 to 250, default 75; header `Idempotency-Key`) | `202 {"id","car",...}`; a retry with the same key returns the same request (`200`, `"duplicate":true`); the same key with another body is `409` |
 //! | `GET /v1/destination-requests/{id}` | `waiting`, `assigned`, `riding`, `delivered` (with wait and journey) or `evacuated` |
 //! | `POST /v1/hall-calls` `{"floor":5,"direction":"down"}` | `202 {"new":true}` (pressing a lit button again is `"new":false`) |
 //! | `POST /v1/cars/{car}/car-calls` `{"floor":12}` | `202`, or `409` when the car cannot take it |
@@ -25,15 +25,19 @@
 //! response carries `X-Request-Id`; every request writes one JSON log
 //! line with it, and so do deliveries, failovers and operator actions.
 //!
+//! There is no login: whoever reaches the port can use the admin paths too.
+//! Requests live in memory only, and finished ones are forgotten after a day
+//! of virtual time ([`ServiceConfig::keep_finished_s`]).
+//!
 //! Author: Animesh Kumar Dubey
 
 use crate::car::{car_name, parse_car, CarState, Dir, FaultKind, Floor};
 use crate::dispatch::DestinationDispatch;
 use crate::election::ControllerPair;
-use crate::http::{json_string, Handler, Request, Response};
+use crate::http::{json_string, Handler, Refuse, Request, Response};
 use crate::metrics::{render_scalar, Histogram, LabeledCounter, LabeledGauge, LogBuffer, LogLine};
-use crate::sim::{PaxState, Sim, SimConfig};
-use std::collections::BTreeMap;
+use crate::sim::{Mode, PaxState, Sim, SimConfig};
+use std::collections::{BTreeMap, VecDeque};
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -51,6 +55,9 @@ pub struct ServiceConfig {
     pub ttl_s: f64,
     /// Controller renewal period, virtual s.
     pub renew_s: f64,
+    /// How long a finished destination request and its idempotency key are
+    /// kept, virtual s (and never more than [`KEEP_FINISHED`] of them).
+    pub keep_finished_s: f64,
 }
 
 impl Default for ServiceConfig {
@@ -60,6 +67,7 @@ impl Default for ServiceConfig {
             speed: 10.0,
             ttl_s: 3.0,
             renew_s: 1.0,
+            keep_finished_s: 86_400.0,
         }
     }
 }
@@ -91,6 +99,7 @@ struct ApiRequest {
     from: Floor,
     to: Floor,
     delivered: bool,
+    key: Option<String>,
     /// Last car seen assigned or carrying them.
     car: Option<usize>,
 }
@@ -101,11 +110,26 @@ struct State {
     speed: f64,
     /// Virtual time the clock thread is heading for.
     target_s: f64,
-    requests: Vec<ApiRequest>,
-    by_id: BTreeMap<String, usize>,
-    /// Idempotency key -> (request index, body fingerprint).
-    by_key: BTreeMap<String, (usize, (Floor, Floor))>,
-    pending: Vec<usize>,
+    /// Requests by number: every one still open, and the finished ones kept.
+    requests: BTreeMap<u64, ApiRequest>,
+    /// Requests ever made; the number of the last one.
+    made: u64,
+    /// Requests ever delivered.
+    delivered: u64,
+    /// Idempotency key -> (request number, body fingerprint).
+    by_key: BTreeMap<String, (u64, Body)>,
+    pending: Vec<u64>,
+    /// Finished requests, oldest first: (when, number).
+    finished: VecDeque<(f64, u64)>,
+    keep_finished_s: f64,
+    violations_logged: usize,
+}
+
+/// What an idempotency key belongs to: from, to and the mass in grams.
+type Body = (Floor, Floor, u64);
+
+fn dr_id(n: u64) -> String {
+    format!("dr-{n:06}")
 }
 
 /// The service.
@@ -120,6 +144,17 @@ pub struct Service {
 
 /// Lines kept by [`Service::recent_logs`].
 pub const LOG_LINES_KEPT: usize = 4096;
+/// Most finished destination requests kept (the oldest go first).
+pub const KEEP_FINISHED: usize = 50_000;
+/// Most destination requests open at once; more get a 503. Everybody without
+/// a car is tried again once a second, so a longer queue would cost more
+/// than the clock (at its default 10x) has time for.
+pub const MAX_PENDING: usize = 2_000;
+/// Largest encoder drift the operator may inject, mm per m. With a larger
+/// one a car could run past the last floor before any sensor sees it.
+pub const MAX_DRIFT_MM_PER_M: f64 = 10.0;
+/// Longest request path written to the log, characters.
+const LOG_PATH_CHARS: usize = 200;
 
 const ENDPOINTS: [&str; 9] = [
     "health",
@@ -312,10 +347,14 @@ impl Service {
                 pair: ControllerPair::new(cfg.ttl_s, cfg.renew_s),
                 speed: cfg.speed,
                 target_s: 0.0,
-                requests: Vec::new(),
-                by_id: BTreeMap::new(),
+                requests: BTreeMap::new(),
+                made: 0,
+                delivered: 0,
                 by_key: BTreeMap::new(),
                 pending: Vec::new(),
+                finished: VecDeque::new(),
+                keep_finished_s: cfg.keep_finished_s,
+                violations_logged: 0,
             }),
             metrics: ServiceMetrics {
                 requests: LabeledCounter::new(&["endpoint", "status"]),
@@ -366,7 +405,7 @@ impl Service {
     }
 
     /// One step of virtual time: controllers' lease timers, then the
-    /// building, then deliveries.
+    /// building, then deliveries, then what is old enough to forget.
     fn step(&self, st: &mut State) {
         let now = st.sim.now();
         if let Some((name, token)) = st.pair.tick(now) {
@@ -390,10 +429,31 @@ impl Service {
             sim,
             requests,
             pending,
+            finished,
+            delivered,
+            by_key,
+            keep_finished_s,
+            violations_logged,
             ..
         } = st;
+        // A broken safety rule is an alarm, not only a counter.
+        while let Some(text) = sim.stats.first_violations.get(*violations_logged) {
+            *violations_logged += 1;
+            self.emit(
+                LogLine::new(wall_ms(), "error", "safety invariant violated")
+                    .str("violation", text)
+                    .finish(),
+            );
+        }
+        // The histograms below hold these numbers; the lists would grow for
+        // as long as the service runs.
+        sim.stats.waits.clear();
+        sim.stats.journeys.clear();
+        let after = sim.now();
         pending.retain(|&k| {
-            let r = &mut requests[k];
+            let Some(r) = requests.get_mut(&k) else {
+                return false;
+            };
             let p = &sim.pax[r.pid];
             if p.car.is_some() {
                 r.car = p.car;
@@ -401,6 +461,8 @@ impl Service {
             match (p.state, p.done_s) {
                 (PaxState::Delivered, Some(done)) => {
                     r.delivered = true;
+                    *delivered += 1;
+                    finished.push_back((after, k));
                     let wait = p.wait_s;
                     let journey = done - p.arrive_s;
                     self.metrics.delivered.fetch_add(1, Ordering::Relaxed);
@@ -419,10 +481,25 @@ impl Service {
                     );
                     false
                 }
-                (PaxState::Evacuated, _) => false,
+                (PaxState::Evacuated, _) => {
+                    finished.push_back((after, k));
+                    false
+                }
                 _ => true,
             }
         });
+        while let Some(&(at, k)) = finished.front() {
+            if finished.len() <= KEEP_FINISHED && after - at < *keep_finished_s {
+                break;
+            }
+            finished.pop_front();
+            if let Some(r) = requests.remove(&k) {
+                sim.forget_pax(r.pid);
+                if let Some(key) = r.key {
+                    by_key.remove(&key);
+                }
+            }
+        }
     }
 
     /// Advance the virtual clock by `seconds` now (used by tests and the
@@ -472,15 +549,44 @@ impl Service {
         Arc::new(move |req: &Request| self.handle(req))
     }
 
+    /// The answers for connections that never became a request: they carry
+    /// an `X-Request-Id`, are counted and are logged like any other.
+    pub fn refuser(self: Arc<Self>) -> Refuse {
+        Arc::new(move |status, why| self.refused(status, why))
+    }
+
+    fn new_request_id(&self) -> String {
+        format!(
+            "req-{:06}",
+            self.next_request.fetch_add(1, Ordering::Relaxed)
+        )
+    }
+
+    fn refused(&self, status: u16, why: &str) -> Response {
+        let id = self.new_request_id();
+        self.metrics
+            .requests
+            .add(&["other", &status.to_string()], 1);
+        self.emit(
+            LogLine::new(
+                wall_ms(),
+                if status == 500 { "error" } else { "warn" },
+                "request refused",
+            )
+            .str("request_id", &id)
+            .str("reason", why)
+            .num("status", status as u64)
+            .finish(),
+        );
+        Response::error(status, why).with_header("X-Request-Id", &id)
+    }
+
     /// Serve one request: route it, then count, time and log it.
     pub fn handle(&self, req: &Request) -> Response {
         let t0 = Instant::now();
         let id = match req.header("x-request-id") {
             Some(v) if sane_id(v) => v.to_string(),
-            _ => format!(
-                "req-{:06}",
-                self.next_request.fetch_add(1, Ordering::Relaxed)
-            ),
+            _ => self.new_request_id(),
         };
         let resp = self.route(req, &id).with_header("X-Request-Id", &id);
         let us = t0.elapsed().as_micros() as u64;
@@ -497,7 +603,10 @@ impl Service {
             LogLine::new(wall_ms(), level, "request")
                 .str("request_id", &id)
                 .str("method", &req.method)
-                .str("path", &req.path)
+                .str(
+                    "path",
+                    &req.path.chars().take(LOG_PATH_CHARS).collect::<String>(),
+                )
                 .num("status", resp.status as u64)
                 .num("duration_us", us)
                 .finish(),
@@ -530,9 +639,17 @@ impl Service {
             },
             ("GET", ["v1", "status"]) => Response::json(200, self.status_json()),
             ("POST", ["v1", "admin", rest @ ..]) => self.admin(rest, req, &fields),
-            (_, ["health"] | ["metrics"] | ["v1", ..]) => {
-                Response::error(405, "method not allowed")
-            }
+            // The path is right, the method is not.
+            (
+                _,
+                ["health"]
+                | ["metrics"]
+                | ["v1", "status" | "hall-calls" | "destination-requests"]
+                | ["v1", "destination-requests", _]
+                | ["v1", "cars", _]
+                | ["v1", "cars", _, "car-calls"]
+                | ["v1", "admin", ..],
+            ) => Response::error(405, "method not allowed"),
             _ => Response::error(404, "not found"),
         }
     }
@@ -551,45 +668,58 @@ impl Service {
             self.metrics.destination_requests.add(&["rejected"], 1);
             return Response::error(400, "from and to must differ");
         }
+        let mass = match f.get("mass_kg") {
+            None => 75.0,
+            Some(JsonValue::Num(m)) if (20.0..=250.0).contains(m) => *m,
+            Some(_) => {
+                self.metrics.destination_requests.add(&["rejected"], 1);
+                return Response::error(400, "mass_kg must be a number from 20 to 250");
+            }
+        };
+        let body: Body = (from, to, (mass * 1000.0).round() as u64);
         let key = req.header("idempotency-key").map(str::to_string);
         if let Some(k) = &key {
             if !sane_id(k) {
+                self.metrics.destination_requests.add(&["rejected"], 1);
                 return Response::error(400, "Idempotency-Key must be 1 to 64 of [A-Za-z0-9-_.:]");
             }
-            if let Some(&(idx, body)) = st.by_key.get(k) {
-                if body != (from, to) {
+            if let Some(&(n, first)) = st.by_key.get(k) {
+                if first != body {
                     self.metrics.destination_requests.add(&["conflict"], 1);
                     return Response::error(409, "Idempotency-Key reused with a different request");
                 }
                 self.metrics.destination_requests.add(&["duplicate"], 1);
-                return Response::json(200, self.request_json(&st, idx, true));
+                return Response::json(200, self.request_json(&st, &st.requests[&n], true));
             }
         }
         if st.sim.mode_name() == "fire" {
             self.metrics.destination_requests.add(&["rejected"], 1);
             return Response::error(503, "fire recall: lifts are out of service, use the stairs");
         }
-        let mass = num(f, "mass_kg")
-            .filter(|m| (20.0..=250.0).contains(m))
-            .unwrap_or(75.0);
+        if st.pending.len() >= MAX_PENDING {
+            self.metrics.destination_requests.add(&["rejected"], 1);
+            return Response::error(503, "too many people are waiting, try again later");
+        }
         let pid = st.sim.add_pax(from, to, mass, true);
         st.sim.dispatch_now();
-        let idx = st.requests.len();
-        let id = format!("dr-{:06}", idx + 1);
-        let first_car = st.sim.pax[pid].car;
-        st.requests.push(ApiRequest {
+        st.made += 1;
+        let n = st.made;
+        let id = dr_id(n);
+        let r = ApiRequest {
             id: id.clone(),
             pid,
             from,
             to,
             delivered: false,
-            car: first_car,
-        });
-        st.by_id.insert(id.clone(), idx);
+            key: key.clone(),
+            car: st.sim.pax[pid].car,
+        };
+        let answer = self.request_json(&st, &r, false);
+        st.requests.insert(n, r);
         if let Some(k) = key {
-            st.by_key.insert(k, (idx, (from, to)));
+            st.by_key.insert(k, (n, body));
         }
-        st.pending.push(idx);
+        st.pending.push(n);
         self.metrics.destination_requests.add(&["new"], 1);
         let car = st.sim.pax[pid].car.map(car_name);
         self.emit(
@@ -601,11 +731,10 @@ impl Service {
                 .str("car", car.as_deref().unwrap_or("-"))
                 .finish(),
         );
-        Response::json(202, self.request_json(&st, idx, false))
+        Response::json(202, answer)
     }
 
-    fn request_json(&self, st: &State, idx: usize, duplicate: bool) -> String {
-        let r = &st.requests[idx];
+    fn request_json(&self, st: &State, r: &ApiRequest, duplicate: bool) -> String {
         let p = &st.sim.pax[r.pid];
         let status = match p.state {
             PaxState::Waiting if p.car.is_some() => "assigned",
@@ -614,11 +743,11 @@ impl Service {
             PaxState::Delivered => "delivered",
             PaxState::Evacuated => "evacuated",
         };
-        let now = st.sim.now();
-        let wait = if p.board_s.is_some() || p.state != PaxState::Waiting {
-            p.wait_s
+        // Somebody let out of a broken car waits again: their clock runs on.
+        let wait = if p.state == PaxState::Waiting {
+            p.wait_s + st.sim.now() - p.leg_since
         } else {
-            p.wait_s + now - p.leg_since
+            p.wait_s
         };
         format!(
             "{{\"id\":{},\"from\":{},\"to\":{},\"status\":\"{status}\",\"car\":{},\"wait_s\":{:.1},\"journey_s\":{},\"duplicate\":{duplicate}}}",
@@ -633,8 +762,13 @@ impl Service {
 
     fn get_request(&self, id: &str) -> Response {
         let st = self.lock();
-        match st.by_id.get(id) {
-            Some(&idx) => Response::json(200, self.request_json(&st, idx, false)),
+        let r = id
+            .strip_prefix("dr-")
+            .and_then(|n| n.parse().ok())
+            .and_then(|n: u64| st.requests.get(&n))
+            .filter(|r| r.id == id);
+        match r {
+            Some(r) => Response::json(200, self.request_json(&st, r, false)),
             None => Response::error(404, "no such destination request"),
         }
     }
@@ -749,9 +883,9 @@ impl Service {
             opt_json(leader.map(|(_, t)| t)),
             ctl.join(","),
             cars.join(","),
-            st.requests.len(),
+            st.made,
             st.pending.len(),
-            st.requests.iter().filter(|r| r.delivered).count(),
+            st.delivered,
             s.stats.duplicate_deliveries,
             s.stats.violations,
             s.stats.fenced_rejected,
@@ -785,17 +919,19 @@ impl Service {
                         } else {
                             return Response::error(
                                 409,
-                                "car is not parked out of service (rescue still running?)",
+                                "car is not parked out of service (rescue still running?), or the building is not in normal service",
                             );
                         }
                     }
                     "sensor-fault" => {
                         let mm = req
                             .param("drift_mm_per_m")
-                            .and_then(|v| v.parse::<f64>().ok())
-                            .unwrap_or(5.0);
-                        if !(0.0..=100.0).contains(&mm) {
-                            return Response::error(400, "drift_mm_per_m must be 0 to 100");
+                            .map_or(5.0, |v| v.parse().unwrap_or(f64::NAN));
+                        if !(0.0..=MAX_DRIFT_MM_PER_M).contains(&mm) {
+                            return Response::error(
+                                400,
+                                &format!("drift_mm_per_m must be a number from 0 to {MAX_DRIFT_MM_PER_M}"),
+                            );
                         }
                         st.sim.sensor_fault(i, mm / 1000.0);
                         ok("sensor-fault")
@@ -808,8 +944,13 @@ impl Service {
                     Ok(x) => x,
                     Err(r) => return r,
                 };
-                if st.sim.mode_name() != "normal" {
-                    return Response::error(409, "not in normal service");
+                // A power loss is no reason to refuse a fire alarm; an alarm
+                // that is being reset may go off again.
+                if let Mode::Fire {
+                    resetting: false, ..
+                } = st.sim.mode
+                {
+                    return Response::error(409, "a fire recall is already running");
                 }
                 st.sim.fire_alarm(floor);
                 ok("fire")
@@ -822,11 +963,11 @@ impl Service {
                 ok("fire-reset")
             }
             ["power"] => match f.get("on") {
-                Some(JsonValue::Bool(false)) if st.sim.mode_name() == "normal" => {
+                Some(JsonValue::Bool(false)) if !st.sim.mains_out() => {
                     st.sim.power_loss();
                     ok("power-loss")
                 }
-                Some(JsonValue::Bool(true)) if st.sim.mode_name() == "power" => {
+                Some(JsonValue::Bool(true)) if st.sim.mains_out() => {
                     st.sim.power_restored();
                     ok("power-restored")
                 }
@@ -1028,11 +1169,11 @@ impl Service {
         out
     }
 
-    /// Destination requests made so far: (id, delivered).
+    /// Destination requests in memory: (id, delivered).
     pub fn requests(&self) -> Vec<(String, bool)> {
         self.lock()
             .requests
-            .iter()
+            .values()
             .map(|r| (r.id.clone(), r.delivered))
             .collect()
     }

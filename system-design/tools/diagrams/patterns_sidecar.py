@@ -105,8 +105,8 @@ def architecture() -> Canvas:
     c.arrow([(outb.x1, 585), (1095, 585), (1095, rb[0].cy), (rb[0].x0, rb[0].cy)])
     c.arrow([(outb.x1, rb[1].cy), (rb[1].x0, rb[1].cy)], dash=True, color=red)
     c.arrow([(outb.x1, 675), (1095, 675), (1095, rb[2].cy), (rb[2].x0, rb[2].cy)])
-    c.text(1148, 902, "inventory-1 is ejected for 10 s: no calls. Every try carries a", 17, color=QUIET)
-    c.text(1148, 924, "fresh signed token and the traceparent.", 17, color=QUIET)
+    c.text(1148, 902, "inventory-1 is ejected for 10 s: no calls. Every request carries", 17, color=QUIET)
+    c.text(1148, 924, "a fresh signed token and the traceparent.", 17, color=QUIET)
     c.arrow([(inb.cx, inb.y0), (inb.cx, adm.y1)], dash=True)
     c.text(inb.cx + 12, 503, "in and out: counts, logs", 18, color=QUIET)
     c.arrow([(outb.cx, adm.y1), (outb.cx, outb.y0)], dash=True, color=purple)
@@ -115,8 +115,9 @@ def architecture() -> Canvas:
     c.text(948, 262, "POST /admin/config, the reply is ACK or NACK", 18, color=purple, anchor="r")
     c.arrow([(cp.x1, cp.cy), (1400, cp.cy), (1400, 352)], dash=True, color=purple)
     _para(c, 30, 970, "If the control plane is down, every sidecar keeps routing with its last good config. A bad "
-                      "config is NACKed and never replaces it. Per hop the mesh adds two proxies; the measured cost "
-                      "is in docs/scaling.png.", 1740, 16, step=24)
+                      "config is NACKed and never replaces it. /outbound/ and /admin/ are answered only on loopback: "
+                      "to the pod's own app and, in this one-machine demo, the control plane. The cost of two "
+                      "proxies per hop is in docs/scaling.png.", 1740, 16, step=24)
     legend(c, [("blue", "sidecar"), ("teal", "its three parts"), ("green", "app"), ("purple", "control plane"),
                ("red", "failing app"), ("gray", "caller, pod"), ("arrow", "request"), ("dash-purple", "config"),
                ("dash-red", "ejected, no calls"), ("dash", "what it records")])
@@ -208,11 +209,12 @@ def _routing_panel(c: Canvas) -> None:
         c.text(980, y, r["flag"], 13, bold=r["flag"] != "-")
         c.text(1040, y, str(r["duration_ms"]), 13)
     b = g["burst_summary"]
+    more = b["burst_tries"] - 3 * b["burst_flags"]["URX"] - b["burst_flags"]["UO"]
     y += 40
     y = _para(c, 40, y, f"Then {b['burst_requests']} requests while every endpoint answers 503: the first "
                         f"{b['burst_flags']['URX']} use all retries (flag URX), the next {b['burst_flags']['UO']} are "
-                        f"refused by the retry budget (flag UO), {b['burst_tries']} tries in all instead of "
-                        f"{3 * b['burst_requests']}.", 1040, 15, step=21)
+                        f"stopped by the retry budget (flag UO), {more} of them after one retry. "
+                        f"{b['burst_tries']} tries in all instead of {3 * b['burst_requests']}.", 1040, 15, step=21)
     _para(c, 40, y + 4, "Three consecutive failures eject .2 for 10 s; a POST that timed out is not retried (the "
                         "server may have done it); the first request continues the caller's trace id.", 1040, 15, step=21)
 
@@ -320,18 +322,23 @@ def _storm_panel(c: Canvas) -> None:
     lt = _g("loadtest")
     sw = lt["storm_workload"]
     zone(c, 20, 660, 890, 1170, "3. Retry storm: 3 of 10 endpoints fail (loadtest.json)", "red")
+    start = lt["traffic_workload"]["bad_from_ms"] // 1000
     _para(c, 40, 696, f"Each endpoint serves at most {sw['capacity_per_s']:,} tries/s (50% headroom); above that it "
-                      "times out everything for the next 100 ms.", 830, 15, step=21)
+                      f"times out everything for the next 100 ms. Average success in the {sw['duration_ms'] // 1000 - start} s "
+                      "after the fault:", 830, 15, step=21)
     y = 760
     for r in lt["storm"]:
-        kind = "green" if r["success_pct"] > 70 else ("amber" if r["success_pct"] > 40 else "red")
+        after = r["success_by_second"][start:]
+        after = sum(after) / len(after)
+        kind = "green" if after > 60 else ("amber" if after > 20 else "red")
         c.text(40, y, r["name"], 15, bold=True)
         y += 24
-        _bar(c, 40, y, 5 * r["success_pct"], 18, kind, f"{r['success_pct']:.1f}% succeed", 13)
-        _bar(c, 40, y + 21, 120 * r["tries_per_request"], 14, "gray", f"{r['tries_per_request']:.2f} tries per request", 13)
+        _bar(c, 40, y, 5 * after, 18, kind,
+             f"{after:.0f}% succeed ({r['success_pct']:.1f}% of the whole run)", 13)
+        _bar(c, 40, y + 21, 120 * r["tries_per_request"], 14, "gray", f"{r['tries_per_request']:.2f} tries per request (whole run)", 13)
         y += 52
-    _para(c, 40, y + 4, "Unbounded retries multiply load until healthy endpoints tip over too. Ejection makes it "
-                        "worse here: 10,000 req/s on 7 endpoints is 1,429/s each, too close to 1,500.", 830, 15, step=21)
+    _para(c, 40, y + 4, "Unbounded retries multiply load until healthy endpoints tip over too; a budget limits that. Ejection "
+                        "makes it worse here: 10,000 req/s on 7 endpoints is 1,429/s each, too close to 1,500.", 830, 15, step=21)
 
 
 def _cost_panel(c: Canvas) -> None:

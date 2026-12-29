@@ -33,7 +33,12 @@ pub fn start() -> Running {
 /// Start with `cfg` on 127.0.0.1:0.
 pub fn start_with(cfg: ServiceConfig) -> Running {
     let service = Arc::new(Service::new(cfg));
-    let server = Server::start("127.0.0.1:0", service.clone().handler()).expect("bind 127.0.0.1:0");
+    let server = Server::start_with(
+        "127.0.0.1:0",
+        service.clone().handler(),
+        service.clone().refuser(),
+    )
+    .expect("bind 127.0.0.1:0");
     Running { server, service }
 }
 

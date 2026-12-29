@@ -198,6 +198,11 @@ fn a_node_back_after_being_declared_dead_rejoins_empty() {
         "it is refilled by the rebalancer"
     );
     assert_all_acked(&c, &acked);
+    // Only the link of a crashed node can come back: it stays dead.
+    c.kill(3);
+    c.tick(8_000);
+    c.heal(3);
+    assert!(c.nodes()[&3].declared_dead && !c.nodes()[&3].up);
 }
 
 fn small() -> Workload {
@@ -228,7 +233,12 @@ fn simulation_join_and_crash_lose_nothing_when_fenced() {
 
 #[test]
 fn simulation_unthrottled_moves_hurt_p99_more_than_throttled() {
-    let w = small();
+    // Partitions of the real size (4.9 MiB): with a tenth of the data a
+    // whole move fits in one short burst.
+    let w = Workload {
+        keys: 20_000,
+        ..small()
+    };
     let cfgs = standard_configs();
     let unthrottled = simulate(&w, &cfgs[1]);
     let throttled = simulate(&w, &cfgs[2]);

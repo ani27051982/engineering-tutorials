@@ -122,8 +122,8 @@
 <circle cx="1630.6" cy="587" r="4" fill="#059669"/>
 <text x="1638.6" y="592" font-size="12" fill="#4b5563" xml:space="preserve">71.88 / 99.52 ms</text>
 <text x="930" y="663" font-size="14" fill="#4b5563" xml:space="preserve">Bar: p50; dot: p99. Without a partition the choice is latency against consistency: LOCAL_QUORUM answers in about</text>
-<text x="930" y="682" font-size="14" fill="#4b5563" xml:space="preserve">1.5 ms everywhere but can miss a write made in the other region; QUORUM never misses it but costs eu-west one</text>
-<text x="930" y="701" font-size="14" fill="#4b5563" xml:space="preserve">round trip (74 ms).</text>
+<text x="930" y="682" font-size="14" fill="#4b5563" xml:space="preserve">1.5 ms everywhere but can miss a write made in the other region; QUORUM does not miss it (while the clocks agree)</text>
+<text x="930" y="701" font-size="14" fill="#4b5563" xml:space="preserve">but costs eu-west one round trip (74 ms).</text>
 <rect x="20" y="740" width="1190" height="370" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="38" y="768" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. What each level guaranteed (the checker on every history)</text>
 <text x="40" y="789" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">level</text>
@@ -179,10 +179,10 @@
 <text x="850" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
 <text x="1010" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">87 of 456</text>
 <text x="1180" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1.05 s</text>
-<text x="40" y="1009" font-size="14" fill="#4b5563" xml:space="preserve">Checked over 13,504 reads (ONE) with a Wing and Gong search per key; QUORUM and ALL: no violation and nothing unknown. Session tokens remove every</text>
-<text x="40" y="1028" font-size="14" fill="#4b5563" xml:space="preserve">session anomaly at ONE but not stale reads or linearizability. Lost increments: concurrent read-modify-write under last writer wins loses updates at every level (a</text>
-<text x="40" y="1047" font-size="14" fill="#4b5563" xml:space="preserve">linearizable register is not an atomic increment); CRDT counters lose none. Converged: time after healing until every replica of every key agrees (hints, read</text>
-<text x="40" y="1066" font-size="14" fill="#4b5563" xml:space="preserve">repair, anti-entropy).</text>
+<text x="40" y="1009" font-size="14" fill="#4b5563" xml:space="preserve">At ONE: 13,504 reads checked for stale and session anomalies, 17,536 register reads and writes with a Wing and Gong search per key. QUORUM and ALL: no</text>
+<text x="40" y="1028" font-size="14" fill="#4b5563" xml:space="preserve">violation and nothing unknown. Session tokens remove every session anomaly at ONE but not stale reads or linearizability. Lost increments: concurrent</text>
+<text x="40" y="1047" font-size="14" fill="#4b5563" xml:space="preserve">read-modify-write under last writer wins loses updates at every level (a linearizable register is not an atomic increment); CRDT counters lose none. Converged:</text>
+<text x="40" y="1066" font-size="14" fill="#4b5563" xml:space="preserve">time after healing until every replica has all that existed at the heal (hints, read repair, anti-entropy).</text>
 <rect x="1230" y="740" width="550" height="370" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="1248" y="768" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Partitioning at 12 nodes</text>
 <text x="1250" y="789" font-size="14" fill="#4b5563" xml:space="preserve">100,000 keys on 6 + 6 nodes, rf 3 + 2, 16 virtual nodes each.</text>
@@ -204,7 +204,8 @@
 <rect x="1340" y="986" width="271.3" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
 <text x="1619.3" y="999.5" font-size="12" fill="#4b5563" xml:space="preserve">90.4%</text>
 <text x="1250" y="1035" font-size="14" fill="#4b5563" xml:space="preserve">Hot key (Zipf 1.1): 13.47% of requests on its 5 replicas; the busiest node</text>
-<text x="1250" y="1054" font-size="14" fill="#4b5563" xml:space="preserve">serves 13.81% of replica work, 13.13% once the key is split 8 ways.</text>
+<text x="1250" y="1054" font-size="14" fill="#4b5563" xml:space="preserve">serves 13.81% of replica work, 13.13% if each request touches only one</text>
+<text x="1250" y="1073" font-size="14" fill="#4b5563" xml:space="preserve">of 8 sub-keys.</text>
 <rect x="20" y="1146" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1176" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1159" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>

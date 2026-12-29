@@ -11,14 +11,14 @@
 <text x="268" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">kvserver  (cmd/kvserver, server.rs)</text>
 <rect x="270" y="205" width="400" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="470" y="254" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">http::Server</text>
-<text x="470" y="282" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">thread per connection</text>
+<text x="470" y="282" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">a thread each, at most 256</text>
 <rect x="270" y="390" width="400" height="240" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="470" y="450" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">KvService</text>
 <text x="470" y="478" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET / PUT / DELETE /kv/&lt;key&gt;</text>
 <text x="470" y="505" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /ring/&lt;key&gt;, GET /nodes</text>
 <text x="470" y="532" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /admin/fail | recover | ...</text>
 <text x="470" y="559" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /admin/handoff | anti-entropy</text>
-<text x="470" y="586" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">context = vector clock</text>
+<text x="470" y="586" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">context = clock with dots</text>
 <text x="272" y="696" font-size="17" fill="#dc2626" xml:space="preserve">503 when fewer than W replicas ack</text>
 <text x="272" y="722" font-size="17" fill="#dc2626" xml:space="preserve">or fewer than R replicas answer.</text>
 <text x="22" y="366" font-size="17" fill="#4b5563" xml:space="preserve">Siblings come back as a</text>
@@ -38,7 +38,7 @@
 <text x="955" y="488.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">64 virtual nodes each</text>
 <text x="955" y="515.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">FNV-1a + SplitMix64</text>
 <rect x="795" y="600" width="320" height="185" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="955" y="646" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Background repair</text>
+<text x="955" y="646" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Repair, on request</text>
 <text x="955" y="674" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">handoff(): deliver hints</text>
 <text x="955" y="701" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti_entropy(): Merkle</text>
 <text x="955" y="728" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">trees over shared keys;</text>

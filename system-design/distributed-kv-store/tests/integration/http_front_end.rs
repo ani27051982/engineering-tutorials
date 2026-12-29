@@ -3,7 +3,7 @@
 //! Author: Animesh Kumar Dubey
 
 use crate::support::{call, start, NODES};
-use kvstore::cluster::Config;
+use kvstore::cluster::{Config, MAX_SIBLINGS};
 use std::collections::HashSet;
 use std::thread;
 
@@ -77,6 +77,32 @@ fn concurrent_writes_over_http_return_siblings() {
         call(addr, "GET", "/kv/cart", None, "").2["values"],
         serde_json::json!(["milk,eggs,bread"])
     );
+}
+
+/// The same through the default coordinator, which takes both writes; and
+/// without any context, where every write adds a sibling until the limit.
+#[test]
+fn writes_that_have_not_seen_each_other_are_all_kept() {
+    let s = start(Config::default());
+    let addr = s.addr();
+    let ctx = call(addr, "PUT", "/kv/cart", None, "milk").1;
+    let one = call(addr, "PUT", "/kv/cart", ctx.as_deref(), "milk,eggs").2;
+    let two = call(addr, "PUT", "/kv/cart", ctx.as_deref(), "milk,bread").2;
+    assert_eq!(one["coordinator"], two["coordinator"]);
+    let (_, merged, body) = call(addr, "GET", "/kv/cart", None, "");
+    assert_eq!(
+        body["values"],
+        serde_json::json!(["milk,bread", "milk,eggs"])
+    );
+    let put = |ctx: Option<&str>, v: &str| call(addr, "PUT", "/kv/cart", ctx, v);
+    assert_eq!(put(merged.as_deref(), "milk,eggs,bread").0, 200);
+    for i in 1..MAX_SIBLINGS {
+        assert_eq!(put(None, &format!("blind-{i}")).0, 200);
+    }
+    let (status, _, body) = put(None, "one too many");
+    assert_eq!(status, 409, "{body}");
+    assert_eq!(call(addr, "DELETE", "/kv/cart", None, "").0, 200);
+    assert_eq!(call(addr, "GET", "/kv/cart", None, "").0, 404);
 }
 
 /// Failure injection over HTTP: a write while a replica is down is hinted,
@@ -224,7 +250,9 @@ fn concurrent_clients_on_distinct_keys() {
 fn bad_requests_over_http() {
     let s = start(Config::default());
     let addr = s.addr();
-    assert_eq!(call(addr, "PUT", "/kv/k", Some("not a clock"), "v").0, 400);
+    for ctx in ["not a clock", "c:18446744073709551615", "zz:1"] {
+        assert_eq!(call(addr, "PUT", "/kv/k", Some(ctx), "v").0, 400, "{ctx}");
+    }
     assert_eq!(call(addr, "PATCH", "/kv/k", None, "v").0, 405);
     assert_eq!(call(addr, "GET", "/elsewhere", None, "").0, 404);
     assert_eq!(call(addr, "POST", "/admin/fail/nobody", None, "").0, 404);

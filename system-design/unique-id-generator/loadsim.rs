@@ -55,7 +55,8 @@ pub struct Workload {
     pub burst_len_ms: u64,
     /// IDs per request (`count`).
     pub ids_per_request: u64,
-    /// Percent of requests from one hot client (key 0).
+    /// Percent of requests from one hot client (key 0, in datacenter 0; the
+    /// other clients are spread evenly over the datacenters).
     pub hot_client_pct: u64,
     /// Seed for arrivals and clients.
     pub seed: u64,
@@ -156,7 +157,7 @@ impl SimReport {
 
 /// The workload every standard configuration gets: 2 s of 100 IDs/ms with a
 /// 20 ms burst of 800 IDs/ms every 200 ms, 10 IDs per request, 40% of the
-/// requests from one hot client.
+/// requests from one hot client in datacenter 0.
 pub fn standard_workload() -> Workload {
     Workload {
         duration_ms: 2_000,
@@ -247,8 +248,9 @@ pub fn simulate(cfg: &SimConfig) -> SimReport {
         offsets.sort_unstable();
         for off in offsets {
             let arrival = now_ms * 1_000 + off;
-            let client_dc = (rng.next_u64() % ndc) as usize;
+            let mut client_dc = (rng.next_u64() % ndc) as usize;
             let key = if rng.next_u64() % 100 < w.hot_client_pct {
+                client_dc = 0; // one client lives in one datacenter
                 0
             } else {
                 1 + rng.next_u64() % 1_000
@@ -495,6 +497,17 @@ mod tests {
         );
         assert_eq!(four.failed, 0, "with four nodes the retry finds another");
         assert!(four.retries > 0);
+    }
+
+    /// The bug: the hot client's datacenter was drawn again for every
+    /// request, so sticky routing had it on two nodes with half the load
+    /// each, and the table showed a fraction of the real damage.
+    #[test]
+    fn a_sticky_hot_client_lands_on_one_node_with_all_its_requests() {
+        let r = simulate(&small("sticky", vec![4, 4], Policy::Sticky));
+        assert!(r.busiest_node_pct >= 40, "{}%", r.busiest_node_pct);
+        let r = simulate(&small("by load", vec![4, 4], Policy::LeastLoaded));
+        assert!(r.busiest_node_pct < 25, "{}%", r.busiest_node_pct);
     }
 
     #[test]

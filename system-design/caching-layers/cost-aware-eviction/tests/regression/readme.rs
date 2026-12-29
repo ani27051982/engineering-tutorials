@@ -123,6 +123,24 @@ fn value(rows: &Value) -> String {
     )
 }
 
+/// Example 3 by hand: one place, a 2 ms item and a 2 s item.
+fn by_hand() -> String {
+    let g = golden("value_of_a_hit");
+    let rows = list(&g["by_hand"]).iter().zip(["2 ms", "2 s"]);
+    let row = |(r, kept): (&Value, &str)| {
+        vec![
+            format!("the {kept} item"),
+            format!("{} of {}", r["hits"], r["reads"]),
+            format!("{} ms", whole(&r["db_ms_spent"])),
+            percent(&r["db_time_saved_pct"]),
+        ]
+    };
+    table(
+        &["the cache keeps", "hits", "database time spent", "saved"],
+        rows.map(row).collect(),
+    )
+}
+
 fn favourites() -> String {
     let g = golden("size_and_inflation");
     let row = |r: &Value| {
@@ -251,6 +269,7 @@ fn readme_tables_match_the_golden_files() {
     let tables = [
         ("steps", steps()),
         ("one_hit", one_hit()),
+        ("by_hand", by_hand()),
         ("value", value(&value_g["policies"])),
         ("cost_models", value(&size_g["what_to_optimise"])),
         ("favourites", favourites()),

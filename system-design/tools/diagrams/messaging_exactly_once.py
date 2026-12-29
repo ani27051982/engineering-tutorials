@@ -53,7 +53,7 @@ def architecture() -> Canvas:
     for y, texts in ((504, ("No broker feature", "covers a client that", "resubmits a payment", "as a new message:",
                             "it gets a new", "sequence number.")),
                      (714, ("(1) stops it if the", "Idempotency-Key", "is the same.")),
-                     (892, ("(3) stops it under", "any key. Both use the", "payment id, not a", "producer sequence."))):
+                     (892, ("(3) stops it under", "any key: its inbox", "row is the payment", "id itself."))):
         for i, t in enumerate(texts):
             c.text_c(145, y + i * 26, t, 17)
     zone(c, 750, 140, 1190, 640, "Log broker (broker.rs), acks=all", "teal")
@@ -112,8 +112,9 @@ def architecture() -> Canvas:
                          "sink reads payments directly."),
                         ("The simulation (sim.rs)", "adds the transactional processor and the entries topic between payments and the "
                          "sink."),
-                        ("In both", "the sink reads with read_committed, so aborted data is never applied. It charges the card, then "
-                         "commits the inbox row and the ledger entry, then its offset.")):
+                        ("The sink", "reads with read_committed in the service and in the end-to-end strategy, so aborted data is never "
+                         "applied. It charges the card, then commits the inbox row and the ledger entry, then its "
+                         "offset.")):
         c.text(1250, y, title, 18, bold=True)
         y = _para(c, 1250, y + 28, text, 510, 17) + 18
     legend(c, [("gray", "client, metrics"), ("blue", "API"), ("teal", "broker"), ("purple", "transactions"), ("green", "consumer + state"),
@@ -303,7 +304,7 @@ def _results_panel(c: Canvas) -> None:
     lt = _g("loadtest")
     w = lt["workload"]
     rows = lt["strategies"]
-    zone(c, 20, 140, 1780, 650, f"1. Nine strategies, one fault schedule, {rows[0]['payments']:,} payments "
+    zone(c, 20, 140, 1780, 656, f"1. Nine strategies, one fault schedule, {rows[0]['payments']:,} payments "
                                 "(loadtest.json)", "blue")
     _para(c, 40, 176, f"{w['rate_per_s']:.0f} payments/s for {w['duration_s']} s on {w['partitions']} partitions; "
                       f"{w['request_loss_pct']:.0f}% of requests and {w['ack_loss_pct']:.0f}% of acks lost, "
@@ -311,7 +312,7 @@ def _results_panel(c: Canvas) -> None:
                       "resubmitted; a zombie producer, a broker failover, a processor crash, a sink crash and a "
                       "rebalance.", 1720)
     y = 240
-    heads = [(40, "strategy", "l"), (560, "lost", "r"), (690, "duplicates", "r"), (830, "2x charged", "r"),
+    heads = [(40, "strategy", "l"), (560, "lost", "r"), (690, "duplicates", "r"), (830, "extra charges", "r"),
              (950, "p50 ms", "r"), (1060, "p99 ms", "r"), (1170, "ops/pay", "r")]
     for x, h, a in heads:
         c.text(x, y, h, 14, bold=True, anchor=a)
@@ -327,6 +328,10 @@ def _results_panel(c: Canvas) -> None:
         for (x, _, a), v in zip(heads[1:], vals):
             c.text(x, y, f"{v:,}" if isinstance(v, int) else v, 14, anchor=a)
         _bar(c, 1200, y - 2, 520 * r["duplicates"] / mx, 22, "red" if r["duplicates"] else "green")
+    # The split is checked by losses_and_duplicates_come_from_the_side_the_guide_names.
+    c.text(40, y + 32, "At-most-once loses 941 because its producer never resends and 16 by committing first. Left with the "
+                       "idempotent producer: 627 from the zombie's replacement, 336 redelivered to consumers, 41 resubmits.",
+           14, color=QUIET)
 
 
 def _window_panel(c: Canvas) -> None:
@@ -372,7 +377,7 @@ def _partition_panel(c: Canvas) -> None:
     rb = _g("rebalance")["simulation_same_faults"]
     zone(c, 20, 1030, 1780, 1340, "4. Partitions, hot keys and moving dedupe state", "teal")
     y = 1070
-    for x, h, a in [(40, "partitions at 4,000/s, 400 us per apply", "l"), (560, "hottest load", "r"),
+    for x, h, a in [(40, "4,000/s, each 400 us + 50 us for the inbox", "l"), (560, "hottest load", "r"),
                     (690, "p50 ms", "r"), (810, "p99 ms", "r"), (1000, "not applied", "r")]:
         c.text(x, y, h, 14, bold=True, anchor=a)
     for r in lt["partition_sweep"]:
@@ -390,7 +395,8 @@ def _partition_panel(c: Canvas) -> None:
     _para(c, 40, y + 40, f"One partition is offered {one['hottest_partition_load_pct']:.0f}% of what one consumer "
                          f"can apply: {one['not_applied_by_end']:,} payments still queued at the end. With half the "
                          f"traffic on one account, that account's partition is at {hot['hottest_partition_load_pct']:.0f}% "
-                         "whatever the partition count, because one key is ordered on one partition.", 960, 14, step=20)
+                         f"on {hot['partitions']} partitions. More partitions take the other accounts off it, but never the hot "
+                         "account's own 90%: one key is ordered on one partition.", 960, 14, step=20)
     wp, cl = rb["with_partition"], rb["consumer_local"]
     y2 = 1070
     c.text(1060, y2, "Same faults, inbox kept with the partition or on the consumer:", 14, bold=True)

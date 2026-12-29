@@ -51,7 +51,7 @@ pub enum Touch {
     Exclusive,
 }
 
-/// One queue of a policy, for the step-by-step example and `/inspect`.
+/// One queue of a policy, for the step-by-step example and `/policy`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Queue {
     /// Its name, for example `small`.

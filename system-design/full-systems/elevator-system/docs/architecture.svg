@@ -140,7 +140,7 @@
 <polygon points="1280,735 1294.6,728.5 1294.6,741.5" fill="#059669"/>
 <text x="1354" y="725.5" font-size="16" fill="#059669" text-anchor="middle" xml:space="preserve">status</text>
 <rect x="20" y="860" width="1280" height="305" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
-<text x="38" y="888" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Cloud: many buildings, one service, one partition per building (fleet.rs)</text>
+<text x="38" y="888" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Cloud (a model, not part of the service): many buildings, partitioned by building (fleet.rs)</text>
 <rect x="1410" y="870" width="370" height="295" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1595" y="939.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Edge gateway per building</text>
 <text x="1595" y="964.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">sequence numbers and</text>

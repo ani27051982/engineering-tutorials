@@ -27,7 +27,7 @@
 <rect x="40" y="515" width="480" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="280" y="552.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
 <text x="280" y="577.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets, /usernames, /metrics</text>
-<text x="280" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
+<text x="280" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">session token in and out, JSON log</text>
 <rect x="40" y="685" width="215" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="147.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
 <text x="147.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
@@ -36,8 +36,8 @@
 <rect x="335" y="685" width="185" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="427.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
 <text x="427.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
-<text x="427.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when</text>
-<text x="427.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a log was truncated</text>
+<text x="427.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a truncated</text>
+<text x="427.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">log or a failover</text>
 <rect x="40" y="865" width="480" height="87" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="280" y="891" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
 <text x="280" y="916" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs; 5 ms batches, window,</text>
@@ -60,7 +60,7 @@
 <rect x="660" y="515" width="480" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="900" y="552.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
 <text x="900" y="577.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets, /usernames, /metrics</text>
-<text x="900" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
+<text x="900" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">session token in and out, JSON log</text>
 <rect x="660" y="685" width="215" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="767.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
 <text x="767.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
@@ -69,8 +69,8 @@
 <rect x="955" y="685" width="185" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1047.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
 <text x="1047.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
-<text x="1047.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when</text>
-<text x="1047.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a log was truncated</text>
+<text x="1047.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a truncated</text>
+<text x="1047.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">log or a failover</text>
 <rect x="660" y="865" width="480" height="87" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="900" y="891" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
 <text x="900" y="916" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs; 5 ms batches, window,</text>
@@ -93,7 +93,7 @@
 <rect x="1280" y="515" width="480" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1520" y="552.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
 <text x="1520" y="577.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets, /usernames, /metrics</text>
-<text x="1520" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
+<text x="1520" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">session token in and out, JSON log</text>
 <rect x="1280" y="685" width="215" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1387.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
 <text x="1387.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
@@ -102,8 +102,8 @@
 <rect x="1575" y="685" width="185" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1667.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
 <text x="1667.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
-<text x="1667.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when</text>
-<text x="1667.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a log was truncated</text>
+<text x="1667.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a truncated</text>
+<text x="1667.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">log or a failover</text>
 <rect x="1280" y="865" width="480" height="87" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1520" y="891" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
 <text x="1520" y="916" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs; 5 ms batches, window,</text>
@@ -140,7 +140,7 @@
 <text x="900" y="1136" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">groups user:, uname:,</text>
 <text x="900" y="1160" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shard:; safe move =</text>
 <text x="900" y="1184" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fence, drain, flip;</text>
-<text x="900" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">range fences</text>
+<text x="900" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">failover: 2 of 3 agree</text>
 <rect x="1071" y="1080" width="302" height="145" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1222" y="1111" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Usernames</text>
 <text x="1222" y="1136" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">local claim, a single</text>
@@ -153,7 +153,7 @@
 <text x="1544" y="1160" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">crash, partition, split</text>
 <text x="1544" y="1184" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">brain; backlog and</text>
 <text x="1544" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">catch-up</text>
-<text x="105" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">Virtual clock and seeded RNG (sim.rs, rng.rs): every scenario and the load test replay exactly; the HTTP service drives the same engine.</text>
+<text x="105" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">Virtual clock and seeded RNG (sim.rs, rng.rs): every scenario and the load test replay exactly; the HTTP service drives the same engine, without the simulation's worker queues and shedding.</text>
 <polyline points="280,1035 280,982" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="280,972 286.5,986.6 273.5,986.6" fill="#059669"/>
 <polyline points="900,1035 900,982" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>

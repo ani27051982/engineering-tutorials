@@ -245,12 +245,13 @@ fn regression_zero_segment_size_loops_forever() {
 // ---------------------------------------------------------------------------
 
 mod scale {
-    use idgen::clock::FakeClock;
+    use idgen::clock::{Clock, FakeClock};
     use idgen::fleet::{Fleet, FleetConfig, Policy};
     use idgen::lease::LeaseStore;
-    use idgen::node::{IdNode, Layout, NodeError, Rollback};
-    use idgen::snowflake::TUTORIAL_EPOCH_MS;
+    use idgen::node::{IdNode, Layout, NodeError, Rollback, MAX_VALID_FROM_WAIT_MS};
+    use idgen::snowflake::{Snowflake, SnowflakeError, TUTORIAL_EPOCH_MS};
     use std::collections::HashSet;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
     const T0: u64 = TUTORIAL_EPOCH_MS + 86_400_000;
@@ -429,6 +430,213 @@ mod scale {
             Err(NodeError::ClockMovedBackwards { .. })
         ));
         assert_eq!(clock.slept_ms(), 0);
+    }
+
+    /// A clock that steps back by `step` ms in the middle of the first
+    /// sleep, once `armed`.
+    struct StepsBackAsleep {
+        clock: FakeClock,
+        step: u64,
+        armed: AtomicBool,
+    }
+
+    impl Clock for StepsBackAsleep {
+        fn now_ms(&self) -> u64 {
+            self.clock.now_ms()
+        }
+        fn sleep_ms(&self, ms: u64) {
+            self.clock.sleep_ms(ms);
+            if self.armed.swap(false, Ordering::SeqCst) {
+                self.clock.rewind(self.step);
+            }
+            assert!(self.clock.slept_ms() < 2_000, "asleep for the whole step");
+        }
+    }
+
+    fn steps_back_asleep(step: u64) -> Arc<StepsBackAsleep> {
+        Arc::new(StepsBackAsleep {
+            clock: FakeClock::new(T0),
+            step,
+            armed: AtomicBool::new(true),
+        })
+    }
+
+    /// Bug: with the sequence used up the generator slept until the clock
+    /// had passed the last millisecond. When the clock stepped back during
+    /// that wait it slept through the whole step, however long, and with it
+    /// every request behind the same lock.
+    #[test]
+    fn regression_step_back_while_waiting_for_the_next_ms_hangs_snowflake() {
+        let clock = steps_back_asleep(600_000);
+        let mut g = Snowflake::new(clock.clone(), TUTORIAL_EPOCH_MS, 0, 0).unwrap();
+        let mut seen = HashSet::new();
+        for _ in 0..4_096 {
+            seen.insert(g.next_id().unwrap());
+        }
+        for _ in 0..3 {
+            assert!(matches!(
+                g.next_id(),
+                Err(SnowflakeError::ClockMovedBackwards { .. })
+            ));
+        }
+        assert_eq!(clock.clock.slept_ms(), 1);
+        // Back at the very millisecond that is used up: wait for the next.
+        clock.clock.set(T0);
+        assert!(seen.insert(g.next_id().unwrap()));
+        assert_eq!(seen.len(), 4_097);
+    }
+
+    /// The same bug in the fleet's node: every strategy must treat a step
+    /// during that wait like any other step.
+    #[test]
+    fn regression_step_back_while_waiting_for_the_next_ms_ignores_the_strategy() {
+        for (strategy, step, ok, slept) in [
+            (Rollback::Refuse, 600_000, false, 1),
+            (Rollback::Wait { max_ms: 10 }, 600_000, false, 1),
+            // 1 ms asleep, 4 ms back to T0, 1 ms to the next one.
+            (Rollback::Wait { max_ms: 10 }, 5, true, 6),
+            (Rollback::Borrow { max_ahead_ms: 10 }, 5, true, 1),
+            (Rollback::Borrow { max_ahead_ms: 10 }, 600_000, false, 1),
+            (Rollback::SpareWorker, 600_000, true, 1),
+        ] {
+            let clock = steps_back_asleep(step);
+            let mut n = IdNode::new(
+                clock.clone(),
+                TUTORIAL_EPOCH_MS,
+                Layout::SNOWFLAKE,
+                0,
+                0,
+                strategy,
+            )
+            .unwrap()
+            .with_spares(vec![5])
+            .unwrap();
+            let mut seen = HashSet::new();
+            for _ in 0..4_096 {
+                seen.insert(n.next_id().unwrap());
+            }
+            let next = n.next_id();
+            assert_eq!(next.is_ok(), ok, "{strategy:?}, {step} ms: {next:?}");
+            assert!(next.map_or(true, |id| seen.insert(id)), "{strategy:?}");
+            assert_eq!(clock.clock.slept_ms(), slept, "{strategy:?}, {step} ms");
+            assert_eq!(n.stats().rollback_events, 1);
+        }
+    }
+
+    /// Bug: the bounded waits had the same hole. A clock that steps back
+    /// (again) while the node sleeps through a short step, or while it waits
+    /// for its lease to start, kept it asleep beyond the bound.
+    #[test]
+    fn regression_a_second_step_during_a_bounded_wait_hangs_the_node() {
+        let new = |clock: &Arc<StepsBackAsleep>| {
+            IdNode::new(
+                clock.clone(),
+                TUTORIAL_EPOCH_MS,
+                Layout::SNOWFLAKE,
+                0,
+                0,
+                Rollback::Wait { max_ms: 10 },
+            )
+            .unwrap()
+        };
+        let clock = steps_back_asleep(600_000);
+        let mut n = new(&clock);
+        n.next_id().unwrap();
+        clock.clock.rewind(5);
+        assert!(matches!(
+            n.next_id(),
+            Err(NodeError::ClockMovedBackwards { .. })
+        ));
+        assert_eq!(clock.clock.slept_ms(), 10);
+
+        let clock = steps_back_asleep(600_000);
+        let mut n = new(&clock);
+        n.assign(0, T0 + 3, T0 + 1_000).unwrap();
+        assert!(matches!(n.next_id(), Err(NodeError::NotYetValid { .. })));
+        assert_eq!(clock.clock.slept_ms(), MAX_VALID_FROM_WAIT_MS);
+    }
+
+    /// Bug: when the clock fell behind the epoch during a wait, the node
+    /// returned the error without counting the refusal.
+    #[test]
+    fn regression_clock_before_the_epoch_during_a_wait_is_not_counted() {
+        for (ids, rewind, valid_from) in [(4_096, 0, 0), (1, 5, 0), (0, 0, T0 + 3)] {
+            let clock = steps_back_asleep(T0 - TUTORIAL_EPOCH_MS + 1_000);
+            let mut n = IdNode::new(
+                clock.clone(),
+                TUTORIAL_EPOCH_MS,
+                Layout::SNOWFLAKE,
+                0,
+                0,
+                Rollback::Wait { max_ms: 10 },
+            )
+            .unwrap();
+            for _ in 0..ids {
+                n.next_id().unwrap();
+            }
+            clock.clock.rewind(rewind);
+            n.assign(0, valid_from, T0 + 1_000).unwrap();
+            assert_eq!(n.next_id(), Err(NodeError::BeforeEpoch));
+            assert_eq!((n.stats().issued, n.stats().refused), (ids, 1));
+        }
+    }
+
+    /// Bug: a node on a spare number went back to its leased number at the
+    /// next renewal, forgot that number's history and, with the clock still
+    /// behind, issued the same IDs again.
+    #[test]
+    fn regression_renewal_sends_a_node_on_a_spare_back_to_its_old_number() {
+        let clock = Arc::new(FakeClock::new(T0 + 100));
+        let mut n = leased_with_spare(&clock);
+        let mut seen = HashSet::new();
+        for step in [0, 100] {
+            clock.rewind(step);
+            for _ in 0..50 {
+                assert!(seen.insert(n.next_id().unwrap()));
+                clock.advance(1);
+            }
+            n.assign(3, T0, T0 + 20_000).unwrap(); // the renewal
+        }
+        for _ in 0..50 {
+            assert!(seen.insert(n.next_id().unwrap()), "repeated an ID");
+            clock.advance(1);
+        }
+        assert_eq!(n.worker(), 5, "it stays on the spare");
+        // Another number, or a new lease on the old one after losing it, is
+        // a fresh start.
+        n.lose_lease();
+        n.assign(3, T0 + 20_000, T0 + 30_000).unwrap();
+        assert_eq!((n.worker(), n.issued_below_ms()), (3, None));
+    }
+
+    /// Bug: on release the node reported the spare's last timestamp for its
+    /// leased number. The clock was behind, so the next holder of that number
+    /// started too early and repeated the old holder's IDs.
+    #[test]
+    fn regression_release_after_a_spare_switch_reports_the_wrong_history() {
+        let clock = Arc::new(FakeClock::new(T0 + 100));
+        let mut n = leased_with_spare(&clock);
+        n.next_id().unwrap();
+        clock.rewind(60);
+        n.next_id().unwrap(); // on the spare, at T0 + 40
+        assert_eq!(n.worker(), 5);
+        assert_eq!(n.issued_below_ms(), Some(T0 + 101));
+    }
+
+    fn leased_with_spare(clock: &Arc<FakeClock>) -> IdNode {
+        let mut n = IdNode::new(
+            clock.clone(),
+            TUTORIAL_EPOCH_MS,
+            Layout::SNOWFLAKE,
+            0,
+            3,
+            Rollback::SpareWorker,
+        )
+        .unwrap()
+        .with_spares(vec![5])
+        .unwrap();
+        n.assign(3, T0, T0 + 10_000).unwrap();
+        n
     }
 
     /// Bug: a spare worker number went back on the list after use, so a

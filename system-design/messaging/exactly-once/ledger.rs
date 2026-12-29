@@ -4,7 +4,9 @@
 //! output. A [`LocalTxn`] stages balance changes, inbox rows and the
 //! offset and [`Shard::commit`] applies all of them or none, which is what
 //! "the inbox row is written in the same local transaction as the side
-//! effect" means.
+//! effect" means. The message id is the inbox table's unique key: when two
+//! consumers (an old owner that paused and the new one) both looked the id
+//! up before either wrote it, the second commit fails as a whole.
 //!
 //! Two ways to make a redelivered message harmless:
 //!
@@ -22,7 +24,8 @@
 //!
 //! The inbox may be bounded ([`Inbox::bounded`]): it forgets the oldest ids
 //! first, and a duplicate that arrives after its id was forgotten is applied
-//! again (the late duplicate of worked example 4).
+//! again (the late duplicate of worked example 4). The service does not
+//! bound it by count: it drops a row by its age ([`Inbox::forget`]).
 //!
 //! Author: Animesh Kumar Dubey
 
@@ -51,7 +54,8 @@ impl Payment {
 
     /// Parse a record (key = id, value = `account:amount`).
     pub fn parse(key: &str, value: &str) -> Option<Payment> {
-        let (account, amount) = value.split_once(':')?;
+        // From the right: an account may contain a colon, an amount cannot.
+        let (account, amount) = value.rsplit_once(':')?;
         Some(Payment {
             id: key.to_string(),
             account: account.to_string(),
@@ -111,6 +115,16 @@ impl Inbox {
             }
         }
         self.peak = self.peak.max(self.ids.len());
+    }
+
+    /// Drop one id (its age says that no copy of it can come any more).
+    /// Cheap for the oldest id, which is the one that goes first.
+    pub fn forget(&mut self, id: &str) {
+        if self.ids.remove(id).is_some() {
+            if let Some(i) = self.order.iter().position(|o| o == id) {
+                self.order.remove(i);
+            }
+        }
     }
 
     /// Ids remembered now.
@@ -208,8 +222,16 @@ impl Shard {
         LocalTxn::default()
     }
 
-    /// Apply every staged write at once.
-    pub fn commit(&mut self, t: LocalTxn) {
+    /// Apply every staged write at once, or none: returns false, with
+    /// nothing written, when an inbox id is already in the table (its unique
+    /// key) or the stored offset is already past the staged one. Then
+    /// another consumer has applied the message since this one looked.
+    pub fn commit(&mut self, t: LocalTxn) -> bool {
+        let taken = t.inbox.iter().any(|(id, _)| self.inbox.contains(id))
+            || matches!((t.next_offset, self.stored_offset), (Some(n), Some(s)) if n <= s);
+        if taken {
+            return false;
+        }
         self.rows_written += t.rows();
         for (acct, amount) in t.deltas {
             *self.balances.entry(acct).or_insert(0) += amount;
@@ -222,6 +244,7 @@ impl Shard {
             self.stored_offset = Some(o);
         }
         self.commits += 1;
+        true
     }
 
     /// An account's balance in cents.
@@ -280,8 +303,7 @@ pub fn apply(shard: &mut Shard, offset: u64, p: &Payment, dedupe: Dedupe) -> boo
         Dedupe::OffsetWithOutput => t.store_offset(offset + 1),
         Dedupe::None => {}
     }
-    shard.commit(t);
-    true
+    shard.commit(t)
 }
 
 /// The ledger: shards by input partition.
@@ -340,6 +362,11 @@ mod tests {
         assert_eq!(Payment::parse("p-1", &p.value()), Some(p));
         assert_eq!(Payment::parse("x", "no-colon"), None);
         assert_eq!(Payment::parse("x", "a:notanumber"), None);
+        let p = Payment {
+            account: "bank:acct-1".into(),
+            ..pay("p-2", 250)
+        };
+        assert_eq!(Payment::parse("p-2", &p.value()), Some(p));
     }
 
     #[test]
@@ -359,6 +386,33 @@ mod tests {
             (5, 1, Some(1))
         );
         assert_eq!((s.entries, s.commits, s.rows_written), (1, 1, 3));
+    }
+
+    #[test]
+    fn two_consumers_that_both_looked_first_write_once() {
+        let mut s = Shard::new(0, Inbox::unbounded());
+        // Both found p-1 missing and staged it; then both commit.
+        let staged = |s: &Shard| {
+            let mut t = s.begin();
+            t.credit("a", 5);
+            t.remember("p-1", 0);
+            t
+        };
+        let (old_owner, new_owner) = (staged(&s), staged(&s));
+        assert!(s.commit(new_owner));
+        assert!(!s.commit(old_owner), "the id is the table's unique key");
+        assert_eq!((s.balance("a"), s.entries, s.commits), (5, 1, 1));
+        // The same with a stored offset.
+        let mut s = Shard::new(0, Inbox::unbounded());
+        let staged = |s: &Shard| {
+            let mut t = s.begin();
+            t.credit("a", 5);
+            t.store_offset(1);
+            t
+        };
+        let (old_owner, new_owner) = (staged(&s), staged(&s));
+        assert!(s.commit(new_owner) && !s.commit(old_owner));
+        assert_eq!((s.balance("a"), s.stored_offset), (5, Some(1)));
     }
 
     #[test]
@@ -408,6 +462,9 @@ mod tests {
         assert!(!apply(&mut s, 9, &pay("c", 1), Dedupe::Inbox));
         assert_eq!(s.inbox.bytes(), 2 * INBOX_ENTRY_BYTES);
         assert_eq!(s.inbox.offset_of("c"), Some(2));
+        s.inbox.forget("c");
+        s.inbox.forget("never seen");
+        assert_eq!((s.inbox.contains("c"), s.inbox.len()), (false, 1));
         let db = LedgerDb::new(3, Inbox::unbounded);
         assert_eq!(
             (db.shards.len(), db.total(), db.entries(), db.inbox_rows()),

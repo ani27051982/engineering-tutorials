@@ -73,43 +73,43 @@
 <circle cx="948.8" cy="250" r="3.5" fill="#d97706"/>
 <circle cx="997.2" cy="250" r="3.5" fill="#d97706"/>
 <circle cx="1045.8" cy="250" r="3.5" fill="#d97706"/>
-<polyline points="124.2,250 172.8,250 221.2,250 269.8,250 318.2,250 366.8,300.7 415.2,303.4 463.8,308.5 512.2,298.8 560.8,310.8 609.2,305.8 657.8,317.9 706.2,310.4 754.8,314 803.2,319 851.8,250.8 900.2,250 948.8,250 997.2,250 1045.8,250" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="124.2,250 172.8,250 221.2,250 269.8,250 318.2,250 366.8,304.2 415.2,307.3 463.8,313.6 512.2,299.9 560.8,310.8 609.2,305.8 657.8,311.2 706.2,305.4 754.8,317.1 803.2,311.6 851.8,250.8 900.2,250 948.8,250 997.2,250 1045.8,250" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="124.2" cy="250" r="3.5" fill="#2563eb"/>
 <circle cx="172.8" cy="250" r="3.5" fill="#2563eb"/>
 <circle cx="221.2" cy="250" r="3.5" fill="#2563eb"/>
 <circle cx="269.8" cy="250" r="3.5" fill="#2563eb"/>
 <circle cx="318.2" cy="250" r="3.5" fill="#2563eb"/>
-<circle cx="366.8" cy="300.7" r="3.5" fill="#2563eb"/>
-<circle cx="415.2" cy="303.4" r="3.5" fill="#2563eb"/>
-<circle cx="463.8" cy="308.5" r="3.5" fill="#2563eb"/>
-<circle cx="512.2" cy="298.8" r="3.5" fill="#2563eb"/>
+<circle cx="366.8" cy="304.2" r="3.5" fill="#2563eb"/>
+<circle cx="415.2" cy="307.3" r="3.5" fill="#2563eb"/>
+<circle cx="463.8" cy="313.6" r="3.5" fill="#2563eb"/>
+<circle cx="512.2" cy="299.9" r="3.5" fill="#2563eb"/>
 <circle cx="560.8" cy="310.8" r="3.5" fill="#2563eb"/>
 <circle cx="609.2" cy="305.8" r="3.5" fill="#2563eb"/>
-<circle cx="657.8" cy="317.9" r="3.5" fill="#2563eb"/>
-<circle cx="706.2" cy="310.4" r="3.5" fill="#2563eb"/>
-<circle cx="754.8" cy="314" r="3.5" fill="#2563eb"/>
-<circle cx="803.2" cy="319" r="3.5" fill="#2563eb"/>
+<circle cx="657.8" cy="311.2" r="3.5" fill="#2563eb"/>
+<circle cx="706.2" cy="305.4" r="3.5" fill="#2563eb"/>
+<circle cx="754.8" cy="317.1" r="3.5" fill="#2563eb"/>
+<circle cx="803.2" cy="311.6" r="3.5" fill="#2563eb"/>
 <circle cx="851.8" cy="250.8" r="3.5" fill="#2563eb"/>
 <circle cx="900.2" cy="250" r="3.5" fill="#2563eb"/>
 <circle cx="948.8" cy="250" r="3.5" fill="#2563eb"/>
 <circle cx="997.2" cy="250" r="3.5" fill="#2563eb"/>
 <circle cx="1045.8" cy="250" r="3.5" fill="#2563eb"/>
-<polyline points="124.2,250 172.8,250 221.2,250 269.8,250 318.2,250 366.8,263.3 415.2,257.4 463.8,260.1 512.2,259.4 560.8,259.8 609.2,259 657.8,259.4 706.2,258.6 754.8,256.2 803.2,254.3 851.8,250 900.2,250 948.8,250 997.2,250 1045.8,250" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="124.2,250 172.8,250 221.2,250 269.8,250 318.2,250 366.8,262.9 415.2,258.2 463.8,260.5 512.2,260.5 560.8,262.1 609.2,259 657.8,260.5 706.2,258.6 754.8,258.6 803.2,256.6 851.8,250 900.2,250 948.8,250 997.2,250 1045.8,250" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="124.2" cy="250" r="3.5" fill="#059669"/>
 <circle cx="172.8" cy="250" r="3.5" fill="#059669"/>
 <circle cx="221.2" cy="250" r="3.5" fill="#059669"/>
 <circle cx="269.8" cy="250" r="3.5" fill="#059669"/>
 <circle cx="318.2" cy="250" r="3.5" fill="#059669"/>
-<circle cx="366.8" cy="263.3" r="3.5" fill="#059669"/>
-<circle cx="415.2" cy="257.4" r="3.5" fill="#059669"/>
-<circle cx="463.8" cy="260.1" r="3.5" fill="#059669"/>
-<circle cx="512.2" cy="259.4" r="3.5" fill="#059669"/>
-<circle cx="560.8" cy="259.8" r="3.5" fill="#059669"/>
+<circle cx="366.8" cy="262.9" r="3.5" fill="#059669"/>
+<circle cx="415.2" cy="258.2" r="3.5" fill="#059669"/>
+<circle cx="463.8" cy="260.5" r="3.5" fill="#059669"/>
+<circle cx="512.2" cy="260.5" r="3.5" fill="#059669"/>
+<circle cx="560.8" cy="262.1" r="3.5" fill="#059669"/>
 <circle cx="609.2" cy="259" r="3.5" fill="#059669"/>
-<circle cx="657.8" cy="259.4" r="3.5" fill="#059669"/>
+<circle cx="657.8" cy="260.5" r="3.5" fill="#059669"/>
 <circle cx="706.2" cy="258.6" r="3.5" fill="#059669"/>
-<circle cx="754.8" cy="256.2" r="3.5" fill="#059669"/>
-<circle cx="803.2" cy="254.3" r="3.5" fill="#059669"/>
+<circle cx="754.8" cy="258.6" r="3.5" fill="#059669"/>
+<circle cx="803.2" cy="256.6" r="3.5" fill="#059669"/>
 <circle cx="851.8" cy="250" r="3.5" fill="#059669"/>
 <circle cx="900.2" cy="250" r="3.5" fill="#059669"/>
 <circle cx="948.8" cy="250" r="3.5" fill="#059669"/>
@@ -121,22 +121,22 @@
 <text x="1180" y="196" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">no bulkhead</text>
 <text x="1180" y="222" font-size="15" fill="#4b5563" xml:space="preserve">healthy 50.45%   p50/p95/p99 33 / 919 / 984 ms</text>
 <text x="1180" y="245" font-size="15" fill="#4b5563" xml:space="preserve">rejected 0   timeouts 51,946   tenants affected 99</text>
-<text x="1180" y="268" font-size="15" fill="#4b5563" xml:space="preserve">calls to slow C that still succeed: 24.2%</text>
+<text x="1180" y="268" font-size="15" fill="#4b5563" xml:space="preserve">calls to C that succeed: 24.2% (0% while C is slow, 0% after)</text>
 <polyline points="1140,309 1170,309" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1180" y="314" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">fixed per dependency</text>
 <text x="1180" y="340" font-size="15" fill="#4b5563" xml:space="preserve">healthy 92.72%   p50/p95/p99 38 / 81 / 106 ms</text>
 <text x="1180" y="363" font-size="15" fill="#4b5563" xml:space="preserve">rejected 13,407   timeouts 1,276   tenants affected 99</text>
-<text x="1180" y="386" font-size="15" fill="#4b5563" xml:space="preserve">calls to slow C that still succeed: 24.2%</text>
+<text x="1180" y="386" font-size="15" fill="#4b5563" xml:space="preserve">calls to C that succeed: 24.2% (0% while C is slow, 0% after)</text>
 <polyline points="1140,427 1170,427" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1180" y="432" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">adaptive (gradient)</text>
-<text x="1180" y="458" font-size="15" fill="#4b5563" xml:space="preserve">healthy 92.57%   p50/p95/p99 30 / 94 / 118 ms</text>
-<text x="1180" y="481" font-size="15" fill="#4b5563" xml:space="preserve">rejected 14,191   timeouts 184   tenants affected 99</text>
-<text x="1180" y="504" font-size="15" fill="#4b5563" xml:space="preserve">calls to slow C that still succeed: 47.3%</text>
+<text x="1180" y="458" font-size="15" fill="#4b5563" xml:space="preserve">healthy 92.61%   p50/p95/p99 32 / 71 / 94 ms</text>
+<text x="1180" y="481" font-size="15" fill="#4b5563" xml:space="preserve">rejected 14,133   timeouts 152   tenants affected 99</text>
+<text x="1180" y="504" font-size="15" fill="#4b5563" xml:space="preserve">calls to C that succeed: 47.8% (0% while C is slow, 97% after)</text>
 <polyline points="1140,545 1170,545" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1180" y="550" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">adaptive + shuffle shards</text>
-<text x="1180" y="576" font-size="15" fill="#4b5563" xml:space="preserve">healthy 98.91%   p50/p95/p99 21 / 53 / 78 ms</text>
-<text x="1180" y="599" font-size="15" fill="#4b5563" xml:space="preserve">rejected 24,796   timeouts 182   tenants affected 5</text>
-<text x="1180" y="622" font-size="15" fill="#4b5563" xml:space="preserve">calls to slow C that still succeed: 47.1%</text>
+<text x="1180" y="576" font-size="15" fill="#4b5563" xml:space="preserve">healthy 98.78%   p50/p95/p99 21 / 53 / 78 ms</text>
+<text x="1180" y="599" font-size="15" fill="#4b5563" xml:space="preserve">rejected 28,440   timeouts 152   tenants affected 5</text>
+<text x="1180" y="622" font-size="15" fill="#4b5563" xml:space="preserve">calls to C that succeed: 47.1% (0% while C is slow, 94% after)</text>
 <text x="1140" y="658" font-size="15" fill="#4b5563" xml:space="preserve">Rejecting is the point: a refused call costs microseconds and can be retried on</text>
 <text x="1140" y="679" font-size="15" fill="#4b5563" xml:space="preserve">another worker; a queued one waits out the 1 s deadline.</text>
 <rect x="20" y="720" width="870" height="440" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
@@ -150,23 +150,23 @@
 <text x="860" y="844" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">affected</text>
 <rect x="40" y="876" width="81.2" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="80.6" y="895.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">adaptive</text>
-<text x="560" y="896" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">92.57%</text>
-<text x="700" y="896" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">76.0%</text>
+<text x="560" y="896" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">92.61%</text>
+<text x="700" y="896" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">76.14%</text>
 <text x="860" y="896" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">99</text>
 <rect x="40" y="928" width="147.3" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="113.6" y="947.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ tenant cap 25%</text>
 <text x="560" y="948" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">100.00%</text>
-<text x="700" y="948" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">50.3%</text>
+<text x="700" y="948" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">40.77%</text>
 <text x="860" y="948" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
 <rect x="40" y="980" width="134.3" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="107.1" y="999.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ shuffle shards</text>
-<text x="560" y="1000" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">98.91%</text>
-<text x="700" y="1000" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">52.5%</text>
+<text x="560" y="1000" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">98.78%</text>
+<text x="700" y="1000" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">45.34%</text>
 <text x="860" y="1000" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">5</text>
 <rect x="40" y="1032" width="266" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="173" y="1051.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ shuffle shards + tenant cap 25%</text>
 <text x="560" y="1052" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">100.00%</text>
-<text x="700" y="1052" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">8.8%</text>
+<text x="700" y="1052" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">7.85%</text>
 <text x="860" y="1052" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
 <text x="40" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">The cap makes the noisy tenant pay for its own load: it gets less, everyone else gets everything. Shards limit</text>
 <text x="40" y="1129" font-size="15" fill="#4b5563" xml:space="preserve">who shares a worker; the cap limits what one tenant takes from it.</text>

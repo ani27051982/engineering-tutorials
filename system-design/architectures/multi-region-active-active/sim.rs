@@ -162,6 +162,10 @@ pub struct SimReport {
     pub increments_acked: u64,
     /// Acknowledged increments missing from the final counters.
     pub lost_increments: u64,
+    /// Increments a counter holds beyond the acknowledged ones: writes that
+    /// were applied although the client was told "timeout". Counted apart,
+    /// per post, so that they cannot hide a lost one in the total.
+    pub unacked_increments: u64,
     /// Reads that missed the reader's own earlier acknowledged write.
     pub ryw_violations: u64,
     /// Of those, reads whose missing write was stranded in the crashed
@@ -276,6 +280,7 @@ pub fn run_with(name: &str, cfg: Config, w: &Workload) -> (SimReport, Geo) {
         writes: Pcts::default(),
         increments_acked: 0,
         lost_increments: 0,
+        unacked_increments: 0,
         ryw_violations: 0,
         ryw_violations_stranded: 0,
         session_resets: 0,
@@ -457,7 +462,8 @@ pub fn run_with(name: &str, cfg: Config, w: &Workload) -> (SimReport, Geo) {
             {
                 g.run_until(e + w.move_back_after_us);
                 for grp in &original_home {
-                    g.start_move(grp, r);
+                    g.start_move(grp, r)
+                        .expect("every region is up and connected again");
                 }
                 moved_back = true;
             }
@@ -542,6 +548,7 @@ pub fn run_with(name: &str, cfg: Config, w: &Workload) -> (SimReport, Geo) {
     for (k, acked) in &likes_acked {
         let v: u64 = g.value(0, k).and_then(|v| v.parse().ok()).unwrap_or(0);
         rep.lost_increments += acked.saturating_sub(v);
+        rep.unacked_increments += v.saturating_sub(*acked);
     }
     let s = g.stats();
     rep.session_waits = s.session_waits;

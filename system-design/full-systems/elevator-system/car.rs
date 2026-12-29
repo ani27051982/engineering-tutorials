@@ -15,6 +15,7 @@
 //!    │
 //!    └─ any state ── Fault ──► OutOfService ── Repair ──► Idle
 //!       any state ── FireRecall ──► FireService ── FireReset ──► Idle
+//!       (a broken car stays OutOfService, one that only lacks power joins)
 //! ```
 //!
 //! Every change of state goes through [`Car::apply`], which refuses an
@@ -39,6 +40,15 @@ use crate::physics::{self, CarSpec};
 /// A floor number; 0 is the lobby. At most 64 floors, so a set of floors
 /// is one `u64` bit mask.
 pub type Floor = u8;
+
+/// The safety rule: doors are never open more than this away from a floor
+/// level, metres. [`Car::check_invariants`] holds every car to it.
+pub const MAX_OFF_LEVEL_M: f64 = 0.02;
+
+/// What the car's own door zone sensor accepts, metres. It has to be
+/// stricter than [`MAX_OFF_LEVEL_M`]: a check as wide as the rule, or
+/// wider, lets a car open right on the edge of it or past it.
+pub const DOOR_ZONE_M: f64 = 0.015;
 
 /// The bit of floor `f` in a floor mask.
 pub fn bit(f: Floor) -> u64 {
@@ -415,6 +425,7 @@ impl Car {
                 if self.vel != 0.0 {
                     return Err(Refusal::Moving);
                 }
+                self.full_here = false; // another floor, another chance
                 Idle
             }
             (Idle | DoorsClosing, Event::OpenDoors) | (DoorsClosing, Event::Reopen) => {
@@ -454,7 +465,16 @@ impl Car {
                 self.special_target = None;
                 Idle
             }
-            (OutOfService, Event::FireRecall) => OutOfService,
+            // A broken car stays out of service (its rescue goes on). A car
+            // that only lacks mains power joins the recall: the generator
+            // can move it.
+            (OutOfService, Event::FireRecall) if self.fault != Some(FaultKind::Power) => {
+                OutOfService
+            }
+            (OutOfService, Event::FireRecall) => {
+                self.fault = None;
+                FireService
+            }
             (_, Event::FireRecall) => FireService,
             (FireService, Event::FireReset) => {
                 if self.vel != 0.0 {
@@ -597,7 +617,7 @@ impl Car {
         }
         if self.door > 0.0 {
             let f = (self.pos_m / floor_h).round();
-            if (self.pos_m - f * floor_h).abs() > 0.02 {
+            if (self.pos_m - f * floor_h).abs() > MAX_OFF_LEVEL_M {
                 v.push("doors open away from floor level");
             }
             if let Some(ff) = fire_floor {

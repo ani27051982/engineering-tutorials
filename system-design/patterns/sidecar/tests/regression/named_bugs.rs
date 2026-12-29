@@ -27,6 +27,7 @@ fn req(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect(),
         body: Vec::new(),
+        peer: Some([127, 0, 0, 1].into()),
     }
 }
 
@@ -240,7 +241,10 @@ fn regression_spoofed_peer_header_reaches_app() {
         ],
     ));
     assert_eq!(r.status, 200);
-    assert_eq!(r.body, format!("Some({:?})", spiffe("shop", "orders")));
+    assert_eq!(
+        r.body_text(),
+        format!("Some({:?})", spiffe("shop", "orders"))
+    );
 }
 
 #[test]

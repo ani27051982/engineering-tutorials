@@ -14,11 +14,12 @@
 //!   that gap on their own, because the overshoot shows up as latency.
 //! * **A global semaphore** ([`GlobalSemaphore`]): one counter in a strongly
 //!   consistent store (etcd, ZooKeeper, a database row), changed with
-//!   compare-and-set on a version. Exact, but one store round trip before
-//!   every call and one after, and the store is a shared fate for every
-//!   instance: when it is slow, every call is slow. Worth it for a scarce
-//!   resource with a hard cap (licence seats, a partner API quota), not for
-//!   protecting latency.
+//!   compare-and-set on a version. Exact, but two store round trips before
+//!   every call (read, then compare-and-set) and two after, more when
+//!   another instance wrote in between, and the store is a shared fate for
+//!   every instance: when it is slow, every call is slow. Worth it for a
+//!   scarce resource with a hard cap (licence seats, a partner API quota),
+//!   not for protecting latency.
 //!
 //! The anomaly the version prevents is the **lost update**: two instances
 //! read "39 in flight", both decide there is room, both write 40, and 41

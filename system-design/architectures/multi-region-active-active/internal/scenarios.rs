@@ -704,6 +704,13 @@ pub fn sessions() -> Value {
     g.partition(&[EU], &[USE]);
     let w = g.call(put(EUROPE, "user:6:bio", "v1"));
     let fwd = g.call(get(US, "user:6:bio").with_token(w.token));
+    // The same read without a token, in a copy of the run, so that it does
+    // not shift the ones below.
+    let mut h = Geo::new(Config::lesson(Strategy::Crdt));
+    h.advance(1_000_000);
+    h.partition(&[EU], &[USE]);
+    h.call(put(EUROPE, "user:6:bio", "v1"));
+    let no_token = h.call(get(US, "user:6:bio"));
     // eu-west cut off from both others: no region can prove it has the
     // write, so the read fails rather than answer stale.
     g.heal();
@@ -720,6 +727,7 @@ pub fn sessions() -> Value {
         "bounce": cases_basic,
         "monotonic_reads": monotonic,
         "eu_west_us_east_link_cut": op_json(&fwd),
+        "eu_west_us_east_link_cut_without_token": op_json(&no_token),
         "writer_region_cut_off_with_token": op_json(&cut),
         "writer_region_cut_off_without_token": op_json(&stale),
         "after_heal": op_json(&after),
@@ -895,7 +903,7 @@ fn user_move(safe: bool) -> Value {
     // write in the us.
     let t0 = g.now_us();
     if safe {
-        g.start_move("user:42", AP);
+        g.start_move("user:42", AP).expect("both homes are up");
     } else {
         g.naive_move("user:42", AP);
     }
@@ -961,7 +969,8 @@ fn partitioning_by_home() -> Value {
     drain_all(&mut g, 2_000_000);
     let t0 = g.now_us();
     for u in &movers {
-        g.start_move(&format!("user:{u}"), EU);
+        g.start_move(&format!("user:{u}"), EU)
+            .expect("both homes are up");
     }
     g.advance(2_000_000);
     let moved = g.stats().moves.len();
@@ -1185,6 +1194,7 @@ fn report_json(r: &SimReport) -> Value {
         "writes": pcts_json(r.writes),
         "increments_acked": r.increments_acked,
         "lost_increments": r.lost_increments,
+        "unacknowledged_increments_applied": r.unacked_increments,
         "ryw_violations": r.ryw_violations,
         "ryw_violations_stranded": r.ryw_violations_stranded,
         "session_resets": r.session_resets,

@@ -10,9 +10,11 @@
 //! | `GET /ticket?count=N` | IDs from the segment allocator over the ticket pair |
 //! | `GET /metrics` | Prometheus text: IDs issued, sequence exhaustion waits, clock rollback events, request latency histogram |
 //!
-//! Every response carries an `X-Request-Id` (the client's, if it sent a
-//! sane one, otherwise `req-<n>`), and every request writes one JSON log
-//! line with that id, the path, the status and the duration.
+//! Every response of the service carries an `X-Request-Id` (the client's, if
+//! it is 1 to 64 visible ASCII characters, otherwise `req-<n>`), and every
+//! such request writes one JSON log line with that id, the path, the status
+//! and the duration. (What [`crate::http`] turns away before it is a request
+//! has neither.)
 //!
 //! IDs are sent as JSON *strings*, even the numeric ones: JavaScript numbers
 //! are doubles and silently round integers above 2^53, which every Snowflake
@@ -33,6 +35,7 @@ use crate::snowflake::{decompose, Snowflake, SnowflakeError};
 use crate::ticket::{SegmentAllocator, TicketPair};
 use crate::ulid::MonotonicUlid;
 use crate::uuid::{Uuid, UuidV7Generator};
+use std::io::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
@@ -119,6 +122,8 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl IdService {
     /// Build the service; fails if the Snowflake node numbers are invalid.
+    /// Its ticket servers count in memory, so a new service starts at ticket
+    /// 1 again: fine for a test, and [`IdService::with_tickets`] for the rest.
     pub fn new(mut cfg: ServiceConfig) -> Result<Self, SnowflakeError> {
         let snowflake =
             Snowflake::new(cfg.clock.clone(), cfg.epoch_ms, cfg.datacenter, cfg.worker)?;
@@ -144,6 +149,13 @@ impl IdService {
         })
     }
 
+    /// Take tickets from `source` instead, for example a [`TicketPair::open`]
+    /// whose counters survive a restart.
+    pub fn with_tickets(self, source: TicketPair) -> Self {
+        *lock(&self.tickets).source_mut() = source;
+        self
+    }
+
     /// The service's metrics.
     pub fn metrics(&self) -> &ServiceMetrics {
         &self.metrics
@@ -162,7 +174,10 @@ impl IdService {
 
     fn log(&self, line: String) {
         if self.log_to_stderr.load(Ordering::Relaxed) {
-            eprintln!("{line}");
+            // Not `eprintln!`: it panics when the line cannot be written (a
+            // full disk, a closed pipe), and a lost log line must not stop
+            // the IDs.
+            let _ = writeln!(std::io::stderr(), "{line}");
         }
         self.logs.push(line);
     }
@@ -333,22 +348,24 @@ impl IdService {
         ] {
             render_scalar(&mut out, name, help, "counter", c.get() as i64);
         }
-        let t = self.tickets();
+        let (cached, fetches) = {
+            let t = self.tickets();
+            (t.cached(), t.fetches())
+        };
         render_scalar(
             &mut out,
             "idgen_ticket_cached_ids",
             "Ticket IDs cached in memory (current and prefetched segment).",
             "gauge",
-            t.cached() as i64,
+            cached as i64,
         );
         render_scalar(
             &mut out,
             "idgen_ticket_segment_fetches_total",
             "Segments fetched from the ticket servers.",
             "counter",
-            t.fetches() as i64,
+            fetches as i64,
         );
-        drop(t);
         m.latency_us.render(
             &mut out,
             "idgen_request_duration_seconds",

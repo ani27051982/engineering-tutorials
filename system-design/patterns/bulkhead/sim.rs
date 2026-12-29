@@ -22,7 +22,7 @@
 //! * **Isolation**, per worker ([`Isolation`]): one shared pool with a long
 //!   queue (no bulkhead); a fixed pool per dependency sized with Little's
 //!   law and Erlang B ([`fixed_limits`]); or an adaptive gradient limit per
-//!   dependency under a shared thread cap.
+//!   dependency that may shrink, but not grow above that fixed size.
 //! * **Routing** ([`Routing`]): any worker, or the tenant's shuffle shard
 //!   (the less busy of its workers first).
 //!
@@ -175,11 +175,16 @@ pub enum Isolation {
         /// Queue bound per pool.
         queue: usize,
     },
-    /// A gradient limit per dependency, no queue, under a shared cap of
-    /// `threads` calls per worker.
+    /// A gradient limit per dependency, no queue. Each limit has its own
+    /// maximum, and `threads` caps the calls of the whole worker. Keep the
+    /// maxima's sum within `threads`: a limit that may climb to the whole
+    /// thread count is no bulkhead, because the pool that climbs first can
+    /// take every thread when its dependency turns slow.
     Adaptive {
-        /// Starting limit.
+        /// Starting limit (cut to the pool's maximum).
         initial: usize,
+        /// Largest limit for A, B, C.
+        max: [usize; 3],
     },
 }
 
@@ -210,7 +215,8 @@ pub struct SimConfig {
     pub tenant_share: Option<f64>,
 }
 
-/// The four configurations of `make load-test`.
+/// The four configurations of `make load-test`. The adaptive limits may not
+/// grow above the fixed sizes, whose sum is the worker's thread count.
 pub fn standard_configs(w: &Workload) -> Vec<SimConfig> {
     let limits = fixed_limits(w, PLANNED_PEAK, PLANNED_BLOCKING);
     vec![
@@ -228,13 +234,19 @@ pub fn standard_configs(w: &Workload) -> Vec<SimConfig> {
         },
         SimConfig {
             name: "adaptive (gradient)".into(),
-            isolation: Isolation::Adaptive { initial: 10 },
+            isolation: Isolation::Adaptive {
+                initial: 10,
+                max: limits,
+            },
             routing: Routing::AnyWorker,
             tenant_share: None,
         },
         SimConfig {
             name: "adaptive + shuffle shards".into(),
-            isolation: Isolation::Adaptive { initial: 10 },
+            isolation: Isolation::Adaptive {
+                initial: 10,
+                max: limits,
+            },
             routing: Routing::Shuffle { k: 2, seed: 7 },
             tenant_share: None,
         },
@@ -273,8 +285,10 @@ pub struct SimReport {
     pub tenants_affected: usize,
     /// Success of the noisy tenant's own requests, percent.
     pub noisy_success_pct: f64,
-    /// Success of calls to the slow dependency, percent.
+    /// Success of the ordinary tenants' calls to the slow dependency, percent.
     pub slow_dep_success_pct: f64,
+    /// The same per second of the run, percent (one decimal).
+    pub slow_dep_timeline: Vec<f64>,
     /// Healthy-path success per second of the run, percent (one decimal).
     pub timeline: Vec<f64>,
     /// Worker 0's limit for A, B and C every 500 ms.
@@ -442,7 +456,10 @@ impl<'a> Fleet<'a> {
         let spec = self.specs[r];
         let p = self.pool_of(spec.dep);
         if let Isolation::Adaptive { .. } = self.cfg.isolation {
-            if self.workers[wk].threads >= self.w.threads {
+            // A call its own pool would refuse anyway counts as `full`, so
+            // `threads` counts only calls a pool had room for.
+            let ws = &self.workers[wk];
+            if ws.threads >= self.w.threads && !ws.pools[p].is_saturated() {
                 return Err(Reason::Threads);
             }
         }
@@ -544,16 +561,11 @@ fn simulate_specs(w: &Workload, cfg: &SimConfig, specs: &[Spec]) -> SimReport {
                 Isolation::Fixed { limits, queue } => (0..3)
                     .map(|d| Bulkhead::new(w.deps[d].name, Box::new(FixedLimit(limits[d])), *queue))
                     .collect(),
-                Isolation::Adaptive { initial } => (0..3)
+                Isolation::Adaptive { initial, max } => (0..3)
                     .map(|d| {
                         Bulkhead::new(
                             w.deps[d].name,
-                            Box::new(GradientLimit::new(
-                                *initial,
-                                1,
-                                w.threads,
-                                w.timeout_ms * 1000,
-                            )),
+                            Box::new(GradientLimit::new(*initial, 1, max[d], w.timeout_ms * 1000)),
                             0,
                         )
                     })
@@ -671,6 +683,7 @@ fn report(
     let hist = Histogram::fine_us();
     let secs = (w.duration_ms / 1000) as usize;
     let mut per_sec = vec![(0u64, 0u64); secs];
+    let mut slow_per_sec = vec![(0u64, 0u64); secs];
     let mut per_tenant = vec![(0u64, 0u64); w.tenants];
     let (mut healthy, mut healthy_ok, mut rejected, mut timeouts) = (0u64, 0u64, 0u64, 0u64);
     let (mut noisy, mut noisy_ok, mut slow, mut slow_ok) = (0u64, 0u64, 0u64, 0u64);
@@ -687,13 +700,15 @@ fn report(
             noisy_ok += ok as u64;
             continue;
         }
+        let sec = ((s.t_us / 1_000_000) as usize).min(secs - 1);
         if s.dep as usize == w.slow_dep {
             slow += 1;
             slow_ok += ok as u64;
+            slow_per_sec[sec].0 += 1;
+            slow_per_sec[sec].1 += ok as u64;
             continue;
         }
         healthy += 1;
-        let sec = ((s.t_us / 1_000_000) as usize).min(secs - 1);
         per_sec[sec].0 += 1;
         per_tenant[s.tenant as usize].0 += 1;
         if let Outcome::Ok(lat) = o {
@@ -732,6 +747,7 @@ fn report(
         tenants_affected,
         noisy_success_pct: pct(noisy_ok, noisy, 2),
         slow_dep_success_pct: pct(slow_ok, slow, 2),
+        slow_dep_timeline: slow_per_sec.iter().map(|(n, ok)| pct(*ok, *n, 1)).collect(),
         timeline: per_sec.iter().map(|(n, ok)| pct(*ok, *n, 1)).collect(),
         limits_w0,
     }

@@ -7,8 +7,8 @@
 //! * duplicates caught per layer (API idempotency key, broker sequence
 //!   numbers, inbox, external API key): if one layer's counter grows, the
 //!   layer in front of it is letting retries through;
-//! * producer retries and fenced producers, consumer lag and inbox size per
-//!   partition (gauges), ledger applications and external charges;
+//! * producer retries, consumer lag and inbox size per partition (gauges),
+//!   ledger applications and external charges;
 //! * request latency as a histogram, so p99 can be read and alerted on.
 //!
 //! Everything here is lock-free (atomics) except the labelled families,

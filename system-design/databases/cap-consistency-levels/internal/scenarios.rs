@@ -18,7 +18,7 @@ use cap_consistency_levels::checker::{check_linearizable, check_sessions, HKind,
 use cap_consistency_levels::cluster::{
     Cl, Cluster, ClusterConfig, CrdtOp, OpResult, Outcome, ReadRepair, Request,
 };
-use cap_consistency_levels::merkle::MerkleTree;
+use cap_consistency_levels::merkle::{leaf_of, MerkleTree};
 use cap_consistency_levels::quorum::{guaranteed_overlap, overlap};
 use cap_consistency_levels::ring::{load_by_node, Ring};
 use cap_consistency_levels::rng::{hash_str, round_to, Zipf};
@@ -26,6 +26,7 @@ use cap_consistency_levels::session::Session;
 use cap_consistency_levels::sim::{retry_storm, run_standard, SimReport};
 use cap_consistency_levels::version::{Resolution, Val};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 
 /// Every scenario, in README order: (golden file name, value).
 pub fn all() -> Vec<(&'static str, Value)> {
@@ -804,13 +805,19 @@ pub fn anti_entropy() -> Value {
             depth,
         );
         let (leaves, compared) = a.diff(&b);
-        let per_leaf = keys.len() as f64 / (1u64 << depth) as f64;
+        let leaves: BTreeSet<usize> = leaves.into_iter().collect();
+        // Every key of a differing leaf goes over the wire: at least the one
+        // that differs, however deep the tree is.
+        let exchanged = keys
+            .iter()
+            .filter(|k| leaves.contains(&leaf_of(k, depth)))
+            .count();
         by_depth.push(json!({
             "depth": depth,
             "leaves": 1u64 << depth,
             "differing_leaves": leaves.len(),
             "hashes_compared": compared,
-            "keys_in_differing_leaves": round_to(leaves.len() as f64 * per_leaf, 0),
+            "keys_in_differing_leaves": exchanged,
         }));
     }
 
@@ -830,18 +837,21 @@ pub fn anti_entropy() -> Value {
             c.exec(Request::put(1, 0, &format!("item{i}"), "v1", Cl::Quorum));
         }
         c.set_crashed(4, false);
-        c.advance(1_500);
         let restarted = c.now();
+        let mut converged_ms = None;
+        c.advance(1_500);
         let before = c.divergent_keys().len();
         let zipf = Zipf::new(500, 1.0);
         let mut rng = cap_consistency_levels::rng::SplitMix64::new(5);
         for _ in 0..100 {
             let k = format!("item{}", zipf.sample(&mut rng) - 1);
             c.exec(Request::get(2, 1, &k, Cl::LocalQuorum).via(4));
+            if converged_ms.is_none() && c.divergent_keys().is_empty() {
+                converged_ms = Some((c.now() - restarted) / 1000);
+            }
         }
         let after_reads = c.divergent_keys().len();
         let mut timeline = Vec::new();
-        let mut converged_ms = None;
         for step in 1..=20u64 {
             c.advance(1_000);
             let d = c.divergent_keys().len();
@@ -917,6 +927,7 @@ fn report_json(r: &SimReport) -> Value {
         "latency": lat(r.latency_us),
         "normal_latency": {"us_east": lat(r.normal_latency_by_region[0]), "eu_west": lat(r.normal_latency_by_region[1])},
         "linearizability": {
+            "operations": r.lin.ops,
             "keys": r.lin.keys,
             "keys_violating": r.lin.keys_violating,
             "segments": r.lin.segments,

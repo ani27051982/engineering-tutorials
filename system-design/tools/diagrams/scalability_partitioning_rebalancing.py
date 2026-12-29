@@ -93,7 +93,7 @@ def architecture() -> Canvas:
                                                   f"node failed: {t['node_failed']['re_replication_moves']} replicas",
                                                   "re-made from survivors",
                                                   f"node drained: its {t['node_drained']['replicas_before']}", "replicas move away",
-                                                  "hot spot: move a leader,", "with hysteresis"],
+                                                  "hot spot: a library policy,", "the service does not run it"],
              "amber", title_size=20, line_size=16)
     fd = box(c, 1220, 724, 1480, 954, "Failure detector", ["heartbeat every 100 ms", "lease 2 s, dead after 3 s",
                                                            "promotes a follower,", "epoch + 1"], "red", title_size=20,
@@ -325,7 +325,8 @@ CONFIG_KIND = {"mod-N placement, throttled": "amber", "minimal moves, unthrottle
 def _timeline_panel(c: Canvas) -> None:
     lt = _g("loadtest")
     w = lt["workload"]
-    zone(c, 20, 140, 1780, 680, f"1. p99 latency per second, {w['rate_per_s']:,} req/s (loadtest.json, log scale)", "blue")
+    zone(c, 20, 140, 1780, 680, f"1. p99 latency in each second (successful requests only), {w['rate_per_s']:,} req/s "
+                              "(loadtest.json, log scale)", "blue")
     x0, x1, y0, y1 = 120, 1740, 200, 600
     secs = w["duration_s"]
 
@@ -364,15 +365,16 @@ def _timeline_panel(c: Canvas) -> None:
     c.text(x + 40, y + 2, f"{crash:.0f} ms: requests to {w['node_killed']}'s partitions wait for the 3 s "
                          "failure timeout", 14, color=PAL["red"][0])
     errs = sum(th["errors_by_second"])
+    join_errs = sum(un["errors_by_second"][:w["node_killed_at_s"]])
     c.text(x0, y1 + 36, f"Every configuration fails about {th['error_pct']:.1f}% of requests ({errs:,} of "
-                        f"{th['requests']:,} throttled), all in seconds {w['node_killed_at_s']} to "
-                        f"{w['node_killed_at_s'] + 3}: the crash, before detection. The join costs no errors when "
-                        "throttled.", 15, color=QUIET)
+                        f"{th['requests']:,} throttled) in seconds {w['node_killed_at_s']} to "
+                        f"{w['node_killed_at_s'] + 3}: the crash, before detection. The join costs {join_errs} errors "
+                        "unthrottled, none throttled.", 15, color=QUIET)
 
 
 def _table_panel(c: Canvas) -> None:
     lt = _g("loadtest")
-    zone(c, 20, 700, 1180, 1090, "2. Four configurations, same seeded traffic (loadtest.json)", "amber")
+    zone(c, 20, 700, 1180, 1090, "2. Four configurations, same requests (loadtest.json)", "amber")
     cols = [(40, "configuration", "l"), (520, "p99", "r"), (640, "p99 join", "r"), (780, "join moves", "r"),
             (900, "join s", "r"), (1030, "freeze ms", "r"), (1160, "lost writes", "r")]
     y = 745
@@ -393,11 +395,13 @@ def _table_panel(c: Canvas) -> None:
     y += 54
     y = _para(c, 40, y, f"Crash of {lt['workload']['node_killed']}: {th['promotions']} followers promoted, "
                         f"{th['failure_moves']} replicas re-made ({th['failure_mib']:.0f} MiB) in "
-                        f"{th['failure_recovery_s']:.1f} s when throttled. The unfenced flip has the same latency "
-                        f"and loses {lt['reports'][3]['lost_writes']} acknowledged writes, with "
+                        f"{th['failure_recovery_s']:.1f} s when throttled. The unfenced flip looks as good or "
+                        f"better, and loses {lt['reports'][3]['lost_writes']} acknowledged writes, with "
                         f"{lt['reports'][3]['stale_reads']} stale reads.", 1120, 15, step=21)
-    _para(c, 40, y + 6, "Mod N reassigns most partitions (73 moves instead of 25), so its rebalance takes twice as "
-                        "long and copies three times the bytes.", 1120, 15, step=21)
+    mn = next(r for r in lt["reports"] if r["name"] == "mod-N placement, throttled")
+    _para(c, 40, y + 6, f"Mod N reassigns most partitions ({mn['add_moves']} moves instead of {th['add_moves']}), so its "
+                        f"rebalance takes {mn['add_rebalance_s'] / th['add_rebalance_s']:.1f}x as long and copies "
+                        f"{mn['add_mib'] / th['add_mib']:.1f}x the bytes.", 1120, 15, step=21)
 
 
 def _fanout_panel(c: Canvas) -> None:

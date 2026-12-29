@@ -150,9 +150,10 @@ pub fn decompose(id: u64) -> SnowflakeParts {
 
 /// A Snowflake generator for one (datacenter, worker) pair.
 ///
-/// It is not `Sync` on purpose: one generator must hand out IDs one at a
-/// time. Share it behind a `Mutex` (as [`crate::server`] does); running two
-/// generators with the same node numbers would produce duplicates.
+/// One generator must hand out IDs one at a time, so `next_id` takes `&mut
+/// self`: to share it between threads, put it behind a `Mutex` (as
+/// [`crate::server`] does). Running two generators with the same node
+/// numbers would produce duplicates.
 pub struct Snowflake {
     clock: Arc<dyn Clock>,
     epoch_ms: u64,
@@ -226,41 +227,45 @@ impl Snowflake {
     ///   4,095 it wraps to 0 and the generator waits for the clock to reach
     ///   the next millisecond (sleeping 1 ms at a time on the injected clock).
     /// * A later millisecond: the sequence restarts at 0.
-    /// * An earlier millisecond: [`SnowflakeError::ClockMovedBackwards`]; no
-    ///   state changes, so the generator works again once the clock passes
-    ///   the last ID's millisecond.
+    /// * An earlier millisecond, also one that shows up during that wait:
+    ///   [`SnowflakeError::ClockMovedBackwards`]; no state changes, so the
+    ///   generator works again once the clock passes the last ID's
+    ///   millisecond.
     pub fn next_id(&mut self) -> Result<u64, SnowflakeError> {
         let mut now = self.since_epoch()?;
+        let mut sequence = 0;
         if let Some(last) = self.last_ms {
+            if now == last {
+                sequence = (self.sequence + 1) & MAX_SEQUENCE;
+                if sequence == 0 {
+                    // 4,096 IDs in this millisecond already: wait it out.
+                    // Only while the clock reads this very millisecond: if
+                    // it steps back now, sleeping until it is past `last`
+                    // again could take hours.
+                    while now == last {
+                        self.clock.sleep_ms(1);
+                        self.waited_ms += 1;
+                        now = self.since_epoch()?;
+                    }
+                }
+            }
             if now < last {
                 return Err(SnowflakeError::ClockMovedBackwards {
                     last_ms: last + self.epoch_ms,
                     now_ms: now + self.epoch_ms,
                 });
             }
-            if now == last {
-                self.sequence = (self.sequence + 1) & MAX_SEQUENCE;
-                if self.sequence == 0 {
-                    // 4,096 IDs in this millisecond already: wait it out.
-                    while now <= last {
-                        self.clock.sleep_ms(1);
-                        self.waited_ms += 1;
-                        now = self.since_epoch()?;
-                    }
-                }
-            } else {
-                self.sequence = 0;
-            }
         }
         if now > MAX_TIMESTAMP {
             return Err(SnowflakeError::TimestampOverflow);
         }
         self.last_ms = Some(now);
+        self.sequence = sequence;
         Ok(SnowflakeParts {
             timestamp_ms: now,
             datacenter: self.datacenter,
             worker: self.worker,
-            sequence: self.sequence,
+            sequence,
         }
         .compose())
     }

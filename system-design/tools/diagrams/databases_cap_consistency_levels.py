@@ -73,7 +73,7 @@ def architecture() -> Canvas:
     box(c, 40, 300, 360, 405, "client in eu-west", ["X-Session-Token: k=73650.0"], "teal", title_size=20,
         line_size=17)
     http = box(c, 20, 510, 380, 915, "HTTP service (server.rs)",
-               ["GET / PUT /kv/{key}?cl=", "503 refused, 504 timed out", "", "GET /replicas/{key}",
+               ["GET / PUT /kv/{key}?cl=", "503 refused, 504 timed out,", "409 too many siblings", "", "GET /replicas/{key}",
                 "POST /admin/partition, heal,", "crash, clock/advance", "", "GET /metrics (Prometheus)",
                 "one JSON log line per request"], "gray",
                title_size=20, line_size=17)
@@ -102,8 +102,8 @@ def architecture() -> Canvas:
                  ["blocking: write the newest value back to stale answerers", "before replying (QUORUM stays monotonic)"],
                  "amber", title_size=19, line_size=17)
     hint = box(c, 610, 770, 1220, 900, "5 Hinted handoff",
-               ["keep a hint for each replica that missed a write; replay it if", "down < 5 s. Sloppy quorum "
-                "(off by default): the next healthy", "nodes stand in, then hand the data back"], "amber",
+               ["keep a hint for each replica that missed a write, if believed", "down < 5 s; replay it. Sloppy quorum "
+                "(off by default): healthy", "nodes stand in, then hand the data back"], "amber",
                title_size=19, line_size=17)
     c.arrow([(http.x1, http.cy), (480, http.cy)])
     c.arrow([(ring.x1, ring.cy), (fd.x0, fd.cy)])
@@ -152,8 +152,8 @@ def architecture() -> Canvas:
     c.arrow([(sim.x0, sim.cy), (chk.x1, chk.cy)], color=red)
     c.text_c(895, sim.cy - 18, "history", 17, color=red)
     con = box(c, 1370, 1000, 1780, 1215, "Conflicts (version.rs, crdt.rs)",
-              ["last writer wins by (timestamp, node),", "vector clocks with siblings, or CRDTs",
-               "(G-counter, OR-set) that merge"], "gray", title_size=20, line_size=17)
+              ["last writer wins by (timestamp, node),", "vector clocks with siblings (a write sends",
+               "X-Causal-Context to replace what it saw)", "or CRDTs (G-counter, OR-set) that merge"], "gray", title_size=20, line_size=17)
     c.arrow([(con.cx, con.y0), (con.cx, 915)], dash=True)
     legend(c, [("gray", "client side, levels, rules"), ("purple", "coordinator step"), ("blue", "us-east"),
                ("teal", "eu-west"), ("amber", "repair of stale replicas"), ("red", "simulation and checker"),
@@ -209,8 +209,8 @@ def _quorum_panel(c: Canvas) -> None:
 def _lin_panel(c: Canvas) -> None:
     g = _g("linearizability")
     zone(c, 910, 130, 1780, 780, "2. Linearizability, checked (linearizability.json)", "red")
-    _para(c, 930, 166, "v2 reaches only a0 before a0 is cut off; the write times out (outcome unknown). Client 2 "
-                       "reads v2 through a0; then a0 crashes and client 3 reads through a1.", 830, 15, step=21)
+    _para(c, 930, 166, "a0 is cut off for 2 ms while it coordinates the write of v2, so only a0 stores it; the write "
+                       "times out (outcome unknown). Client 2 reads v2 through a0; then a0 crashes and client 3 reads through a1.", 830, 15, step=21)
     x0, x1 = 1100, 1740
     t0, t1 = 70.0, 230.0
 
@@ -248,7 +248,7 @@ def _lin_panel(c: Canvas) -> None:
 def _cap_panel(c: Canvas) -> None:
     g = _g("cap")
     zone(c, 20, 800, 890, 1280, "3. CP or AP through a partition (cap.json)", "purple")
-    _para(c, 40, 836, "likes = 100 and cart = {eggs, milk}; then 2 s of partition: us-east adds 30 likes, eu-west "
+    _para(c, 40, 836, "likes = 100 and cart = {eggs, milk}; then 10 s of partition: us-east adds 30 likes, eu-west "
                       "20 (read-modify-write or CRDT increment), and each side edits the cart.", 830, 15, step=21)
     y = 905
     for x, h, anchor in [(40, "variant", "l"), (470, "available", "r"), (600, "likes", "r"), (700, "lost", "r"),
@@ -305,7 +305,7 @@ def _repair_panel(c: Canvas) -> None:
                          f"overlap. Handed back {sl_run['handed_off_ms_after_heal']} ms after healing.",
               830, 14, step=19)
     y += 14
-    c.text(930, y, "Merkle tree: 10,000 keys, 25 differ. Keys left to compare per depth:", 15, bold=True)
+    c.text(930, y, "Merkle tree: 10,000 keys, 25 differ. Keys exchanged per depth:", 15, bold=True)
     y += 28
     xp = _log(1, 10_000, 1100, 1700)
     for d in ae["merkle"]["by_depth"]:
@@ -319,7 +319,7 @@ def _repair_panel(c: Canvas) -> None:
     hw = ae["hint_window_5s"]
     _para(c, 930, y, f"A replica that missed 500 writes: read repair alone fixes the {rr['repaired_by_read_repair']} "
                      f"keys that were read ({rr['divergent_after_20_s']} stay divergent); with anti-entropy all "
-                     f"converge in {both['converged_ms_after_restart']} ms. Hints: down {hw[0]['down_s']} s, all "
+                     f"converge {both['converged_ms_after_restart']} ms after the restart. Hints: down {hw[0]['down_s']} s, all "
                      f"{hw[0]['hints_delivered']} delivered; down {hw[1]['down_s']} s, "
                      f"{hw[1]['hints_skipped_window']} writes past the 5 s window get no hint.", 830, 14, step=19)
 
@@ -396,7 +396,7 @@ def _latency_panel(c: Canvas) -> None:
     y += 32
     _para(c, 930, y, "Bar: p50; dot: p99. Without a partition the choice is latency against consistency: "
                      "LOCAL_QUORUM answers in about 1.5 ms everywhere but can miss a write made in the other region; "
-                     "QUORUM never misses it but costs eu-west one round trip (74 ms).", 830, 14, step=19)
+                     "QUORUM does not miss it (while the clocks agree) but costs eu-west one round trip (74 ms).", 830, 14, step=19)
 
 
 def _guarantee_panel(c: Canvas) -> None:
@@ -423,12 +423,13 @@ def _guarantee_panel(c: Canvas) -> None:
             c.text(x, y, v, 14, anchor="r", color=PAL["red"][0] if bad else QUIET)
     y += 50
     one = _cfg(lt, "ONE")
-    _para(c, 40, y, f"Checked over {_n(one['reads_checked'])} reads (ONE) with a Wing and Gong search per key; "
+    _para(c, 40, y, f"At ONE: {_n(one['reads_checked'])} reads checked for stale and session anomalies, "
+                    f"{_n(one['linearizability']['operations'])} register reads and writes with a Wing and Gong search per key. "
                     "QUORUM and ALL: no violation and nothing unknown. Session tokens remove every session anomaly "
                     "at ONE but not stale reads or linearizability. Lost increments: concurrent read-modify-write "
                     "under last writer wins loses updates at every level (a linearizable register is not an "
                     "atomic increment); CRDT counters lose none. Converged: time after healing until every "
-                    "replica of every key agrees (hints, read repair, anti-entropy).", 1150, 14, step=19)
+                    "replica has all that existed at the heal (hints, read repair, anti-entropy).", 1150, 14, step=19)
 
 
 def _scale_panel(c: Canvas) -> None:
@@ -457,7 +458,7 @@ def _scale_panel(c: Canvas) -> None:
     y += 10
     _para(c, 1250, y, f"Hot key (Zipf 1.1): {z['hottest_key_share_pct']}% of requests on its 5 replicas; the busiest "
                       f"node serves {z['busiest_node_pct']}% of replica work, "
-                      f"{z['busiest_node_pct_with_hot_key_split_8_ways']}% once the key is split 8 ways.",
+                      f"{z['busiest_node_pct_with_hot_key_split_8_ways']}% if each request touches only one of 8 sub-keys.",
           510, 14, step=19)
 
 

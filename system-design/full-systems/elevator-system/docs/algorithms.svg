@@ -64,8 +64,8 @@
 <text x="342" y="464" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">Fault</text>
 <text x="640" y="426" font-size="15" fill="#4b5563" xml:space="preserve">Every state in the frame</text>
 <text x="640" y="447" font-size="15" fill="#4b5563" xml:space="preserve">accepts Fault and FireRecall.</text>
-<text x="640" y="468" font-size="15" fill="#4b5563" xml:space="preserve">A car out of service stays so</text>
-<text x="640" y="489" font-size="15" fill="#4b5563" xml:space="preserve">in a fire recall.</text>
+<text x="640" y="468" font-size="15" fill="#4b5563" xml:space="preserve">A broken car stays out of</text>
+<text x="640" y="489" font-size="15" fill="#4b5563" xml:space="preserve">service in a fire recall.</text>
 <text x="40" y="534" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Trip of one car (floor over time): two passengers, 0 -&gt; 30 and 10 -&gt; 20.</text>
 <polyline points="90,665 860,665" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="82" y="669.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
@@ -209,13 +209,13 @@
 <text x="1135" y="934.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Collective control</text>
 <text x="1135" y="958.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">everyone boards the first car;</text>
 <text x="1135" y="981.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">it stops at almost every floor:</text>
-<text x="1135" y="1004.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,221 stops in 30 minutes,</text>
+<text x="1135" y="1004.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,221 stops for 1,320 people,</text>
 <text x="1135" y="1027.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">journey 286 s average</text>
 <rect x="1360" y="885" width="400" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1560" y="934.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Destination dispatch</text>
 <text x="1560" y="958.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">people say their floor first;</text>
 <text x="1560" y="981.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a car serves a few floors only:</text>
-<text x="1560" y="1004.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,014 stops in 30 minutes,</text>
+<text x="1560" y="1004.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,014 stops for 1,320 people,</text>
 <text x="1560" y="1027.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">journey 148 s average</text>
 <text x="930" y="1099" font-size="15" fill="#4b5563" xml:space="preserve">ETD cost of giving a new call to car k (dispatch.rs): the extra time it adds for everyone already assigned to k,</text>
 <text x="930" y="1120" font-size="15" fill="#4b5563" xml:space="preserve">plus the new person's own wait and ride, using the LOOK route the car would actually drive. Past 80% of 21</text>

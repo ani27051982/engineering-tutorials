@@ -4,9 +4,11 @@
 
 use crate::scenarios;
 use cap_consistency_levels::checker::{check_linearizable, HKind, HOp};
-use cap_consistency_levels::cluster::{Cl, Cluster, ClusterConfig, CrdtOp, Outcome, Request};
+use cap_consistency_levels::cluster::{
+    Cl, Cluster, ClusterConfig, CrdtOp, Outcome, ReadRepair, Request,
+};
 use cap_consistency_levels::crdt::OrSet;
-use cap_consistency_levels::server::endpoint;
+use cap_consistency_levels::server::{endpoint, KvService};
 use cap_consistency_levels::session::Session;
 use cap_consistency_levels::version::{merge_into, Resolution, Ts, VClock, Val, Version};
 
@@ -286,4 +288,123 @@ fn regression_retry_without_backoff_amplifies_refusals() {
     let with = rs["with_backoff"]["requests"].as_u64().unwrap();
     let without = rs["without_backoff"]["requests"].as_u64().unwrap();
     assert!(without > 10 * with, "{without} vs {with}");
+}
+
+/// Bug: the digest of a set held only its items, not the adds behind them,
+/// so two replicas with the same item under different adds counted as equal
+/// and were never repaired. A remove at ALL then left the item in place.
+#[test]
+fn regression_set_digest_ignores_the_adds_behind_an_item() {
+    let mut c = Cluster::new(ClusterConfig {
+        hints: false,
+        ..ClusterConfig::two_regions()
+    });
+    c.partition_regions();
+    c.advance(1_500);
+    for region in [0, 1] {
+        let op = CrdtOp::Add("eggs".into());
+        assert!(c
+            .exec(Request::crdt(1, region, "cart", op, Cl::LocalQuorum))
+            .ok());
+    }
+    assert_eq!(c.divergent_keys(), ["cart"], "same item, different adds");
+    c.heal();
+    c.advance(30_000);
+    assert!(c.divergent_keys().is_empty());
+    let op = CrdtOp::Remove("eggs".into());
+    assert!(c.exec(Request::crdt(2, 0, "cart", op, Cl::All)).ok());
+    c.advance(10_000);
+    let r = c.exec(Request::get(3, 0, "cart", Cl::All));
+    assert_eq!(r.value().as_deref(), Some("[]"));
+}
+
+/// Bug: read repair wrote to a stand-in (sloppy quorum) as if it owned the
+/// key. That copy was never handed off or updated, and a later partition
+/// served it long after ALL had acknowledged a newer value.
+#[test]
+fn regression_read_repair_turns_a_stand_in_into_a_replica() {
+    let mut c = Cluster::new(ClusterConfig {
+        sloppy: true,
+        ..ClusterConfig::one_region(6, 3)
+    });
+    let key = "user:42";
+    let home = c.ring().replicas(key);
+    let others: Vec<usize> = (0..6).filter(|n| !home.contains(n)).collect();
+    // One home replica stays with the client and has v1; the two stand-ins
+    // for the others have nothing until a read repairs them.
+    assert!(c.exec(Request::put(1, 0, key, "v1", Cl::All)).ok());
+    let mut groups = vec![0; 6];
+    groups[home[1]] = 1;
+    groups[home[2]] = 1;
+    c.partition(groups);
+    c.advance(1_500);
+    let r = c.exec(Request::get(1, 0, key, Cl::Quorum).via(home[0]));
+    assert_eq!(r.value().as_deref(), Some("v1"));
+    c.advance(1_500);
+    assert_eq!(c.stats.fallback_writes, 0, "a repair is not a sloppy write");
+    c.heal();
+    c.advance(10_000);
+    assert_eq!(c.pending_handoffs(), 0);
+    for n in others {
+        assert!(
+            c.replica_versions(n, key).is_empty(),
+            "node {n} kept a copy"
+        );
+    }
+}
+
+/// Bug: with every node of the client's region crashed, the request went
+/// to the first home replica without a look at whether that one was up.
+#[test]
+fn regression_crashed_region_sends_requests_to_a_crashed_node() {
+    let mut c = Cluster::new(quiet());
+    c.set_crashed(3, true);
+    c.set_crashed(4, true);
+    c.advance(3_000);
+    for i in 0..100 {
+        let r = c.exec(Request::get(1, 1, &format!("k{i}"), Cl::One));
+        assert_eq!(r.outcome, Outcome::Ok, "k{i} through {}", r.coordinator);
+    }
+}
+
+/// Bug: `/replicas/{key}` compared only the newest timestamp, so replicas
+/// with different siblings were reported as converged.
+#[test]
+fn regression_replicas_with_different_siblings_reported_as_converged() {
+    let mut c = Cluster::new(ClusterConfig {
+        resolution: Resolution::VectorClock,
+        hints: false,
+        read_repair: ReadRepair::Off,
+        ..quiet()
+    });
+    c.partition_regions();
+    c.advance(1_500);
+    assert!(c.exec(Request::put(1, 1, "k", "eu", Cl::One)).ok());
+    c.heal();
+    c.advance(1_500);
+    assert!(c.exec(Request::put(2, 0, "k", "us", Cl::All)).ok());
+    assert_eq!(c.min_replica_ts("k"), c.max_replica_ts("k"));
+    let svc = KvService::with_cluster(c);
+    let r = svc.handle(&cap_consistency_levels::http::Request {
+        method: "GET".into(),
+        path: "/replicas/k".into(),
+        query: vec![],
+        headers: vec![],
+        body: vec![],
+    });
+    assert!(r.body.contains("\"converged\":false"), "{}", r.body);
+}
+
+/// Bug: a read of zero length that saw a timed-out write gave that write a
+/// deadline one microsecond too early, and a correct history failed.
+#[test]
+fn regression_checker_cuts_a_timed_out_write_short_at_a_zero_length_read() {
+    use HKind::{Read, Write};
+    let h = vec![
+        HOp::new(0, "x", Read, 6, 7, Outcome::Ok, 0),
+        HOp::new(1, "x", Read, 6, 6, Outcome::Ok, 3),
+        HOp::new(2, "x", Write, 5, 15, Outcome::Timeout, 3),
+        HOp::new(5, "x", Write, 9, 11, Outcome::Ok, 6),
+    ];
+    assert!(check_linearizable(&h, 10_000).linearizable());
 }

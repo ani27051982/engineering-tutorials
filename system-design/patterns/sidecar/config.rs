@@ -41,7 +41,15 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::net::SocketAddr;
 use std::sync::Arc;
+
+/// Longest timeout, backoff or ejection a config may ask for: one hour. A
+/// larger one is a typo, and close to `u64::MAX` it would overflow the times
+/// computed from it.
+pub const MAX_DURATION_MS: u64 = 3_600_000;
+/// Most retries a config may ask for.
+pub const MAX_RETRIES: u32 = 100;
 
 /// When and how often to retry, and the budget that caps retries.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -100,7 +108,8 @@ impl Default for OutlierPolicy {
 pub struct Cluster {
     /// Name, referenced by routes.
     pub name: String,
-    /// `host:port` of each endpoint (in a mesh, the endpoints' sidecars).
+    /// `ip:port` of each endpoint (in a mesh, the endpoints' sidecars). Host
+    /// names are refused: this sidecar does not resolve them.
     pub endpoints: Vec<String>,
     /// Deadline for the whole request, retries included.
     pub timeout_ms: u64,
@@ -195,13 +204,18 @@ impl Snapshot {
             if c.retry.budget_pct > 100 || c.outlier.max_ejection_pct > 100 {
                 return Err(format!("cluster {}: a percentage above 100", c.name));
             }
+            if c.timeout_ms > MAX_DURATION_MS
+                || c.retry.backoff_ms > MAX_DURATION_MS
+                || c.outlier.base_ejection_ms > MAX_DURATION_MS
+            {
+                return Err(format!("cluster {}: a time above one hour", c.name));
+            }
+            if c.retry.max_retries > MAX_RETRIES {
+                return Err(format!("cluster {}: retries above {MAX_RETRIES}", c.name));
+            }
             let mut seen = BTreeSet::new();
             for e in &c.endpoints {
-                let port = e.rsplit_once(':').and_then(|(h, p)| {
-                    (!h.is_empty()).then_some(())?;
-                    p.parse::<u16>().ok()
-                });
-                if port.is_none_or(|p| p == 0) {
+                if e.parse::<SocketAddr>().map_or(true, |a| a.port() == 0) {
                     return Err(format!("cluster {}: bad endpoint {e:?}", c.name));
                 }
                 if !seen.insert(e.as_str()) {
@@ -467,7 +481,8 @@ pub fn parse(text: &str) -> Result<Update, String> {
     }
 }
 
-/// What the sidecar answers to a push (the xDS ACK or NACK).
+/// What became of a push: the sidecar's answer (the xDS ACK or NACK), or
+/// that none came.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Applied {
     /// Now running this version.
@@ -488,15 +503,23 @@ pub enum Applied {
         /// The version offered.
         offered: u64,
     },
+    /// Not an answer: none came (the connection failed or timed out), so
+    /// the sidecar may run this version or not. The control plane notes it
+    /// and pushes again; it is not a refusal.
+    Lost {
+        /// The version that was pushed.
+        version: u64,
+    },
 }
 
 impl Applied {
-    /// `ack`, `nack` or `stale` (a metric label).
+    /// `ack`, `nack`, `stale` or `lost` (a metric label).
     pub fn as_str(&self) -> &'static str {
         match self {
             Applied::Ack(_) => "ack",
             Applied::Nack { .. } => "nack",
             Applied::Stale { .. } => "stale",
+            Applied::Lost { .. } => "lost",
         }
     }
 }
@@ -668,6 +691,10 @@ mod tests {
             ("timeout_ms=0", "timeout_ms must be > 0"),
             ("per_try_timeout_ms=5000", "per_try_timeout_ms must be"),
             ("budget_pct=150", "above 100"),
+            ("timeout_ms=3600001", "a time above one hour"),
+            ("backoff_ms=18446744073709551615", "a time above one hour"),
+            ("ejection_ms=18446744073709551615", "a time above one hour"),
+            ("retries=101", "retries above 100"),
         ] {
             // Later options win, so the edit goes at the end of the line.
             let text = encode(&v1()).replacen(
@@ -680,13 +707,21 @@ mod tests {
             };
             assert!(s.validate().unwrap_err().contains(want), "{edit}");
         }
-        let dup = Snapshot::new(1).with("/a/", Cluster::new("a", &["h:1", "h:1"]));
+        let dup = Snapshot::new(1).with("/a/", Cluster::new("a", &["10.0.0.1:1", "10.0.0.1:1"]));
         assert!(dup.validate().unwrap_err().contains("duplicate endpoint"));
         let bad = Snapshot::new(1).with("/a/", Cluster::new("a", &["no-port"]));
         assert!(bad.validate().unwrap_err().contains("bad endpoint"));
-        let zero = Snapshot::new(1).with("/a/", Cluster::new("a", &["h:0"]));
-        assert!(zero.validate().is_err());
-        let rel = Snapshot::new(1).with("a/", Cluster::new("a", &["h:1"]));
+        // Names are not resolved, so a config with one must not be ACKed.
+        for e in ["10.0.0.1:0", "localhost:80", "10.0.0.1:99999", ":80"] {
+            let s = Snapshot::new(1).with("/a/", Cluster::new("a", &[e]));
+            assert!(s.validate().unwrap_err().contains("bad endpoint"), "{e}");
+        }
+        let six = Snapshot::new(1).with("/a/", Cluster::new("a", &["[::1]:80"]));
+        assert_eq!(six.validate(), Ok(()));
+        // A service scaled to zero is a valid config: its calls get 503 UH.
+        let none = Snapshot::new(1).with("/a/", Cluster::new("a", &[]));
+        assert_eq!(none.validate(), Ok(()));
+        let rel = Snapshot::new(1).with("a/", Cluster::new("a", &["10.0.0.1:1"]));
         assert!(rel.validate().unwrap_err().contains("must start with /"));
         assert!(Snapshot::new(0).validate().is_err());
     }

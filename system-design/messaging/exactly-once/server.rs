@@ -3,19 +3,21 @@
 //! | Method and path | Answer |
 //! |---|---|
 //! | `GET /health` | `{"status":"ok"}` |
-//! | `POST /payments` | body `{"payment_id":"p-1","account":"acct-7","amount_cents":500}`, optional `Idempotency-Key` header (default: the payment id). `201` applied; `200` with `Idempotent-Replayed: true` for a repeat; `200` `already_applied` when the payment id is in the ledger under another key; `409` when the key was used for a different body; `400` bad JSON; `422` bad fields; `503` broker unavailable |
+//! | `POST /payments` | body `{"payment_id":"p-1","account":"acct-7","amount_cents":500}`, optional `Idempotency-Key` header (default: the payment id). `201` applied; `200` with `Idempotent-Replayed: true` for a repeat; `200` `already_applied` when the payment id is in the ledger under another key; `409` when the key or the payment id was used for a different body; `400` bad JSON; `422` bad fields; `503` the partition has no leader, or too many payments to remember |
 //! | `GET /accounts/<account>` | balance, partition |
 //! | `GET /partitions` | per partition: log end, high watermark, last stable offset, committed offset, lag, inbox rows, producers, owner |
 //! | `GET /log/<p>?isolation=read_committed\|read_uncommitted&from=0&max=50` | the records a reader with that isolation sees |
 //! | `GET /stats` | running totals: applied, duplicates caught per layer, ledger and card totals |
 //! | `POST /admin/faults?lose_ack=1&card_timeout=1&crash_before_commit=1` | arm one-shot faults |
-//! | `POST /admin/failover?partition=1` | leader failover on a partition |
+//! | `POST /admin/failover?partition=1&refuse=3` | leader failover on a partition; with `refuse` it then refuses that many produce requests |
 //! | `POST /admin/rebalance?consumers=1` | change the sink instances; partitions (and their inbox shards) move |
 //! | `POST /admin/aborted-txn?account=acct-1&amount_cents=100` | write a payment in a transaction and abort it |
 //! | `GET /metrics` | Prometheus text (`eos_*`) |
 //!
 //! Every response carries an `X-Request-Id` (the client's, if sane, or
-//! `req-<n>`) and every request writes one JSON log line with it.
+//! `req-<n>`) and every request writes one JSON log line with it. (A request
+//! that could not be read, such as one without an end, is answered by
+//! [`crate::http`] without either.)
 //!
 //! Author: Animesh Kumar Dubey
 
@@ -25,6 +27,7 @@ use crate::ledger::Payment;
 use crate::metrics::{render_scalar, Histogram, LabeledCounter, LabeledGauge, LogBuffer, LogLine};
 use crate::pipeline::{Layer, Outcome, Pipeline, Receipt, TOPIC};
 use std::collections::BTreeMap;
+use std::io::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -178,6 +181,7 @@ pub struct Service {
     pipeline: Mutex<Pipeline>,
     metrics: ServiceMetrics,
     next_request: AtomicU64,
+    started: Instant,
     logs: LogBuffer,
     log_to_stderr: AtomicBool,
 }
@@ -194,6 +198,7 @@ impl Service {
                 latency_us: Histogram::latency_us(),
             },
             next_request: AtomicU64::new(0),
+            started: Instant::now(),
             logs: LogBuffer::new(LOG_LINES_KEPT),
             log_to_stderr: AtomicBool::new(false),
         }
@@ -257,7 +262,10 @@ impl Service {
             }
             let line = line.finish();
             if self.log_to_stderr.load(Ordering::Relaxed) {
-                eprintln!("{line}");
+                // Not `eprintln!`: it panics when standard error is closed,
+                // and the client of a payment that was just applied would be
+                // told that it failed.
+                let _ = writeln!(std::io::stderr(), "{line}");
             }
             self.logs.push(line);
             resp.with_header("X-Request-Id", &rid)
@@ -356,7 +364,11 @@ impl Service {
             account,
             amount,
         };
-        let outcome = self.pipeline().pay(&key, &p);
+        let outcome = {
+            let mut pl = self.pipeline();
+            pl.advance_to(self.started.elapsed().as_millis() as u64);
+            pl.pay(&key, &p)
+        };
         let mut detail = vec![("payment_id", id), ("idempotency_key", key)];
         let (label, resp) = match &outcome {
             Outcome::Applied(r) => ("applied", Response::json(201, receipt_json("applied", r))),
@@ -371,7 +383,10 @@ impl Service {
             ),
             Outcome::Conflict => (
                 "conflict",
-                Response::error(409, "idempotency key already used for a different request"),
+                Response::error(
+                    409,
+                    "idempotency key or payment id already used for a different request",
+                ),
             ),
             Outcome::Unavailable(e) => (
                 "unavailable",
@@ -491,7 +506,14 @@ impl Service {
             }
             "failover" => match num("partition").filter(|p| *p < pl.partitions() as u64) {
                 Some(p) => {
-                    let lost = pl.fail_over(p as u32);
+                    let refuse = match req.param("refuse") {
+                        None => 0,
+                        Some(_) => match num("refuse").filter(|n| *n <= 100) {
+                            Some(n) => n as u32,
+                            None => return Response::error(400, "refuse must be 0 to 100"),
+                        },
+                    };
+                    let lost = pl.fail_over_slowly(p as u32, refuse);
                     Response::json(
                         200,
                         format!("{{\"partition\":{p},\"records_lost\":{lost}}}"),
@@ -610,7 +632,7 @@ impl Service {
         {
             let pl = self.pipeline();
             let t = pl.totals();
-            let scalars: [(&str, &str, &str, i64); 10] = [
+            let scalars: [(&str, &str, &str, i64); 11] = [
                 (
                     "eos_ledger_applied_total",
                     "Payments applied to the ledger.",
@@ -664,6 +686,12 @@ impl Service {
                     "API idempotency keys remembered.",
                     "gauge",
                     pl.api_keys_held() as i64,
+                ),
+                (
+                    "eos_payments_remembered",
+                    "Payments of the last 24 h; at 400,000 new ones are refused.",
+                    "gauge",
+                    pl.payments_remembered() as i64,
                 ),
                 (
                     "eos_open_transactions",

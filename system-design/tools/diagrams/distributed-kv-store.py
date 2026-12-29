@@ -1,8 +1,8 @@
 """Diagrams for system-design/distributed-kv-store (Rust).
 
 architecture: the HTTP front end, the coordinator, the ring, five simulated
-nodes with their data and hints, and the two background repairs (hinted
-handoff and Merkle anti-entropy).
+nodes with their data and hints, and the two repairs that run on request
+(hinted handoff and Merkle anti-entropy).
 
 algorithms: the small ring and its preference lists (ring.json), the quorum
 freshness and availability grids (quorum.json), node balance and keys moved by
@@ -28,12 +28,12 @@ def architecture() -> Canvas:
                "the HTTP front end is std::net::TcpListener.")
     client = box(c, 20, 200, 195, 320, "Client", ["curl / tests", "X-Context"], "gray")
     zone(c, 250, 150, 690, 800, "kvserver  (cmd/kvserver, server.rs)", "blue")
-    http = box(c, 270, 205, 670, 315, "http::Server", ["thread per connection"], "blue")
+    http = box(c, 270, 205, 670, 315, "http::Server", ["a thread each, at most 256"], "blue")
     svc = box(c, 270, 390, 670, 630, "KvService", ["GET / PUT / DELETE /kv/<key>",
                                                     "GET /ring/<key>, GET /nodes",
                                                     "POST /admin/fail | recover | ...",
                                                     "POST /admin/handoff | anti-entropy",
-                                                    "context = vector clock"], "blue")
+                                                    "context = clock with dots"], "blue")
     c.text(272, 680, "503 when fewer than W replicas ack", 17, color=PAL["red"][0])
     c.text(272, 706, "or fewer than R replicas answer.", 17, color=PAL["red"][0])
     for i, s in enumerate(wrap("Siblings come back as a JSON list; the client merges them and writes back with the "
@@ -44,7 +44,7 @@ def architecture() -> Canvas:
     coord = box(c, 795, 187, 1115, 343, "Coordinator", ["preference list: first N", "distinct nodes on the ring",
                                                         "wait for W acks / R replies"], "teal")
     ring = box(c, 795, 420, 1115, 540, "Ring  (ring.rs)", ["64 virtual nodes each", "FNV-1a + SplitMix64"], "purple")
-    ae = box(c, 795, 600, 1115, 785, "Background repair", ["handoff(): deliver hints", "anti_entropy(): Merkle",
+    ae = box(c, 795, 600, 1115, 785, "Repair, on request", ["handoff(): deliver hints", "anti_entropy(): Merkle",
                                                            "trees over shared keys;", "only between nodes that are up"],
              "green")
     zone(c, 1185, 165, 1765, 785, "5 storage nodes  (node.rs, engine.rs)", "amber")

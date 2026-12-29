@@ -2,7 +2,7 @@
 <title>Distributed key-value store at scale: storage, failure detection, consistency, load</title>
 <rect x="0" y="0" width="1800" height="1476" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed key-value store at scale: storage, failure detection, consistency, load</text>
-<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Each node runs an LSM engine; a phi-accrual detector decides who is up; reads and writes pick their own consistency level. Numbers from tests/regression/golden.</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">One LSM engine per node on a simulated disk. The load test routes by the phi-accrual detector; kvserver knows who is down. Numbers from tests/regression/golden.</text>
 <rect x="20" y="140" width="980" height="470" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">One node's storage engine (engine.rs, storage_engine.json)</text>
 <rect x="45" y="190" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
@@ -177,37 +177,37 @@
 <text x="45" y="1137" font-size="16" fill="#1f2937" xml:space="preserve">ONE / ONE</text>
 <text x="240" y="1137" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,000</text>
 <text x="320" y="1137" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.0%</text>
-<text x="420" y="1137" font-size="16" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10 (0.12%)</text>
-<rect x="560" y="1121" width="85.9" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="653.9" y="1137" font-size="16" fill="#4b5563" xml:space="preserve">3.3 ms</text>
-<rect x="830" y="1121" width="109.3" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="947.3" y="1137" font-size="16" fill="#4b5563" xml:space="preserve">54.0 ms</text>
+<text x="420" y="1137" font-size="16" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">12 (0.15%)</text>
+<rect x="560" y="1121" width="56.6" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="624.6" y="1137" font-size="16" fill="#4b5563" xml:space="preserve">1.0 ms</text>
+<rect x="830" y="1121" width="109.8" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="947.8" y="1137" font-size="16" fill="#4b5563" xml:space="preserve">55.5 ms</text>
 <text x="45" y="1175" font-size="16" fill="#1f2937" xml:space="preserve">QUORUM / QUORUM</text>
 <text x="240" y="1175" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,000</text>
 <text x="320" y="1175" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.0%</text>
 <text x="420" y="1175" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 (0.0%)</text>
-<rect x="560" y="1159" width="118" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="686" y="1175" font-size="16" fill="#4b5563" xml:space="preserve">12.1 ms</text>
-<rect x="830" y="1159" width="109.8" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="947.8" y="1175" font-size="16" fill="#4b5563" xml:space="preserve">55.6 ms</text>
+<rect x="560" y="1159" width="93.4" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="661.4" y="1175" font-size="16" fill="#4b5563" xml:space="preserve">4.4 ms</text>
+<rect x="830" y="1159" width="110" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="948" y="1175" font-size="16" fill="#4b5563" xml:space="preserve">56.1 ms</text>
 <text x="45" y="1213" font-size="16" fill="#1f2937" xml:space="preserve">ONE / ALL</text>
 <text x="240" y="1213" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">990</text>
-<text x="320" y="1213" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.93%</text>
+<text x="320" y="1213" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.98%</text>
 <text x="420" y="1213" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 (0.0%)</text>
-<rect x="560" y="1197" width="84.9" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="652.9" y="1213" font-size="16" fill="#4b5563" xml:space="preserve">3.2 ms</text>
-<rect x="830" y="1197" width="92" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="930" y="1213" font-size="16" fill="#4b5563" xml:space="preserve">19.9 ms</text>
+<rect x="560" y="1197" width="56.6" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="624.6" y="1213" font-size="16" fill="#4b5563" xml:space="preserve">1.0 ms</text>
+<rect x="830" y="1197" width="90.8" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="928.8" y="1213" font-size="16" fill="#4b5563" xml:space="preserve">18.7 ms</text>
 <text x="45" y="1251" font-size="16" fill="#1f2937" xml:space="preserve">ALL / ONE</text>
-<text x="240" y="1251" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">864</text>
-<text x="320" y="1251" font-size="16" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.59%</text>
+<text x="240" y="1251" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">866</text>
+<text x="320" y="1251" font-size="16" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.38%</text>
 <text x="420" y="1251" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 (0.0%)</text>
-<rect x="560" y="1235" width="128.1" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="696.1" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">18.2 ms</text>
-<rect x="830" y="1235" width="109.5" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="947.5" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">54.8 ms</text>
-<text x="45" y="1295" font-size="16" fill="#4b5563" xml:space="preserve">Crash detected in 972 ms. QUORUM / QUORUM: 98 copies lost before that, 241 hinted,</text>
-<text x="45" y="1321" font-size="16" fill="#4b5563" xml:space="preserve">7 keys diverged, anti-entropy repaired 7.</text>
+<rect x="560" y="1235" width="127.3" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="695.3" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">17.6 ms</text>
+<rect x="830" y="1235" width="109.6" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="947.6" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">55.0 ms</text>
+<text x="45" y="1295" font-size="16" fill="#4b5563" xml:space="preserve">QUORUM / QUORUM: crash detected in 982 ms, 100 copies lost before that, 240 hinted,</text>
+<text x="45" y="1321" font-size="16" fill="#4b5563" xml:space="preserve">7 keys diverged, anti-entropy repaired 7. Writes pass through a coordinator, reads do not.</text>
 <rect x="1070" y="1020" width="710" height="326" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
 <text x="1088" y="1048" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Rebalancing and hot keys (rebalance.json)</text>
 <circle cx="1102" cy="1076" r="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

@@ -76,7 +76,8 @@
 <text x="1530.5" y="384.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2 after a 30.34 ms wait</text>
 <text x="930" y="445" font-size="13" fill="#1f2937" xml:space="preserve">eu-west / us-east link</text>
 <text x="930" y="464" font-size="13" fill="#1f2937" xml:space="preserve">cut, read from the us</text>
-<text x="1190" y="448" font-size="12" fill="#4b5563" xml:space="preserve">same as with the token</text>
+<rect x="1190" y="432" width="135.6" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1257.8" y="448.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">not found, 12.19 ms</text>
 <rect x="1450" y="432" width="218.9" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1559.5" y="448.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">forwarded to ap-south, 456.79 ms</text>
 <text x="930" y="509" font-size="13" fill="#1f2937" xml:space="preserve">writer region cut off,</text>
@@ -94,8 +95,8 @@
 <text x="930" y="662" font-size="14" fill="#4b5563" xml:space="preserve">and may go back in time.</text>
 <rect x="20" y="720" width="870" height="450" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="38" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Globally unique usernames (uniqueness.json)</text>
-<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">asha (india) and ben (us) claim "neo" at the same moment. Then 30 claims from each side with us-east down,</text>
-<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">and with us-east cut off from the others.</text>
+<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">asha (india) and ben (us) claim "neo" at the same moment. Then 30 claims from india with us-east down, and</text>
+<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">30 from the us with us-east cut off from the others.</text>
 <text x="40" y="833" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">mode</text>
 <text x="330" y="833" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50 india / europe / us</text>
 <text x="480" y="833" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">told yes</text>
@@ -164,19 +165,20 @@
 <polyline points="1271.3,926 1550,926" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="1550" cy="926" r="4" fill="#2563eb"/>
 <text x="1660" y="929" font-size="12" fill="#4b5563" xml:space="preserve">75 / 1,132</text>
-<text x="930" y="991" font-size="14" fill="#4b5563" xml:space="preserve">A 10 s partition: the backlog grows to 999 entries each way and drains in 140 ms after healing. With the log capped</text>
-<text x="930" y="1010" font-size="14" fill="#4b5563" xml:space="preserve">at 500 entries the gap cannot be replayed: 2 anti-entropy runs send 6,538 keys instead of 11,976.</text>
-<text x="930" y="1043" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Merkle compare, 20,000 keys per region, 7 differ:</text>
-<text x="930" y="1070" font-size="13" fill="#1f2937" xml:space="preserve">full copy</text>
-<rect x="1030" y="1056" width="490" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="1528" y="1069.5" font-size="12" fill="#4b5563" xml:space="preserve">40,000 keys</text>
-<text x="930" y="1094" font-size="13" fill="#1f2937" xml:space="preserve">Merkle</text>
-<rect x="1030" y="1080" width="271.2" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1309.2" y="1093.5" font-size="12" fill="#4b5563" xml:space="preserve">288 keys</text>
-<text x="930" y="1118" font-size="13" fill="#1f2937" xml:space="preserve">differing</text>
-<rect x="1030" y="1104" width="106.3" height="18" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1144.3" y="1117.5" font-size="12" fill="#4b5563" xml:space="preserve">7 keys</text>
-<text x="930" y="1145" font-size="13" fill="#4b5563" xml:space="preserve">103 hash comparisons in 11 round trips (1,320 ms at 120 ms RTT).</text>
+<text x="930" y="991" font-size="14" fill="#4b5563" xml:space="preserve">A 10 s partition: the backlog grows to 999 entries each way and drains 140 ms after this heal, up to 1 s later if the</text>
+<text x="930" y="1010" font-size="14" fill="#4b5563" xml:space="preserve">retransmit timer has just started. With the log capped at 500 entries the gap cannot be replayed: 2 anti-entropy runs</text>
+<text x="930" y="1029" font-size="14" fill="#4b5563" xml:space="preserve">send 6,538 keys instead of 7,974.</text>
+<text x="930" y="1054" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Merkle compare, 20,000 keys per region, 7 differ:</text>
+<text x="930" y="1081" font-size="13" fill="#1f2937" xml:space="preserve">full copy</text>
+<rect x="1030" y="1067" width="490" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1528" y="1080.5" font-size="12" fill="#4b5563" xml:space="preserve">40,000 keys</text>
+<text x="930" y="1105" font-size="13" fill="#1f2937" xml:space="preserve">Merkle</text>
+<rect x="1030" y="1091" width="271.2" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.2" y="1104.5" font-size="12" fill="#4b5563" xml:space="preserve">288 keys</text>
+<text x="930" y="1129" font-size="13" fill="#1f2937" xml:space="preserve">differing</text>
+<rect x="1030" y="1115" width="106.3" height="18" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1144.3" y="1128.5" font-size="12" fill="#4b5563" xml:space="preserve">7 keys</text>
+<text x="930" y="1156" font-size="13" fill="#4b5563" xml:space="preserve">103 hash comparisons in 11 round trips (1,320 ms at 120 ms RTT).</text>
 <rect x="20" y="1196" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1226" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1209" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>

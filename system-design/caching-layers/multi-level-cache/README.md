@@ -21,7 +21,7 @@ bounded L1 per instance with LRU, segmented LRU or W-TinyLFU admission and a
 short TTL; an L2 cluster with consistent hashing, two copies of each key, a
 failure detector and set-if-newer writes; a versioned database. Writes
 invalidate every L1 through a pub/sub bus that can lose messages, entries
-carry versions so an old value can never overwrite a newer one, missing ids
+carry versions so an old value does not overwrite a newer one, missing ids
 are cached as "not found", TTLs are jittered, each level is sized from
 hit-ratio curves computed with a stack-distance (Mattson) simulation, and
 concurrent misses on one instance are coalesced into one fetch. A
@@ -42,7 +42,8 @@ curve: a few thousand items get most of the traffic, a long tail gets the
 rest, crawlers read random items and some requests ask for ids that do not
 exist. With only a shared L2, every read is a network round trip (about 0.4
 ms here) and the L2 cluster carries 64,000 requests per second, most of them
-for the same few hundred keys, which all land on the same two nodes. Adding
+for the same few hundred keys, and each single hot key always lands on the
+same two nodes. Adding
 an L1 in each instance fixes both, but now there are 51 copies of a hot
 item. When it changes, 49 instances that did not make the write still hold
 the old value; if the invalidation message is lost, or arrives before a
@@ -82,8 +83,9 @@ Functional:
   then the database; a missing id returns 404 and is cached as "not found".
 * `PUT /items/{id}` writes the database (new version), sets L2 if newer and
   invalidates every other instance's L1; the writer sees its own write.
-* An old version never replaces a newer one in L1 or L2 (fills, writes,
-  repairs and reordered invalidations all compare versions).
+* An old version never replaces a newer one that L1 or L2 still holds (fills,
+  writes, repairs and reordered invalidations all compare versions); in L1
+  also not one that was evicted since, for one TTL (floors).
 * One fetch per key per instance at a time (request coalescing).
 * `GET /metrics` reports reads, hits and misses per level, database queries,
   L2 requests per node and invalidation events.
@@ -98,7 +100,8 @@ Non-functional (the numbers the simulation checks):
   than the L1 TTL plus jitter (11 s), even with 0.2% of invalidations lost.
 * p50 read latency under 0.3 ms with L1 (measured 0.26 ms); p99 under 5 ms.
 * Losing one of 6 L2 nodes must not double database load (measured: 3.0x
-  without coalescing or L1, 1.8x with both, no rise at all with 2 copies).
+  without coalescing or L1, 1.8x with both, no rise at all with 2 copies in
+  twice the memory).
 
 ## Architecture
 
@@ -150,7 +153,7 @@ flowchart LR
    about is not joined.
 3. The leader asks L2: the first live owner on the ring, then the next on a
    miss or timeout. A hit on the second owner is written back to the first
-   (read repair).
+   with the expiry it already has (read repair).
 4. On an L2 miss, read the database (one query), then fill L2 with
    set-if-newer on every live owner, then fill L1.
 
@@ -160,8 +163,8 @@ flowchart LR
 2. L2 is set to `v + 1` on every live owner (set-if-newer: a fill carrying an
    older version is refused).
 3. The writer stops sharing its running fetch of the key, if any, and puts
-   `v + 1` in its own L1 (local write-through), so the user who saved sees
-   the save.
+   `v + 1` in its own L1 (local write-through) with a floor (see step 4), so
+   the user who saved sees the save.
 4. The bus publishes `(key, v + 1)` to every other instance. Each one stops
    sharing its running fetch of the key first, then its L1 drops its entry if
    it holds an older version, and in any case remembers a **floor**: "nothing
@@ -175,10 +178,13 @@ it: a reader that fetched version 1 just before the write fills its L1
 after the invalidation arrived (the invalidation found nothing to delete),
 and a slow database read of version 1 lands in L2 after the writer set
 version 2. With versions, both fills are refused: L2 compares with the
-version it holds, L1 with the version it holds or its floor. Floors are
-bounded (at most `capacity` of them; expired ones are dropped first, and on
-overflow they are cleared and counted) so writes to keys an instance never
-reads cannot grow its memory.
+version it holds, L1 with the version it holds or its floor. The floor stays
+when version 2 is stored, because version 2 can be evicted before the slow
+fetch ends (a new key first waits in a window of 10 entries). Floors are
+bounded (at most `capacity` of them; expired ones are dropped first, and if
+that is not enough the older half goes and the overflow is counted) so writes
+to keys an instance never reads cannot grow its memory. L2 has no floors: what
+that leaves open is in [Consistency choices](#2-consistency-choices).
 
 The bus is at-most-once: a lost message is not retried. The L1 TTL is what
 bounds the damage: an instance that missed an invalidation serves the old
@@ -192,9 +198,10 @@ promotes them on a second hit. W-TinyLFU adds a 1% LRU window in front of a
 segmented LRU main area and an admission filter: when the window evicts a
 key, it enters the main area only if a count-min sketch says it is read more
 often than the main area's victim. The sketch has 4 rows of 4-bit counters
-(width the next power of two above 4 x capacity, 2 KB for 1,000 entries),
-conservative update, and halves every counter after 10 x capacity
-increments so yesterday's hot keys fade.
+(width the next power of two above 4 x capacity, 8 KB for 1,000 entries),
+conservative update, and halves every counter after the first 10 x capacity
+increments, then after every further 5 x capacity (the count of increments is
+halved too), so yesterday's hot keys fade.
 
 ### Expiry: TTL, jitter and negative entries
 
@@ -234,7 +241,8 @@ instance already served version 2. So a write or an invalidation calls
 before the news), and the next reader starts a fresh fetch, which finds
 version 2 in L2. The order matters. L2 is set first, then the fetch is
 forgotten, then L1 changes, so whoever can see the new version in L1 can no
-longer find the old fetch. The cost is at most one extra L2 request per write
+longer find the old fetch. The last two steps happen under one hold of that
+L1's lock, so a fresh fetch cannot fill L1 before the floor is there. The cost is at most one extra L2 request per write
 on an instance that was fetching that key at that moment.
 
 ## Worked examples
@@ -345,10 +353,17 @@ reads/s; the smallest size that keeps the database under 5,000 reads/s:
 
 60,000 keys, 120,000 entries with 2 copies, 134.4 MB in the cluster, 22.4 MB
 per node on 6 nodes. Counted from an empty L2 the curve reads 78.82% at
-60,000: a short trace overstates the misses of a long-lived cache. The
-curve is also conservative because it ignores the L1 TTL (L1 misses on
-expired hot keys are easy L2 hits): the load test below runs L2 at 45,000
-keys and measures 4,582 database reads/s.
+60,000: a short trace overstates the misses of a long-lived cache.
+
+The load test below gives L2 90,000 entries, 45,000 keys if every key kept both
+copies, and measures 4,582 database reads/s where the curve says 6,122. The
+curve is right for what it models: the same simulation with 45,000 entries and
+one copy makes 6,140/s. With two copies L2 does not hold every key twice. A read
+touches only the first owner, so the second copies grow old and are evicted
+first, and at the end of the run the 90,000 entries are 59,662 different keys,
+30,338 with two copies and 29,324 with one. More different keys mean fewer
+database reads, and half of them have no second copy when a node dies (example
+6).
 
 ### 5. Expiry: jitter and negative caching (`expiry.json`)
 
@@ -381,18 +396,29 @@ detects it after 0.5 s, and it comes back empty at 14 s. Same 999,198 reads:
 
 | configuration | DB reads in the failure second | p99 in that second | timeouts | DB reads/s over the run |
 |---|---|---|---|---|
-| L2 only, 1 copy, no coalescing | 9,328 | 223 ms | 5,333 | 3,707 |
-| L2 only, 1 copy, coalescing | 7,522 | 39 ms | 3,568 | 3,620 |
-| L1 + L2, 1 copy, coalescing | 5,687 | 24 ms | 1,759 | 3,530 |
-| L1 + L2, 2 copies, coalescing | 2,963 | 24 ms | 1,983 | 2,490 |
+| L2 only, 1 copy, no coalescing | 9,328 | 223 ms | 5,333 | 3,578 |
+| L2 only, 1 copy, coalescing | 7,522 | 39 ms | 3,568 | 3,492 |
+| L1 + L2, 1 copy, coalescing | 5,687 | 24 ms | 1,759 | 3,401 |
+| L1 + L2, 2 copies, coalescing | 2,963 | 24 ms | 1,983 | 2,479 |
 
 The second before the failure the database served about 3,110 reads/s.
 Without coalescing, every instance that misses the hot key goes to the
 database for it, and the 24 connections queue: p99 223 ms. Coalescing cuts
 the spike by 19%, L1 (which still holds the hot keys) by another 24%, and a
-second copy removes it. With one copy the loss is paid twice: the node's
+second copy removes it.
+
+The second copy costs memory: the 2-copy row has 30,000 entries per node, the
+others 15,000, so that all four can hold the same number of different keys.
+With two copies in 15,000 entries per node (the cluster of the load test) the
+same failure raises database reads from 4,887 to 5,976 in that second (+22%),
+and they stay over the 5,000/s budget to the end of the run, because half of
+the keys had only one copy. A second copy protects only what there is memory to
+hold twice.
+
+With one copy the loss is paid twice: the node's
 sixth of the keys is refetched when it dies and again when it returns empty
-(the bump at 14 s in the image below). Adding a seventh node to the ring
+(the bump at 14 s in the image below). When the node is back, the nodes that
+stood in for it drop the keys that are its again. Adding a seventh node to the ring
 moves 15.73% of 100,000 keys (1/7 is 14.3%); `hash mod 6 -> 7` would move
 85.72%.
 
@@ -425,10 +451,10 @@ moves 15.73% of 100,000 keys (1/7 is 14.3%); `hash mod 6 -> 7` would move
 | Add L1 | 49% of reads in 2 us, 38% less L2 traffic, hot keys spread over every instance | memory per instance x instances, a staleness window, cold after every deploy |
 | Invalidate on write (bus) | stale reads drop 360x | a bus to run, a write path that fans out to every instance |
 | TTL only | nothing to run | every write is stale on every instance for up to the TTL |
-| Versions and floors | no old value overwrites a newer one, ever | a version per row, a few bytes per entry and per floor |
-| W-TinyLFU over LRU | +9 points at the same size, scan resistant | a 2 KB sketch, more code; a new hot key needs a few hits to get in |
+| Versions and floors | no old value overwrites a newer one that is still held, nor (in L1) one evicted within the last TTL | a version per row, a few bytes per entry and per floor |
+| W-TinyLFU over LRU | +9 points at the same size, scan resistant | an 8 KB sketch, more code; a new hot key needs a few hits to get in |
 | Short L1 TTL | tighter bound on lost invalidations | more L1 misses, more L2 traffic |
-| 2 copies in L2 | a node loss is invisible to the database | twice the L2 memory, two writes per fill |
+| 2 copies in L2 | a node loss is invisible to the database, if both copies fit | twice the L2 memory, two writes per fill |
 | Coalescing | one fetch per key per instance | a running fetch must be forgotten when a write arrives; a reader that joined before the news can still get the old value (a few stale reads) |
 | Negative caching | missing-id floods hit the database once per id | a created item depends on the invalidation reaching every L1 |
 
@@ -445,13 +471,17 @@ moves 15.73% of 100,000 keys (1/7 is 14.3%); `hash mod 6 -> 7` would move
   24 connections at 2.5 ms per query serve 9,600/s, so the database runs near
   half load and a doubling (a lost L2 node with one copy) saturates it.
 * Memory: L1 1,000 x 1,120 bytes = 1.1 MB per instance, 56 MB in total; L2
-  45,000 keys x 2 copies x 1,120 bytes = 101 MB, 17 MB per node.
+  90,000 entries x 1,120 bytes = 101 MB, 17 MB per node (45,000 keys if every
+  key kept both copies; 59,662 different keys in the run).
 * Invalidations: 100 writes/s x 49 instances = 4,900 messages/s on the bus.
 
 ## Failure modes
 
 * **A lost invalidation:** one instance serves the old version until its TTL
   (11 s at most). Detected by `mlc_invalidations_total{event="dropped"}`.
+* **The writer dies between the commit and the L2 set:** nobody is told, and L2
+  keeps the old version until it expires there (up to 5.5 minutes) and then in
+  L1. Closed by sending invalidations from the database's commit log.
 * **A fill that races a write:** without versions an old value sits in L1 for
   a TTL or in L2 for minutes; versions and floors refuse it.
 * **Reordered or duplicated messages:** ignored by version.
@@ -460,13 +490,20 @@ moves 15.73% of 100,000 keys (1/7 is 14.3%); `hash mod 6 -> 7` would move
 * **A mass expiry:** jitter spreads it; without it the database gets every
   reload in the same second.
 * **An L2 node dies:** a timeout per request until detection, then its keys
-  move to the next nodes (one copy: database spike; two copies: none).
+  move to the next nodes (one copy: database spike; two copies: none, if L2 has
+  the memory for both).
 * **An L2 node returns with old data:** it would serve versions from before
   the outage; it is flushed on recovery.
+* **A stand-in keeps old data:** the node that took the dead node's keys gets
+  no more writes of them once it is back, and would serve old versions in the
+  next outage; it drops them on that recovery.
 * **Cold start after a deploy:** every L1 is empty; L2 absorbs it, which is
   why L2 must be sized to protect the database on its own.
 * **Floor growth:** writes to keys an instance never reads would add floors
   forever; they are bounded.
+* **Greedy clients:** an endless header line, a request that drips in or
+  thousands of idle connections would take the service's memory and threads;
+  the HTTP layer limits each ([API](#api)).
 
 ## Going deeper: running it at scale
 
@@ -482,8 +519,9 @@ moves 15.73% of 100,000 keys (1/7 is 14.3%); `hash mod 6 -> 7` would move
   distinct). The client skips owners its failure detector marks down.
 * **Rebalancing.** Adding a seventh node moves 15.73% of keys, removing one
   14.38% (both near the ideal 1/7 and 1/6); `hash mod n` would move 85.72%.
-  Moved keys are simply misses on their new owner, refilled from the old
-  copy (read repair) or the database.
+  Moved keys are simply misses on their new owner, refilled from the copy that
+  stays on the other owner (read repair) or the database; the node that no
+  longer owns a key drops it, because it would get no more writes of it.
 * **Hot keys.** With 128 virtual nodes the busiest of 6 nodes takes 20.0% of
   L2 requests in the L2-only run (16.7% would be even); the excess is the
   hottest keys. L1 is the hot-key fix: the busiest node falls to 17.7% with
@@ -496,9 +534,11 @@ moves 15.73% of 100,000 keys (1/7 is 14.3%); `hash mod 6 -> 7` would move
 ### 2. Consistency choices
 
 The guarantee is: **bounded staleness, monotonic per instance, read your
-own writes on the writing instance.**
+own writes on the writing instance.** It holds with coalescing on and outside
+the two windows named below.
 
-* Bounded: any stale read ends by the L1 TTL plus jitter (11 s). Tested by
+* Bounded: any stale read ends by the L1 TTL plus jitter (11 s) after the
+  write, plus the time of a fetch that was running. Tested by
   `a_lost_invalidation_is_stale_only_until_the_l1_ttl` (real HTTP) and
   `stale_window_with_and_without_invalidation` (simulation with 2% of
   messages lost: the oldest stale read stays under 11 s).
@@ -507,16 +547,38 @@ own writes on the writing instance.**
   `versioned_entries_never_go_back_in_time_under_concurrency` (4 writers, 8
   readers, every reader checks every version it sees). Versions alone do not
   give this: the shared fetch must be forgotten too
-  (`regression_reader_joins_a_fetch_from_before_the_write`).
+  (`regression_reader_joins_a_fetch_from_before_the_write`), the floor must
+  outlive the entry (`regression_late_fill_after_an_eviction_goes_back_in_time`),
+  and no L2 node may keep a copy it gets no writes for
+  (`regression_l2_stand_in_serves_an_old_version_in_the_next_outage`). A floor
+  lives for one TTL, so a fetch may not run longer than that.
 * Read your writes: local write-through on the writer
   (`regression_writer_reads_its_own_stale_l1`). Another instance (a load
   balancer that moves the user) can still see the old value for a few ms;
   route the user's next read to the same instance, or read from L2 for a
   short time after a write, if that matters.
-* The anomaly that remains measurable: a read that joins a coalesced fetch
-  started before a write can return the old version while the write's
-  invalidation is still on its way to that instance. The simulation counts
-  it as a stale read (it is one source of the 57 per million).
+* **Window 1, a writer that dies.** The write commits, then sets L2, then
+  publishes. If the instance dies in between (or cannot reach L2), L2 keeps the
+  old version, no message goes out, and every instance reads it until it
+  expires in L2 (5 minutes plus 10% jitter) and then in L1: up to about 341 s.
+  What closes it is an invalidation that does not depend on the writer: read
+  the database's commit log (see the 100x column in
+  [Capacity planning](#6-capacity-planning)).
+* **Window 2, L2 loses the new version during a fetch.** A fetch reads version
+  1 from the database, a write sets version 2, L2 loses version 2 (evicted, or
+  its nodes die) and then the fetch fills L2 with version 1: nothing there says
+  that it is old, and it can be served for the L2 TTL. The window is one
+  database query, a few ms, so it takes a slow database or a node failure at
+  that moment. Leases close it (L2 hands out a token on a miss, and a write
+  cancels it).
+* The model has one failure detector for the whole fleet. Real clients notice a
+  dead node at slightly different times, and for that long two of them can
+  write to and read from different nodes.
+* What remains outside those windows: L1 hits in the few ms before the
+  invalidation arrives, and L1 hits after a lost one until the TTL (in the load
+  test 30 and 27 of the 57 stale reads). A read that joins a coalesced fetch
+  started before a write can also return the old version while the write's
+  invalidation is still on its way; that did not happen in this run.
 * Stale reads are measured exactly in the simulation: a read is stale if the
   version it returns is older than the newest version committed before the
   read started (`db.version_at`).
@@ -525,18 +587,24 @@ own writes on the writing instance.**
 
 | failure | how it is detected | mitigation | test that proves it |
 |---|---|---|---|
-| L2 node dies | requests time out; the detector marks it down after 0.5 s; `mlc_l2_node_up{node}` 0, `mlc_l2_timeouts_total` | read the second copy, L1 absorbs hot keys, coalescing protects the database | `l2_node_failure_runs`, `an_l2_node_failure_is_absorbed_by_l1_and_the_second_copy`, `regression_dead_l2_node_still_timed_out_after_detection` |
+| L2 node dies | requests time out; the detector marks it down after 0.5 s, which ends the timeouts; `mlc_l2_timeouts_total`; `mlc_l2_node_up{node}` is the node's real state, 0 at once | read the second copy, L1 absorbs hot keys, coalescing protects the database | `l2_node_failure_runs`, `an_l2_node_failure_is_absorbed_by_l1_and_the_second_copy`, `regression_dead_l2_node_still_timed_out_after_detection` |
 | L2 node returns with old data | `mlc_l2_entries{node}` not 0 after a recovery | flush on recovery | `regression_l2_node_rejoins_with_stale_data`, `an_l2_node_failure_is_absorbed_by_l1_and_the_second_copy` |
+| a stand-in node keeps copies from an outage | a version that goes down in the next outage | the stand-in drops them when the owner is back | `regression_l2_stand_in_serves_an_old_version_in_the_next_outage` |
+| read repair makes an entry live longer | an L2 entry older than its TTL | the repaired copy keeps its expiry | `regression_read_repair_renews_the_ttl` |
+| writer dies after the commit | not visible here (compare L2 with the database) | the L2 TTL; a commit-log reader closes it (not built) | none: a stated limit |
 | invalidation lost | `mlc_invalidations_total{event="dropped"}` | the L1 TTL bounds the stale window | `a_lost_invalidation_is_stale_only_until_the_l1_ttl`, `invalidation_claims` |
 | invalidations reordered or repeated | `mlc_invalidations_total{event="ignored"}` | versions | `regression_reordered_invalidation_evicts_newer_entry` |
-| slow fill races a write | `mlc_fills_rejected_older_total{level}` | floors in L1, set-if-newer in L2 | `regression_stale_populate_overwrites_newer_value`, `regression_l2_populate_without_version_check_resurrects_old_value`, `without_versions_a_late_fill_overwrites_a_newer_value` |
-| a reader joins a fetch from before a write | a version that goes down on one instance | a write or an invalidation forgets the running fetch | `regression_reader_joins_a_fetch_from_before_the_write`, `versioned_entries_never_go_back_in_time_under_concurrency` |
+| slow fill races a write | `mlc_fills_rejected_older_total{level}` | floors in L1, set-if-newer in L2 | `regression_stale_populate_overwrites_newer_value`, `regression_late_fill_after_an_eviction_goes_back_in_time`, `regression_l2_populate_without_version_check_resurrects_old_value`, `without_versions_a_late_fill_overwrites_a_newer_value` |
+| a reader joins a fetch from before a write | a version that goes down on one instance | a write or an invalidation forgets the running fetch | `regression_reader_joins_a_fetch_from_before_the_write`, `regression_a_new_fetch_starts_before_the_floor_is_set`, `versioned_entries_never_go_back_in_time_under_concurrency` |
 | stampede on one key | `mlc_coalesced_reads_total`, `mlc_coalesce_waiting` | single-flight per instance | `concurrent_misses_on_one_instance_make_one_database_query`, `without_coalescing_every_miss_reaches_the_database` |
 | fetch leader panics | waiters would hang (`mlc_coalesce_waiting` stuck) | waiters retry, one becomes leader | `regression_singleflight_waiters_hang_when_the_leader_panics` |
 | mass expiry | `mlc_db_queries_total` rate spikes at a fixed period | TTL jitter | `regression_ttl_without_jitter_expires_together`, `expiry_claims` |
 | flood of missing ids | `mlc_lookups_total{level="l2",result="miss"}` with 404s | negative entries in L2 and L1 | `negative_entries_and_a_created_item`, `regression_negative_entry_hides_created_item` |
 | crawler scan | L1 hit ratio drops | W-TinyLFU admission | `admission_claims` |
-| floors pile up | L1 memory grows without entries | bounded floors | `regression_invalidation_floor_grows_without_bound` |
+| floors pile up | L1 memory grows without entries | bounded floors, the oldest go first | `regression_invalidation_floor_grows_without_bound`, `regression_full_floor_table_forgets_the_newest_writes` |
+| a client that never ends its request, or opens too many | 408, 431 and 503 answers | limits on head, body, time and connections | `an_endless_line_is_refused_at_the_head_limit`, `a_request_that_drips_in_meets_one_deadline`, `connections_over_the_limit_get_503_until_others_leave` |
+| a handler panics | a 500 and the panic on standard error | only that request fails | `a_panicking_handler_answers_500_and_the_server_goes_on` |
+| nobody reads the log any more | log lines stop | the lost line is ignored (`eprintln!` would panic and turn every answer into a 500) | `server_answers_when_nobody_reads_its_log` (`make test-cmd`) |
 | random paths | metric series grow | fixed endpoint labels | `regression_unbounded_metric_labels_from_random_paths`, `random_paths_share_one_endpoint_label` |
 
 ### 4. Observability
@@ -577,7 +645,8 @@ mlc_invalidations_total{event="dropped"} 1
 mlc_invalidations_total{event="published"} 2
 ```
 
-Every request writes one JSON log line with `request_id` (from
+Every request that reaches the service (the HTTP layer refuses broken ones
+before that, see [API](#api)) writes one JSON log line with `request_id` (from
 `X-Request-Id` if it is 1 to 64 safe characters, otherwise `req-<n>`), the
 method, path, instance, the level that answered, status and duration; the
 same id comes back in `X-Request-Id`:
@@ -631,16 +700,16 @@ checked by `every_scenario_matches_its_golden_file` and `loadtest_claims`.
 | L2 only | 0% | 90.81% | 63,865 | 4,574 | 0.38 ms | 2.93 ms | 4.65 ms | 0 | | 0 |
 | L1 LRU + L2 | 45.68% | 83.13% | 41,243 | 4,577 | 0.27 ms | 2.94 ms | 4.67 ms | 39 | 1.7 s | 1,126 KB |
 | L1 W-TinyLFU + L2 | 48.85% | 82.07% | 39,675 | 4,582 | 0.26 ms | 2.94 ms | 4.67 ms | 57 | 6.4 s | 1,142 KB |
-| L1 W-TinyLFU + L2, TTL only | 48.98% | 82.02% | 39,608 | 4,581 | 0.25 ms | 2.94 ms | 4.68 ms | 20,678 | 10.1 s | 1,119 KB |
+| L1 W-TinyLFU + L2, TTL only | 48.98% | 82.02% | 39,608 | 4,581 | 0.25 ms | 2.94 ms | 4.68 ms | 20,678 | 10.1 s | 1,120 KB |
 
 What it shows. L1 takes almost half of all reads off the network and cuts
 L2 traffic by 38% (W-TinyLFU) and p50 by a third. It does **not** reduce
-database reads: L1 only ever holds what L2 also holds, so the database load
-is set by L2's size. W-TinyLFU beats LRU by 3 points at the same memory.
+database reads: L1 holds almost only what L2 also holds (all but 183 of the
+50,000 L1 entries at the end of the run), so the database load is set by L2's
+size. W-TinyLFU beats LRU by 3 points at the same memory.
 Invalidation is what makes L1 safe: TTL-only serves 20,678 stale reads
-(2% of reads), invalidation 57; the 187 lost messages and coalesced reads
-that joined a fetch started before a write are the rest, all ended by the
-TTL. The p95 and p99 are set by the database (the 9% of reads that reach
+(2% of reads), invalidation 57: 30 of them in the few ms before a message
+arrived, 27 after one of the 187 lost messages, ended by the TTL. The p95 and p99 are set by the database (the 9% of reads that reach
 it), which is why the next lever is L2 size, not L1.
 
 The L2 node failure runs are the table of example 6.
@@ -696,9 +765,9 @@ integration tests.
 
 | | 1x (this lesson) | 10x | 100x |
 |---|---|---|---|
-| Reads | 50,000/s on 50 instances | 500,000/s on 500 instances: L1 stays 1 MB each (5 GB fleet), L2 traffic 400k requests/s: 12 to 20 nodes for throughput | 5 M/s: L2 by region, with L1 the only thing that sees the global hot set; L2 per region sized from its own curve |
+| Reads | 50,000/s on 50 instances | 500,000/s on 500 instances: L1 stays 1.1 MB each (0.56 GB fleet), L2 traffic 400k requests/s: 12 to 20 nodes for throughput | 5 M/s: L2 by region, with L1 the only thing that sees the global hot set; L2 per region sized from its own curve |
 | Writes and invalidations | 100/s x 49 = 4,900 messages/s | 1,000/s x 499 = 500k messages/s: batch invalidations, or let instances subscribe only to key ranges they cache | Invalidate from the database's change stream (CDC) per region; consider leases instead of pushes for the hottest keys |
-| Working set | 100,000 items, 45,000 in L2 | 1 M items: the L2 curve sets 10x memory, about 1.3 GB with 2 copies | 10 M items: L2 tens of GB per region; L1 still 1,000 to 10,000 entries (the hot head barely grows under Zipf) |
+| Working set | 100,000 items, about 60,000 in L2 | 1 M items: the L2 curve sets 10x memory, about 1.3 GB with 2 copies | 10 M items: L2 tens of GB per region; L1 still 1,000 to 10,000 entries (the hot head barely grows under Zipf) |
 | Staleness | 11 s bound, 57 stale reads per million | same bound; loss ratio matters more as fan-out grows | add a version check on read for the few entities that must be fresh, keep TTL as the bound for the rest |
 | Failures | one node of 6 | one node of 20: smaller share each, more frequent failures; keep 2 copies | zone failures: copies in different zones, L2 per zone, L1 rides through |
 | Sizing | one trace, Mattson | sampled traces (SHARDS-style sampling) per service | continuous curves from sampled production traces, resizing as config |
@@ -723,7 +792,21 @@ process so the levels and the invalidation can be watched over HTTP.
 | `POST /admin/clock/advance?ms=N` | move the service clock forward (expire TTLs without waiting) |
 
 Errors: 400 for a bad id, instance, value or parameter; 404 for an unknown
-path; 405 with `Allow` for a wrong method. Flags: `--addr`, `--instances`,
+path; 405 with `Allow` for a wrong method. The HTTP layer ([http.rs](http.rs))
+refuses what it cannot or will not read, before the service sees it (so without
+`X-Request-Id`, log line or metric): 400 for a broken head, a bad or doubled
+`Content-Length` or a body that is cut short, 408 if the whole request does not
+arrive within 10 s, 411 for `Transfer-Encoding`, 413 for a body over 1 MiB, 431
+for a head over 16 KiB, 503 when 256 connections are open. A handler that
+panics is answered 500. A query waits at most 60 s on a held database.
+
+There is no login. Anyone who can reach the port can write items and call
+`/admin`, so the service listens on 127.0.0.1 by default; a real one checks the
+user and serves `/admin` and `/metrics` on a port that is not public. The
+database is in memory and keeps every written row and its history, so it grows
+with the writes.
+
+Flags: `--addr`, `--instances`,
 `--l1-capacity`, `--l1-policy lru|slru|w-tinylfu`, `--l1-ttl-ms`,
 `--l2-nodes`, `--l2-replicas`, `--db-latency-ms`, `--no-coalesce`,
 `--no-invalidation`.
@@ -770,6 +853,7 @@ curl -s -X POST "$B/admin/l2/fail?node=1"
 curl -s "$B/items/42?instance=2"    # "version":3,"source":"l2" (the other copy)
 curl -s -X POST "$B/admin/db/hold"
 for i in 1 2 3 4 5; do curl -s "$B/items/777?instance=2" & done
+sleep 1    # let all five arrive and wait for the held query
 curl -s -X POST "$B/admin/db/release"; wait   # one "coalesced":false, four "coalesced":true; one DB query
 curl -s $B/metrics | grep -E '^mlc_(reads_total|coalesced|db_queries)'
 ```
@@ -807,19 +891,21 @@ tests/
   reads off L2;
   Zipf and the exact `ln` and `exp`; the HTTP parser and server; the
   service's routes and metrics.
-* **Integration tests** (`make test-integration`, 16 tests): the service
+* **Integration tests** (`make test-integration`, 22 tests): the service
   over real HTTP (the read path through three levels, invalidation of every
   other instance, a lost invalidation bounded by the TTL, negative entries
   and a created item, an L2 node failure, coalescing on a held database and
-  the same burst without it, error statuses), metrics against what the
+  the same burst without it, error statuses), the HTTP limits over raw sockets
+  (an endless line, a dripping request, too many connections, a body over the
+  limit sent fast and slowly, a panicking handler), metrics against what the
   requests did, request ids and JSON logs, bounded labels, a short real load
   run, versions under real threads, the late-fill race with and without
   versions, the stale window on the simulation with 2% loss, and the L2
   failure runs.
-* **Regression tests** (`make test-regression`, 24 tests):
+* **Regression tests** (`make test-regression`, 29 tests):
   `every_scenario_matches_its_golden_file` compares the 7 scenarios with
   their golden files, `no_stray_golden_files`, seven tests that pin the
-  claims this README and the images make, and 15 named bugs:
+  claims this README and the images make, and 20 named bugs:
   `regression_stale_populate_overwrites_newer_value`,
   `regression_l2_populate_without_version_check_resurrects_old_value`,
   `regression_reordered_invalidation_evicts_newer_entry`,
@@ -827,7 +913,12 @@ tests/
   `regression_ttl_without_jitter_expires_together`,
   `regression_singleflight_waiters_hang_when_the_leader_panics`,
   `regression_reader_joins_a_fetch_from_before_the_write`,
+  `regression_a_new_fetch_starts_before_the_floor_is_set`,
   `regression_l2_node_rejoins_with_stale_data`,
+  `regression_l2_stand_in_serves_an_old_version_in_the_next_outage`,
+  `regression_read_repair_renews_the_ttl`,
+  `regression_late_fill_after_an_eviction_goes_back_in_time`,
+  `regression_full_floor_table_forgets_the_newest_writes`,
   `regression_writer_reads_its_own_stale_l1`,
   `regression_tinylfu_sketch_never_ages`,
   `regression_ring_owners_repeat_a_node`,
@@ -839,7 +930,8 @@ tests/
 Every test is deterministic: the simulation and the scenarios use a
 virtual clock and seeded random numbers (with exact `ln` and `exp`, so the
 numbers do not depend on the platform's math library), HTTP tests bind port
-0 and wait for states (never for a fixed time), TTLs are expired with the
+0 and wait for states (the only fixed pause is that of a client that uploads
+slowly), TTLs are expired with the
 service's clock, and the real load run checks counts, not speed.
 
 ## Further reading

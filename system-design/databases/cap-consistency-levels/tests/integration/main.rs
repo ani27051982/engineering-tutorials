@@ -8,6 +8,11 @@
 //!   QUORUM in the minority while ONE is accepted), healing and
 //!   convergence, a crashed node and hinted handoff, session tokens over
 //!   HTTP, concurrent clients, and every error status.
+//! * [`causal_context`]: vector clocks over HTTP: a write that sends back
+//!   `X-Causal-Context` replaces what it saw, writes without it become
+//!   siblings up to a limit, and contexts from elsewhere are refused.
+//! * [`raw_http`]: broken, endless, slow and cut requests over raw sockets,
+//!   the connection limit, and a handler that panics.
 //! * [`metrics_http`]: `GET /metrics` in Prometheus text with request
 //!   counts by operation, level and outcome that match what the requests
 //!   did, latency histograms per level, hints and repairs after a
@@ -27,7 +32,9 @@
 //!
 //! Author: Animesh Kumar Dubey
 
+mod causal_context;
 mod consistency;
 mod http_service;
 mod metrics_http;
+mod raw_http;
 mod support;

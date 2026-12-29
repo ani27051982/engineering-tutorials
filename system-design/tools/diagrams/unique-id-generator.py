@@ -34,10 +34,11 @@ def architecture() -> Canvas:
     snow, v7, ulid, v4, seg = gb = [box(c, 880, 195 + i * 118, 1260, 290 + i * 118, t, [s], k, title_size=21)
                                     for i, (t, s, k) in enumerate(gens)]
     clock = box(c, 1440, 188, 1775, 298, "Clock", ["SystemClock / FakeClock (tests)"], "gray")
-    rng = box(c, 1440, 460, 1775, 570, "Rng", ["SplitMix64 seeded (tests)"], "gray")
+    rng = box(c, 1440, 460, 1775, 570, "Rng", ["/dev/urandom (idserver)", "SplitMix64, seeded (tests)"], "gray")
     tick = box(c, 1440, 615, 1775, 795, "Ticket servers", ["A: 1, 3, 5, ...  (offset 1)",
                                                            "B: 2, 4, 6, ...  (offset 2)",
-                                                           "increment 2, failover"], "green")
+                                                           "in turn; one covers for the other",
+                                                           "counters kept in two files"], "green")
     for b in clients:
         c.arrow([(b.x1, b.cy), (285, b.cy), (285, 400), (http.x0, 400)])
     c.arrow([(http.x1, 400), (route.x0, 400)])

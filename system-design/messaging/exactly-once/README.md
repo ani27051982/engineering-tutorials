@@ -54,10 +54,11 @@ payments are submitted twice by clients, a producer is cut off and comes
 back after its replacement started, one partition's leader fails over, the
 processor and a ledger consumer crash, and a ledger consumer pauses long
 enough to trigger a rebalance. In this lesson's simulation of exactly that,
-plain at-least-once delivery applies 1,430 payments twice and charges 1,630
-cards twice; committing first (at-most-once) loses 957 payments; Kafka-style
-transactions alone still leave 41 duplicates (the client resubmits) and 224
-double charges (the card). Only the combination of transactions in the log,
+plain at-least-once delivery applies payments 1,430 times too often and
+makes 1,630 extra card charges; at-most-once loses 957 payments (941 because
+the producer never resends, 16 because the consumers commit first);
+Kafka-style transactions alone still leave 41 duplicates (the client
+resubmits) and 224 double charges (the card). Only the combination of transactions in the log,
 an inbox at the ledger and idempotency keys at the card API gets 0 lost, 0
 duplicated and 0 double charged out of 20,264. The service needs to know
 which mechanism stops which duplicate, what each costs in latency and
@@ -95,12 +96,12 @@ Do not use it (or not all of it) when:
 
 | Functional | Non-functional |
 |---|---|
-| Accept a payment with an `Idempotency-Key`; a repeat gets the stored answer, a reused key with a different body gets `409` | 0 duplicates and 0 losses under the standard fault schedule (simulation, 20,264 payments) |
+| Accept a payment with an `Idempotency-Key`; a repeat gets the stored answer, a key or a payment id reused with a different body gets `409` | 0 duplicates and 0 losses under the standard fault schedule (simulation, 20,264 payments) |
 | Idempotent producer: per-partition sequence numbers; a retried batch is not written twice, a gap is refused | The broker remembers the last 5 batches per producer per partition and rebuilds that table on failover |
-| Transactions: output records and input offsets commit together; a new instance fences the old one | A zombie's writes are refused within one request after the new instance starts |
+| Transactions: output records and input offsets commit together; a new instance fences the old one | From the moment the new instance starts, a zombie's writes are refused, or aborted and never visible |
 | `read_committed` readers never see aborted data | 0 aborted records applied (184 with `read_uncommitted`) |
 | Inbox at the ledger in the same local transaction as the entry; state partitioned with the input and moved on rebalance | One extra 64 B row per payment; window long enough for the longest redelivery gap |
-| Idempotency keys on the card API | 0 double charges; keys kept 24 h |
+| Idempotency keys on the card API | 0 double charges; keys kept 24 h, and the service's inbox rows exactly as long |
 | `GET /metrics`, JSON logs with a request id, fault switches | `ledger minus card = 0` checkable at any time; deterministic tests; `make test` well under 2 minutes |
 
 ## Architecture
@@ -124,11 +125,12 @@ two topics that uses the transaction coordinator ([txn.rs](txn.rs)).
 flowchart LR
     C[Clients<br/>retry, resubmit] -->|POST /payments<br/>Idempotency-Key| A[HTTP API<br/>1: key store]
     A -->|pid, epoch, seq| P[(payments<br/>4 partitions<br/>2: producer table)]
-    P --> X[Processor<br/>read-process-write]
+    P -->|simulation only| X[Processor<br/>read-process-write]
     X -->|txn: entries + input offset| E[(entries<br/>markers, LSO)]
     X -.->|InitProducerId, EndTxn| TC[Transaction<br/>coordinator]
     TC -.->|COMMIT / ABORT markers| E
-    E -->|read_committed| G[Ledger sink group]
+    E -->|read_committed<br/>simulation| G[Ledger sink group]
+    P -->|read_committed<br/>HTTP service: no processor| G
     G --> L[(Ledger shard per partition<br/>3: inbox row + entry<br/>one local txn)]
     G -->|key = payment id| K[Card API<br/>4: key store]
 ```
@@ -209,7 +211,9 @@ sequence and offset of the last 5 batches (`DEDUPE_BATCHES`, as in Kafka):
 The producer resends a batch unchanged (same sequence numbers) and does not
 let a later batch to the same partition overtake one being resent. On a
 leader failover the new leader keeps only the replicated prefix (with
-`acks=all`, everything acked) and rebuilds the producer table from that log;
+`acks=all`, everything acked) and rebuilds the producer table from that log
+(each record keeps the base sequence of its batch, so the last 5 batches are
+found again however long they were);
 if it did not, a retry arriving at the new leader would be written twice
 (`regression_new_leader_forgets_producer_sequences`). A restarted
 non-transactional producer gets a new pid, so the broker cannot recognise
@@ -231,13 +235,28 @@ every partition that sees the new epoch. One transaction:
    decision is durable), writes a `COMMIT` marker to every partition and
    finishes the staged offsets (phase two), then logs `CompleteCommit`.
 
+A marker is written to every partition of the transaction, even to one where
+no data arrived: a batch of the old instance may still be in the network,
+and only a record in the log tells the next leader that its epoch is over
+(`regression_new_leader_forgets_that_a_zombie_was_fenced`). An epoch has 16
+bits. When they are used up, the transactional id gets a new pid with
+epoch 0, and the last epoch of the old pid is used only to fence it.
+
 A crash before step 4 leaves the transaction open; the next instance's
 `InitProducerId`, or the coordinator's timeout, aborts it with `ABORT`
 markers. A coordinator crash after `PrepareCommit` is recovered by finishing
 the commit (`recover`). A partition that is briefly without a leader makes
 the marker write fail; the decision is already logged, so the coordinator
-retries the markers in the background (`retry_markers`) instead of failing
-the producer (`regression_marker_failure_kills_producer`).
+retries the markers (`retry_markers`) instead of failing the producer
+(`regression_marker_failure_kills_producer`). The other partitions and the
+staged offsets do not wait for it: a new instance that reads its input
+offset now must not start before the decided transaction.
+
+Who calls these in this lesson: the simulation runs `retry_markers` on every
+tick; `recover` runs in worked example 3 and in tests, `expire` (the
+timeout) only in tests. The HTTP service needs none of them, because its one
+transaction (`/admin/aborted-txn`) starts and ends inside one request. A
+real coordinator runs all three by itself.
 
 Readers choose an isolation level. Each partition tracks its **last stable
 offset** (LSO): the first offset of the oldest open transaction. A
@@ -253,13 +272,25 @@ shard's inbox table; if absent, it writes the ledger entry and the inbox row
 **in one local transaction**. A crash anywhere leaves both or neither, so a
 redelivered payment is either skipped (both written) or applied (neither
 written). Writing the inbox row in a second transaction reopens the window
-(`regression_inbox_written_in_separate_transaction`). The alternative is to
+(`regression_inbox_written_in_separate_transaction`). The id is the table's
+**unique key**, not only something to look up first: after a rebalance a
+paused old owner and the new one can both look before either writes, and
+then the second commit must fail as a whole (`Shard::commit` returns false). The alternative is to
 store the next input offset in the same local transaction and skip anything
 below it (`Dedupe::OffsetWithOutput`, what Flink and Kafka Connect sinks
 do); it is cheaper (one row per transaction, not per message) but only
 catches redeliveries of the same log position, not the same payment sent
 twice by a client. The inbox can be bounded (keep the last N ids per
 partition); then a duplicate older than the window is applied again.
+
+The service does not bound it by count. It keeps each row for exactly as
+long as the card keeps the payment's key, 24 h. If the inbox forgot first, a
+late copy would be credited while the card only replays the old charge: the
+ledger would be ahead of the card. So when 400,000 payments
+(`PAYMENTS_KEPT`, all partitions together) are younger than 24 h, a new one
+gets `503` instead of an old one being forgotten. The API keys (the last
+100,000) may go by count, because a repeat whose key is forgotten still
+meets the inbox.
 
 ### Idempotency keys for side effects
 
@@ -271,6 +302,14 @@ stored response and no new effect; a repeat with a different fingerprint is
 refused (`409`). The sink uses the payment id as the key, so a retry after a
 lost response, a redelivery and a resubmit all map to one charge. Keys
 expire (24 h here); a retry after that is a new charge.
+
+The payment id must mean one payment everywhere. If a client sends `p-1`
+again for another account, that account's partition has another inbox, which
+has never heard of `p-1`, and the card refuses the charge as a conflict. So
+the service keeps a fingerprint (id, account, amount) per payment id across
+all partitions and answers `409` before anything is produced, and the sink
+credits nothing that the card has not charged
+(`regression_payment_id_reused_for_another_account_is_credited`).
 
 ### Dedupe state on a rebalance
 
@@ -443,7 +482,7 @@ documentation of each system before relying on a detail.
 
 | Choice | Gives | Costs |
 |---|---|---|
-| At-most-once (commit before processing) | No duplicates, cheapest | Loses whatever was in flight at a crash (957 here) |
+| At-most-once (never resend, commit before processing) | No duplicates of its own (the 38 here are client resubmits), nothing to remember | Loses every message whose request is lost (941 here) and whatever was in flight at a consumer crash (16) |
 | At-least-once (commit after processing) | No losses, simplest | Every crash, retry and rebalance can duplicate (1,430 here) |
 | Idempotent producer | Producer retries are free of duplicates, almost no cost | Only retries within one producer session; does nothing for consumers or clients |
 | Transactions (read-process-write) | Log-to-log exactly once, zombies fenced, aborted data hidden | About half a transaction interval of latency per hop (p50 136 ms against 5 ms), markers and coordinator round trips |
@@ -459,8 +498,8 @@ documentation of each system before relying on a detail.
 * **Producer dedupe state.** Per producer per partition: an epoch, a
   sequence and 5 (sequence, offset) pairs, about 100 bytes. 1,000 producers
   x 100 partitions = 100,000 entries, about 10 MB per broker.
-* **Inbox.** One row per payment: a 36-character id, an 8-byte offset and
-  index overhead, about 64 B. At 2,000 payments/s, 24 hours is 172.8 million
+* **Inbox.** One row per payment: a 24-byte id, an 8-byte offset and about
+  32 bytes of index and row overhead, about 64 B. At 2,000 payments/s, 24 hours is 172.8 million
   rows = 10.3 GiB; 1 hour is 7.2 million rows = 0.43 GiB. Per partition,
   divide by the partition count.
 * **API key store.** Same count as the inbox for a 24 h key lifetime, but
@@ -475,9 +514,10 @@ documentation of each system before relying on a detail.
   transaction commits, on average half the interval later, plus the commit
   itself. With 100 ms intervals and two transactional hops the end-to-end
   p50 is 139 ms; at 10 ms it is 30 ms, at 1 s it is 884 ms.
-* **Partitions.** A sink applies a payment in 400 us, so one partition's
-  consumer can apply 2,500/s. At 4,000/s one partition is at 160% (184%
-  with the simulation's bursts); 4 partitions put each at about 50%.
+* **Partitions.** A sink applies a payment in 400 us and spends 50 us more
+  on the inbox, so one partition's consumer can apply 2,222/s. At 4,000/s
+  one partition is at 180% (184% in the simulation, where 4,081/s arrived);
+  4 partitions put each at 45% on average and the busiest at 49%.
 
 ## Failure modes
 
@@ -488,17 +528,20 @@ documentation of each system before relying on a detail.
 | Leader failover | The new leader does not recognise retries | Producer table rebuilt from the replicated log |
 | `acks=1` and failover | Acked records lost | `acks=all` (the high watermark follows the log end) |
 | Zombie producer after a pause | Two instances write the same output | Epoch bump in `InitProducerId`; the old one is fenced |
+| Failover right after a zombie was fenced | The new leader lets the zombie in again | The marker with the new epoch is in the log of every partition of the transaction |
+| Leader election takes longer than the producer's 3 attempts | A gap in the sequence numbers blocks the partition | `503`, and the refused batch gives its numbers back |
 | Processor crash in a transaction | Half the output visible | Abort by the next instance; `read_committed` hides it |
 | Coordinator crash after `PrepareCommit` | Commit decision lost, output stuck | `recover` finishes the prepared transaction |
-| Marker write fails (no leader) | Producer treated as dead; transaction stuck | Decision kept; markers retried every tick |
-| Transaction never ends | LSO stuck, `read_committed` readers stall | Coordinator timeout aborts it and bumps the epoch |
+| Marker write fails (no leader) | Producer treated as dead; transaction stuck | Decision kept; `retry_markers` writes the missing ones (the simulation calls it every tick) |
+| Transaction never ends | LSO stuck, `read_committed` readers stall | `expire` aborts it after the timeout and bumps the epoch (library; the service's one transaction cannot hang) |
 | Sink crash after the ledger commit | Payment applied twice | Inbox row in the same local transaction |
 | Inbox written separately | Crash between the two writes duplicates | One local transaction |
 | Bounded dedupe window | Late duplicate applied | Window sized to the longest redelivery gap |
 | Rebalance with consumer-local state | New owner applies again | Inbox shard owned by the partition |
 | Card response lost | Card charged twice | Idempotency key = payment id |
-| Client resubmits as a new message | No broker mechanism can tell | API key store and the inbox, both keyed by payment id |
+| Client resubmits as a new message | No broker mechanism can tell | API key store (`Idempotency-Key`, by default the payment id) and the inbox (payment id) |
 | Key reused with a different body | Wrong payment acknowledged | Fingerprint check, `409` |
+| Payment id reused for another account or amount | Credited there without a charge, or a wrong payment acknowledged | Fingerprint per payment id across all partitions, `409` |
 
 ## Going deeper: running it at scale
 
@@ -527,7 +570,8 @@ documentation of each system before relying on a detail.
   [Kafka partitions lesson](../kafka-partitions-consumer-groups/)).
 * **Hot keys.** One key is one partition, whatever the partition count. In
   the sweep, half the traffic on one account puts its partition at 114%
-  with 4 partitions (p99 1.8 s). The fixes are outside dedupe: split the hot
+  with 4 partitions (p99 1.8 s); more partitions take the other accounts
+  off it, but never the hot account's own 90%. The fixes are outside dedupe: split the hot
   account's work (sub-accounts, or batching its entries), or give it a
   dedicated partition and consumer.
 
@@ -548,16 +592,18 @@ documentation of each system before relying on a detail.
 |---|---|---|---|
 | Lost produce ack | `eos_producer_retries_total`, `eos_duplicates_caught_total{layer="broker_sequence"}` | Sequence numbers per partition | `each_fault_is_caught_by_its_layer`, `a_lost_ack_duplicates_without_an_id_and_not_with_one` |
 | Out-of-order retry | `OutOfOrder` errors, retry count far above lost requests | Resend in order, block later batches | `regression_out_of_order_retry_cascade` |
-| Broker failover | Leader change, `records_lost` | `acks=all`, producer table rebuilt | `failover_rebalance_and_aborted_transactions`, `failover_keeps_the_replicated_prefix_and_rebuilds_state` |
+| Broker failover | Leader change, `records_lost` | `acks=all`, producer table rebuilt | `failover_rebalance_and_aborted_transactions`, `failover_keeps_the_replicated_prefix_and_rebuilds_state`, `regression_long_batch_unknown_to_the_new_leader` |
+| Slow leader election | `eos_payments_total{outcome="unavailable"}` | 3 attempts, then `503` + `Retry-After`; nothing of the payment stays behind | `a_partition_without_a_leader_answers_503_until_it_has_one`, `regression_refused_payment_blocks_its_partition` |
 | Zombie producer | `Fenced` errors from the old instance | Epoch bump | `regression_zombie_producer_not_fenced`, `transactions_fence_the_zombie_and_hide_aborted_data` |
 | Processor crash mid-transaction | Aborted transactions count | Abort on `InitProducerId`; `read_committed` | `a_new_instance_aborts_and_fences_the_old_one`, `aborted_payments_are_never_applied` |
 | Coordinator crash after prepare | Transactions stuck in `PrepareCommit` | `recover` | `prepared_transactions_complete_after_a_crash` |
-| Marker write fails | `MarkerFailed`, `eos_lso_gap_records` growing | Background `retry_markers` | `regression_marker_failure_kills_producer` |
+| Marker write fails | `MarkerFailed`, `eos_lso_gap_records` growing | `retry_markers` until the leader is back | `regression_marker_failure_kills_producer` |
 | Hung transaction | `eos_open_transactions`, LSO gap | Coordinator timeout aborts | `stuck_transactions_expire` |
 | Sink crash before offset commit | `eos_sink_crashes_total`, `layer="inbox"` caught | Inbox in the same local transaction | `each_fault_is_caught_by_its_layer`, `dedupe_modes` |
 | Rebalance | Generation change, partitions moved | Inbox shard per partition | `regression_dedupe_state_not_moved_on_rebalance`, `only_the_end_to_end_strategy_is_exact_including_the_card` |
 | Card response lost | `layer="card_key"` caught | Idempotency key = payment id | `regression_retry_without_idempotency_key_double_charges` |
 | Client resubmit under a new key | `eos_payments_total{outcome="already_applied"}` | Inbox keyed by payment id | `a_payment_is_applied_once_however_often_it_is_sent` |
+| Payment id reused | `eos_payments_total{outcome="conflict"}` | Fingerprint per payment id | `a_payment_id_belongs_to_one_payment`, `regression_payment_id_reused_for_another_account_is_credited` |
 | Concurrent identical requests | Several requests, one `201` | Key store checked and written under one lock | `concurrent_clients_sending_the_same_payment_charge_once` |
 | Any duplicate or loss that slipped through | `eos_ledger_minus_card_cents != 0` | Page; reconcile ledger against card | `metrics_count_payments_and_caught_duplicates`, `a_small_http_load_run_is_correct` |
 
@@ -575,12 +621,19 @@ documentation of each system before relying on a detail.
 | `eos_ledger_total_cents`, `eos_card_charged_cents` | gauge | Both sides of the reconciliation |
 | `eos_ledger_minus_card_cents` | gauge | Must be 0; anything else is a duplicate or a loss |
 | `eos_card_charges_total`, `eos_api_keys_held` | counter, gauge | Card charges, API keys remembered |
+| `eos_payments_remembered` | gauge | Payments of the last 24 h; at 400,000 new ones get `503` |
 | `eos_inbox_rows{partition}` | gauge | Inbox size per partition |
 | `eos_consumer_lag_records{partition}` | gauge | High watermark minus committed offset |
 | `eos_lso_gap_records{partition}` | gauge | High watermark minus LSO: records held back by open transactions |
 | `eos_open_transactions` | gauge | Open transactions on `payments` |
 | `eos_admin_actions_total{action}`, `eos_http_requests_total{endpoint,status}` | counter | Endpoint from a fixed list |
 | `eos_request_duration_seconds` | histogram | Server-side latency |
+
+In this service `eos_consumer_lag_records`, `eos_lso_gap_records` and
+`eos_open_transactions` are 0 at every scrape: a request consumes what it
+wrote and ends its transaction before it lets go of the lock that
+`/metrics` needs too. They tell something once the stages run apart, as in
+the simulation and in a real deployment.
 
 A real scrape after the commands in [How to run](#how-to-run):
 
@@ -605,7 +658,9 @@ Every request writes one JSON log line with `request_id` (from
 `X-Request-Id` if it is 1 to 64 safe characters, otherwise `req-<n>`), the
 payment id, the idempotency key, the outcome, partition, offset, status and
 duration; the same id comes back in `X-Request-Id`. Payment ids and
-accounts are in logs, never in metric labels.
+accounts are in logs, never in metric labels. A line that cannot be written
+(nobody reads standard error any more) is dropped: the payment is already
+applied, so the client must get its answer.
 
 ```text
 {"ts_ms":1797557580539,"level":"info","msg":"request","request_id":"req-4","method":"POST","path":"/payments","payment_id":"p-1","idempotency_key":"phone-2","outcome":"already_applied","partition":"0","offset":"1","status":200,"duration_us":19}
@@ -618,7 +673,7 @@ accounts are in logs, never in metric labels.
 | Correctness | `eos_ledger_minus_card_cents` | exactly 0, always |
 | Payment success | `sum(rate(eos_payments_total{outcome=~"applied\|replayed\|already_applied"}[5m])) / sum(rate(eos_payments_total{outcome!~"invalid\|bad_request\|conflict"}[5m]))` | 99.95% over 30 days |
 | Latency | `histogram_quantile(0.99, sum by (le) (rate(eos_request_duration_seconds_bucket[5m])))` | p99 under 300 ms in 99% of 5-minute windows |
-| Freshness | `max(eos_consumer_lag_records)` | under 2,000 records (1 s at the planned rate) |
+| Freshness | `max(eos_consumer_lag_records)` | under 500 records (1 s of one partition's share of 2,000/s) |
 
 **Alerts that page:** `eos_ledger_minus_card_cents != 0` for 1 minute (stop
 and reconcile: something got through every layer); payment success
@@ -628,7 +683,7 @@ burning the error budget 14.4 times too fast over 1 h and 5 minutes;
 freshness SLO for 10 minutes. **Tickets:** `eos_duplicates_caught_total`
 rising sharply in one layer (a flaky network, a crash loop, a client bug:
 the layers are working, find the cause); `eos_inbox_rows` approaching the
-planned window size.
+planned window size, `eos_payments_remembered` above 300,000.
 
 ### 5. Load test
 
@@ -659,11 +714,20 @@ ledger apply.
 | inbox not moved on rebalance | 0 | 86 | 269 | 5.0 | 187.7 | 288.2 | 3.77 |
 | end to end: EOS + inbox + keys | 0 | 0 | 0 | 139.5 | 367.9 | 475.1 | 3.44 |
 
-What it shows. The idempotent producer removes the producer's duplicates
-(113 batches recognised) but not the consumers' (1,004 left). Transactions
-remove everything inside the log: the 41 duplicates left are exactly the
-41 client resubmits, which are new messages to the broker. Reading
-`read_uncommitted` applies 184 records of the 8 aborted transactions. The
+What it shows. At-most-once loses 941 of its 957 payments at the producer,
+which never resends (a lost request, the time it was cut off, the 200 ms
+without a leader), and only 16 by committing before processing. The
+idempotent producer removes the duplicates that come from retries within one
+producer session (113 batches recognised). Of the 1,004 that are left, 627
+were written by both the zombie and its replacement (a restarted producer
+has a new pid, so the broker cannot connect the two), 336 were delivered
+again to the consumers after a crash or a rebalance, and 41 are client
+resubmits (`losses_and_duplicates_come_from_the_side_the_guide_names`).
+Transactions with epochs remove everything inside the log: the 41 duplicates
+left are exactly the 41 client resubmits, which are new messages to the
+broker. Two transactions are aborted, the zombie's and the crashed
+processor's; reading `read_uncommitted` applies the 184 records of the
+processor's. The
 inbox removes every duplicate including resubmits, but not double charges,
 because the card is charged outside the ledger transaction; only keys on the
 card fix that. A bounded window or an inbox left on the old consumer brings
@@ -686,16 +750,17 @@ Transaction interval (end to end):
 
 | commit every | p50 ms | p99 ms | ops per payment | markers |
 |---|---|---|---|---|
-| 10 ms | 29.7 | 298.5 | 4.09 | 4,895 |
+| 10 ms | 29.7 | 298.5 | 4.09 | 4,896 |
 | 100 ms | 139.5 | 475.1 | 3.44 | 704 |
 | 1,000 ms | 883.6 | 2,047.0 | 3.36 | 80 |
 
-Partitions at 4,000 payments/s, 400 us per apply, one sink per partition:
+Partitions at 4,000 payments/s, 400 us per apply + 50 us for the inbox, one
+sink per partition:
 
 | partitions | hottest partition load | p50 ms | p99 ms | not applied at the end |
 |---|---|---|---|---|
 | 1 | 183.7% | 3,171.8 | 6,265.0 | 13,308 |
-| 4 | 49.4% | 159.4 | 496.1 | 0 |
+| 4 | 49.4% | 158.7 | 496.1 | 0 |
 | 16 | 13.1% | 148.4 | 497.8 | 0 |
 | 4, half the traffic on one account | 114.3% | 554.9 | 1,800.0 | 0 (drained in the 3 s drain) |
 
@@ -740,7 +805,8 @@ smaller version in the integration tests.
   processors at 100 ms with 10 partitions each is 1,000 transactions and
   10,000 markers a second.
 * **Partitions.** `rate x apply time / target utilization` consumers, one
-  per partition at least: 4,000/s x 400 us / 0.5 = 3.2, so 4 partitions (the
+  per partition at least: 4,000/s x 450 us (400 us and the inbox's 50 us) /
+  0.5 = 3.6, so 4 partitions (the
   sweep's 49.4%). Plan for the hottest key, not the average.
 * **API and card key stores.** Rate x key lifetime x (key + stored
   response), about 42 GiB at 2,000/s for 24 h; shard by key.
@@ -764,20 +830,39 @@ The ledger service ([server.rs](server.rs), started by
 
 | Method and path | Answers |
 |---|---|
-| `POST /payments` | Body `{"payment_id":"p-1","account":"acct-7","amount_cents":500}`, optional `Idempotency-Key` (default: the payment id). `201` applied; `200` + `Idempotent-Replayed: true` for a repeat with the same key; `200` `"status":"already_applied"` when the payment id is in the ledger under another key; `409` for a key reused with a different body; `400` bad JSON; `422` bad fields (ids 1 to 64 of `[A-Za-z0-9._-]`, amount 1 to 100,000,000); `503` + `Retry-After` if the broker refuses |
+| `POST /payments` | Body `{"payment_id":"p-1","account":"acct-7","amount_cents":500}`, optional `Idempotency-Key` (default: the payment id). `201` applied; `200` + `Idempotent-Replayed: true` for a repeat with the same key; `200` `"status":"already_applied"` when the payment id is in the ledger under another key; `409` for a key or a payment id reused with a different body; `400` bad JSON; `422` bad fields (ids 1 to 64 of `[A-Za-z0-9._-]`, amount 1 to 100,000,000); `503` + `Retry-After` while the partition has no leader (see `refuse` below) or when 400,000 payments are younger than 24 h |
 | `GET /accounts/{account}` | `{"account":"acct-7","partition":0,"balance_cents":750}` |
 | `GET /partitions` | Per partition: log end, high watermark, LSO, committed offset, lag, inbox rows, producers, aborted transactions, owner |
 | `GET /log/{p}?isolation=read_committed\|read_uncommitted&from=0&max=50` | The records that reader sees (markers too, for `read_uncommitted`) |
 | `GET /stats` | Totals: applied, retries, crashes, conflicts, duplicates caught per layer, ledger and card totals |
 | `POST /admin/faults?lose_ack=N&card_timeout=N&crash_before_commit=N` | Arm one-shot faults (0 to 100 each) |
-| `POST /admin/failover?partition=P` | Leader failover; answers `records_lost` |
+| `POST /admin/failover?partition=P&refuse=N` | Leader failover; answers `records_lost`. With `refuse` (0 to 100, default 0) the election takes a while: the partition refuses the next N produce requests, so with 3 the next payment there gets `503` |
 | `POST /admin/rebalance?consumers=N` | Change the sink instances (1 to 64); answers the moves |
 | `POST /admin/aborted-txn?account=A&amount_cents=N` | Write a payment in a transaction and abort it |
 | `GET /metrics` | Prometheus text format |
 | `GET /health` | `{"status":"ok"}` |
 
+A request that cannot be read is answered and closed: `400` malformed or cut
+off, `408` not complete after 10 s, `411` chunked, `413` a body over 1 MiB,
+`431` a head over 16 KiB. At most 256 connections are open at once; one more
+gets `503`.
+
 Flags: `--addr` (default `127.0.0.1:18128`), `--partitions 4`,
 `--consumers 2`.
+
+**What this service leaves out.** It shows the four layers in one process;
+do not run it as it is with real money:
+
+* **Nothing is on disk.** Ledger, inbox, keys, log and even the card's
+  charges are in memory. After a restart the balances and every dedupe
+  record are gone, so a client's retry would be a new payment. In a real
+  system the log is replicated, and the ledger with its inbox is a database.
+* **No login.** Anybody who reaches the port can pay, read balances and call
+  `/admin/*`, and an idempotency key is not tied to a caller. It listens on
+  loopback by default. A real service checks the user, keeps keys per user
+  and serves the admin routes on a separate, internal port.
+* **The log and the list of charges are never trimmed.** The payment window
+  bounds what new payments add in 24 h, not what resubmits add to the log.
 
 The library:
 
@@ -789,7 +874,7 @@ let mut pl = Pipeline::new(4, 2);
 let p = Payment { id: "p-1".into(), account: "acct-7".into(), amount: 500 };
 match pl.pay("p-1", &p) {
     Outcome::Applied(r) | Outcome::Replayed(r) | Outcome::AlreadyApplied(r) => println!("{}", r.balance_cents),
-    Outcome::Conflict => println!("key reused for another payment"),
+    Outcome::Conflict => println!("key or payment id reused for another payment"),
     Outcome::Unavailable(e) => println!("retry later: {e}"),
 }
 ```
@@ -842,7 +927,7 @@ curl -s -X POST $B/payments -H 'Idempotency-Key: phone-2' -d '{"payment_id":"p-1
 HTTP/1.1 200 OK
 Idempotent-Replayed: true
 {"status":"replayed","payment_id":"p-1","partition":0,"offset":0,"attempts":1,"balance_cents":500,"charge_id":"ch_1","duplicates_caught":{"api_key":1}}
-{"error":"idempotency key already used for a different request"}
+{"error":"idempotency key or payment id already used for a different request"}
 {"status":"already_applied","payment_id":"p-1","partition":0,"offset":1,"attempts":1,"balance_cents":500,"charge_id":"ch_1","duplicates_caught":{"inbox":1}}
 ```
 
@@ -889,28 +974,35 @@ tests/
   regression/    golden JSON for every worked example + one test per named bug
 ```
 
-* **Unit tests** (`make test-unit`, 55 tests, inside each module): the
+* **Unit tests** (`make test-unit`, 66 tests, inside each module): the
   impossibility check and its two witnesses; the broker's sequence,
   duplicate, gap, window and epoch rules, the LSO and aborted index,
   failover with a rebuilt producer table, offsets staged in a transaction;
-  the coordinator's fencing, two-phase commit, recovery, marker retry and
-  timeouts; the producer modes; the inbox, local transactions and dedupe
+  the coordinator's fencing, two-phase commit, recovery, marker retry,
+  timeouts and used-up epochs; the producer modes; the inbox, local transactions and dedupe
   modes; idempotency keys and their expiry; group assignment; the pipeline's
-  four layers; the HTTP API, its JSON parser and errors; the simulation's
+  four layers, how long it remembers a payment and what it does without a
+  leader; the HTTP API, its JSON parser and errors, unreadable and slow
+  requests; the simulation's
   determinism and accounting; metrics text and quantiles.
-* **Integration tests** (`make test-integration`, 16 tests): the service
+* **Integration tests** (`make test-integration`, 21 tests): the service
   over real HTTP (replays, conflicts, resubmits, each fault caught by its
   layer, failover, rebalance and the aborted-transaction demo, 8 concurrent
   clients sending one payment and getting one charge, every error status,
-  metrics, request ids and JSON logs, bounded labels, a short real load run)
+  a payment id reused for another account, a partition without a leader,
+  unreadable requests and too many connections, metrics, request ids and
+  JSON logs, bounded labels, a short real load run)
   and the fault schedule on the simulation (what each strategy loses and
-  duplicates, the zombie fenced, aborted data hidden, only the end-to-end
-  strategy exact, every strategy exact with no faults).
-* **Regression tests** (`make test-regression`, 18 tests):
+  duplicates and on which side of the pipeline, the zombie fenced, aborted
+  data hidden, only the end-to-end strategy exact, every strategy exact with
+  no faults).
+* **Regression tests** (`make test-regression`, 22 tests):
   `every_scenario_matches_its_golden_file` compares the 7 scenarios with
   their golden files, `no_stray_golden_files`, two tests pin the numbers
-  quoted in this README and the images, and 14 named bugs:
+  quoted in this README and the images, and 18 named bugs:
   `regression_new_leader_forgets_producer_sequences`,
+  `regression_long_batch_unknown_to_the_new_leader`,
+  `regression_new_leader_forgets_that_a_zombie_was_fenced`,
   `regression_zombie_producer_not_fenced`,
   `regression_inbox_written_in_separate_transaction`,
   `regression_dedupe_state_not_moved_on_rebalance`,
@@ -922,6 +1014,8 @@ tests/
   `regression_out_of_order_retry_cascade`,
   `regression_coordinator_crash_after_prepare_loses_the_decision`,
   `regression_api_key_reused_for_a_different_payment_is_applied`,
+  `regression_payment_id_reused_for_another_account_is_credited`,
+  `regression_refused_payment_blocks_its_partition`,
   `regression_expired_idempotency_keys_are_never_forgotten`,
   `regression_unbounded_metric_labels`.
 

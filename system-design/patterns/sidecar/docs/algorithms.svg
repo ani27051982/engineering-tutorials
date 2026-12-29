@@ -170,8 +170,8 @@
 <text x="900" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
 <text x="980" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
 <text x="1040" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
-<text x="40" y="1156" font-size="15" fill="#4b5563" xml:space="preserve">Then 30 requests while every endpoint answers 503: the first 5 use all retries (flag URX), the next 25 are refused by the retry budget</text>
-<text x="40" y="1177" font-size="15" fill="#4b5563" xml:space="preserve">(flag UO), 46 tries in all instead of 90.</text>
+<text x="40" y="1156" font-size="15" fill="#4b5563" xml:space="preserve">Then 30 requests while every endpoint answers 503: the first 5 use all retries (flag URX), the next 25 are stopped by the retry budget</text>
+<text x="40" y="1177" font-size="15" fill="#4b5563" xml:space="preserve">(flag UO), 6 of them after one retry. 46 tries in all instead of 90.</text>
 <text x="40" y="1202" font-size="15" fill="#4b5563" xml:space="preserve">Three consecutive failures eject .2 for 10 s; a POST that timed out is not retried (the server may have done it); the first request continues</text>
 <text x="40" y="1223" font-size="15" fill="#4b5563" xml:space="preserve">the caller's trace id.</text>
 <rect x="1120" y="740" width="660" height="580" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>

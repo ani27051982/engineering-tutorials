@@ -3,7 +3,8 @@
 //!
 //! Author: Animesh Kumar Dubey
 
-use crate::support::{admin, get, header, parse, put, quiet, req, start};
+use crate::support::{admin, get, header, metric, parse, put, quiet, req, start};
+use cap_consistency_levels::cluster::ClusterConfig;
 use cap_consistency_levels::http::send;
 use std::thread;
 
@@ -188,8 +189,8 @@ fn anti_entropy_on_demand_repairs_what_hints_missed() {
     }
 }
 
-fn cluster_without_hints() -> cap_consistency_levels::cluster::ClusterConfig {
-    cap_consistency_levels::cluster::ClusterConfig {
+fn cluster_without_hints() -> ClusterConfig {
+    ClusterConfig {
         hints: false,
         ..quiet()
     }
@@ -319,4 +320,65 @@ fn errors_and_request_ids() {
     assert_eq!(header(&h, "x-request-id"), Some("abc-123"));
     let (_, h, _) = send(a, "GET", "/health", &[("X-Request-Id", "bad id!")], "").unwrap();
     assert!(header(&h, "x-request-id").unwrap().starts_with("req-"));
+}
+
+#[test]
+fn a_long_session_keeps_a_token_the_service_accepts() {
+    let r = start(quiet());
+    let a = r.addr();
+    let mut token = String::new();
+    for i in 0..300 {
+        let hs = [("X-Session-Token", token.as_str())];
+        let target = format!("/kv/item-{i:04}?cl=one");
+        let (s, h, b) = send(a, "PUT", &target, &hs, "v").unwrap();
+        assert_eq!(s, 200, "write {i} with {} bytes: {b}", token.len());
+        token = header(&h, "x-session-token").unwrap().to_string();
+    }
+    assert!(token.contains("item-0299="), "{token}");
+    assert!(!token.contains("item-0000="), "the oldest key made room");
+}
+
+#[test]
+fn a_session_read_that_finds_no_new_enough_replica_says_why() {
+    let r = start(quiet());
+    let a = r.addr();
+    put(a, "/kv/k?cl=all", "v1");
+    admin(a, "/admin/partition");
+    admin(a, "/admin/clock/advance?ms=2000");
+    let (_, h, _) = send(a, "PUT", "/kv/k?cl=one", &[], "v2").unwrap();
+    let token = header(&h, "x-session-token").unwrap().to_string();
+    let hs = [("X-Session-Token", token.as_str())];
+    let (s, _, b) = send(a, "GET", "/kv/k?cl=one&region=eu-west", &hs, "").unwrap();
+    assert_eq!(s, 503);
+    let e = parse(&b)["error"].as_str().unwrap().to_string();
+    assert!(e.contains("session token"), "{e}");
+}
+
+#[test]
+fn a_long_clock_advance_lets_other_requests_through() {
+    let r = start(ClusterConfig::two_regions());
+    let a = r.addr();
+    for i in 0..200 {
+        assert_eq!(put(a, &format!("/kv/k{i}?cl=one"), "v").0, 200);
+    }
+    // A scrape that shows the clock between the start and the end of one
+    // advance was answered in the middle of it.
+    let mut between = false;
+    for _ in 0..50 {
+        let clock = || {
+            let (_, _, t) = req(a, "GET", "/metrics");
+            metric(&t, "kv_virtual_clock_milliseconds")
+        };
+        let start = clock();
+        let t = thread::spawn(move || admin(a, "/admin/clock/advance?ms=600000"));
+        while !t.is_finished() {
+            let now = clock();
+            between |= now > start && now < start + 600_000;
+        }
+        assert_eq!(t.join().unwrap()["advanced_ms"], 600_000);
+        if between {
+            return;
+        }
+    }
+    panic!("every request waited for the whole advance");
 }

@@ -89,9 +89,9 @@ Do not use it, or use far less of it, when:
   3.6 m floors, doors that take 1.8 s to open and 2.6 s to close, at least
   2 s open, 1 s per person boarding or leaving.
 * Cars carry at most 21 people and 1,600 kg; a full car skips hall calls.
-* Modes: normal, fire recall (all cars to the recall floor, doors open,
-  out of normal service), power loss (cars brought down one at a time on
-  the generator), a car out of service.
+* Modes: normal, fire recall (all working cars to the recall floor, doors
+  open, out of normal service), power loss (cars brought down one at a time
+  on the generator), both at once, a car out of service.
 * An HTTP API for hall calls, car calls, destination requests, their
   status and the building status, plus operator actions to inject
   failures; `GET /health`, `GET /metrics`.
@@ -107,15 +107,17 @@ Do not use it, or use far less of it, when:
   demonstrations.
 * Handling capacity: carry 12% of the 3,120 people in the busiest five
   minutes (374 people), with an average interval of at most 30 s, the
-  common rule of thumb for an office (see capacity planning).
+  common rule of thumb for an office. The 8 cars of this tower do not reach
+  it with any algorithm here; capacity planning says how many cars would.
 * Waiting time: average under 30 to 40 s over a working day, p99 under
   about 160 s, and long waits (over 60 s) under about 20% at peak. The
   dispatchers here get 32 to 47 s average and 128 to 267 s p99 over a day.
 * Failover: a crashed controller is replaced within one lease time to live
-  (3 s here); no hall call or passenger is lost or served twice; a paused
+  plus one poll of the standby (3 s + 1 s here); no hall call or passenger is lost or served twice; a paused
   controller that wakes up must not be able to command any car.
 * Every destination request is created exactly once even when a kiosk
-  retries (idempotency keys), and every passenger is delivered exactly once.
+  retries (idempotency keys, kept for a day after the trip and only as long
+  as the process lives), and every passenger is delivered exactly once.
 * The API answers in well under a millisecond on a laptop (p50 about
   0.15 ms in the load test); the clock thread steps the building every
   100 ms of virtual time.
@@ -156,10 +158,10 @@ flowchart LR
 1. **Inputs.** Kiosks send destination requests (`from`, `to`), hall
    buttons send hall calls (`floor`, `direction`), car panels send car
    calls. The API puts them into the building model under one mutex.
-2. **Group controller.** Two controller processes (`ctl-a`, `ctl-b`)
-   compete for one lease in a lease store. Only the holder dispatches.
-   Every command it sends carries its fencing token, and each car remembers
-   the newest token it has seen and refuses anything older.
+2. **Group controller.** Two controllers (`ctl-a`, `ctl-b`; two processes
+   in a real building) compete for one lease in a lease store. Only the
+   holder dispatches. Every command it sends carries its fencing token, and
+   each car remembers the newest token it has seen and refuses anything older.
 3. **Dispatcher.** Every 100 ms the leader places every unassigned call
    with the configured algorithm (a Strategy object), and gives idle cars
    work. Assignments are re-checked when a car breaks down or fills up.
@@ -171,14 +173,29 @@ flowchart LR
    building, keeps the latest state per car, and raises maintenance alerts.
    It only watches: when the cloud is down, the building keeps running.
 
+**What runs in the service, and what only in the experiments.** The HTTP
+service (`make run`) is one building: destination dispatch, one bank, no
+parking, both controllers, every building mode. These parts run only in the
+experiments (`make scenarios`, `make load-test`) and the tests: the other
+dispatchers, zoning and parking (`study.rs`), the paused controller and the
+split brain (`election::run_failover`), and the whole cloud side
+(`fleet.rs`): the service sends no telemetry. In the service the two
+controllers and the lease store are objects in one process behind one mutex,
+so a crash there is a flag that the operator sets, a controller can never
+wake up with an old token, `elevator_fenced_commands_total` stays 0 and
+`--unfenced` changes nothing you can see. If the process dies, both
+controllers, the lease and every open request die with it. A real system puts
+the controllers in separate processes on separate machines, and the lease and
+the requests in a replicated store.
+
 ### API design
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/destination-requests` | `{"from":0,"to":25}`, header `Idempotency-Key` | `202 {"id":"dr-000001","car":"A","status":"assigned",...}`; the same key again returns `200` with the same id and `"duplicate":true`; the same key with another body is `409`; during fire recall `503` |
+| `POST /v1/destination-requests` | `{"from":0,"to":25}`, optional `"mass_kg"` (20 to 250, default 75), header `Idempotency-Key` | `202 {"id":"dr-000001","car":"A","status":"assigned",...}`; the same key again returns `200` with the same id and `"duplicate":true`; the same key with another body is `409`; during fire recall, or with 2,000 people waiting, `503` |
 | `GET /v1/destination-requests/{id}` | | `waiting`, `assigned`, `riding`, `delivered` (with `wait_s` and `journey_s`) or `evacuated` |
 | `POST /v1/hall-calls` | `{"floor":12,"direction":"down"}` | `202 {"new":true}`; pressing a lit button again is `"new":false` |
-| `POST /v1/cars/{car}/car-calls` | `{"floor":3}` | `202 {"accepted":true}`, `409` when the car cannot take it |
+| `POST /v1/cars/{car}/car-calls` | `{"floor":3}` | `202 {"accepted":true}`, `409` when the car cannot take it (out of service, fire recall, power loss) |
 | `GET /v1/cars/{car}` | | state, floor, position, speed, doors, people, load, planned stops, door cycles |
 | `GET /v1/status` | | virtual time, mode, leader and token, both controllers, every car, request counts, duplicate deliveries, invariant violations |
 | `POST /v1/admin/...` | | operator actions: breakdown, repair, sensor fault, fire, fire reset, power, controller crash and restart, clock speed and advance |
@@ -188,8 +205,21 @@ Design choices: destination requests are the main write and are
 **idempotent** (a kiosk retries on a timeout and must not create a second
 passenger); calls are **asynchronous** (`202`, then poll the request or
 show the car letter at once); errors are explicit (`400` bad floor, `404`
-unknown id or car, `409` conflict, `503` fire). Every response carries
-`X-Request-Id` (taken from the request or generated).
+unknown path, id or car, `405` wrong method, `409` conflict, `503` fire or
+too many people waiting). Every response carries `X-Request-Id` (taken from
+the request or generated). The HTTP layer bounds what one client can cost:
+a head of at most 16 KiB (`431`), a body of at most 1 MiB (`413`), 10 s for
+the whole request to arrive (`408`), 256 connections at a time (`503`), no
+chunked bodies (`411`).
+
+**Two limits to know before you copy this.** There is no login: whoever
+reaches the port can raise a fire alarm, cut the power or move the clock over
+`/v1/admin/...`. The service listens on loopback by default; a real one
+checks who is asking, and keeps the clock endpoint for tests only. And all
+state is in memory: after a restart the ids start again at `dr-000001`, and a
+retry with an old key makes a new request. While the process runs, a finished
+request and its key are kept for a day of virtual time (at most 50,000 of
+them), then the id answers `404` and the key can be used again.
 
 ### Data model
 
@@ -210,21 +240,25 @@ Floors and calls are bit masks in a `u64` (40 floors fit), which makes
 
 ```mermaid
 stateDiagram-v2
-    [*] --> idle
-    idle --> moving_up: Depart(Up), doors closed
-    idle --> moving_down: Depart(Down), doors closed
-    moving_up --> idle: Arrived (level)
-    moving_down --> idle: Arrived (level)
-    idle --> doors_opening: OpenDoors (level, stopped)
-    doors_opening --> doors_open: DoorsFullyOpen
-    doors_open --> doors_closing: CloseDoors (dwell over)
-    doors_closing --> doors_opening: Reopen (someone late)
-    doors_closing --> idle: DoorsFullyClosed
-    idle --> out_of_service: Fault
-    moving_up --> out_of_service: Fault
-    out_of_service --> idle: Repair
-    idle --> fire_service: FireRecall
-    fire_service --> idle: FireReset
+    [*] --> normal
+    state normal {
+        [*] --> idle
+        idle --> moving_up: Depart(Up), doors closed
+        idle --> moving_down: Depart(Down), doors closed
+        moving_up --> idle: Arrived (level)
+        moving_down --> idle: Arrived (level)
+        idle --> doors_opening: OpenDoors (level, stopped)
+        doors_opening --> doors_open: DoorsFullyOpen
+        doors_open --> doors_closing: CloseDoors (dwell over)
+        doors_closing --> doors_opening: Reopen (someone late)
+        doors_closing --> idle: DoorsFullyClosed
+    }
+    normal --> out_of_service: Fault, from any state
+    normal --> fire_service: FireRecall, from any state
+    fire_service --> out_of_service: Fault
+    out_of_service --> fire_service: FireRecall, if only power is missing
+    out_of_service --> normal: Repair, to idle
+    fire_service --> normal: FireReset, to idle
 ```
 
 * **`Car::apply(Event) -> Result<CarState, Refusal>`** is the State
@@ -324,27 +358,49 @@ resource.
 
 The lease length is a trade-off: a 1.2 s lease takes over in 0.5 s after a
 crash but turns a 1.5 s network blip into a needless failover; a 10 s
-lease leaves the building leaderless for 9.5 s.
+lease leaves the building leaderless for 9.5 s. These are the gaps for a
+crash at exactly 200 s, just before the leader would have renewed. A crash
+just after a renewal costs almost the whole lease, and the standby looks only
+once a second: the worst case is TTL + poll, up to 4 s with the 3 s lease. A
+controller that crashes and comes back within its own lease has lost its
+token, so it waits like any standby, although the store still shows its name.
 
 ### Deep dive 4: failures inside the building
 
-* **Breakdown mid-trip**: the car brakes, levels to the first floor it can
-  stop at, opens its doors and lets everyone out, closes, and is
-  parked out of service. Its hall calls and destination passengers are
-  reassigned to other cars, and the people let out call again from that
-  floor.
+* **Breakdown mid-trip**: the car brakes hard and stops between two floors,
+  then creeps to the nearest floor (forward or back; never the one that is on
+  fire), opens its doors and lets everyone out, closes, and is parked out of
+  service. Its hall calls and destination passengers are reassigned to other
+  cars, and the people let out call again from that floor. Its fault stays
+  until somebody repairs it, whatever else happens in between.
 * **Sensor fault**: the encoder drifts. When the car passes a floor's door
-  zone sensor, the encoder must agree with that floor within 30 mm; if not,
-  the car is taken out of service at once (a plausibility check). Without
-  the check, the car opens its doors off level and keeps doing it.
+  zone sensor or a terminal switch 1 m before the ends of the shaft, and
+  again before the doors open, the encoder must agree with it within 15 mm;
+  if not, the car is taken out of service at once (a plausibility check).
+  The check has to be stricter than the 20 mm of the safety rule: an earlier
+  version allowed 30 mm, and a slow drift opened doors in the gap between the
+  two. It runs in every kind of motion, in a fire recall and on the generator
+  too. Without the check, the car opens its doors off level and keeps doing
+  it.
 * **Power loss**: every moving car brakes. After 10 s the generator (50 kW)
   starts, and cars are brought to the lobby **one at a time** (a car
   starting draws 38 kW), opened, emptied and parked. Then one car returns
-  to service on the generator. Starting them all at once overloads it.
-* **Fire recall** (phase I): every car goes nonstop to the recall floor
-  (the lobby, or floor 2 when the fire is in the lobby), opens and stays
-  there in fire service. Waiting passengers are told to use the stairs, new
-  destination requests get `503`, and no door ever opens on the fire floor.
+  to service on the generator (another one if that car breaks down).
+  Starting them all at once overloads it. Broken cars are left out; their
+  rescue goes on beside the sequence, because creeping draws only a few kW.
+* **Fire recall** (phase I): every working car goes nonstop to the recall
+  floor (the lobby, or floor 2 when the fire is in the lobby), opens and
+  stays there in fire service. Waiting passengers and people let out are told
+  to use the stairs, new destination requests get `503`, car calls and
+  repairs `409`, and no door opens on the fire floor.
+* **Fire reset before the recall is over**: every car finishes its recall
+  first, lets its people out, and only then closes and resumes. Their floor
+  calls are gone, so a car that just stopped where it was would keep them
+  inside for good.
+* **Fire and power loss together** (a fire often causes the outage): the
+  alarm is accepted and the recall runs on the generator, one car at a time,
+  cars with people inside first. If the alarm is reset while the mains are
+  still out, the building goes on in power mode.
 
 ## How it works
 
@@ -365,7 +421,8 @@ Every 100 ms of virtual time (`Sim::step`):
 4. **Parking and bypass.** Idle cars park; loaded cars skip hall calls.
 5. **Invariants.** Every car is checked against the true position: doors
    closed while moving, level when open, load under rating, not open on
-   the fire floor. Any violation is counted and logged.
+   the fire floor. Any violation is counted; the service also writes the
+   first eight to its log as errors.
 
 When nothing happens (no passengers, all cars idle) the clock jumps to the
 next arrival, so a whole day of 17,556 trips runs in under a second.
@@ -381,7 +438,10 @@ The working day has 15 segments from 0.05% at night to 6.5% at 17:00.
 
 Every number below comes from `tests/regression/golden/*.json` (written by
 `make golden`, checked by `make test-regression`). The building is 40
-floors, 8 cars, 80 people per floor above the lobby (3,120 people), seed 42.
+floors, 8 cars, 80 people per floor above the lobby (3,120 people). Every run
+has a fixed seed: 42 for the dispatcher and parking comparisons and the day,
+others for the starvation run (20 floors, 2 cars), the failures, the failover
+and the fleet (`internal/scenarios.rs`).
 
 ### 1. One car, one trip, and what it refuses (`car_trip.json`)
 
@@ -561,7 +621,7 @@ one per car and service interval.
 Up-peak round-trip model for this tower (8 cars, 16 people per trip at 80%
 load): 13.26 probable stops, reversal floor 37.17, round trip 192.1 s,
 interval 24.0 s, handling capacity 199.9 people per 5 minutes, **6.4%** of
-3,120. The simulation measured 183 to 230 depending on the dispatcher, so
+3,120. The simulation measured 193 to 230 at heavy up-peak, depending on the dispatcher, so
 the model is in the right place. By the 12% rule of thumb this tower is
 under-lifted, which is exactly why heavy up-peak breaks it (example 2).
 
@@ -626,8 +686,10 @@ and the makers' own documentation is the authority.
   about 21,300 door cycles across 8 cars (2,660 per car), 376 to 516 kWh with
   regenerative drives.
 * **Round trip at up-peak.** 16 people, 13 stops, 192 s: interval 24 s
-  with 8 cars, 200 people per 5 minutes (6.4%). Getting to 12% needs
-  either 14 cars in 2 banks or destination dispatch plus zoning.
+  with 8 cars, 200 people per 5 minutes (6.4%). A better algorithm helps, but
+  not to 12%: destination dispatch carried 230 (7.4%) and zoning 224 (7.2%)
+  in their best five minutes at heavy up-peak. Getting to 12% needs more
+  shafts: 14 cars in 2 banks by the model.
 * **Telemetry.** One event per car every 10 s, 200 bytes each: 1,728 KB
   per car per day. 1,000 buildings (5,500 cars): 548 events/s, 9.5 GB/day.
   100,000 buildings: 54,845 events/s, 948 GB/day, 11 ingest nodes at an
@@ -648,7 +710,16 @@ and the makers' own documentation is the authority.
 * **Car breakdown with calls assigned**: calls lost if they only live in
   the car. Reassign on failure (regression test).
 * **Lying sensor**: doors open off level, trip hazards. Plausibility check
-  against floor sensors (regression test).
+  against floor sensors, stricter than the safety rule, in every mode
+  (regression tests).
+* **Two failures at once**: an alarm reset too early, a drifting encoder in a
+  fire, a breakdown beside the fire floor, a power cut with a broken car.
+  Each procedure was right alone and wrong with the other: people locked in,
+  doors open on the fire floor, a broken car back in service (regression
+  tests, and a seeded random search over all combinations).
+* **Somebody who does not fit by weight**: refused, they press again, and the
+  car opens for them again and again with everyone else inside. The car now
+  leaves first (regression test).
 * **Generator overload**: every car restarts at once and trips it,
   repeatedly. Sequential return (regression test).
 * **Controller crash**: dispatch stops. Lease and standby.
@@ -696,7 +767,8 @@ and the makers' own documentation is the authority.
 * **Safety is local and strong**: each car decides door and motion
   safety from its own sensors; no remote state can override it.
 * **Destination requests are exactly-once** at the API through idempotency
-  keys (`retries_with_the_same_key_return_the_same_request`).
+  keys (`retries_with_the_same_key_return_the_same_request`), as long as the
+  process lives; surviving a restart needs a durable store for them.
 * **Telemetry is eventually consistent, but monotonic per car**: the cloud
   applies an event only if its sequence number is newer and uses
   cumulative counters. The naive consumer shows the anomalies:
@@ -707,13 +779,17 @@ and the makers' own documentation is the authority.
 | failure | how it is detected | mitigation | test that proves it |
 | --- | --- | --- | --- |
 | car breaks down mid-trip | drive fault on the car | brake, level, release, park; reassign its calls and passengers | `regression_hall_calls_lost_when_their_car_breaks_down`, `a_breakdown_moves_its_passengers_to_other_cars` |
-| encoder drift | encoder disagrees with a floor's door-zone sensor by more than 30 mm | take the car out of service | `regression_encoder_drift_opens_doors_off_level_without_plausibility_check`, `a_drifting_encoder_is_caught_and_the_car_taken_out_of_service` |
-| controller crash | lease not renewed within its TTL | standby takes the lease, new token announced to the cars | `a_crash_hands_over_within_the_lease_and_loses_nothing`, `the_standby_takes_over_when_the_primary_crashes` |
+| breakdown or rescue in a fire | mode and position | level at the nearest floor that is not on fire, people take the stairs, repair only after the reset | `regression_a_rescue_opens_the_doors_on_the_fire_floor`, `regression_a_car_repaired_during_a_fire_takes_calls_on_the_fire_floor` |
+| encoder drift | encoder disagrees with a floor's door-zone sensor by more than 15 mm | take the car out of service, in every mode | `regression_encoder_drift_opens_doors_off_level_without_plausibility_check`, `regression_a_check_wider_than_the_rule_lets_a_slow_drift_through`, `regression_a_drifting_encoder_is_not_checked_during_a_fire_recall` |
+| controller crash | lease not renewed within its TTL (seen at the standby's next poll) | standby takes the lease, new token announced to the cars | `a_crash_hands_over_within_the_lease_and_loses_nothing`, `the_standby_takes_over_when_the_primary_crashes` |
 | controller pause (zombie leader) | its commands carry an old token | cars refuse them (fencing) | `a_paused_primary_is_fenced_off`, `regression_paused_controller_without_fencing_double_assigns_calls` |
 | crash via the API | admin call | token dropped at once, not at the next tick | `regression_crashed_controller_keeps_dispatching_until_the_next_tick` |
 | lease store blip | renew fails | a lease longer than the expected blip | `a_short_lease_turns_a_network_blip_into_a_failover` |
-| mains power lost | power state | generator, cars down one at a time | `regression_all_cars_restart_on_the_generator_and_trip_it`, `power_loss_brings_cars_down_and_service_returns` |
+| mains power lost | power state | generator, cars down one at a time, broken cars stay out | `regression_all_cars_restart_on_the_generator_and_trip_it`, `power_loss_brings_cars_down_and_service_returns`, `regression_a_power_loss_puts_a_broken_car_back_in_service` |
 | fire alarm | alarm input | phase I recall, alternate floor, `503` for new trips | `fire_recall_parks_every_car_and_refuses_new_trips`, `failures.json` |
+| alarm reset during the recall | reset input | finish the recall, let people out, then resume | `regression_fire_reset_before_the_recall_is_over_locks_riders_in` |
+| fire and power loss together | both inputs | recall on the generator, one car at a time | `a_fire_during_a_power_loss_recalls_the_cars_one_at_a_time_on_the_generator` |
+| any mix of these | invariants | the rules above | `random_faults_break_no_safety_rule_lock_nobody_in_and_lose_no_call` |
 | unsafe command | car guards | `Refusal` | `unsafe_events_are_refused`, `regression_car_departs_with_its_doors_open` |
 | overload | load weighing | board refused, DD load margin | `regression_boarding_checks_people_but_not_kilograms`, `regression_destination_dispatch_fills_cars_by_weight_and_strands_low_floors_at_down_peak` |
 | kiosk retry, duplicate POST | same Idempotency-Key | return the first request | `retries_with_the_same_key_return_the_same_request`, real HTTP run |
@@ -740,22 +816,26 @@ and the makers' own documentation is the authority.
 
 Every request writes one JSON log line with `request_id` (from
 `X-Request-Id` or generated), method, path, status and `duration_us`; a
+request that could not be read writes one with the reason instead, and
+counts under the endpoint `other`; a
 destination request logs its id, floors and car; deliveries, lease
-grants (with the token) and operator actions are logged too.
+grants (with the token), operator actions and the first safety violations
+are logged too.
 
 | SLI | SLO (this design) |
 | --- | --- |
 | average wait over the day | under 35 s |
 | p99 wait at peak hours | under 160 s |
 | long waits (over 60 s) per hour | under 20% |
-| handling capacity at up-peak | at least 12% of population per 5 minutes (needs DD and zoning here) |
+| handling capacity at up-peak | at least 7% of the population per 5 minutes (destination dispatch; the 12% rule of thumb needs 14 cars) |
 | invariant violations, duplicate deliveries | 0, always |
-| leaderless time per failover | under the lease TTL (3 s) |
+| leaderless time per failover | at most the lease TTL plus one poll (4 s) |
 | API p99 | under 50 ms |
 
 Alerts: any invariant violation (page at once, it is a safety event); no
 leader for more than 2 TTLs; `elevator_fenced_commands_total` increasing
-(a zombie controller exists: find out why it paused); p99 wait over 160 s
+(a zombie controller exists: find out why it paused; only a system with
+separate controller processes can see this one); p99 wait over 160 s
 for 10 minutes or long waits over 30% (the group is past capacity or a
 car is down); a car out of service for more than 30 minutes; sensor
 faults; in the cloud, a building silent for 5 minutes or an edge buffer
@@ -791,9 +871,9 @@ retry got its original id back, a failover happened, `/v1/status` and
 
 ```
 requests          320 distinct, each delivered exactly once (29 retries got the same id back)
-HTTP calls        669 (29 per s), latency p50 0.15 ms, p95 0.52 ms, p99 5.34 ms
-passenger wait    p50 110.6 s, p95 317.6 s, p99 395.2 s (virtual)
-run               11.96 s real, 478.3 s virtual; failovers 1, leader at end ctl-b (token 2)
+HTTP calls        669 (61 per s), latency p50 0.18 ms, p95 0.58 ms, p99 0.74 ms
+passenger wait    p50 108.4 s, p95 356.6 s, p99 356.6 s (virtual)
+run               10.95 s real, 437.9 s virtual; failovers 1, leader at end ctl-b (token 2)
 OK: every request served exactly once, 0 invariant violations, /metrics agrees
 ```
 
@@ -875,7 +955,8 @@ curl -s localhost:18141/v1/cars/A
 ```
 
 Operator actions (all `POST`): `/v1/admin/cars/{car}/breakdown`,
-`/v1/admin/cars/{car}/repair`, `/v1/admin/cars/{car}/sensor-fault?drift_mm_per_m=5`,
+`/v1/admin/cars/{car}/repair` (only in normal service, once the rescue has
+parked the car), `/v1/admin/cars/{car}/sensor-fault?drift_mm_per_m=5` (0 to 10),
 `/v1/admin/fire` `{"floor":12}`, `/v1/admin/fire/reset`,
 `/v1/admin/power` `{"on":false}`, `/v1/admin/controllers/{ctl-a|ctl-b}/crash`
 and `/restart`, `/v1/admin/clock` `{"speed":10}`,
@@ -911,41 +992,51 @@ curl -s -X POST $B/v1/destination-requests -H 'Idempotency-Key: k1' -d '{"from":
 curl -s $B/v1/destination-requests/dr-000001
 curl -s $B/v1/status | head -c 400; echo
 
-# break the car carrying the passenger, then repair it
+# break the car carrying the passenger, then repair it: 409 until its rescue
+# has parked it, about 15 s on the 10x clock
 curl -s -X POST $B/v1/admin/cars/A/breakdown
+sleep 3
 curl -s -X POST $B/v1/admin/cars/A/repair
 
-# crash the leader and watch ctl-b take over with token 2
+# crash the leader and watch ctl-b take over with token 2 once the lease has
+# run out
 curl -s -X POST $B/v1/admin/controllers/ctl-a/crash
+sleep 1
 curl -s $B/metrics | grep -E 'elevator_(leader_fencing_token|controller_failovers_total)'
 
 # fire on floor 12: every car recalled to the lobby, new trips refused
 curl -s -X POST $B/v1/admin/fire -d '{"floor":12}'
+sleep 5
+curl -s $B/v1/status | grep -o '"state":"[a-z_]*","floor":[0-9]*'
 curl -s -X POST $B/v1/admin/fire/reset
 ```
 
 ## Tests
 
-* **Unit tests** (`#[cfg(test)]` in each module, `make test-unit`, 57
+* **Unit tests** (`#[cfg(test)]` in each module, `make test-unit`, 62
   tests): motion profile, braking distance and the counterweight
   (`physics.rs`); the car's transition table, refusals, boarding by people
   and by weight, faults, fire and fencing, and the invariant checker
   (`car.rs`); LOOK planning, nearest car, ETD and destination dispatch,
   zones and ageing (`dispatch.rs`); delivering everyone exactly once,
-  never over the rated load, zoning transfers (`sim.rs`); traffic mixes
-  and the day profile (`traffic.rs`); the lease store, failover, the
-  fenced pause and the short lease (`election.rs`); partition tables,
+  never over the rated load, zoning transfers, forgetting passengers
+  (`sim.rs`); traffic mixes
+  and the day profile (`traffic.rs`); the lease store, failover, a
+  leader restarted within its lease, the fenced pause and the short lease
+  (`election.rs`); partition tables,
   keys, telemetry consumers, the edge buffer and alerts (`fleet.rs`); the
   up-peak model (`capacity.rs`); the dispatcher study (`study.rs`); the
-  HTTP parser, metrics, logs and the service handlers.
-* **Integration tests** (`tests/integration`, `make test-integration`, 15
+  HTTP parser and its limits (size, time, connections), metrics, logs and the service handlers.
+* **Integration tests** (`tests/integration`, `make test-integration`, 24
   tests): the service over real HTTP on 127.0.0.1:0 with its clock stopped
   and advanced by the test. Every endpoint and error status, idempotent
   retries, grouping by destination, hall and car calls, a breakdown with
   reassignment and repair, a controller crash with takeover and rejoin, a
   drifting encoder, fire recall, power loss, Prometheus text, request ids
-  in responses and logs, and a small real HTTP load run.
-* **Regression tests** (`tests/regression`, `make test-regression`, 19
+  in responses and logs, and a small real HTTP load run. `limits.rs` adds
+  requests that cannot be read, unknown paths, the passenger's mass, what is
+  forgotten and what is not, the longest queue, and a fire during a power loss.
+* **Regression tests** (`tests/regression`, `make test-regression`, 38
   tests): `every_scenario_matches_its_golden_file` and
   `no_stray_golden_files`, the numbers this README quotes, and named bugs:
   `regression_car_departs_with_its_doors_open`,
@@ -958,6 +1049,15 @@ curl -s -X POST $B/v1/admin/fire/reset
   `regression_hall_calls_lost_when_their_car_breaks_down`,
   `regression_naive_telemetry_double_counts_duplicates_and_goes_back_in_time`,
   `regression_destination_dispatch_fills_cars_by_weight_and_strands_low_floors_at_down_peak`.
+  `safety_bugs.rs` holds 19 more for accidents that need two failures at once
+  or an awkward moment, such as
+  `regression_fire_reset_before_the_recall_is_over_locks_riders_in`. The last
+  of them,
+  `random_faults_break_no_safety_rule_lock_nobody_in_and_lose_no_call`, plays
+  400 seeded buildings with calls, alarms, resets, power cuts, breakdowns,
+  drifting encoders, controllers that come and go and doors pushed open again,
+  in random order, and requires that no safety rule breaks, nobody stays
+  inside and every call is served or sent to the stairs.
 
 Everything runs on a virtual clock with fixed seeds. The HTTP tests assert
 outcomes, never speed.

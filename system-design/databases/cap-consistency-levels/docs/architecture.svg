@@ -12,16 +12,17 @@
 <text x="200" y="346.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">client in eu-west</text>
 <text x="200" y="372.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Session-Token: k=73650.0</text>
 <rect x="20" y="510" width="360" height="405" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="200" y="602.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service (server.rs)</text>
-<text x="200" y="628.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET / PUT /kv/{key}?cl=</text>
-<text x="200" y="654.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">503 refused, 504 timed out</text>
-<text x="200" y="680.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
-<text x="200" y="706.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /replicas/{key}</text>
-<text x="200" y="732.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/partition, heal,</text>
-<text x="200" y="758.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">crash, clock/advance</text>
-<text x="200" y="784.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
-<text x="200" y="810.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /metrics (Prometheus)</text>
-<text x="200" y="836.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">one JSON log line per request</text>
+<text x="200" y="589.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service (server.rs)</text>
+<text x="200" y="615.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET / PUT /kv/{key}?cl=</text>
+<text x="200" y="641.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">503 refused, 504 timed out,</text>
+<text x="200" y="667.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">409 too many siblings</text>
+<text x="200" y="693.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="200" y="719.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /replicas/{key}</text>
+<text x="200" y="745.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/partition, heal,</text>
+<text x="200" y="771.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">crash, clock/advance</text>
+<text x="200" y="797.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="200" y="823.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /metrics (Prometheus)</text>
+<text x="200" y="849.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">one JSON log line per request</text>
 <polyline points="200,420 200,500" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="200,510 193.5,495.4 206.5,495.4" fill="#646e7d"/>
 <text x="214" y="470" font-size="17" fill="#4b5563" xml:space="preserve">read or write</text>
@@ -59,8 +60,8 @@
 <text x="915" y="735" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">before replying (QUORUM stays monotonic)</text>
 <rect x="610" y="770" width="610" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="915" y="802.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5 Hinted handoff</text>
-<text x="915" y="828.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">keep a hint for each replica that missed a write; replay it if</text>
-<text x="915" y="854.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">down &lt; 5 s. Sloppy quorum (off by default): the next healthy</text>
+<text x="915" y="828.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">keep a hint for each replica that missed a write, if believed</text>
+<text x="915" y="854.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">down &lt; 5 s; replay it. Sloppy quorum (off by default): healthy</text>
 <text x="915" y="880.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">nodes stand in, then hand the data back</text>
 <polyline points="380,712.5 470,712.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="480,712.5 465.4,719 465.4,706" fill="#646e7d"/>
@@ -154,10 +155,11 @@
 <polygon points="840,1115 854.6,1108.5 854.6,1121.5" fill="#dc2626"/>
 <text x="895" y="1102.5" font-size="17" fill="#dc2626" text-anchor="middle" xml:space="preserve">history</text>
 <rect x="1370" y="1000" width="410" height="215" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1575" y="1075.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Conflicts (version.rs, crdt.rs)</text>
-<text x="1575" y="1101.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">last writer wins by (timestamp, node),</text>
-<text x="1575" y="1127.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">vector clocks with siblings, or CRDTs</text>
-<text x="1575" y="1153.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">(G-counter, OR-set) that merge</text>
+<text x="1575" y="1062.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Conflicts (version.rs, crdt.rs)</text>
+<text x="1575" y="1088.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">last writer wins by (timestamp, node),</text>
+<text x="1575" y="1114.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">vector clocks with siblings (a write sends</text>
+<text x="1575" y="1140.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Causal-Context to replace what it saw)</text>
+<text x="1575" y="1166.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">or CRDTs (G-counter, OR-set) that merge</text>
 <polyline points="1575,1000 1575,925" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1575,915 1581.5,929.6 1568.5,929.6" fill="#646e7d"/>
 <rect x="20" y="1237" width="1760" height="82" rx="12" fill="#eff6ff"/>

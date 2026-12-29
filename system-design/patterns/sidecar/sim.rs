@@ -13,8 +13,8 @@
 //!    after a control-plane restart. Full against incremental push, whole
 //!    mesh against scoped config.
 //! 2. **Traffic with one bad endpoint** ([`simulate_traffic`]): 1,000 client
-//!    sidecars, each with its own [`Outbound`] (its own round robin, retry
-//!    budget and outlier detector), send 10 requests per second each to a
+//!    sidecars, each with its own [`Outbound`] (its own round robin, which
+//!    starts at its own endpoint, retry budget and outlier detector), send 10 requests per second each to a
 //!    10-endpoint service for 30 s. From 5 s one endpoint stops answering
 //!    (a black hole: every try to it waits out the 200 ms per-try timeout).
 //!    Measured: success, latency p50/p95/p99, tries per request, how fast
@@ -786,17 +786,7 @@ pub fn simulate_traffic(w: &Traffic, cfg: TrafficConfig, arr: &[(u64, u32)]) -> 
      -> Option<()> {
         let st = &mut reqs[r as usize];
         let ob = &mut obs[st.pod as usize];
-        let tried: Vec<usize> = {
-            let c = ob.cluster("inventory")?;
-            c.cluster()
-                .endpoints
-                .iter()
-                .enumerate()
-                .filter(|(_, e)| st.tried.contains(e))
-                .map(|(i, _)| i)
-                .collect()
-        };
-        let (_, endpoint) = ob.pick("inventory", now / 1_000, &tried).ok()?;
+        let (_, endpoint) = ob.pick("inventory", now / 1_000, &st.tried).ok()?;
         st.tries += 1;
         let id = endpoint_id(&endpoint);
         let elapsed = now - st.start;
@@ -1076,9 +1066,10 @@ mod tests {
             callers(0),
             callers(50)
         );
-        let s = m.snapshot(&[0; 10]);
+        let mut s = m.snapshot(&[0; 10]);
         assert_eq!((s.clusters.len(), s.endpoint_count()), (100, 1_000));
-        assert!(s.validate().is_ok() || s.version == 0);
+        s.version = 1; // what `publish` does; 0 is never valid
+        assert_eq!(s.validate(), Ok(()));
     }
 
     #[test]

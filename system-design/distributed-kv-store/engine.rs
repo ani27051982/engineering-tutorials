@@ -51,6 +51,7 @@
 use crate::codec::Entry;
 use crate::node::Versioned;
 use crate::sstable::{Probe, SsTable};
+use crate::vclock::VClock;
 use crate::wal::{Damage, Wal};
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -231,6 +232,7 @@ pub struct Engine {
     next_seq: u64,
     next_table: u64,
     now_ms: u64,
+    forgotten: VClock,
     stats: EngineStats,
     reads: ReadCounters,
 }
@@ -248,6 +250,7 @@ impl Engine {
             next_seq: 1,
             next_table: 1,
             now_ms: 0,
+            forgotten: VClock::new(),
             stats: EngineStats::default(),
             reads: ReadCounters::default(),
         }
@@ -267,6 +270,25 @@ impl Engine {
     /// The virtual time.
     pub fn now(&self) -> u64 {
         self.now_ms
+    }
+
+    /// The highest counter `node` has in any entry this engine purged or
+    /// dropped. The entry is gone, but other replicas may still hold it, so
+    /// a coordinator must not hand out these counters again. One number per
+    /// node; a real engine keeps it in its manifest, next to the list of
+    /// tables, so it survives a crash.
+    pub fn forgotten(&self, node: &str) -> u64 {
+        self.forgotten.get(node)
+    }
+
+    fn remember_counters(&mut self, dropped: &Entry) {
+        for v in &dropped.versions {
+            for (node, counter) in v.clock.entries() {
+                if counter > self.forgotten.get(node) {
+                    self.forgotten.set(node, counter);
+                }
+            }
+        }
     }
 
     /// Write the full sibling set for `key` (replacing what was there).
@@ -591,6 +613,7 @@ impl Engine {
             let expired = e.is_tombstone() && now.saturating_sub(e.written_ms) >= grace;
             if expired && !outside.iter().any(|t| t.may_contain(&k)) {
                 self.stats.tombstones_purged += 1;
+                self.remember_counters(&e);
                 continue;
             }
             out.push(e);
@@ -637,7 +660,14 @@ impl Engine {
             let mut out = Vec::new();
             for t in tables {
                 let entries = t.entries();
-                let kept: Vec<Entry> = entries.iter().filter(|e| keep(&e.key)).cloned().collect();
+                let mut kept: Vec<Entry> = Vec::with_capacity(entries.len());
+                for e in &entries {
+                    if keep(&e.key) {
+                        kept.push(e.clone());
+                    } else {
+                        self.remember_counters(e);
+                    }
+                }
                 if kept.len() == entries.len() {
                     out.push(t);
                     continue;

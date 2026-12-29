@@ -220,7 +220,9 @@ fn prepare(ops: &[&HOp]) -> Vec<LOp> {
     for op in ops {
         if op.kind == HKind::Read && op.outcome == Outcome::Ok && op.write_id != 0 {
             let e = first_seen.entry(op.write_id).or_insert(u64::MAX);
-            *e = (*e).min(op.complete);
+            // The same "+ 1" as below: a read of zero length still ends after
+            // it began, and the write it saw needs no earlier deadline.
+            *e = (*e).min(op.complete.max(op.invoke + 1));
         }
     }
     let mut out = Vec::new();
@@ -385,7 +387,7 @@ pub fn check_sessions(history: &[HOp]) -> SessionReport {
     for (i, op) in history.iter().enumerate() {
         match op.kind {
             HKind::Write => {
-                if op.outcome != Outcome::Unavailable {
+                if matches!(op.outcome, Outcome::Ok | Outcome::Timeout) {
                     events.push((op.invoke, 1, i));
                 }
                 if op.outcome == Outcome::Ok {

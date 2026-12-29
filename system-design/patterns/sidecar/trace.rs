@@ -85,8 +85,10 @@ impl TraceContext {
     }
 }
 
-/// Span and trace ids from a seeded generator (seeded per sidecar, so a
-/// test or a worked example gets the same ids every run).
+/// Span and trace ids from a seeded generator. A worked example seeds it
+/// with a constant and gets the same ids every run; a real sidecar must get
+/// a new seed at every start (see [`crate::proxy::fresh_seed`]), or a
+/// restarted pod would hand out the ids of its last life again.
 #[derive(Debug)]
 pub struct IdGen(Mutex<SplitMix64>);
 

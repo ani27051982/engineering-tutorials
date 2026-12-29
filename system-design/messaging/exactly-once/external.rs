@@ -68,7 +68,7 @@ pub struct ExternalApi {
     effects: Vec<Effect>,
     keys: BTreeMap<String, Stored>,
     expiry: VecDeque<(u64, String)>,
-    /// How long a key is remembered (24 h by default).
+    /// How long a key is remembered (24 h by default), on the caller's clock.
     pub key_ttl_ms: u64,
     /// Calls answered from a stored key.
     pub replays: u64,

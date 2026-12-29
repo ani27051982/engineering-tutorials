@@ -3,7 +3,8 @@
 //! - the server binary: every flag it accepts (each set is started against
 //!   an address that is already taken, so it parses everything, builds the
 //!   service and then reports the busy address), the flags and values it
-//!   rejects, and a real start that answers HTTP until it is killed;
+//!   rejects, and real starts that answer HTTP until they are killed, never
+//!   repeat a ticket afterwards, and do not need a log that can be written;
 //! - the `golden` example writes exactly the committed
 //!   `tests/regression/golden` files;
 //! - the `loadtest` example finishes and exits 0.
@@ -12,12 +13,12 @@
 //!
 //! Author: Animesh Kumar Dubey
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Child, ChildStdout, Command, Output, Stdio};
 use std::sync::OnceLock;
 use std::time::Duration;
 
@@ -34,6 +35,7 @@ const BAD: &[&[&str]] = &[
     &["--datacenter", "x"],
     &["--worker", "x"],
     &["--datacenter", "99"],
+    &["--tickets"],
 ];
 const BUSY_ERR: &str = "cannot listen on";
 /// Flags for the real start, what its first line says and a path that answers 200.
@@ -175,7 +177,11 @@ fn server_accepts_every_flag_and_reports_a_busy_address() {
     let busy = TcpListener::bind("127.0.0.1:0").expect("bind");
     let addr = busy.local_addr().expect("addr").to_string();
     for args in VALID {
-        let (code, _, err) = run(Command::new(SERVER).args(*args).args(["--addr", &addr]));
+        let dir = TempDir::new("busy");
+        let (code, _, err) = run(Command::new(SERVER)
+            .args(*args)
+            .args(["--addr", &addr, "--tickets"])
+            .arg(dir.0.join("ticket-data")));
         assert_eq!(
             code,
             Some(1),
@@ -208,25 +214,138 @@ fn server_rejects_bad_flags() {
 
 #[test]
 fn server_answers_http_until_killed() {
-    let mut child = Command::new(SERVER)
-        .args(START)
-        .args(["--addr", "127.0.0.1:0"])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .expect("start the server");
-    let mut first = String::new();
-    BufReader::new(child.stdout.take().expect("stdout"))
-        .read_line(&mut first)
-        .expect("read the first line");
-    let answer = http_get(&printed_addr(&first), HEALTH);
-    child.kill().expect("stop the server");
-    child.wait().expect("wait for the server");
+    let dir = TempDir::new("start");
+    let server = Running::start(&dir, Stdio::null());
+    let answer = http_get(&server.addr, HEALTH);
     assert!(
-        first.contains(STARTED),
-        "first line {first:?} lacks {STARTED:?}"
+        server.first.contains(STARTED),
+        "first line {:?} lacks {STARTED:?}",
+        server.first
     );
     assert!(answer.starts_with("HTTP/1.1 200"), "GET {HEALTH}: {answer}");
+}
+
+/// The bug: the ticket counters lived in the server's memory, so every
+/// restart handed out 1, 3, 5, ... again. Here the server is killed (it gets
+/// no chance to save anything on the way out) and started again, and then a
+/// second one runs beside it on the same folder.
+#[test]
+fn server_never_repeats_a_ticket_after_a_kill_or_beside_a_second_one() {
+    let dir = TempDir::new("tickets");
+    let mut seen = HashSet::new();
+    let mut take = |server: &Running| {
+        for id in tickets(&server.addr, 700) {
+            assert!(seen.insert(id.clone()), "ticket {id} issued twice");
+        }
+    };
+    for _ in 0..3 {
+        let server = Running::start(&dir, Stdio::null());
+        take(&server);
+        take(&server);
+    }
+    let (a, b) = (
+        Running::start(&dir, Stdio::null()),
+        Running::start(&dir, Stdio::null()),
+    );
+    for _ in 0..5 {
+        take(&a);
+        take(&b);
+    }
+}
+
+/// The bug: the log line went out with `eprintln!`, which panics when it
+/// cannot be written, so a full log disk stopped every endpoint. The reading
+/// end of this server's stderr is closed, so every write to it fails.
+#[test]
+fn server_answers_when_its_log_cannot_be_written() {
+    let dir = TempDir::new("log");
+    let mut server = Running::start(&dir, Stdio::piped());
+    drop(server.child.stderr.take());
+    for _ in 0..2 {
+        let answer = http_get(&server.addr, "/snowflake");
+        assert!(answer.starts_with("HTTP/1.1 200"), "{answer:?}");
+    }
+}
+
+#[test]
+fn server_refuses_to_start_without_a_place_for_its_ticket_counters() {
+    let dir = TempDir::new("no-place");
+    let file = dir.0.join("a-file");
+    fs::write(&file, "").expect("write");
+    let (code, _, err) = run(Command::new(SERVER).arg("--tickets").arg(&file));
+    assert_eq!(code, Some(1), "{err}");
+    assert!(err.contains("cannot keep the ticket counters in"), "{err}");
+}
+
+/// A folder of this test's own, removed when the test ends.
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(test: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("idserver-{test}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).expect("temp dir");
+        TempDir(dir)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// A server started on a free port; dropping it kills it.
+struct Running {
+    child: Child,
+    /// Kept open: the server's stdout must stay writable.
+    _stdout: BufReader<ChildStdout>,
+    first: String,
+    addr: String,
+}
+
+impl Running {
+    fn start(dir: &TempDir, stderr: Stdio) -> Self {
+        let mut child = Command::new(SERVER)
+            .args(START)
+            .args(["--addr", "127.0.0.1:0", "--tickets"])
+            .arg(dir.0.join("ticket-data"))
+            .stdout(Stdio::piped())
+            .stderr(stderr)
+            .spawn()
+            .expect("start the server");
+        let mut first = String::new();
+        let mut stdout = BufReader::new(child.stdout.take().expect("stdout"));
+        stdout.read_line(&mut first).expect("read the first line");
+        let addr = printed_addr(&first);
+        Running {
+            child,
+            _stdout: stdout,
+            first,
+            addr,
+        }
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn tickets(addr: &str, count: usize) -> Vec<String> {
+    let answer = http_get(addr, &format!("/ticket?count={count}"));
+    let ids: Vec<String> = answer
+        .split("\r\n\r\n")
+        .nth(1)
+        .expect("a body")
+        .split('"')
+        .filter(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
+        .map(str::to_string)
+        .collect();
+    assert_eq!(ids.len(), count, "{answer}");
+    ids
 }
 
 // ---- the examples ----------------------------------------------------------

@@ -134,7 +134,8 @@ pub struct HttpRunReport {
     pub http_calls: u64,
     /// Client-side latency of all calls, ms: p50, p95, p99.
     pub latency_ms: (f64, f64, f64),
-    /// HTTP calls per real second.
+    /// The same calls per real second (over the time they took, the status
+    /// reads after everyone had arrived included).
     pub calls_per_s: f64,
     /// Real seconds until everyone had arrived.
     pub real_s: f64,
@@ -191,7 +192,8 @@ pub fn http_run(cfg: &HttpRunConfig) -> Result<HttpRunReport, String> {
         ..ServiceConfig::default()
     }));
     let clock = svc.spawn_clock();
-    let server = Server::start("127.0.0.1:0", svc.clone().handler()).map_err(|e| e.to_string())?;
+    let server = Server::start_with("127.0.0.1:0", svc.clone().handler(), svc.clone().refuser())
+        .map_err(|e| e.to_string())?;
     let addr = server.local_addr();
     let result = drive(cfg, addr, &svc);
     svc.stop();
@@ -382,7 +384,6 @@ fn drive(
             ids.len()
         ));
     }
-    let mut polls = 0u64;
     for id in &ids {
         let t = Instant::now();
         let (code, b) = call(
@@ -393,11 +394,11 @@ fn drive(
             "",
         )?;
         s.latencies_ms.push(t.elapsed().as_secs_f64() * 1000.0);
-        polls += 1;
         if code != 200 || field(&b, "status") != Some("delivered") {
             return Err(format!("{id} not delivered: {code} {b}"));
         }
     }
+    let timed_s = t0.elapsed().as_secs_f64();
     for (k, want) in [
         ("duplicate_deliveries", "0"),
         ("invariant_violations", "0"),
@@ -451,7 +452,7 @@ fn drive(
             pct(&s.latencies_ms, 0.95),
             pct(&s.latencies_ms, 0.99),
         ),
-        calls_per_s: round_to((calls - polls) as f64 / real_s, 0),
+        calls_per_s: round_to(calls as f64 / timed_s, 0),
         real_s: round_to(real_s, 2),
         virtual_s,
         wait_s: (q(0.5), q(0.95), q(0.99)),

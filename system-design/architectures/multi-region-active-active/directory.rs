@@ -13,9 +13,12 @@
 //!
 //! **Moving a user** (rebalancing when users relocate) is done safely by
 //! [`crate::geo::Geo::start_move`]: fence the old home (it refuses new
-//! writes for the group), wait until the new home has applied every write
-//! the old home made, then flip the home and bump the epoch. A naive flip
-//! without the wait loses the writes still in flight.
+//! writes for the group), wait until the new home has applied everything
+//! the old home had applied, then flip the home and bump the epoch. The
+//! wait covers every region's writes, not only the old home's own: after
+//! two moves in a row the group's data still contains writes made in the
+//! home before the last one. A naive flip without the wait loses the
+//! writes still in flight.
 //!
 //! **Fences.** When a home region dies before it shipped some acknowledged
 //! writes and its groups are failed over, those writes must never come back
@@ -24,11 +27,20 @@
 //! where `s` is what the new home had applied from `r` and `t` the last
 //! write `r` made before it died; every region discards them on arrival.
 //! They are the data the RPO counts. Writes `r` makes after it is given a
-//! group back are above `t` and stay valid.
+//! group back are above `t` and stay valid. (The lesson reads `t` from the
+//! dead region's log. A real control plane cannot, so it stamps every write
+//! with the epoch it was made in and voids what the old epoch still sends.)
+//!
+//! **Default homes.** Most groups never get an entry of their own: they live
+//! at the home their hash gives. A failover has to move those too, so the
+//! directory also keeps one placement per default home, and a group without
+//! an entry follows it. Usernames do not: their claims have their own rules
+//! ([`crate::geo::UniqueMode`]) and never fail over.
 //!
 //! Author: Animesh Kumar Dubey
 
 use crate::rng::hash_str;
+use crate::session::VersionVector;
 use crate::store::N;
 use std::collections::BTreeMap;
 
@@ -47,6 +59,21 @@ pub fn group_of(key: &str) -> String {
     format!("shard:{}", hash_str(key) % SHARDS)
 }
 
+/// Is `group` the name of a group that can be placed: `user:{id}` or one of
+/// `shard:0` to `shard:63`? (A username's owner is not tied to a home.)
+pub fn is_group(group: &str) -> bool {
+    if let Some(id) = group.strip_prefix("user:") {
+        return !id.is_empty() && !id.contains(':');
+    }
+    match group.strip_prefix("shard:") {
+        // Written exactly as `group_of` writes it: `shard:07` is no group.
+        Some(n) => n
+            .parse::<u64>()
+            .is_ok_and(|i| i < SHARDS && i.to_string() == n),
+        None => false,
+    }
+}
+
 /// The home a group has before anyone assigns one: by hash.
 pub fn default_home(group: &str) -> usize {
     (hash_str(group) % N as u64) as usize
@@ -57,9 +84,9 @@ pub fn default_home(group: &str) -> usize {
 pub struct Move {
     /// The new home.
     pub to: usize,
-    /// The old home's log position when it was fenced: the new home must
-    /// have applied up to here.
-    pub fence_seq: u64,
+    /// Everything the old home had applied when it was fenced, from every
+    /// region: the new home must have applied all of it.
+    pub fence: VersionVector,
     /// When the move started.
     pub started_us: u64,
 }
@@ -77,10 +104,40 @@ pub struct Group {
     pub fences: Vec<(usize, u64, u64)>,
 }
 
-/// The placement of every group that has one.
-#[derive(Debug, Clone, Default)]
+impl Group {
+    fn at(home: usize) -> Self {
+        Group {
+            home,
+            epoch: 0,
+            moving: None,
+            fences: Vec::new(),
+        }
+    }
+
+    fn voids(&self, origin: usize, seq: u64) -> bool {
+        self.fences
+            .iter()
+            .any(|&(r, s, t)| r == origin && seq > s && seq <= t)
+    }
+}
+
+/// The placement of every group that has one, and of the groups that never
+/// got one, by their default home.
+#[derive(Debug, Clone)]
 pub struct Directory {
     groups: BTreeMap<String, Group>,
+    defaults: [Group; N],
+    any_fence: bool,
+}
+
+impl Default for Directory {
+    fn default() -> Self {
+        Directory {
+            groups: BTreeMap::new(),
+            defaults: std::array::from_fn(Group::at),
+            any_fence: false,
+        }
+    }
 }
 
 impl Directory {
@@ -91,12 +148,14 @@ impl Directory {
 
     /// The group's placement.
     pub fn group(&self, group: &str) -> Group {
-        self.groups.get(group).cloned().unwrap_or(Group {
-            home: default_home(group),
-            epoch: 0,
-            moving: None,
-            fences: Vec::new(),
-        })
+        if let Some(g) = self.groups.get(group) {
+            return g.clone();
+        }
+        let home = default_home(group);
+        if group.starts_with("uname:") {
+            return Group::at(home);
+        }
+        self.defaults[home].clone()
     }
 
     fn entry(&mut self, group: &str) -> &mut Group {
@@ -135,18 +194,53 @@ impl Directory {
             self.entry(group)
                 .fences
                 .push((region, last_valid_seq, last_void_seq));
+            self.any_fence = true;
         }
+    }
+
+    /// Give a move up: the old home keeps the group and accepts writes
+    /// again. Returns true if a move was running.
+    pub fn cancel_move(&mut self, group: &str) -> bool {
+        self.groups
+            .get_mut(group)
+            .is_some_and(|g| g.moving.take().is_some())
+    }
+
+    /// Fail over every group without an entry that lives in `region`: void
+    /// its writes numbered `last_valid_seq + 1 ..= last_void_seq` and make
+    /// `to` their home.
+    pub fn fail_over_defaults(
+        &mut self,
+        region: usize,
+        to: usize,
+        last_valid_seq: u64,
+        last_void_seq: u64,
+    ) {
+        for d in self.defaults.iter_mut().filter(|d| d.home == region) {
+            d.home = to;
+            d.epoch += 1;
+            if last_void_seq > last_valid_seq {
+                d.fences.push((region, last_valid_seq, last_void_seq));
+                self.any_fence = true;
+            }
+        }
+    }
+
+    /// Does `region` own the writes of `key` (never for a username)?
+    pub fn owns(&self, region: usize, key: &str) -> bool {
+        !key.starts_with("uname:") && self.home_of(key) == region
     }
 
     /// Is a write by `origin` with sequence number `seq` to `key` void?
     pub fn is_fenced(&self, key: &str, origin: usize, seq: u64) -> bool {
-        match self.groups.get(&group_of(key)) {
-            Some(g) => g
-                .fences
-                .iter()
-                .any(|&(r, s, t)| r == origin && seq > s && seq <= t),
-            None => false,
+        if !self.any_fence || key.starts_with("uname:") {
+            return false;
         }
+        let group = group_of(key);
+        self.groups
+            .get(&group)
+            .unwrap_or_else(|| &self.defaults[default_home(&group)])
+            .voids(origin, seq)
     }
 
     /// Groups with a move in progress.
@@ -200,7 +294,7 @@ mod tests {
             "user:1",
             Move {
                 to: 2,
-                fence_seq: 10,
+                fence: VersionVector([0, 10, 0]),
                 started_us: 5,
             },
         );
@@ -221,5 +315,72 @@ mod tests {
         );
         assert!(!d.is_fenced("user:1:x", 2, 11));
         assert!(!d.is_fenced("user:9:x", 1, 11));
+    }
+
+    #[test]
+    fn a_move_can_be_cancelled() {
+        let mut d = Directory::new();
+        d.assign("user:1", 1);
+        assert!(!d.cancel_move("user:1") && !d.cancel_move("user:2"));
+        d.begin_move(
+            "user:1",
+            Move {
+                to: 2,
+                fence: VersionVector::new(),
+                started_us: 0,
+            },
+        );
+        assert!(d.cancel_move("user:1"));
+        assert_eq!((d.group("user:1").home, d.group("user:1").epoch), (1, 0));
+        assert!(d.moving().is_empty());
+    }
+
+    #[test]
+    fn groups_without_an_entry_follow_their_default_home() {
+        let mut d = Directory::new();
+        let at = |h: usize| {
+            (0..)
+                .map(|i| format!("user:{i}"))
+                .find(|g| default_home(g) == h)
+                .unwrap()
+        };
+        let (lost, other) = (at(2), at(0));
+        d.fail_over_defaults(2, 1, 5, 7);
+        assert_eq!((d.group(&lost).home, d.group(&lost).epoch), (1, 1));
+        assert_eq!((d.group(&other).home, d.group(&other).epoch), (0, 0));
+        let key = format!("{lost}:bio");
+        assert!(d.owns(1, &key) && !d.owns(2, &key));
+        assert!(!d.is_fenced(&key, 2, 5));
+        assert!(d.is_fenced(&key, 2, 6) && d.is_fenced(&key, 2, 7));
+        assert!(!d.is_fenced(&key, 2, 8));
+        // An entry made later keeps the fence.
+        d.flip(&lost, 2);
+        assert!(d.is_fenced(&key, 2, 6));
+        // A username never fails over and is never void.
+        let name = (0..)
+            .map(|i| format!("uname:n{i}"))
+            .find(|g| default_home(g) == 2)
+            .unwrap();
+        assert_eq!(d.group(&name).home, 2);
+        assert!(!d.is_fenced(&name, 2, 6) && !d.owns(2, &name));
+    }
+
+    #[test]
+    fn group_names_that_can_be_placed() {
+        for g in ["user:42", "user:a.b", "shard:0", "shard:63"] {
+            assert!(is_group(g), "{g}");
+        }
+        for g in [
+            "user:",
+            "user:42:cart",
+            "shard:64",
+            "shard:07",
+            "shard:-1",
+            "shard:",
+            "uname:neo",
+            "x",
+        ] {
+            assert!(!is_group(g), "{g}");
+        }
     }
 }

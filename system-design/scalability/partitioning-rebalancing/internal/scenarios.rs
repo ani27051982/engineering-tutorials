@@ -403,7 +403,7 @@ pub fn move_story(fenced: bool) -> (Value, bool) {
     (v, lost)
 }
 
-/// Example 3: moving partition 3 from n4 to n1 while a client writes:
+/// Example 3: moving partition 2 from n3 to n1 while a client writes:
 /// snapshot copy, log catch-up, a short freeze, the fenced flip with a new
 /// epoch and `MOVED` for a stale client; then the same move unfenced, where
 /// the old owner acknowledges a write that is lost.

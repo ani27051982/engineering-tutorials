@@ -34,12 +34,16 @@
 //! answers is simulated (60 ms one way between ap-south and eu-west), not
 //! how long the HTTP call took.
 //!
-//! Every response carries an `X-Request-Id` (the client's, if sane, or
-//! `req-<n>`) and every request writes one JSON log line with it and the
-//! region that served it.
+//! Every response to a request that could be parsed carries an
+//! `X-Request-Id` (the client's, if sane, or `req-<n>`), and each of those
+//! requests writes one JSON log line with it and the region that served it.
+//!
+//! There is no login: whoever reaches the port can use `/admin` as well.
+//! The service binds to 127.0.0.1 unless told otherwise; keep it there.
 //!
 //! Author: Animesh Kumar Dubey
 
+use crate::directory::is_group;
 use crate::geo::{Config, Geo, Op, OpResult, Outcome, Request as GeoRequest, Strategy};
 use crate::http::{json_string, Handler, Request, Response};
 use crate::metrics::{
@@ -98,6 +102,12 @@ pub fn valid_key(s: &str) -> bool {
         && s.len() <= MAX_KEY_BYTES
         && s.bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.' || b == b':')
+}
+
+/// `/kv/uname:...` would be a second way to a name's owner, without the
+/// claim that keeps names unique.
+fn is_name_key(key: &str) -> bool {
+    key.starts_with("uname:")
 }
 
 const KEY_RULE: &str = "must be 1 to 128 letters, digits, '_', '-', '.' or ':'";
@@ -292,6 +302,10 @@ impl GeoService {
                 self.render_metrics(),
             ),
             ("GET", ["regions"]) => self.regions(),
+            (_, ["kv" | "counters" | "sets", key, ..]) if is_name_key(key) => Response::error(
+                400,
+                "keys that start with uname: are usernames: use /usernames/{name}",
+            ),
             ("GET", ["kv", key]) => self.with_key(key, req, |k| Op::Get { key: k.to_string() }),
             ("PUT", ["kv", key]) => match String::from_utf8(req.body.clone()) {
                 Ok(v) if !v.is_empty() && v.len() <= MAX_VALUE_BYTES => {
@@ -648,23 +662,22 @@ impl GeoService {
                     (Err(e), _) | (_, Err(e)) => return e,
                     _ => return Response::error(400, "a and b must be different regions"),
                 };
-                if let Some(v) = req.param("latency_ms") {
-                    match v.parse::<u64>() {
-                        Ok(l) if l <= 10_000 => {
-                            g.net_mut().set_latency(a, b, l * 1000);
-                            g.net_mut().set_latency(b, a, l * 1000);
-                        }
-                        _ => return Response::error(400, "latency_ms must be 0 to 10000"),
-                    }
+                // Check both values before changing anything.
+                let latency = match req.param("latency_ms").map(str::parse::<u64>) {
+                    None => None,
+                    Some(Ok(l)) if l <= 10_000 => Some(l * 1000),
+                    _ => return Response::error(400, "latency_ms must be 0 to 10000"),
+                };
+                let loss = match req.param("loss").map(str::parse::<f64>) {
+                    None => None,
+                    Some(Ok(p)) if (0.0..=1.0).contains(&p) => Some(p),
+                    _ => return Response::error(400, "loss must be 0 to 1"),
+                };
+                if let Some(l) = latency {
+                    g.net_mut().set_latency(a, b, l);
                 }
-                if let Some(v) = req.param("loss") {
-                    match v.parse::<f64>() {
-                        Ok(p) if (0.0..=1.0).contains(&p) => {
-                            g.net_mut().set_loss(a, b, p);
-                            g.net_mut().set_loss(b, a, p);
-                        }
-                        _ => return Response::error(400, "loss must be 0 to 1"),
-                    }
+                if let Some(p) = loss {
+                    g.net_mut().set_loss(a, b, p);
                 }
                 let l = g.net().link(a, b);
                 Response::json(
@@ -680,20 +693,24 @@ impl GeoService {
             }
             ["move"] => {
                 let group = match req.param("group") {
-                    Some(gr)
-                        if valid_key(gr)
-                            && (gr.starts_with("user:") || gr.starts_with("shard:")) =>
-                    {
-                        gr.to_string()
+                    Some(gr) if valid_key(gr) && is_group(gr) => gr.to_string(),
+                    _ => {
+                        return Response::error(
+                            400,
+                            "group must look like user:42 or shard:7 (shard:0 to shard:63)",
+                        )
                     }
-                    _ => return Response::error(400, "group must look like user:42 or shard:7"),
                 };
                 let to = match need_region("to") {
                     Ok(t) => t,
                     Err(e) => return e,
                 };
                 match req.param("mode").unwrap_or("safe") {
-                    "safe" => g.start_move(&group, to),
+                    "safe" => {
+                        if let Err(why) = g.start_move(&group, to) {
+                            return Response::error(409, why);
+                        }
+                    }
                     "naive" => g.naive_move(&group, to),
                     _ => return Response::error(400, "mode must be safe or naive"),
                 }
@@ -789,17 +806,17 @@ impl GeoService {
             ready.render_into(
                 &mut out,
                 "geo_region_ready",
-                "1 if the region has applied (nearly) everything its reachable peers wrote (the failback gate).",
+                "1 if the region has applied (nearly) everything its reachable peers wrote and, after a crash, has reached every running peer (the failback gate).",
             );
             drift.render_into(
                 &mut out,
                 "geo_hlc_drift_microseconds",
-                "How far the hybrid logical clock runs ahead of the region's wall clock.",
+                "How far the hybrid logical clock runs ahead of the region's own wall clock.",
             );
             served.render_into(
                 &mut out,
                 "geo_region_served_total",
-                "Requests executed per region.",
+                "Requests answered per region the client reached (a forwarded one counts here, not at its home; shed ones do not count).",
             );
             let backlog = LabeledGauge::new(&["from", "to"]);
             let lag = LabeledGauge::new(&["from", "to"]);
@@ -840,12 +857,15 @@ impl GeoService {
                 ("geo_replication_batches_total", "Replication messages sent.", s.repl_batches),
                 ("geo_replication_entries_total", "Entries shipped, resends included.", s.repl_entries),
                 ("geo_replication_retransmits_total", "Entries resent after a retransmit timeout.", s.retransmits),
-                ("geo_lww_discards_total", "Last-writer-wins merges that threw a different concurrent value away (silent lost updates).", s.lww_discards),
+                ("geo_lww_discards_total", "Last-writer-wins merges that threw a different concurrent register value away (silent lost updates; CRDT counters and sets never add to it).", s.lww_discards),
                 ("geo_fenced_writes_total", "Replicated writes discarded because a failover fenced them out.", s.fenced),
                 ("geo_forwards_total", "Requests forwarded to another region (home region, uniqueness, session).", s.forwards),
                 ("geo_forward_timeouts_total", "Forwards that timed out.", s.forward_timeouts),
                 ("geo_session_waits_total", "Reads that waited for replication to satisfy a session token.", s.session_waits),
                 ("geo_session_forwards_total", "Reads forwarded because the session wait ran out.", s.session_forwards),
+                ("geo_failover_void_writes_total", "Writes a home failover voided because no other region had received them (data loss).", s.failovers.iter().map(|f| f.void_writes).sum()),
+                ("geo_replayed_writes_total", "Retries answered from memory: the home had already executed the write.", s.replayed),
+                ("geo_home_moves_cancelled_total", "Home moves given up because they did not finish in time.", s.moves_cancelled),
                 ("geo_client_retries_total", "Client retries (connection failure or retryable refusal).", s.client_retries),
                 ("geo_connect_failures_total", "Attempts that found their region down.", s.connect_failures),
                 ("geo_shed_total", "Requests shed by a full queue.", s.shed),

@@ -8,6 +8,9 @@
 //! * [`metrics_http`]: `GET /metrics` in Prometheus text with pool
 //!   occupancy gauges, request ids and log lines over real HTTP, and a
 //!   small run of the HTTP load test.
+//! * [`hostile_clients`]: requests that break the rules, sent over raw
+//!   sockets (endless heads, unclear lengths, dripping bytes, too many
+//!   connections).
 //! * [`isolation`]: the failure scenarios on the simulation (a slow
 //!   dependency, a noisy tenant, a poisoned tenant, a retry storm) and the
 //!   consistency of a shared limit.
@@ -19,6 +22,7 @@
 //!
 //! Author: Animesh Kumar Dubey
 
+mod hostile_clients;
 mod http_service;
 mod isolation;
 mod metrics_http;

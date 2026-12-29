@@ -151,12 +151,16 @@ fn printed_addr(line: &str) -> String {
 }
 
 fn http_get(addr: &str, path: &str) -> String {
+    http_send(addr, "GET", path)
+}
+
+fn http_send(addr: &str, method: &str, path: &str) -> String {
     let mut s = TcpStream::connect(addr).expect("connect to the server");
     s.set_read_timeout(Some(Duration::from_secs(10)))
         .expect("timeout");
     write!(
         s,
-        "GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n"
+        "{method} {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n"
     )
     .expect("send");
     let mut out = String::new();
@@ -223,6 +227,31 @@ fn server_answers_http_until_killed() {
         "first line {first:?} lacks {STARTED:?}"
     );
     assert!(answer.starts_with("HTTP/1.1 200"), "GET {HEALTH}: {answer}");
+}
+
+#[test]
+fn a_drained_server_exits_by_itself() {
+    let mut child = Command::new(SERVER)
+        .args(START)
+        .args(["--addr", "127.0.0.1:0"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("start the server");
+    let mut out = BufReader::new(child.stdout.take().expect("stdout"));
+    let mut first = String::new();
+    out.read_line(&mut first).expect("read the first line");
+    let addr = printed_addr(&first);
+    let answer = http_send(&addr, "POST", "/admin/drain");
+    let ready = http_get(&addr, HEALTH);
+    // It ends after its grace period (5 s); the pipe closes when it does.
+    let mut rest = String::new();
+    out.read_to_string(&mut rest).expect("read to the end");
+    let code = child.wait().expect("wait for the server").code();
+    assert!(answer.contains("{\"phase\":\"draining\"}"), "{answer}");
+    assert!(ready.starts_with("HTTP/1.1 503"), "{ready}");
+    assert_eq!(code, Some(0), "{rest}");
+    assert!(rest.contains("drained"), "{rest}");
 }
 
 // ---- the examples ----------------------------------------------------------

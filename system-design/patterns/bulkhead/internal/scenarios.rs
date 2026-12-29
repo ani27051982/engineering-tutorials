@@ -426,6 +426,7 @@ fn report_json(r: &SimReport) -> Value {
            "timeouts": r.timeouts, "retries": r.retries, "tenants_affected": r.tenants_affected,
            "noisy_success_pct": r.noisy_success_pct, "slow_dep_success_pct": r.slow_dep_success_pct,
            "healthy_success_by_second": r.timeline,
+           "slow_dep_success_by_second": r.slow_dep_timeline,
            "worker0_limits_every_500ms": r.limits_w0})
 }
 

@@ -66,6 +66,9 @@ pub struct Record {
     pub epoch: u16,
     /// Sequence number of this record (base sequence + index in the batch).
     pub seq: Option<u64>,
+    /// Base sequence of the batch it came in, so that a new leader can tell
+    /// from the log where each batch began.
+    pub batch_seq: Option<u64>,
     /// Written inside a transaction.
     pub transactional: bool,
     /// Data or a marker.
@@ -280,9 +283,19 @@ impl Partition {
     }
 
     /// Mark every record up to `offset` as replicated (only matters with
-    /// `acks=1`; with `acks=all` the watermark follows the log end).
+    /// `acks=1`; with `acks=all` the watermark follows the log end). A batch
+    /// is replicated whole or not at all: an offset inside one counts only
+    /// up to where that batch begins, or a failover would keep half a batch
+    /// and take its retry for a duplicate.
     pub fn replicate_to(&mut self, offset: u64) {
-        self.hw = offset.min(self.end()).max(self.hw);
+        let mut to = offset.min(self.end());
+        while let Some(r) = self.log.get(to as usize) {
+            if r.seq == r.batch_seq {
+                break; // the first record of a batch, or one without a sequence
+            }
+            to -= 1;
+        }
+        self.hw = to.max(self.hw);
     }
 
     fn push(&mut self, mut r: Record) -> u64 {
@@ -312,6 +325,7 @@ impl Partition {
                     pid: 0,
                     epoch: 0,
                     seq: None,
+                    batch_seq: None,
                     transactional: false,
                     kind: Kind::Data,
                 });
@@ -368,6 +382,7 @@ impl Partition {
                 pid: meta.pid,
                 epoch: meta.epoch,
                 seq: Some(meta.base_seq + i as u64),
+                batch_seq: Some(meta.base_seq),
                 transactional: batch.transactional,
                 kind: Kind::Data,
             });
@@ -375,17 +390,14 @@ impl Partition {
         Ok(Appended::New(base))
     }
 
-    /// Write a commit or abort marker for `pid`'s open transaction (the
+    /// Write a commit or abort marker for `pid`'s transaction (the
     /// coordinator's second phase). The marker's epoch becomes the
     /// partition's epoch for the pid, so a zombie's later batches are
-    /// fenced. Returns the marker's offset, or `None` when the pid has no
-    /// open transaction here (nothing to write).
-    pub fn write_marker(
-        &mut self,
-        pid: Pid,
-        epoch: u16,
-        commit: bool,
-    ) -> Result<Option<u64>, AppendError> {
+    /// fenced. The marker is written even when no data of the transaction
+    /// arrived here: a batch may still be on its way, and only a record in
+    /// the log tells the next leader that its epoch is over. Returns the
+    /// marker's offset.
+    pub fn write_marker(&mut self, pid: Pid, epoch: u16, commit: bool) -> Result<u64, AppendError> {
         if self.unavailable {
             return Err(AppendError::NotLeader);
         }
@@ -405,9 +417,7 @@ impl Partition {
             entry.next_seq = 0;
             entry.recent.clear();
         }
-        let Some(first) = entry.open_txn.take() else {
-            return Ok(None);
-        };
+        let first = entry.open_txn.take();
         let off = self.push(Record {
             offset: 0,
             key: String::new(),
@@ -415,17 +425,18 @@ impl Partition {
             pid,
             epoch,
             seq: None,
+            batch_seq: None,
             transactional: true,
             kind: if commit { Kind::Commit } else { Kind::Abort },
         });
-        if !commit {
+        if let (false, Some(first)) = (commit, first) {
             self.aborted.push(AbortedTxn {
                 pid,
                 first,
                 last: off,
             });
         }
-        Ok(Some(off))
+        Ok(off)
     }
 
     fn is_aborted(&self, r: &Record) -> bool {
@@ -496,11 +507,12 @@ impl Partition {
                 match r.kind {
                     Kind::Data => {
                         let seq = r.seq.unwrap_or(0);
-                        // One entry per record is enough to find a batch by
-                        // its base sequence after the rebuild.
-                        e.recent.push_back((seq, r.offset));
-                        while e.recent.len() > 4 * DEDUPE_BATCHES {
-                            e.recent.pop_front();
+                        // One entry per batch, as the old leader had it.
+                        if r.batch_seq == Some(seq) {
+                            e.recent.push_back((seq, r.offset));
+                            if e.recent.len() > DEDUPE_BATCHES {
+                                e.recent.pop_front();
+                            }
                         }
                         e.next_seq = seq + 1;
                         if r.transactional && e.open_txn.is_none() {
@@ -729,7 +741,7 @@ mod tests {
         assert_eq!(rc.next_offset, 1);
         let ru = p.fetch(0, Isolation::ReadUncommitted, 10);
         assert_eq!(ru.records.len(), 3);
-        assert_eq!(p.write_marker(5, 0, false), Ok(Some(3))); // abort
+        assert_eq!(p.write_marker(5, 0, false), Ok(3)); // abort
         assert_eq!(p.last_stable_offset(), 4);
         let rc = p.fetch(0, Isolation::ReadCommitted, 10);
         let keys: Vec<&str> = rc.records.iter().map(|r| r.key.as_str()).collect();
@@ -737,7 +749,8 @@ mod tests {
         assert_eq!(rc.next_offset, 4);
         let ru = p.fetch(0, Isolation::ReadUncommitted, 10);
         assert_eq!(ru.records.len(), 3, "aborted data still visible");
-        assert_eq!(p.write_marker(5, 0, true), Ok(None), "nothing open");
+        assert_eq!(p.write_marker(5, 0, true), Ok(4), "a marker without data");
+        assert_eq!((p.last_stable_offset(), p.aborted().len()), (5, 1));
     }
 
     #[test]
@@ -775,6 +788,21 @@ mod tests {
             q.append(&batch(&["x"], None, false)),
             Err(AppendError::NotLeader)
         );
+    }
+
+    #[test]
+    fn half_a_replicated_batch_counts_as_none() {
+        let mut p = Partition::new(false); // acks=1
+        p.append(&batch(&["a"], Some((2, 0, 0)), false)).unwrap();
+        let b = batch(&["b", "c", "d"], Some((2, 0, 1)), false);
+        p.append(&b).unwrap();
+        p.replicate_to(2);
+        assert_eq!(p.high_watermark(), 1);
+        p.fail_over(true);
+        assert_eq!(p.append(&b), Ok(Appended::New(1)), "written whole");
+        assert_eq!(p.end(), 4);
+        p.replicate_to(4);
+        assert_eq!(p.high_watermark(), 4);
     }
 
     #[test]

@@ -64,7 +64,7 @@
       "hot_share": 0.0,
       "hottest_partition_load_pct": 49.4,
       "not_applied_by_end": 0,
-      "p50_us": 159376,
+      "p50_us": 158722,
       "p99_us": 496097,
       "partitions": 4,
       "rate_per_s": 4000
@@ -359,10 +359,10 @@
     {
       "duplicates": 0,
       "losses": 0,
-      "markers": 4895,
+      "markers": 4896,
       "ops_per_payment": 4.09,
       "p50_us": 29689,
-      "p95_us": 216939,
+      "p95_us": 216465,
       "p99_us": 298549,
       "txn_ms": 10
     },

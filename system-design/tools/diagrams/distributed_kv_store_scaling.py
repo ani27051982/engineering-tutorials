@@ -198,9 +198,10 @@ def _loadtest(c: Canvas) -> None:
         bar(560, y - 1, r["read_p99_us"], 170)
         bar(830, y - 1, r["write_p99_us"], 120)
     q = lt["simulation"][1]
-    c.text(45, 1280, f"Crash detected in {q['detection_ms']} ms. QUORUM / QUORUM: {q['lost_copies']} copies lost "
+    c.text(45, 1280, f"QUORUM / QUORUM: crash detected in {q['detection_ms']} ms, {q['lost_copies']} copies lost "
                      f"before that, {q['hints_stored']} hinted,", 16, color=QUIET)
-    c.text(45, 1306, f"{q['divergent_keys']} keys diverged, anti-entropy repaired {q['anti_entropy_repaired']}.", 16,
+    c.text(45, 1306, f"{q['divergent_keys']} keys diverged, anti-entropy repaired {q['anti_entropy_repaired']}. "
+                    "Writes pass through a coordinator, reads do not.", 16,
            color=QUIET)
 
 
@@ -235,8 +236,8 @@ def _rebalance(c: Canvas) -> None:
 
 def scaling() -> Canvas:
     c = Canvas(1476, "Distributed key-value store at scale: storage, failure detection, consistency, load",
-               "Each node runs an LSM engine; a phi-accrual detector decides who is up; reads and writes pick "
-               "their own consistency level. Numbers from tests/regression/golden.")
+               "One LSM engine per node on a simulated disk. The load test routes by the phi-accrual detector; "
+               "kvserver knows who is down. Numbers from tests/regression/golden.")
     _engine(c)
     _compaction(c)
     _detector(c)

@@ -156,13 +156,15 @@ impl ControllerPair {
         granted
     }
 
-    /// The controller dispatching now: the lease holder, if its process
-    /// is up.
+    /// The controller dispatching now: the lease holder, if its process is
+    /// up and knows that it holds this lease. A process that crashed and came
+    /// back lost its token; it waits for the old lease to run out like any
+    /// standby, although the store still shows its name.
     pub fn acting(&self, now: f64) -> Option<(&'static str, u64)> {
         let (name, t) = self.store.holder(now)?;
         self.nodes
             .iter()
-            .any(|n| n.name == name && n.up)
+            .any(|n| n.name == name && n.up && n.token == Some(t))
             .then_some((name, t))
     }
 
@@ -465,6 +467,26 @@ mod tests {
         assert_eq!(p.acting(t + 5.0), Some(("ctl-b", 2)));
         assert_eq!(p.failovers, 1);
         assert!(!p.set_up("nope", false, 0.0));
+    }
+
+    #[test]
+    fn a_leader_restarted_within_its_lease_has_lost_its_token() {
+        let mut p = ControllerPair::new(3.0, 1.0);
+        assert_eq!(p.tick(0.0), Some(("ctl-a", 1)));
+        assert!(p.set_up("ctl-a", false, 0.5));
+        assert!(p.set_up("ctl-a", true, 1.0));
+        assert_eq!(p.acting(1.0), None, "the store still names ctl-a");
+        let mut t = 1.0;
+        let grant = loop {
+            t += 0.1;
+            assert!(t < 5.0);
+            match p.tick(t) {
+                Some(g) => break g,
+                None => assert_eq!(p.acting(t), None),
+            }
+        };
+        assert_eq!(grant.1, 2, "a new lease, a new token");
+        assert_eq!(p.acting(t), Some(grant));
     }
 
     #[test]

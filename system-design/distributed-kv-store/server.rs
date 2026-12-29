@@ -21,17 +21,21 @@
 //! to override R or W for that request. `PUT` and `DELETE` also take
 //! `?coordinator=<node>` to pick which replica coordinates (that is how the
 //! tests make two clients write concurrently). The context is the vector
-//! clock's text form, `a:2,b:1`; reads return it both in the body and in an
+//! clock's text form, `a:2,b:1` (with a gap: `a:1+3`); reads return it both in the body and in an
 //! `X-Context` header, so a `curl` user can copy it into the next write.
 //!
-//! Every response carries an `X-Request-Id` (the client's, if it sent a
-//! valid one, else `req-<n>`), and every request writes one JSON log line
-//! with it.
+//! Every response to a request that parses carries an `X-Request-Id` (the
+//! client's, if it sent a valid one, else `req-<n>`), and every such request
+//! writes one JSON log line with it. Nothing here checks who is asking: the
+//! admin paths are as open as the data, so keep the port on loopback.
 //!
-//! Status codes: `400` bad context, consistency level, empty key or a
-//! coordinator that is not a replica; `404` unknown node or endpoint, or a
-//! key with no live value; `405` wrong method; `503` quorum not met or the
-//! chosen node is down.
+//! Status codes: `400` bad context, consistency level, empty key, a value
+//! that is not UTF-8, or a coordinator that is not a replica; `404` unknown
+//! node or endpoint, or a key with no live value; `405` wrong method; `409`
+//! a write that would leave more than 32 concurrent versions; `503` quorum
+//! not met or the chosen node is down. [`crate::http`] itself answers `400`,
+//! `408`, `411`, `413`, `431` and `503` for requests it cannot read or has
+//! no room for; those never get here, so they have no id and no log line.
 //!
 //! Author: Animesh Kumar Dubey
 
@@ -52,7 +56,8 @@ pub struct ServiceMetrics {
     /// Requests by endpoint and status code.
     pub requests: LabeledCounter,
     /// Key operations by `op` (get, put, delete), consistency level and
-    /// outcome (`ok`, `not_found`, `unavailable`, `bad_request`).
+    /// outcome (`ok`, `not_found`, `conflict`, `unavailable`,
+    /// `bad_request`).
     pub operations: LabeledCounter,
     /// Quorum failures by operation (`read`, `write`).
     pub quorum_failures: LabeledCounter,
@@ -117,9 +122,11 @@ fn error_response(e: &KvError) -> Response {
             Response::error(503, &e.to_string()).with_header("Retry-After", "1")
         }
         KvError::UnknownNode(_) => Response::error(404, &e.to_string()),
-        KvError::NotAReplica { .. } | KvError::EmptyKey | KvError::InvalidConfig(_) => {
-            Response::error(400, &e.to_string())
-        }
+        KvError::TooManySiblings(_) => Response::error(409, &e.to_string()),
+        KvError::NotAReplica { .. }
+        | KvError::EmptyKey
+        | KvError::BadContext(_)
+        | KvError::InvalidConfig(_) => Response::error(400, &e.to_string()),
     }
 }
 
@@ -127,6 +134,7 @@ fn outcome(status: u16) -> &'static str {
     match status {
         200 => "ok",
         404 => "not_found",
+        409 => "conflict",
         503 => "unavailable",
         _ => "bad_request",
     }
@@ -202,8 +210,9 @@ impl KvService {
     /// The cluster, for tests that want to look inside or inject failures
     /// directly.
     pub fn cluster(&self) -> MutexGuard<'_, Cluster> {
-        // Every cluster operation either completes or returns before
-        // changing anything visible, so a poisoned lock is safe to reuse.
+        // No request should be able to panic in here. If one does anyway,
+        // the others go on: every replica's state stands on its own, and
+        // read repair and anti-entropy fix a write that got only halfway.
         self.cluster.lock().unwrap_or_else(|p| p.into_inner())
     }
 
@@ -294,15 +303,15 @@ impl KvService {
             };
             let (op, resp) = match req.method.as_str() {
                 "GET" => ("get", self.read(key, level)),
-                "PUT" => (
-                    "put",
-                    self.write(
-                        req,
-                        key,
-                        Some(String::from_utf8_lossy(&req.body).into_owned()),
-                        level,
-                    ),
-                ),
+                "PUT" => {
+                    // Values are strings here. Replacing bad bytes would
+                    // store something the client never sent.
+                    let resp = match std::str::from_utf8(&req.body) {
+                        Ok(v) => self.write(req, key, Some(v), level),
+                        Err(_) => Response::error(400, "the value must be valid UTF-8"),
+                    };
+                    ("put", resp)
+                }
                 "DELETE" => ("delete", self.write(req, key, None, level)),
                 _ => {
                     return Response::error(405, "use GET, PUT or DELETE")
@@ -403,7 +412,7 @@ impl KvService {
         &self,
         req: &Request,
         key: &str,
-        value: Option<String>,
+        value: Option<&str>,
         level: Option<Consistency>,
     ) -> Response {
         let context = match VClock::parse(req.header("x-context").unwrap_or("")) {
@@ -411,13 +420,15 @@ impl KvService {
             Err(e) => return Response::error(400, &e.to_string()),
         };
         let mut cluster = self.cluster();
-        let result = match (req.param("coordinator"), value.as_deref(), level) {
+        let result = match (req.param("coordinator"), value, level) {
             (Some(c), Some(v), None) => cluster.put_via(c, key, v, &context),
             (Some(c), Some(v), Some(l)) => cluster.put_via_at(c, key, v, &context, l),
             (None, Some(v), None) => cluster.put(key, v, &context),
             (None, Some(v), Some(l)) => cluster.put_at(key, v, &context, l),
-            (_, None, None) => cluster.delete(key, &context),
-            (_, None, Some(l)) => cluster.delete_at(key, &context, l),
+            (Some(c), None, None) => cluster.delete_via(c, key, &context),
+            (Some(c), None, Some(l)) => cluster.delete_via_at(c, key, &context, l),
+            (None, None, None) => cluster.delete(key, &context),
+            (None, None, Some(l)) => cluster.delete_at(key, &context, l),
         };
         drop(cluster);
         let report: WriteReport = match result {
@@ -595,18 +606,15 @@ impl KvService {
     }
 
     fn admin(&self, req: &Request, action: &str) -> Response {
+        let Ok(keep_unsynced) = req.param("keep_unsynced").unwrap_or("0").parse::<usize>() else {
+            return Response::error(400, "keep_unsynced must be a non-negative integer");
+        };
         let mut cluster = self.cluster();
         let node_op = |cluster: &mut Cluster, name: &str, op: &str| -> Result<(), KvError> {
             match op {
                 "fail" => cluster.fail(name),
                 "recover" => cluster.recover(name),
-                "crash" => {
-                    let keep = req
-                        .param("keep_unsynced")
-                        .and_then(|v| v.parse().ok())
-                        .unwrap_or(0);
-                    cluster.crash(name, keep)
-                }
+                "crash" => cluster.crash(name, keep_unsynced),
                 _ => cluster.wipe(name),
             }
         };
@@ -691,6 +699,9 @@ impl KvService {
                 Response::json(200, format!("{{\"nodes\":{{{}}}}}", tables.join(",")))
             }
             None if action == "advance" => match req.param("ms").and_then(|v| v.parse().ok()) {
+                Some(ms) if cluster.now().checked_add(ms).is_none() => {
+                    Response::error(400, "ms would move the clock past its end")
+                }
                 Some(ms) => {
                     cluster.advance(ms);
                     Response::json(200, format!("{{\"now_ms\":{}}}", cluster.now()))
@@ -1036,5 +1047,36 @@ mod tests {
             400
         );
         assert_eq!(s.handle(&req("GET", "/kv/k", &[], "")).status, 200);
+        // Numbers that do not fit are refused before anything happens.
+        for target in [
+            "/admin/advance?ms=18446744073709551615".to_string(),
+            "/admin/advance?ms=-1".to_string(),
+            format!("/admin/crash/{owner}?keep_unsynced=lots"),
+        ] {
+            assert_eq!(s.handle(&req("POST", &target, &[], "")).status, 400);
+        }
+        assert_eq!(s.cluster().now(), 5);
+        assert!(s.cluster().node(&owner).unwrap().is_up());
+    }
+
+    /// `?coordinator=` works for a delete as it does for a put.
+    #[test]
+    fn delete_goes_through_the_chosen_coordinator() {
+        let s = service();
+        s.handle(&req("PUT", "/kv/k", &[], "v"));
+        let second = s.cluster().preference_list("k")[1].clone();
+        for level in ["", "&consistency=one"] {
+            let target = format!("/kv/k?coordinator={second}{level}");
+            let del = s.handle(&req("DELETE", &target, &[], ""));
+            assert_eq!(del.status, 200, "{}", del.body);
+            assert!(
+                del.body.contains(&format!("\"coordinator\":\"{second}\"")),
+                "{}",
+                del.body
+            );
+        }
+        assert_eq!(s.handle(&req("GET", "/kv/k", &[], "")).status, 404);
+        let target = "/kv/k?coordinator=nobody";
+        assert_eq!(s.handle(&req("DELETE", target, &[], "")).status, 404);
     }
 }

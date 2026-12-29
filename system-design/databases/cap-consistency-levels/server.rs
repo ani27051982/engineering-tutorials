@@ -4,7 +4,7 @@
 //! | Method and path | Answer |
 //! |---|---|
 //! | `GET /health` | `{"status":"ok"}` |
-//! | `PUT /kv/{key}?cl=quorum&region=us-east&via=a1` (body: the value) | `200 {"key":"k","ts":"...","cl":"quorum",...}`; `503` refused (too few replicas believed up, nothing written); `504` timed out (**the write may have been applied**) |
+//! | `PUT /kv/{key}?cl=quorum&region=us-east&via=a1` (body: the value) | `200 {"key":"k","ts":"...","cl":"quorum",...}`; `503` refused (too few replicas believed up, nothing written); `504` timed out (**the write may have been applied**); `409` too many siblings (vector clocks, nothing written) |
 //! | `GET /kv/{key}?cl=one` | `200 {"key":"k","value":"v","siblings":["v"],"ts":"...",...}`; `404` no value; `503`; `504` |
 //! | `GET /replicas/{key}` | what every replica holds for the key, and which nodes are its home replicas |
 //! | `GET /metrics` | Prometheus text: requests by operation, level and outcome, latency per level, hints, read repairs, anti-entropy, messages, node state, divergent keys |
@@ -22,6 +22,14 @@
 //! answer and a read will return at least the version you last wrote or
 //! read for that key, even at level ONE; every answer carries the updated
 //! token. Without the header nothing is promised beyond the level.
+//!
+//! **Causal contexts** (with vector clocks): every answer that names
+//! versions carries `X-Causal-Context`, the clock of what the client now
+//! has seen. Sent back with a `PUT`, the new value replaces exactly those
+//! versions, so read-then-write leaves one value and a merge ends the
+//! siblings. A `PUT` without it has seen nothing: it becomes a sibling, and
+//! once a coordinator holds [`crate::cluster::MAX_SIBLINGS`] of them it
+//! answers 409 until somebody merges.
 //!
 //! **Time**: the cluster runs on a virtual clock that only moves while a
 //! request is being served (or on `/admin/clock/advance`), so latencies in
@@ -42,7 +50,7 @@ use crate::metrics::{
     render_histograms, render_scalar, Histogram, LabeledCounter, LabeledGauge, LogBuffer, LogLine,
 };
 use crate::session::Session;
-use crate::version::{NodeId, Ts};
+use crate::version::{NodeId, Resolution, Ts, VClock};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -54,6 +62,12 @@ pub const MAX_VALUE_BYTES: usize = 64 * 1024;
 pub const MAX_KEY_BYTES: usize = 128;
 /// Largest session token accepted (bytes of the header).
 pub const MAX_TOKEN_BYTES: usize = 4 * 1024;
+/// Entries kept in a causal context. More than the siblings a key can have
+/// (8 for each of the 5 coordinators), so a merge always replaces them all.
+pub const MAX_CONTEXT_ENTRIES: usize = 64;
+/// Virtual time that `POST /admin/clock/advance` runs between two chances
+/// for other requests.
+pub const ADVANCE_SLICE_MS: u64 = 1_000;
 /// Virtual time `POST /admin/anti-entropy` runs after a round so its
 /// repairs arrive (6 Merkle levels of cross-region round trips, ~450 ms).
 pub const AE_SETTLE_MS: u64 = 1_000;
@@ -104,7 +118,7 @@ fn ms(us: u64) -> String {
 /// read at scrape time).
 pub struct ServiceMetrics {
     /// KV requests by `op` (get, put), `cl` and `outcome` (ok, not_found,
-    /// unavailable, timeout).
+    /// unavailable, timeout, conflict).
     pub kv: LabeledCounter,
     /// Simulated latency per consistency level, microseconds.
     pub latency_by_cl: [Histogram; 4],
@@ -117,6 +131,12 @@ pub struct ServiceMetrics {
 /// The service.
 pub struct KvService {
     cluster: Mutex<Cluster>,
+    /// Taken before `cluster` and given back once that is held: whoever waits
+    /// here is next, so a long `clock/advance` cannot overtake it for ever.
+    turn: Mutex<()>,
+    /// Which start of the service this is: client numbers begin at 1 again
+    /// after a restart, so a context from an earlier run must not count.
+    run: u64,
     metrics: ServiceMetrics,
     next_request: AtomicU64,
     next_client: AtomicU64,
@@ -134,6 +154,21 @@ pub fn kv_latency() -> Histogram {
     ])
 }
 
+/// The fields every admin answer ends with.
+fn cluster_state(c: &Cluster) -> String {
+    let crashed: Vec<String> = (0..c.nodes())
+        .filter(|&n| c.net.crashed(n))
+        .map(|n| format!("\"{}\"", c.node_name(n)))
+        .collect();
+    format!(
+        "\"partitioned\":{},\"crashed\":[{}],\"now_ms\":{},\"pending_hints\":{}",
+        c.net.partitioned(),
+        crashed.join(","),
+        ms(c.now()),
+        c.pending_hints()
+    )
+}
+
 fn cl_index(cl: Cl) -> usize {
     Cl::EVERY.iter().position(|c| *c == cl).unwrap_or(0)
 }
@@ -141,8 +176,15 @@ fn cl_index(cl: Cl) -> usize {
 impl KvService {
     /// Build the service around a cluster.
     pub fn new(cfg: ClusterConfig) -> Self {
+        KvService::with_cluster(Cluster::new(cfg))
+    }
+
+    /// Build the service around a cluster that has already run.
+    pub fn with_cluster(cluster: Cluster) -> Self {
         KvService {
-            cluster: Mutex::new(Cluster::new(cfg)),
+            cluster: Mutex::new(cluster),
+            turn: Mutex::new(()),
+            run: now_ms(),
             metrics: ServiceMetrics {
                 kv: LabeledCounter::new(&["op", "cl", "outcome"]),
                 latency_by_cl: [kv_latency(), kv_latency(), kv_latency(), kv_latency()],
@@ -163,6 +205,7 @@ impl KvService {
 
     /// The cluster (locked).
     pub fn cluster(&self) -> MutexGuard<'_, Cluster> {
+        let _turn = self.turn.lock().unwrap_or_else(|e| e.into_inner());
         self.cluster.lock().unwrap_or_else(|e| e.into_inner())
     }
 
@@ -321,7 +364,22 @@ impl KvService {
                 None => return Response::error(400, "via must name a node (a0, a1, a2, b0, b1)"),
             },
         };
+        // A new client number for each request: two writers that read the same
+        // context must stay two writers.
         let client = self.next_client.fetch_add(1, Ordering::Relaxed) + 1;
+        let clocks = cluster.config().resolution == Resolution::VectorClock;
+        let context = match req.header("x-causal-context") {
+            Some(c) if clocks => match self.parse_context(c, client) {
+                Some(c) => c,
+                None => {
+                    return Response::error(
+                        400,
+                        "X-Causal-Context must come from an answer of this running service",
+                    )
+                }
+            },
+            _ => VClock::new(),
+        };
         let floor = token
             .as_ref()
             .and_then(|t| t.get(key))
@@ -329,7 +387,7 @@ impl KvService {
             .unwrap_or(Ts::ZERO);
         let mut r = match &value {
             None => KvRequest::get(client, region, key, cl).at_least(floor),
-            Some(v) => KvRequest::put(client, region, key, v, cl),
+            Some(v) => KvRequest::put(client, region, key, v, cl).with_context(context),
         };
         if let Some(n) = via {
             r = r.via(n);
@@ -366,6 +424,8 @@ impl KvService {
             }
             Outcome::Ok if res.op == "put" => body.push_str(&format!(",\"ts\":\"{}\"", res.ts().encode())),
             Outcome::Ok => {}
+            Outcome::Unavailable if res.answered > 0 => body.push_str(",\"error\":\"no replica that is up has the version in your session token\""),
+            Outcome::Conflict => body.push_str(",\"error\":\"too many siblings, nothing was written: GET the key and PUT the merged value with its X-Causal-Context\""),
             Outcome::Unavailable => body.push_str(",\"error\":\"too few replicas believed up for this level: nothing was written or read\""),
             Outcome::Timeout => body.push_str(if res.op == "put" {
                 ",\"error\":\"timed out: the write may or may not have been applied\""
@@ -379,6 +439,7 @@ impl KvService {
             (Outcome::Ok, _) => 200,
             (Outcome::Unavailable, _) => 503,
             (Outcome::Timeout, _) => 504,
+            (Outcome::Conflict, _) => 409,
         };
         let mut resp = Response::json(status, body)
             .with_header("X-Coordinator", &coordinator)
@@ -391,12 +452,34 @@ impl KvService {
                 token: t,
                 causal: false,
             };
-            resp = resp.with_header("X-Session-Token", &s.encode());
+            resp = resp.with_header("X-Session-Token", &s.encode_within(MAX_TOKEN_BYTES, key));
         } else if res.ok() && !res.versions.is_empty() {
             // Start a token for clients that want one.
             resp = resp.with_header("X-Session-Token", &format!("{key}={}", res.ts().encode()));
         }
+        if clocks && !res.versions.is_empty() {
+            // Also after a write that timed out: whoever repeats it with this
+            // context replaces the first try, if that arrived after all.
+            let c = res.context_within(MAX_CONTEXT_ENTRIES);
+            resp = resp.with_header(
+                "X-Causal-Context",
+                &format!("{:x}/{}", self.run, c.encode()),
+            );
+        }
         resp
+    }
+
+    /// A context this service handed out before client number `client`. It
+    /// may name only writes that exist: a number still to come would make a
+    /// later write look seen, and that write would vanish.
+    fn parse_context(&self, s: &str, client: u64) -> Option<VClock> {
+        let (run, clock) = s.split_once('/')?;
+        if run != format!("{:x}", self.run) {
+            return None;
+        }
+        let c = VClock::parse(clock)?;
+        let known = c.0.keys().all(|a| (1..client).contains(a));
+        (known && c.0.len() <= MAX_CONTEXT_ENTRIES).then_some(c)
     }
 
     fn outcome_label(&self, r: &OpResult) -> &'static str {
@@ -410,7 +493,7 @@ impl KvService {
         self.metrics
             .kv
             .add(&[r.op, r.cl.as_str(), self.outcome_label(r)], 1);
-        if r.outcome != Outcome::Unavailable {
+        if matches!(r.outcome, Outcome::Ok | Outcome::Timeout) {
             self.metrics.latency_by_cl[cl_index(r.cl)].observe(r.latency_us());
         }
     }
@@ -448,7 +531,7 @@ impl KvService {
                 "{{\"key\":{},\"home\":[{}],\"converged\":{},\"partitioned\":{},\"nodes\":[{}]}}",
                 json_string(key),
                 names.join(","),
-                c.min_replica_ts(key) == c.max_replica_ts(key),
+                c.converged(key),
                 c.net.partitioned(),
                 nodes.join(",")
             ),
@@ -461,21 +544,34 @@ impl KvService {
             .ok_or_else(|| Response::error(400, "node must name a node (a0, a1, a2, b0, b1)"))
     }
 
-    fn admin(&self, rest: &[&str], req: &Request) -> Response {
-        let mut c = self.cluster();
-        let state = |c: &Cluster| {
-            let crashed: Vec<String> = (0..c.nodes())
-                .filter(|&n| c.net.crashed(n))
-                .map(|n| format!("\"{}\"", c.node_name(n)))
-                .collect();
-            format!(
-                "\"partitioned\":{},\"crashed\":[{}],\"now_ms\":{},\"pending_hints\":{}",
-                c.net.partitioned(),
-                crashed.join(","),
-                ms(c.now()),
-                c.pending_hints()
-            )
+    /// Run the clock forward in slices. Hours of repairs over many keys take
+    /// real seconds, and other requests get their turn in between.
+    fn advance(&self, req: &Request) -> Response {
+        let ms = match req.param("ms").and_then(|v| v.parse::<u64>().ok()) {
+            Some(v) if v <= 600_000 => v,
+            _ => return Response::error(400, "ms must be an integer from 0 to 600000"),
         };
+        let mut left = ms;
+        loop {
+            let slice = left.min(ADVANCE_SLICE_MS);
+            let mut c = self.cluster();
+            c.advance(slice);
+            c.take_done();
+            left -= slice;
+            if left == 0 {
+                return Response::json(
+                    200,
+                    format!("{{\"advanced_ms\":{ms},{}}}", cluster_state(&c)),
+                );
+            }
+        }
+    }
+
+    fn admin(&self, rest: &[&str], req: &Request) -> Response {
+        if let ["clock", "advance"] = rest {
+            return self.advance(req);
+        }
+        let mut c = self.cluster();
         match rest {
             ["partition"] => {
                 let groups = match req.param("groups") {
@@ -498,27 +594,22 @@ impl KvService {
                 let lag = c.config().net.detect_ms;
                 Response::json(
                     200,
-                    format!("{{{},\"failure_detector_lag_ms\":{lag}}}", state(&c)),
+                    format!(
+                        "{{{},\"failure_detector_lag_ms\":{lag}}}",
+                        cluster_state(&c)
+                    ),
                 )
             }
             ["heal"] => {
                 c.heal();
-                Response::json(200, format!("{{{}}}", state(&c)))
+                Response::json(200, format!("{{{}}}", cluster_state(&c)))
             }
             [action @ ("crash" | "restart")] => match self.node_param(&c, req) {
                 Ok(n) => {
                     c.set_crashed(n, *action == "crash");
-                    Response::json(200, format!("{{{}}}", state(&c)))
+                    Response::json(200, format!("{{{}}}", cluster_state(&c)))
                 }
                 Err(e) => e,
-            },
-            ["clock", "advance"] => match req.param("ms").and_then(|v| v.parse::<u64>().ok()) {
-                Some(v) if v <= 600_000 => {
-                    c.advance(v);
-                    c.take_done();
-                    Response::json(200, format!("{{\"advanced_ms\":{v},{}}}", state(&c)))
-                }
-                _ => Response::error(400, "ms must be an integer from 0 to 600000"),
             },
             ["anti-entropy"] => {
                 // Every reachable pair compares trees now; the repairs travel
@@ -531,7 +622,7 @@ impl KvService {
                     format!(
                         "{{\"keys_exchanged\":{exchanged},\"advanced_ms\":{AE_SETTLE_MS},\"divergent_keys\":{},{}}}",
                         c.divergent_keys().len(),
-                        state(&c)
+                        cluster_state(&c)
                     ),
                 )
             }
@@ -545,7 +636,7 @@ impl KvService {
         self.metrics.kv.render_into(
             &mut out,
             "kv_requests_total",
-            "Key-value requests by op (get, put), consistency level and outcome (ok, not_found, unavailable, timeout).",
+            "Key-value requests by op (get, put), consistency level and outcome (ok, not_found, unavailable, timeout, conflict).",
         );
         let items: Vec<(&str, &Histogram)> = Cl::EVERY
             .iter()

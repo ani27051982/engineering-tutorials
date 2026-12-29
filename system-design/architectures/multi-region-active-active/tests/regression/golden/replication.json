@@ -133,7 +133,7 @@
     "anti_entropy": {
       "buckets_differing": 1594,
       "comparisons": 3926,
-      "keys_a_full_copy_would_send": 11976,
+      "keys_a_full_copy_would_send": 7974,
       "keys_really_differing": 4002,
       "keys_sent": 6538,
       "round_trips": 22

@@ -93,13 +93,18 @@ Functional:
 * A request that cannot reach enough replicas the failure detector believes
   up is refused with 503 before anything is sent; one whose replicas stop
   answering returns 504 with "may or may not" (an unknown outcome, never
-  "failed").
+  "failed"). A read with a session token that no reachable replica can meet
+  is also refused with 503, after they were asked.
 * Every write keeps a version: last writer wins (timestamp, node), vector
   clocks that keep concurrent writes as siblings, or CRDTs that merge.
+* With vector clocks, a write sends back the `X-Causal-Context` of what its
+  client read and replaces exactly that; without it the write is a sibling,
+  and a key with 8 unmerged siblings refuses more with 409.
 * Read repair (off, async or blocking), hinted handoff with a hint window,
   optional sloppy quorum with handoff, and Merkle-tree anti-entropy.
-* Session guarantees (read your writes, monotonic reads, causal) with an
-  `X-Session-Token` the client sends back.
+* Session guarantees: read your writes and monotonic reads over HTTP with an
+  `X-Session-Token` the client sends back; causal reads too with the
+  library's `Session`, where a write carries its writer's dependencies.
 * `POST /admin/partition`, `heal`, `crash`, `restart`, `clock/advance`,
   `anti-entropy` to inject faults, and `GET /metrics` in Prometheus format.
 
@@ -107,16 +112,21 @@ Non-functional (the numbers the simulation and tests check):
 
 * 5 replicas, 2 regions, 74 ms cross-region round trip, failure detector 1 s
   late, request timeout 1 s, hint window 5 s, anti-entropy every 2 s.
-* QUORUM and ALL: 0 linearizability violations, 0 stale reads (13,504 reads
-  checked at ONE, 6,131 at QUORUM).
+* QUORUM and ALL: 0 linearizability violations, 0 stale reads (6,131 reads
+  checked at QUORUM, 13,504 at ONE), as long as the coordinators' clocks
+  agree: in the simulation they do. With last writer wins and a skewed clock
+  an acknowledged write can vanish (example 4), and then neither this nor
+  read-your-writes holds.
 * LOCAL_QUORUM: p50 under 2 ms in both regions (measured 1.45 ms and 1.57 ms);
   QUORUM costs eu-west one round trip (p50 70.64 ms).
 * During a 10 s partition, QUORUM answers at least 90% of requests from the
   majority region (measured 90.51%) and refuses, quickly, in the minority.
 * ONE with session tokens: 0 read-your-writes, monotonic-read and causal
   violations.
-* After healing, every replica of every key agrees within 3.3 s (hints, read
-  repair, anti-entropy); CRDT counters lose 0 increments.
+* In the simulation, every version that existed at the heal is on every
+  replica within 3.3 s (hints, read repair, anti-entropy; the runs of
+  example 4 need up to 3.45 s until all replicas agree); CRDT counters lose
+  0 increments.
 * `make test` in under 2 minutes, `make load-test` in under 60 s
   (measured 54 s from a clean build with 2 jobs, 10 s warm; load test 5 s).
 
@@ -143,13 +153,14 @@ flowchart LR
     H[history of every operation] --> CK[checker<br/>linearizable? sessions?]
 ```
 
-The coordinator always sends a request to every home replica and returns
-when the level is met; the level changes how long it waits, not how many
-copies are written. Placement is a consistent-hash ring with 16 virtual
-nodes per node; a key's replicas are the first 3 distinct us-east nodes and
-the first 2 distinct eu-west nodes clockwise from its hash (Cassandra's
-NetworkTopologyStrategy). With 5 nodes every node holds every key; the
-partitioning scenario runs 12 nodes to show balance and rebalancing.
+The coordinator sends a request to every home replica (a write skips the
+ones believed down and keeps a hint for them) and returns when the level is
+met; the level changes how long it waits, not how many copies are written.
+Placement is a consistent-hash ring with 16 virtual nodes per node; a key's
+replicas are the first 3 distinct us-east nodes and the first 2 distinct
+eu-west nodes clockwise from its hash (Cassandra's NetworkTopologyStrategy).
+With 5 nodes every node holds every key; the partitioning scenario runs 12
+nodes to show balance and rebalancing.
 
 | File | What it holds |
 |---|---|
@@ -214,14 +225,19 @@ Asynchronous repair fixes the replicas later and leaves the window open.
 ### Hinted handoff and sloppy quorum
 
 When a replica is believed down or misses a write, the coordinator keeps a
-hint (key, value, original timestamp) and replays it every second once the
-replica is reachable, for up to 5 s of downtime (the hint window). Hints
+hint (key, value, original timestamp) and replays it once the replica is
+reachable (it looks every second). It stops adding hints once it has
+believed the replica down for more than 5 s (the hint window), which is 6 s
+after the crash, since the detector is 1 s late. Hints
 must keep the original timestamp; replaying with a new one makes an old
 value overwrite newer ones (`regression_hints_replayed_with_new_timestamp`).
 A sloppy quorum goes further: if home replicas are unreachable it writes to
 the next healthy nodes on the ring, which count toward W and hand the data
-back after healing. Writes stay available, but a read of the home replicas
-no longer overlaps the write (example 5).
+back after healing. A read that repairs a stand-in also says whom it stands
+in for, so that copy is handed back too
+(`regression_read_repair_turns_a_stand_in_into_a_replica`). Writes stay
+available, but a read of the home replicas no longer overlaps the write
+(example 5).
 
 ### Anti-entropy with Merkle trees
 
@@ -243,18 +259,73 @@ later write. Vector clocks (one entry per client, not per coordinator:
 that two versions are concurrent and keep both as siblings for the
 application to merge. CRDTs make the merge part of the type: a G-counter
 keeps one count per replica and merges by taking the maximum of each, and
-an OR-set tags each add so a remove only removes what it saw.
+an OR-set tags each add so a remove only removes what it saw. Replicas are
+compared by those tags, not only by the items they show
+(`regression_set_digest_ignores_the_adds_behind_an_item`).
+
+**The clock has to travel through the client.** The store can only tell
+"replaces" from "concurrent" if a write says what its writer had seen. Over
+HTTP (`--resolution vector-clock`) every answer that names versions carries
+that as `X-Causal-Context`, and a `PUT` that sends it back replaces exactly
+those versions: read then write leaves one value, and a merge is a `PUT` of
+the merged value with the context of the read that showed the siblings.
+Dynamo and Riak work the same way (Riak's header is `X-Riak-Vclock`).
+
+```text
+PUT /kv/cart  eggs,milk                       X-Causal-Context: 1a2c2a6e2e9/1:1
+PUT /kv/cart  eggs   with 1a2c2a6e2e9/1:1     two clients had read the same version
+PUT /kv/cart  milk   with 1a2c2a6e2e9/1:1
+GET /kv/cart  siblings ["eggs","milk"]        X-Causal-Context: 1a2c2a6e2e9/1:1,3:3,4:4
+PUT /kv/cart  empty  with 1a2c2a6e2e9/1:1,3:3,4:4
+GET /kv/cart  siblings ["empty"]
+```
+
+Without the header the service must assume that the writer saw nothing, even
+if the same client read the key a moment ago. Every such write is one more
+sibling: without a limit, 1,000 read-then-write rounds on one key would leave
+1,000 siblings, and each request would have to carry them all. Two limits
+keep that bounded:
+
+* **Siblings.** A coordinator whose own copy holds 8 siblings that the write
+  has not seen answers 409 and stores nothing, until somebody merges. Each
+  coordinator counts its own copy, so a partition into five single nodes
+  could leave 5 x 8 = 40 after healing, never more; one `PUT` with the
+  context of a read clears them all.
+* **The context.** Each `PUT` is an actor of its own (two writers who read
+  the same context must stay two writers), so the clock grows with every
+  write. The service hands out at most 64 entries: those of the versions in
+  the answer, then the latest others. The entry a version got when it was
+  written is enough to replace it, so a sequence of any length leaves one
+  value (`read_then_write_with_the_context_leaves_one_value`). What the
+  clock forgets can cost one sibling too many, when a replica still holds a
+  version more than 60 writes old, but never a lost write.
+
+The first part of a context names the running service, because its client
+numbers begin again after a restart: a context from an earlier run, or one
+that names a write that does not exist yet, is refused with 400. A write
+that timed out returns a context as well: repeated with it, the write
+replaces its own first try if that arrived after all.
 
 ### Session tokens
 
 The client keeps, per key, the newest version it wrote or read, and for
-causal reads the versions its reads depended on. A read sends this token
-and the coordinator waits, even at ONE, until a replica with at least that
-version answers (or the replica is repaired). Terry et al. called these
-session guarantees; Cosmos DB's session level and MongoDB's causally
-consistent sessions work the same way. They are cheap (most reads still hit
-the nearest replica) but they are not linearizability: another client can
-still read old data.
+causal reads (`Session` with `causal` in [session.rs](session.rs), used by
+the simulation and example 3) the versions its reads depended on. The HTTP
+token holds only keys the client touched itself, and the service stores no
+dependencies with a write, so over HTTP it gives read your writes and
+monotonic reads, not causal reads. A read sends this token and the
+coordinator waits, even at ONE, until a replica with at least that version
+answers (or the replica is repaired). Terry et al. called these session
+guarantees; Cosmos DB's session level and MongoDB's causally consistent
+sessions work the same way. They are cheap (most reads still hit the nearest
+replica) but they are not linearizability: another client can still read old
+data. They compare last-writer-wins timestamps, so a write through a
+coordinator whose clock is behind can lose to an older one, and then the
+client does not read it back although it was acknowledged. The token cannot
+grow for ever either: the service keeps it within 4 KiB (about 220 short
+keys) by leaving out the oldest versions, and for a key that fell out
+nothing is promised until the client touches it again
+(`a_long_session_keeps_a_token_the_service_accepts`).
 
 ### The checker
 
@@ -372,7 +443,7 @@ answer into a refusal:
 
 ### 4. CP or AP through a partition (`cap.json`)
 
-`likes = 100` and `cart = {eggs, milk}`. For 2 s the regions are cut off:
+`likes = 100` and `cart = {eggs, milk}`. For 10 s the regions are cut off:
 us-east adds 30 likes and eu-west 20 (read-modify-write, or a CRDT
 increment), us-east changes the cart to `{apple, eggs}` and eu-west to
 `{cheese, milk}`. Then the partition heals:
@@ -440,7 +511,7 @@ random reads arrive:
  "divergent_after_20_s": 445}
 {"name": "read repair + anti-entropy every 2 s", "repaired_by_read_repair": 47,
  "repaired_by_anti_entropy": 453, "anti_entropy_sessions": 56, "merkle_hashes_compared": 182,
- "converged_ms_after_restart": 1159}
+ "converged_ms_after_restart": 1650}
 ```
 
 Read repair only fixes what is read; 445 keys stay wrong for good. Hints
@@ -455,14 +526,14 @@ How deep the Merkle tree should be (10,000 keys, 25 differ):
 
 | depth | leaves | hashes compared | keys exchanged |
 |---|---|---|---|
-| 4 | 16 | 31 | 8,125 |
-| 8 | 256 | 183 | 938 |
-| 10 | 1,024 | 281 | 244 |
-| 12 | 4,096 | 381 | 61 |
-| 16 | 65,536 | 581 | 4 |
+| 4 | 16 | 31 | 8,101 |
+| 8 | 256 | 183 | 930 |
+| 10 | 1,024 | 281 | 252 |
+| 12 | 4,096 | 381 | 91 |
+| 16 | 65,536 | 581 | 30 |
 
-Deeper trees compare more hashes but stream fewer keys; the right depth
-makes both small compared with the range.
+Deeper trees compare more hashes but stream fewer keys (never fewer than the
+25 that differ); the right depth makes both small compared with the range.
 
 ## Real-world examples
 
@@ -501,12 +572,12 @@ change between versions.
 |---|---|---|
 | ONE | lowest latency, available while any replica is | stale reads, no session guarantees, every anomaly in the table below |
 | LOCAL_QUORUM | local latency (about 1.5 ms), available in each region alone | cross-region reads can miss a write; AP during a partition, so conflicts |
-| QUORUM | linearizable registers (with blocking repair), 0 stale reads | eu-west pays 74 ms on every request; the minority region is down during a partition |
+| QUORUM | linearizable registers and 0 stale reads (with blocking repair, and while the clocks agree) | eu-west pays 74 ms on every request; the minority region is down during a partition |
 | ALL | any read level overlaps | every request crosses the ocean; one slow or dead replica blocks all requests |
-| session tokens | read-your-writes, monotonic and causal reads at ONE | the client stores a token; refusals when no reachable replica is new enough; others can still read old data |
+| session tokens | read-your-writes and monotonic reads at ONE (causal too when writes carry their dependencies) | the client stores a token; refusals when no reachable replica is new enough; others can still read old data |
 | blocking read repair | QUORUM reads that never go back in time | slower reads when replicas differ |
 | last writer wins | simple, no siblings | lost updates, clock skew loses later writes |
-| vector clocks | nothing lost silently | the application must merge siblings, and naive merges are wrong |
+| vector clocks | nothing lost silently | every write must send the context it read, the application must merge siblings, and naive merges are wrong |
 | CRDTs | correct merges for counters and sets | only for data that fits a CRDT; metadata per replica or per element |
 | sloppy quorum | writes stay available when home replicas are cut off | R + W > N no longer means overlap until handoff |
 | Merkle anti-entropy | convergence for keys nobody reads | background CPU and cross-region traffic; tree depth to tune |
@@ -517,29 +588,34 @@ change between versions.
   replica answers. From eu-west, QUORUM needs a us-east replica: one round
   trip, 70 to 74 ms; LOCAL_QUORUM needs b0 and b1: about 1.5 ms. ALL always
   waits for the slowest replica: the cross-region tail (p99 about 99 ms).
-* **Messages.** The coordinator sends to all 5 replicas whatever the level,
-  so every request costs 10 messages, 4 of them across the ocean when the
-  coordinator is in us-east (2 requests and 2 answers for b0 and b1). At
-  10,000 writes/s of 1 KB, that is 20 MB/s of replication each way between
-  the regions (160 Mbit/s), plus anti-entropy.
+* **Messages.** The coordinator is one of the 5 replicas and asks the other
+  4 whatever the level, so every request costs 8 messages between nodes, 4
+  of them across the ocean when the coordinator is in us-east (2 requests
+  and 2 answers for b0 and b1) and 6 when it is in eu-west. At 10,000
+  writes/s of 1 KB taken in us-east, that is 20 MB/s of replication to
+  eu-west (160 Mbit/s) and only acknowledgements back, plus anti-entropy;
+  the same writes taken in eu-west send 3 copies, 30 MB/s, the other way.
 * **Hints.** A hint window of W seconds at R writes/s to a dead replica's
-  keys stores W x R hints. Here 5 s x about 46 writes/s = 230; a 3 h window at
+  keys stores W x R hints, plus those of the time until the detector notices.
+  Here (5 s + 1 s) x about 46 writes/s = 277 (example 6); a 3 h window at
   10,000 writes/s of 1 KB would be about 108 million hints and 110 GB on
   the coordinators, which is why long outages are repaired by streaming
   (anti-entropy or a rebuild), not hints.
 * **Merkle.** With k keys, depth d and m differing keys, a comparison
-  touches about 2 x d x m hashes and exchanges about m x k / 2^d keys. For
-  10,000 keys and 25 differences, depth 10 gives 281 hashes and 244 keys
-  (example 6). At a billion keys per node, depth 20 keeps a leaf at about
-  1,000 keys.
+  touches at most 1 + 2 x d x m hashes (fewer, since paths share the upper
+  levels) and, once most leaves are equal, exchanges about m + m x k / 2^d
+  keys: the ones that differ and their neighbours in the same leaves. For
+  10,000 keys and 25 differences, depth 10 gives 281 hashes (at most 501)
+  and 252 keys (example 6; the formula says 269). At a billion keys per
+  node, depth 20 keeps a leaf at about 1,000 keys.
 * **Availability.** A level that needs k of n replicas is down when more
   than n - k are unreachable. During a partition between the regions,
   QUORUM (k = 3) works only where 3 replicas are: us-east. ALL (k = 5) works
   nowhere. ONE and LOCAL_QUORUM work everywhere.
 * **Checker.** Linearizability checking is NP-complete in general, but a
   history cut at quiescent points has few concurrent operations per
-  segment: the ONE run's history (13,504 reads plus the writes) splits into
-  14,777 segments, each searched alone.
+  segment: the ONE run's 17,536 reads and writes of the register keys split
+  into 14,777 segments, each searched alone.
 
 ## Failure modes
 
@@ -553,14 +629,18 @@ change between versions.
   local and the latency tail crosses the ocean
   (`regression_local_quorum_counts_remote_acks`).
 * **Last writer wins with skewed clocks.** A later write disappears with no
-  error (example 4).
+  error (example 4). That also ends what QUORUM and session tokens promise:
+  the next QUORUM read, or the writer itself, does not see the write.
+* **Vector clocks without the context.** A client that does not send back
+  what it read makes every write a sibling
+  (`writes_without_a_context_pile_up_only_to_the_limit`).
 * **Read-modify-write on any level.** Linearizable registers do not make
   increments atomic: QUORUM still loses 217 of 1,372 concurrent increments.
   Use a CRDT counter or compare-and-set.
 * **Outages longer than the hint window.** Writes made after the window
   never reach the replica until anti-entropy runs (92 keys in example 6).
-* **Retry storms.** A refused client that retries without backoff multiplies
-  load on the overloaded side: 3,142 requests instead of 198
+* **Retry storms.** A refused client that carries on without backing off
+  multiplies load on the refusing side: 3,142 requests instead of 198
   (`regression_retry_without_backoff_amplifies_refusals`).
 * **Merging siblings by union or max.** Removed items come back, increments
   are lost (example 4).
@@ -576,8 +656,11 @@ change between versions.
 * **Routing.** A key's replicas are the first 3 distinct us-east nodes and
   the first 2 distinct eu-west nodes clockwise from its hash on a ring with
   16 virtual nodes per node. The client sends to a coordinator in its own
-  region (or `via` a named node); crashed nodes are never chosen
-  (`regression_coordinator_chosen_on_a_crashed_node`).
+  region (or `via` a named node). A crashed node is not chosen while a home
+  replica is up, in the other region if need be
+  (`regression_coordinator_chosen_on_a_crashed_node`,
+  `regression_crashed_region_sends_requests_to_a_crashed_node`); one you name
+  with `via` is used even if it is down, and then the request times out.
 * **Balance.** With 100,000 keys on 12 nodes (6 + 6, rf 3 + 2), each
   us-east node holds 8.59% to 11.87% of all copies (ideal 10%), each eu-west
   node 5.45% to 7.98% (ideal 6.67%). More virtual nodes narrow the spread.
@@ -588,11 +671,12 @@ change between versions.
   lost (`adding_a_node_moves_only_its_ranges_and_loses_nothing`).
 * **Hot keys.** Under Zipf 1.1 the hottest key is 13.47% of all requests,
   and its 5 replicas take it all: the busiest node serves 13.81% of replica
-  work. Splitting the hot key into 8 sub-keys (key#0 to key#7, each written
-  to one and read from all and merged, which works for CRDT counters)
-  brings that to 13.13%: the gain is small because with N = 5 out of 12
-  nodes every key already touches many nodes. For read-heavy hot keys,
-  read at ONE from a random replica or cache in front.
+  work. Splitting the hot key into 8 sub-keys (key.0 to key.7, which works
+  for CRDT counters) brings that to 13.13% if every request touches one
+  sub-key, as an increment does: the gain is small because with N = 5 out of
+  12 nodes every key already touches many nodes. A read of the total has to
+  ask all 8 and merge, so splitting makes reads dearer. For read-heavy hot
+  keys, read at ONE from a random replica or cache in front.
 
 ### 2. Consistency choices
 
@@ -623,19 +707,21 @@ sets that must stay writable.
 
 | failure | how it is detected | mitigation | test that proves it |
 |---|---|---|---|
-| partition between the regions | timeouts, then the failure detector (1 s); `kv_partitioned` 1, `kv_node_up` 0, `kv_requests_total{outcome="unavailable"}` | QUORUM and ALL refuse fast (503) in the minority; ONE and LOCAL_QUORUM accept; hints and anti-entropy after healing | `a_partition_times_out_then_refuses_quorum_in_the_minority_and_heals`, `partition_makes_quorum_unavailable_on_the_minority_side`, `cap_claims` |
+| partition between the regions | timeouts, then the failure detector (1 s); `kv_partitioned` 1 (`kv_node_up` stays 1: the nodes run), `kv_requests_total{outcome="unavailable"}` | QUORUM and ALL refuse fast (503) in the minority; ONE and LOCAL_QUORUM accept; hints and anti-entropy after healing | `a_partition_times_out_then_refuses_quorum_in_the_minority_and_heals`, `partition_makes_quorum_unavailable_on_the_minority_side`, `cap_claims` |
 | requests in flight when the link fails | `kv_requests_total{outcome="timeout"}`, 504 "may or may not" | unknown outcome; idempotent retries with backoff; the checker counts it as unknown | `regression_timed_out_write_treated_as_failed`, `quorum_histories_with_timeouts_check_out_only_with_unknown_outcomes` |
 | a node crashes | `kv_node_up{node}` 0, `kv_hints_pending` grows | other coordinators; hints replayed when it returns | `a_crashed_node_catches_up_from_hints`, `regression_coordinator_chosen_on_a_crashed_node`, `regression_hint_stored_twice_for_a_replica_believed_down` |
 | outage longer than the hint window | `kv_hints_total{event="dropped_window"}`, `kv_divergent_keys` | Merkle anti-entropy every 2 s | `the_hint_window_bounds_what_hints_can_repair`, `anti_entropy_on_demand_repairs_what_hints_missed`, `anti_entropy_claims` |
 | messages lost | `kv_messages_lost_total`, timeouts | timeouts, hints, read repair, anti-entropy | `lost_messages_become_timeouts_and_repair_converges_the_replicas`, `random_drops_are_counted` |
 | duplicated or reordered writes | `kv_divergent_keys` stays 0 after repair | versions compared on every apply, never "last arrived wins" | `regression_duplicate_and_reordered_writes_diverge` |
 | a QUORUM read sees a stale replica | `kv_read_repairs_total`, the checker | blocking read repair | `regression_quorum_read_without_repair_goes_back_in_time`, `linearizability_claims` |
-| concurrent writes on both sides | siblings in answers; lost increments in the simulation | vector clocks with client actors, CRDTs | `concurrent_writes_across_a_partition_become_siblings_or_get_lost`, `crdts_merge_both_sides_of_a_partition`, `regression_vector_clock_per_coordinator_loses_concurrent_write`, `regression_orset_union_resurrects_removed_items`, `regression_crdt_coordinated_by_a_non_replica_resets_state` |
+| concurrent writes on both sides | siblings in answers; lost increments in the simulation | vector clocks with client actors, CRDTs | `concurrent_writes_across_a_partition_become_siblings_or_get_lost`, `two_writers_with_the_same_context_become_siblings_and_a_merge_ends_them`, `crdts_merge_both_sides_of_a_partition`, `regression_vector_clock_per_coordinator_loses_concurrent_write`, `regression_orset_union_resurrects_removed_items`, `regression_crdt_coordinated_by_a_non_replica_resets_state` |
+| writes that send no causal context | `kv_requests_total{outcome="conflict"}`, more than one entry in `siblings` | 409 at 8 siblings; a `PUT` with the context of a read merges them | `writes_without_a_context_pile_up_only_to_the_limit`, `both_sides_of_a_partition_stay_bounded_and_one_merge_clears_them` |
+| broken, endless or slow requests, a bug in a handler | `kv_http_request_duration_seconds`, 4xx and 500 answers | limits on head, body, time and connections (see [API](#api)) | `broken_requests_get_a_clean_answer_and_the_server_goes_on`, `a_slow_client_cannot_hold_a_thread_by_sending_now_and_then`, `open_connections_are_limited_and_come_free_again`, `a_panic_in_the_handler_is_answered_with_500` |
 | clock skew under last writer wins | not visible in metrics: compare node clocks (NTP offset) | bound skew, or use vector clocks or CRDTs | `cap_claims` (the `lww_clock_skew` case) |
 | hints replayed with a new timestamp | old values win after recovery | keep the original timestamp in the hint | `regression_hints_replayed_with_new_timestamp` |
-| home replicas unreachable, sloppy quorum on | `kv_sloppy_writes_total` | handoff after healing; do not count stand-ins for reads that need overlap | `sloppy_quorum_hands_writes_back_to_the_home_replicas`, `regression_sloppy_quorum_breaks_r_plus_w_overlap` |
+| home replicas unreachable, sloppy quorum on | `kv_sloppy_writes_total` (stays 0 in this service: with 5 copies on 5 nodes there is no node left to stand in) | handoff after healing; do not count stand-ins for reads that need overlap | `sloppy_quorum_hands_writes_back_to_the_home_replicas`, `regression_sloppy_quorum_breaks_r_plus_w_overlap` |
 | LOCAL_QUORUM counting remote acks | latency of LOCAL_QUORUM shows the round trip | count only the coordinator's region | `regression_local_quorum_counts_remote_acks` |
-| a session read finds no new enough replica | `kv_requests_total{outcome="unavailable"}` at ONE | refuse rather than return old data | `regression_session_read_returns_stale_instead_of_refusing`, `the_session_token_makes_a_one_read_see_your_write` |
+| a session read finds no new enough replica | `kv_requests_total{outcome="unavailable"}` at ONE | refuse rather than return old data | `regression_session_read_returns_stale_instead_of_refusing`, `a_session_read_that_finds_no_new_enough_replica_says_why`, `the_session_token_makes_a_one_read_see_your_write` |
 | retry storm on refusals | rate of `kv_requests_total{outcome="unavailable"}` | exponential backoff with jitter | `regression_retry_without_backoff_amplifies_refusals`, `loadtest_claims` |
 | random paths and keys | metric series grow | fixed endpoint labels, keys never in labels | `regression_unbounded_metric_labels_from_random_paths`, `labels_stay_bounded_whatever_the_paths_and_keys` |
 
@@ -646,11 +732,11 @@ counters and gauges, histograms, JSON log lines). `GET /metrics` exposes:
 
 | Metric | Type | Meaning |
 |---|---|---|
-| `kv_requests_total{op,cl,outcome}` | counter | Requests by `get`/`put`, level and `ok`, `not_found`, `unavailable`, `timeout` |
-| `kv_request_latency_seconds{cl}` | histogram | Simulated latency per level (buckets from 0.25 ms to 2 s, dense around 70 to 100 ms); refused requests are not observed |
+| `kv_requests_total{op,cl,outcome}` | counter | Requests by `get`/`put`, level and `ok`, `not_found`, `unavailable`, `timeout`, `conflict` (too many siblings) |
+| `kv_request_latency_seconds{cl}` | histogram | Simulated latency per level (buckets from 0.25 ms to 2 s, dense around 70 to 100 ms); refused requests (503, 409) are not observed |
 | `kv_replica_messages_total{kind}`, `kv_messages_lost_total` | counter | Replica messages sent, and lost |
 | `kv_hints_total{event}`, `kv_hints_pending` | counter, gauge | Hints `stored`, `delivered`, `dropped_window`; hints waiting |
-| `kv_sloppy_writes_total`, `kv_read_repairs_total` | counter | Writes to stand-ins; reads that repaired a replica |
+| `kv_sloppy_writes_total`, `kv_read_repairs_total` | counter | Writes to stand-ins; repair writes sent after reads that saw replicas disagree (one for each stale replica) |
 | `kv_replicas_repaired_total{cause}` | counter | Replica fixes by `hint`, `read_repair`, `blocking_read_repair`, `anti_entropy`, `handoff` |
 | `kv_anti_entropy_sessions_total`, `kv_anti_entropy_keys_total` | counter | Merkle comparisons and keys exchanged |
 | `kv_node_up{node,region}`, `kv_partitioned`, `kv_divergent_keys` | gauge | Node state, partition state, keys whose replicas differ |
@@ -699,7 +785,7 @@ The integration tests check the counters against what the requests did
 | Availability per level | `sum by (cl) (rate(kv_requests_total{outcome=~"ok\|not_found"}[5m])) / sum by (cl) (rate(kv_requests_total[5m]))` | LOCAL_QUORUM and ONE 99.99%; QUORUM 99.9% (it depends on the link) |
 | Latency per level | `histogram_quantile(0.99, sum by (le, cl) (rate(kv_request_latency_seconds_bucket[5m])))` | LOCAL_QUORUM p99 under 5 ms; QUORUM p99 under 100 ms |
 | Unknown outcomes | `sum(rate(kv_requests_total{outcome="timeout"}[5m])) / sum(rate(kv_requests_total[5m]))` | under 0.1% |
-| Convergence | `max_over_time(kv_divergent_keys[15m])` once healed | back to 0 within 5 minutes of healing (3.3 s in the simulation) |
+| Convergence | `kv_divergent_keys` once healed | back to 0 within 5 minutes of healing (3.3 s in the simulation) |
 | Repair coverage | `rate(kv_hints_total{event="dropped_window"}[5m])` | 0 outside incidents |
 
 Consistency itself cannot be scraped (you need the whole history). Run the
@@ -787,13 +873,17 @@ integration tests.
   (writes/s x window x value size on each coordinator).
 * **Nodes.** Size per region: (data x rf of that region x 1.3) / usable disk
   per node, then check request rate: each request touches every replica, so
-  a node serves (requests/s x replicas it holds / nodes in its region).
+  a node serves (requests/s x rf of its region / nodes in its region).
   Keep each node under half of its measured ceiling so a region survives a
   node loss.
 * **Cross-region bandwidth.** writes/s x value size x replicas in the other
-  region, each way, plus QUORUM reads from the small region (one
-  cross-region answer each) and anti-entropy. 10,000 writes/s of 1 KB with
-  rf [3, 2] is about 160 Mbit/s each way before repair.
+  region, one way (away from the region that takes the writes), plus reads
+  and anti-entropy. 10,000 writes/s of 1 KB in us-east with rf [3, 2] is
+  about 160 Mbit/s to eu-west before repair. Reads are not free here: at any
+  level every other replica answers with the full value, so a read from
+  eu-west brings 3 copies across the ocean and one from us-east 2. Real
+  stores ask one replica for the value and the others for a digest, or only
+  as many replicas as the level needs.
 * **Hint window and repair schedule.** The hint window should cover routine
   outages (restarts, deploys); every node must complete a full anti-entropy
   pass more often than the time after which deleted data may come back
@@ -824,27 +914,50 @@ latency (with a 74 ms round trip), not the HTTP call's time.
 | Method and path | Answer |
 |---|---|
 | `GET /health` | `{"status":"ok"}` |
-| `PUT /kv/{key}?cl=quorum&region=us-east&via=a1` (body: the value, up to 64 KiB) | `200 {"key":"k","op":"put","cl":"quorum","outcome":"ok","coordinator":"a2","latency_ms":1.48,"replicas_answered":3,"ts":"452.2"}`; `503` refused (nothing written); `504` timed out (the write may or may not have been applied) |
-| `GET /kv/{key}?cl=one` | `200` with `value`, `siblings`, `ts` and `repaired`; `404` no value; `503`; `504` |
+| `PUT /kv/{key}?cl=quorum&region=us-east&via=a1` (body: the value, up to 64 KiB) | `200 {"key":"k","op":"put","cl":"quorum","outcome":"ok","coordinator":"a2","latency_ms":1.48,"replicas_answered":3,"ts":"452.2"}`; `503` refused (nothing written); `504` timed out (the write may or may not have been applied); `409` too many siblings (vector clocks only, nothing written) |
+| `GET /kv/{key}?cl=one` | `200` with `value` (the newest sibling), `siblings`, `ts` and `repaired`; `404` no value; `503` refused, or no reachable replica has the version in the session token (`replicas_answered` is then above 0); `504` |
 | `GET /replicas/{key}` | the key's home replicas and what every replica holds |
 | `GET /metrics` | Prometheus text (the table above) |
 | `POST /admin/partition` | split the regions (`?groups=0,0,0,1,1` for any other split of a0 a1 a2 b0 b1) |
 | `POST /admin/heal` | heal the partition |
 | `POST /admin/crash?node=b1`, `POST /admin/restart?node=b1` | crash a node (it keeps its data) or bring it back |
-| `POST /admin/clock/advance?ms=N` | run the virtual clock forward (at most 600,000 ms): the detector notices, hints replay, anti-entropy runs |
+| `POST /admin/clock/advance?ms=N` | run the virtual clock forward (at most 600,000 ms): the detector notices, hints replay, anti-entropy runs. With thousands of keys a long run takes real time (seconds to a minute); it goes in slices of 1 s, and other requests are served in between |
 | `POST /admin/anti-entropy` | one Merkle round between every reachable pair, then 1 s for the repairs to land |
 
 `cl` is `one`, `quorum`, `all` or `local_quorum` (default `quorum`);
 `region` is `us-east` (default) or `eu-west` and picks the coordinator;
 `via` names a coordinator node. Send `X-Session-Token` from the previous
-answer to get read-your-writes, monotonic and causal reads; every answer
-carries the updated token. Headers on every `/kv` answer: `X-Coordinator`,
-`X-Outcome`, `X-Simulated-Latency-Ms`, `X-Session-Token`, `X-Request-Id`.
+answer to get read-your-writes and monotonic reads (not causal ones, see
+[Session tokens](#session-tokens)). With `--resolution vector-clock`, send
+`X-Causal-Context` from the answer you read with the `PUT` that replaces it
+(see [Conflicts](#conflicts-last-writer-wins-vector-clocks-crdts)); with
+`lww` that header is neither sent nor read.
+
+Headers on every `/kv` answer from the cluster (200, 404, 409, 503, 504):
+`X-Coordinator`, `X-Outcome`, `X-Simulated-Latency-Ms`. `X-Session-Token` is
+on every 200 and, if the request sent a token, on the other four too.
+`X-Causal-Context` is on every 200, and on the 504 of a `PUT` that a
+coordinator had taken. `X-Request-Id` is on every answer except the errors of
+[http.rs](http.rs) below.
+
 Errors: 400 for a bad key (letters, digits, `_`, `-`, `.`, at most 128
-bytes), level, region, node or token (at most 4 KiB); 404 for an unknown
-path; 405 with `Allow` for a wrong method. Flags: `--addr`, `--resolution
-lww|vector-clock`, `--read-repair off|async|blocking`, `--sloppy`,
+bytes), value (1 byte to 64 KiB of UTF-8), level, region, node, token (at
+most 4 KiB) or context; 404 for an unknown path; 405 with `Allow` for a wrong
+method. The HTTP layer itself answers 400 for a malformed or cut request,
+408 if the whole request has not arrived after 10 s, 411 for
+`Transfer-Encoding`, 413 for a body over 1 MiB, 431 for a head over 16 KiB
+(checked while it is read), 500 if a handler fails, and 503 with
+`Retry-After` when 256 connections are open.
+
+Flags: `--addr`, `--resolution lww|vector-clock`, `--read-repair
+off|async|blocking`, `--sloppy` (no effect with this service's 5 nodes and 5
+copies: nobody is left to stand in; example 5 runs 6 nodes with 3 copies),
 `--no-hints`, `--no-anti-entropy`, `--timeout-ms`, `--seed`.
+
+There is no login, and `/admin` can cut the cluster apart: the service listens
+on 127.0.0.1 by default, and a real one would check who is asking and keep
+such routes off the public address. Data lives in memory and ends with the
+process.
 
 ## How to run
 
@@ -899,6 +1012,24 @@ curl -s -X POST "$B/admin/anti-entropy"           # "keys_exchanged":4,"divergen
 curl -s "$B/kv/x?cl=strong"                       # 400 {"error":"cl must be one, quorum, all or local_quorum"}
 ```
 
+Vector clocks need a service of their own (the context's first part is
+different on every start):
+
+```bash
+cargo run --bin kv-service -- --addr 127.0.0.1:18119 --resolution vector-clock   # in another terminal
+V=http://127.0.0.1:18119
+ctx() { curl -s -i "$V/kv/cart?cl=all" | grep -i '^X-Causal-Context' | cut -d' ' -f2- | tr -d '\r'; }
+curl -s -X PUT --data eggs,milk "$V/kv/cart?cl=all"
+C=$(ctx)                                                                  # 1a2c2a6e2e9/1:1
+curl -s -X PUT -H "X-Causal-Context: $C" --data eggs "$V/kv/cart?cl=all"  # one writer removes milk
+curl -s -X PUT -H "X-Causal-Context: $C" --data milk "$V/kv/cart?cl=all"  # another, from the same read, eggs
+curl -s "$V/kv/cart?cl=all"                                               # "siblings":["eggs","milk"]
+curl -s -X PUT -H "X-Causal-Context: $(ctx)" --data empty "$V/kv/cart?cl=all"
+curl -s "$V/kv/cart?cl=all"                                               # "siblings":["empty"]
+for i in 1 2 3 4 5 6 7 8 9; do curl -s -o /dev/null -w '%{http_code} ' -X PUT --data v$i "$V/kv/blind?cl=all"; done
+# 200 200 200 200 200 200 200 200 409: nobody sent a context
+```
+
 Real output of the refused write:
 
 ```text
@@ -922,37 +1053,39 @@ tests/
   regression/    golden JSON for every worked example + one test per named bug
 ```
 
-* **Unit tests** (`make test-unit`, 64 tests, inside each module): levels
+* **Unit tests** (`make test-unit`, 66 tests, inside each module): levels
   and how many replicas they block for, QUORUM across regions, partitions
   that time out then refuse, hints after healing, lost messages that become
   timeouts and still converge; R + W > N enumeration; ring placement,
   balance and keys moved; network latency per region pair, partitions, the
   late failure detector and random drops; last-writer-wins ordering and
-  skew, vector clock comparison and siblings; G-counter and OR-set merges;
-  Merkle trees finding exactly the differing keys; session tokens; the
-  checker (scripted linearizable and non-linearizable histories, unknown
+  skew, vector clock comparison, siblings and clocks that forget; G-counter and OR-set merges;
+  Merkle trees finding exactly the differing keys; session tokens and
+  their size limit; the checker (scripted linearizable and non-linearizable histories, unknown
   outcomes, segmentation, touching operations, session and causal checks);
   the simulation (QUORUM linearizable and refused in the minority, ONE
   available and not linearizable); Zipf and the exact `ln` and `exp`; the
   HTTP parser and server; the service's routes and metrics; the load run.
-* **Integration tests** (`make test-integration`, 26 tests): the service
+* **Integration tests** (`make test-integration`, 42 tests): the service
   over real HTTP (every level from both regions, what each level costs, a
   partition that times out then refuses QUORUM in the minority and heals, a
   custom partition, a crashed node catching up from hints, anti-entropy on
   demand, session tokens for one and for many concurrent clients, errors and
-  request ids), metrics against what the requests did, bounded labels, JSON
+  request ids; vector clocks with and without the causal context, its limits
+  and its refusals; broken, endless, slow and cut requests over raw sockets,
+  the connection limit), metrics against what the requests did, bounded labels, JSON
   logs, a short real load run; and on the cluster: R + W > N for every
   overlapping pair of levels, ONE + ONE stale before replication, QUORUM
   linearizable and ONE not across seeds, session tokens against
   linearizability, timeouts as unknown outcomes, siblings and lost updates
   across a partition, CRDT merges, sloppy quorum handoff, the hint window,
   and adding a node.
-* **Regression tests** (`make test-regression`, 25 tests):
+* **Regression tests** (`make test-regression`, 30 tests):
   `every_scenario_matches_its_golden_file` compares the 7 scenarios with
   their golden files, `no_stray_golden_files`, seven tests that pin the
   claims this README and the images make (`quorum_math_claims`,
   `linearizability_claims`, `session_claims`, `cap_claims`,
-  `sloppy_quorum_claims`, `anti_entropy_claims`, `loadtest_claims`), and 16
+  `sloppy_quorum_claims`, `anti_entropy_claims`, `loadtest_claims`), and 21
   named bugs:
   `regression_checker_treats_touching_operations_as_concurrent`,
   `regression_timed_out_write_treated_as_failed`,
@@ -969,7 +1102,12 @@ tests/
   `regression_session_token_ignored_by_one_read`,
   `regression_session_read_returns_stale_instead_of_refusing`,
   `regression_unbounded_metric_labels_from_random_paths`,
-  `regression_retry_without_backoff_amplifies_refusals`.
+  `regression_retry_without_backoff_amplifies_refusals`,
+  `regression_set_digest_ignores_the_adds_behind_an_item`,
+  `regression_read_repair_turns_a_stand_in_into_a_replica`,
+  `regression_crashed_region_sends_requests_to_a_crashed_node`,
+  `regression_replicas_with_different_siblings_reported_as_converged`,
+  `regression_checker_cuts_a_timed_out_write_short_at_a_zero_length_read`.
 
 Every test is deterministic: the cluster, the simulation and the scenarios
 use a virtual clock and seeded random numbers (with exact `ln` and `exp`,

@@ -13,6 +13,12 @@
 //!  HTTP (POST /admin/config) and records the ACK or NACK.
 //! ```
 //!
+//! Everything here runs on one machine, so every caller of a sidecar comes
+//! from loopback and none is refused on `/outbound` or `/admin`. In a real
+//! deployment a control plane on another machine could not POST to
+//! `/admin/config` either: the sidecar connects out to it and receives its
+//! config on that connection (xDS).
+//!
 //! Every port except the orders sidecar's is chosen by the OS. Startup
 //! follows the safe order: each app starts, then its sidecar, then the
 //! control plane pushes the first config (until then a sidecar answers
@@ -29,6 +35,7 @@ use crate::proxy::{Clock, Sidecar, SidecarConfig};
 use std::io;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
 
 /// Options for [`Mesh::start`].
 #[derive(Clone)]
@@ -41,6 +48,12 @@ pub struct MeshOptions {
     pub clock: Clock,
     /// The cluster policy the orders sidecar uses for inventory.
     pub inventory: Cluster,
+    /// How long the orders sidecar still accepts inbound requests after a
+    /// drain starts.
+    pub inbound_grace_ms: u64,
+    /// Seed of trace ids, jitter and round-robin starts (`None`: a new one
+    /// for every sidecar and every start, as in production).
+    pub seed: Option<u64>,
 }
 
 impl MeshOptions {
@@ -57,6 +70,8 @@ impl MeshOptions {
             replicas: 3,
             clock: crate::proxy::system_clock(),
             inventory: c,
+            inbound_grace_ms: 0,
+            seed: None,
         }
     }
 }
@@ -99,6 +114,7 @@ pub struct Mesh {
     /// The control plane.
     pub control: Mutex<ControlPlane>,
     endpoints: Mutex<Vec<String>>,
+    pushing: Mutex<()>,
     frontend_keys: KeyRing,
     opts: MeshOptions,
 }
@@ -108,14 +124,22 @@ pub fn demo_keys() -> KeyRing {
     KeyRing::new("k1", b"demo mesh key: never use a fixed key in production")
 }
 
+fn sidecar_config(name: &str, service: &str, opts: &MeshOptions) -> SidecarConfig {
+    let mut cfg = SidecarConfig::new(name, &spiffe("shop", service), demo_keys());
+    cfg.clock = opts.clock.clone();
+    if let Some(s) = opts.seed {
+        cfg.seed = s ^ crate::rng::hash_str(name);
+    }
+    cfg
+}
+
 fn start_replica(i: usize, opts: &MeshOptions) -> io::Result<Replica> {
     let name = format!("inventory-{i}");
     let state = AppState::new(&name);
     let app = Server::start("127.0.0.1:0", inventory_app(state.clone()))?;
-    let mut cfg = SidecarConfig::new(&name, &spiffe("shop", "inventory"), demo_keys());
+    let mut cfg = sidecar_config(&name, "inventory", opts);
     cfg.app = Some(app.local_addr());
     cfg.authz = AuthzPolicy::allow("/inventory/", &[&spiffe("shop", "orders")]);
-    cfg.clock = opts.clock.clone();
     let sidecar = Arc::new(Sidecar::new(cfg));
     let server = Server::start("127.0.0.1:0", sidecar.clone().handler())?;
     Ok(Replica {
@@ -142,10 +166,10 @@ impl Mesh {
             "127.0.0.1:0",
             orders_app(orders_state.clone(), front_cell.clone()),
         )?;
-        let mut cfg = SidecarConfig::new("orders-0", &spiffe("shop", "orders"), demo_keys());
+        let mut cfg = sidecar_config("orders-0", "orders", &opts);
         cfg.app = Some(orders_app_server.local_addr());
         cfg.authz = AuthzPolicy::allow("/orders/", &[&spiffe("shop", "frontend")]);
-        cfg.clock = opts.clock.clone();
+        cfg.inbound_grace_ms = opts.inbound_grace_ms;
         let orders = Arc::new(Sidecar::new(cfg));
         let orders_server = Server::start(&opts.front_addr, orders.clone().handler())?;
         let _ = front_cell.set(orders_server.local_addr());
@@ -166,6 +190,7 @@ impl Mesh {
             inventory,
             control: Mutex::new(control),
             endpoints: Mutex::new(endpoints),
+            pushing: Mutex::new(()),
             frontend_keys: demo_keys(),
             opts,
         };
@@ -176,6 +201,12 @@ impl Mesh {
     /// The orders sidecar's address.
     pub fn addr(&self) -> SocketAddr {
         self.orders_server.local_addr()
+    }
+
+    /// After the drain: wait (at most `max`) until the orders sidecar has
+    /// written its last answers.
+    pub fn wait_idle(&self, max: Duration) -> bool {
+        self.orders_server.wait_idle(max)
     }
 
     /// The mesh config for the current endpoints.
@@ -200,8 +231,12 @@ impl Mesh {
         self.push()
     }
 
-    /// Push every sidecar what it needs over HTTP; returns the replies.
+    /// Push every sidecar what it needs over HTTP; returns the replies. A
+    /// push that got no answer ([`Applied::Lost`]) is sent again by the next
+    /// call, so call this now and then (the demo program does, every 2 s);
+    /// it sends nothing when every sidecar is up to date.
     pub fn push(&self) -> Vec<(String, Applied)> {
+        let _one_at_a_time = self.pushing.lock().unwrap_or_else(|p| p.into_inner());
         let mut targets: Vec<(String, SocketAddr)> = vec![("orders-0".into(), self.addr())];
         for r in &self.inventory {
             if let Some(a) = r.addr() {
@@ -210,7 +245,9 @@ impl Mesh {
         }
         let mut out = Vec::new();
         for (pod, addr) in targets {
-            loop {
+            // A second push answers a delta on the wrong base or a stale
+            // version; more than a few means something is broken: next time.
+            for _ in 0..4 {
                 let push = self
                     .control
                     .lock()
@@ -219,19 +256,18 @@ impl Mesh {
                 let Some(push) = push else { break };
                 let reply = match send(addr, "POST", "/admin/config", &[], &push.text()) {
                     Ok((status, _, body)) => parse_reply(status, &body),
-                    Err(e) => Applied::Nack {
-                        kept: 0,
-                        rejected: push.version,
-                        error: e.to_string(),
-                    },
-                };
+                    Err(_) => None,
+                }
+                .unwrap_or(Applied::Lost {
+                    version: push.version,
+                });
                 self.control
                     .lock()
                     .unwrap_or_else(|p| p.into_inner())
                     .on_reply(&pod, &reply);
-                let done = !matches!(&reply, Applied::Nack { error, .. } if error.contains(crate::config::BASE_MISMATCH));
+                let lost = matches!(reply, Applied::Lost { .. });
                 out.push((pod.clone(), reply));
-                if done {
+                if lost {
                     break;
                 }
             }
@@ -239,7 +275,9 @@ impl Mesh {
         out
     }
 
-    /// Take replica `i` out of the config (it keeps running) and push.
+    /// Take replica `i` out of the config and push. It keeps running and
+    /// serving: a caller that has not applied the push yet may still send to
+    /// it. A real removal drains the replica after this.
     pub fn remove_endpoint(&self, i: usize) -> Vec<(String, Applied)> {
         if let Some(a) = self.inventory.get(i).and_then(Replica::addr) {
             self.endpoints
@@ -325,8 +363,9 @@ impl Mesh {
     }
 }
 
-/// Turn a sidecar's `/admin/config` answer back into an [`Applied`].
-pub fn parse_reply(status: u16, body: &str) -> Applied {
+/// Turn a sidecar's `/admin/config` answer back into an [`Applied`]; `None`
+/// if it is not an answer to the push (a `503` over the connection limit).
+pub fn parse_reply(status: u16, body: &str) -> Option<Applied> {
     let num = |key: &str| -> u64 {
         body.split(&format!("\"{key}\":"))
             .nth(1)
@@ -338,40 +377,60 @@ pub fn parse_reply(status: u16, body: &str) -> Applied {
             .and_then(|s| s.parse().ok())
             .unwrap_or(0)
     };
+    // The NACK's reason, which starts with BASE_MISMATCH for a wrong base.
+    let error = body.split("\"error\":\"").nth(1).unwrap_or(body);
     match status {
-        200 => Applied::Ack(num("ack")),
-        409 => Applied::Stale {
+        200 => Some(Applied::Ack(num("ack"))),
+        409 => Some(Applied::Stale {
             kept: num("kept"),
             offered: num("stale"),
-        },
-        _ => Applied::Nack {
+        }),
+        400 => Some(Applied::Nack {
             kept: num("kept"),
             rejected: num("nack"),
-            error: body.to_string(),
-        },
+            error: error.trim_end_matches("\"}").to_string(),
+        }),
+        _ => None,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::http::Handler;
+
+    #[test]
+    fn a_push_that_gets_no_answer_is_sent_again() {
+        let mut mesh = Mesh::start(MeshOptions::new("127.0.0.1:0")).unwrap();
+        // The orders sidecar cannot answer for a while.
+        let busy: Handler = Arc::new(|_: &Request| Response::error(503, "too many connections"));
+        mesh.orders_server = Server::start("127.0.0.1:0", busy).unwrap();
+        let r = mesh.remove_endpoint(0);
+        assert_eq!(r[0], ("orders-0".into(), Applied::Lost { version: 2 }));
+        assert_eq!((r.len(), mesh.orders.version()), (1, 1));
+        mesh.orders_server = Server::start("127.0.0.1:0", mesh.orders.clone().handler()).unwrap();
+        assert_eq!(mesh.push(), vec![("orders-0".into(), Applied::Ack(2))]);
+        assert!(mesh.push().is_empty(), "nothing left to send");
+        assert!(mesh.wait_idle(Duration::from_secs(10)));
+    }
 
     #[test]
     fn replies_parse_back() {
-        assert_eq!(parse_reply(200, "{\"ack\":12}"), Applied::Ack(12));
+        assert_eq!(parse_reply(200, "{\"ack\":12}"), Some(Applied::Ack(12)));
+        assert_eq!(parse_reply(503, "{\"error\":\"x\"}"), None);
         assert_eq!(
             parse_reply(409, "{\"stale\":3,\"kept\":5}"),
-            Applied::Stale {
+            Some(Applied::Stale {
                 kept: 5,
                 offered: 3
-            }
+            })
         );
         match parse_reply(400, "{\"nack\":7,\"kept\":6,\"error\":\"x\"}") {
-            Applied::Nack {
+            Some(Applied::Nack {
                 kept: 6,
                 rejected: 7,
-                ..
-            } => {}
+                error,
+            }) => assert_eq!(error, "x"),
             other => panic!("{other:?}"),
         }
     }

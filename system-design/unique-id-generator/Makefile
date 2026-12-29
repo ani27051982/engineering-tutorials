@@ -42,8 +42,9 @@ golden:
 load-test:
 	$(CARGO) run --quiet --example loadtest
 
+# The ticket counters live in ticket-data/. Keep it: `make clean` does too.
 run:
-	$(CARGO) run --bin idserver -- --addr 127.0.0.1:18004
+	$(CARGO) run --bin idserver -- --addr 127.0.0.1:18004 --tickets ticket-data
 
 lint:
 	$(CARGO) clippy --all-targets -- -D warnings
@@ -59,7 +60,7 @@ clean:
 
 # idserver serves until stopped, so run-all builds it and checks that it starts and answers.
 SERVE_PREP = $(CARGO) build --quiet --bin idserver
-SERVE_CMD = "$${CARGO_TARGET_DIR:-target}/debug/idserver" --addr 127.0.0.1:18004
+SERVE_CMD = "$${CARGO_TARGET_DIR:-target}/debug/idserver" --addr 127.0.0.1:18004 --tickets ticket-data
 SERVE_URL = http://127.0.0.1:18004/healthz
 
 # Smoke check behind run-all: start the server in the background, wait up to

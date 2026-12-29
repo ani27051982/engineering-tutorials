@@ -91,8 +91,10 @@ fn scale_numbers_quoted_in_the_readme() {
     assert!(one["peak_ids_per_s"].as_u64().unwrap() <= 256_000 * 101 / 100);
     assert!(one["failed"].as_u64().unwrap() > 0 && four["failed"] == 0 && sixteen["failed"] == 0);
     assert_eq!(sixteen["exhaustion_waits"], 0);
-    assert!(sticky["exhaustion_waits"].as_u64() > four["exhaustion_waits"].as_u64());
-    assert!(sticky["busiest_node_pct"].as_u64() > sixteen["busiest_node_pct"].as_u64());
+    assert!(sticky["exhaustion_waits"].as_u64().unwrap() > 200);
+    // The hot client sends 40%, all of it to one node.
+    assert!(sticky["busiest_node_pct"].as_u64().unwrap() >= 40);
+    assert!(sixteen["busiest_node_pct"].as_u64().unwrap() < 10);
     assert!(one["p99_us"].as_u64().unwrap() > 100 * sixteen["p99_us"].as_u64().unwrap());
 
     let rb = all["rollback"]["strategies"].as_array().unwrap();

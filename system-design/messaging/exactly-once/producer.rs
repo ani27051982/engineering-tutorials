@@ -169,6 +169,17 @@ impl Producer {
         }
     }
 
+    /// Give a batch's sequence numbers back: only for the last batch built
+    /// for the partition, and only when the broker refused every attempt.
+    /// Without this the numbers would be a gap, and the partition would
+    /// refuse every later batch as out of order.
+    pub fn take_back(&mut self, topic: &str, partition: u32, batch: &Batch) {
+        if let Some(meta) = batch.producer {
+            self.next_seq
+                .insert((topic.to_string(), partition), meta.base_seq);
+        }
+    }
+
     /// Send one attempt of `batch` (adding the partition to the open
     /// transaction first, for a transactional producer).
     pub fn send(

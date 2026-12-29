@@ -6,6 +6,7 @@
 //!   request ids and log lines checked against what the requests did.
 //! * [`failure`]: a large scan and the loss of the flash tier, over HTTP
 //!   and on the virtual clock.
+//! * [`limits`]: slow, greedy and broken clients, over raw sockets.
 //!
 //! No test asserts on speed, except that a cache hit must not wait for
 //! another item's slow query.
@@ -16,4 +17,5 @@
 
 mod failure;
 mod http_service;
+mod limits;
 mod support;

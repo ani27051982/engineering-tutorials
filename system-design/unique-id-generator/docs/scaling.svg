@@ -123,7 +123,7 @@
 <text x="1470" y="878" font-size="15" fill="#4b5563" xml:space="preserve">2 spare worker ids used up</text>
 <rect x="20" y="950" width="1160" height="320" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="978" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">make load-test: 1, 4 and 16 nodes on a virtual clock (loadtest.json)</text>
-<text x="40" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">100 IDs/ms, bursts of 800 IDs/ms; 256 IDs per ms per node; two clock steps; p99 on a log scale</text>
+<text x="40" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">100 IDs/ms, bursts of 800 IDs/ms; 256 IDs per ms per node; two clock steps; p99 on a log scale, red over 5 ms</text>
 <text x="40" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">config</text>
 <text x="330" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">busiest 10 ms, /s</text>
 <text x="520" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">waits</text>
@@ -136,11 +136,11 @@
 <rect x="700" y="1052" width="290.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1000.2" y="1069" font-size="16" fill="#4b5563" xml:space="preserve">42.4 ms</text>
 <text x="40" y="1111" font-size="16" fill="#1f2937" xml:space="preserve">4 nodes (2 DCs)</text>
-<text x="330" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">802,900</text>
-<text x="520" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">7</text>
+<text x="330" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">782,000</text>
+<text x="520" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">432</text>
 <text x="600" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.0%</text>
-<rect x="700" y="1094" width="70.9" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="780.9" y="1111" font-size="16" fill="#4b5563" xml:space="preserve">77 us</text>
+<rect x="700" y="1094" width="184.2" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="894.2" y="1111" font-size="16" fill="#4b5563" xml:space="preserve">2.0 ms</text>
 <text x="40" y="1153" font-size="16" fill="#1f2937" xml:space="preserve">16 nodes (2 DCs)</text>
 <text x="330" y="1153" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">802,800</text>
 <text x="520" y="1153" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
@@ -148,12 +148,12 @@
 <rect x="700" y="1136" width="38.2" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="748.2" y="1153" font-size="16" fill="#4b5563" xml:space="preserve">30 us</text>
 <text x="40" y="1195" font-size="16" fill="#1f2937" xml:space="preserve">16 nodes, sticky routing</text>
-<text x="330" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">804,000</text>
-<text x="520" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">20</text>
+<text x="330" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">732,100</text>
+<text x="520" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">286</text>
 <text x="600" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.0%</text>
-<rect x="700" y="1178" width="83.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="793.3" y="1195" font-size="16" fill="#4b5563" xml:space="preserve">110 us</text>
-<text x="40" y="1240" font-size="15" fill="#4b5563" xml:space="preserve">Duplicates across all four runs: 0. One node is capped by its 8-bit sequence; sticky routing piles a hot client on one node.</text>
+<rect x="700" y="1178" width="230.1" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="940.1" y="1195" font-size="16" fill="#4b5563" xml:space="preserve">7.5 ms</text>
+<text x="40" y="1240" font-size="15" fill="#4b5563" xml:space="preserve">Duplicates across all four runs: 0. One node is capped by its 8-bit sequence; sticky routing sends all of the hot client to one node.</text>
 <rect x="1200" y="950" width="580" height="320" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="1218" y="978" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Order across nodes (fleet.json)</text>
 <text x="1220" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">8 nodes, 4,000 IDs; how far behind</text>

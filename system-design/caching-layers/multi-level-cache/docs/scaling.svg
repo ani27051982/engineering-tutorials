@@ -47,7 +47,7 @@
 <text x="541.8" y="611.5" font-size="13" fill="#4b5563" xml:space="preserve">0.25 ms</text>
 <text x="40" y="612" font-size="13" fill="#4b5563" xml:space="preserve">W-TinyLFU, TTL only</text>
 <text x="40" y="648" font-size="15" fill="#4b5563" xml:space="preserve">W-TinyLFU L1 removes 38% of the L2 traffic and the network hop from 49% of the reads; it does not reduce</text>
-<text x="40" y="669" font-size="15" fill="#4b5563" xml:space="preserve">database reads (L1 holds a subset of what L2 holds). That is L2's job.</text>
+<text x="40" y="669" font-size="15" fill="#4b5563" xml:space="preserve">database reads (L1 holds almost only what L2 also holds). That is L2's job.</text>
 <rect x="910" y="140" width="870" height="580" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Stale reads after writes, and memory</text>
 <text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">A read is stale if it returns an older version than one already committed when the read started. 2,014 writes</text>
@@ -81,8 +81,8 @@
 <text x="1450" y="383" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">20,678</text>
 <text x="1560" y="383" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">20,694.6</text>
 <text x="1760" y="383" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">10.1 s</text>
-<text x="930" y="434" font-size="15" fill="#4b5563" xml:space="preserve">Invalidation cuts stale reads 362x. What is left comes from the 187 lost messages (0.2% loss) and from reads</text>
-<text x="930" y="455" font-size="15" fill="#4b5563" xml:space="preserve">that joined a fetch started before a write; both end by the L1 TTL (11 s at most).</text>
+<text x="930" y="434" font-size="15" fill="#4b5563" xml:space="preserve">Invalidation cuts stale reads 362x. What is left are L1 hits in the few ms before a message arrives, and L1 hits</text>
+<text x="930" y="455" font-size="15" fill="#4b5563" xml:space="preserve">after one of the 187 lost messages (0.2% loss), which end by the L1 TTL (11 s at most).</text>
 <text x="930" y="490" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Memory</text>
 <rect x="930" y="504" width="171.3" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
 <text x="1109.3" y="518.5" font-size="13" fill="#4b5563" xml:space="preserve">L1: 1,142 KB per instance, 57 MB for 50</text>
@@ -115,7 +115,7 @@
 <text x="1064" y="1121" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">18 s</text>
 <text x="1170" y="1121" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
 <polyline points="110,820 110,1100 1170,1100" fill="none" stroke="#646e7d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="136.5,950.3 189.5,971.4 242.5,982.9 295.5,992.8 348.5,999.6 401.5,1012.9 454.5,838.8 507.5,984.9 560.5,1003.6 613.5,1016.1 666.5,1023.2 719.5,1027.1 772.5,1030.2 825.5,1028.1 878.5,978.8 931.5,1002.7 984.5,1012 1037.5,1016.9 1090.5,1023.2 1143.5,1027.8" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="136.5,950.3 189.5,971.4 242.5,982.9 295.5,992.8 348.5,999.6 401.5,1012.9 454.5,838.8 507.5,984.9 560.5,1003.6 613.5,1016.1 666.5,1023.2 719.5,1027.1 772.5,1030.2 825.5,1028.1 878.5,981.3 931.5,1009.7 984.5,1023.4 1037.5,1031.4 1090.5,1040.4 1143.5,1047.8" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="136.5" cy="950.3" r="3.5" fill="#dc2626"/>
 <circle cx="189.5" cy="971.4" r="3.5" fill="#dc2626"/>
 <circle cx="242.5" cy="982.9" r="3.5" fill="#dc2626"/>
@@ -130,13 +130,13 @@
 <circle cx="719.5" cy="1027.1" r="3.5" fill="#dc2626"/>
 <circle cx="772.5" cy="1030.2" r="3.5" fill="#dc2626"/>
 <circle cx="825.5" cy="1028.1" r="3.5" fill="#dc2626"/>
-<circle cx="878.5" cy="978.8" r="3.5" fill="#dc2626"/>
-<circle cx="931.5" cy="1002.7" r="3.5" fill="#dc2626"/>
-<circle cx="984.5" cy="1012" r="3.5" fill="#dc2626"/>
-<circle cx="1037.5" cy="1016.9" r="3.5" fill="#dc2626"/>
-<circle cx="1090.5" cy="1023.2" r="3.5" fill="#dc2626"/>
-<circle cx="1143.5" cy="1027.8" r="3.5" fill="#dc2626"/>
-<polyline points="136.5,950.3 189.5,971.5 242.5,982.9 295.5,992.8 348.5,999.5 401.5,1012.9 454.5,889.4 507.5,984.6 560.5,1002.6 613.5,1015.3 666.5,1022.7 719.5,1027.1 772.5,1030.1 825.5,1028.1 878.5,979 931.5,1002.9 984.5,1012.5 1037.5,1017.1 1090.5,1023.4 1143.5,1028" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="878.5" cy="981.3" r="3.5" fill="#dc2626"/>
+<circle cx="931.5" cy="1009.7" r="3.5" fill="#dc2626"/>
+<circle cx="984.5" cy="1023.4" r="3.5" fill="#dc2626"/>
+<circle cx="1037.5" cy="1031.4" r="3.5" fill="#dc2626"/>
+<circle cx="1090.5" cy="1040.4" r="3.5" fill="#dc2626"/>
+<circle cx="1143.5" cy="1047.8" r="3.5" fill="#dc2626"/>
+<polyline points="136.5,950.3 189.5,971.5 242.5,982.9 295.5,992.8 348.5,999.5 401.5,1012.9 454.5,889.4 507.5,984.6 560.5,1002.6 613.5,1015.3 666.5,1022.7 719.5,1027.1 772.5,1030.1 825.5,1028.1 878.5,981.4 931.5,1009.8 984.5,1023.6 1037.5,1031.5 1090.5,1040.5 1143.5,1047.9" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="136.5" cy="950.3" r="3.5" fill="#d97706"/>
 <circle cx="189.5" cy="971.5" r="3.5" fill="#d97706"/>
 <circle cx="242.5" cy="982.9" r="3.5" fill="#d97706"/>
@@ -151,13 +151,13 @@
 <circle cx="719.5" cy="1027.1" r="3.5" fill="#d97706"/>
 <circle cx="772.5" cy="1030.1" r="3.5" fill="#d97706"/>
 <circle cx="825.5" cy="1028.1" r="3.5" fill="#d97706"/>
-<circle cx="878.5" cy="979" r="3.5" fill="#d97706"/>
-<circle cx="931.5" cy="1002.9" r="3.5" fill="#d97706"/>
-<circle cx="984.5" cy="1012.5" r="3.5" fill="#d97706"/>
-<circle cx="1037.5" cy="1017.1" r="3.5" fill="#d97706"/>
-<circle cx="1090.5" cy="1023.4" r="3.5" fill="#d97706"/>
-<circle cx="1143.5" cy="1028" r="3.5" fill="#d97706"/>
-<polyline points="136.5,950.3 189.5,971.4 242.5,982.9 295.5,992.8 348.5,999.6 401.5,1012.9 454.5,940.8 507.5,984.4 560.5,1002.3 613.5,1014.7 666.5,1022.5 719.5,1027 772.5,1029.9 825.5,1028 878.5,980.2 931.5,1002.9 984.5,1012.4 1037.5,1017.1 1090.5,1023.2 1143.5,1027.8" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="878.5" cy="981.4" r="3.5" fill="#d97706"/>
+<circle cx="931.5" cy="1009.8" r="3.5" fill="#d97706"/>
+<circle cx="984.5" cy="1023.6" r="3.5" fill="#d97706"/>
+<circle cx="1037.5" cy="1031.5" r="3.5" fill="#d97706"/>
+<circle cx="1090.5" cy="1040.5" r="3.5" fill="#d97706"/>
+<circle cx="1143.5" cy="1047.9" r="3.5" fill="#d97706"/>
+<polyline points="136.5,950.3 189.5,971.4 242.5,982.9 295.5,992.8 348.5,999.6 401.5,1012.9 454.5,940.8 507.5,984.4 560.5,1002.3 613.5,1014.7 666.5,1022.5 719.5,1027 772.5,1029.9 825.5,1028 878.5,982.6 931.5,1009.8 984.5,1023.5 1037.5,1031.4 1090.5,1040.3 1143.5,1047.8" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="136.5" cy="950.3" r="3.5" fill="#2563eb"/>
 <circle cx="189.5" cy="971.4" r="3.5" fill="#2563eb"/>
 <circle cx="242.5" cy="982.9" r="3.5" fill="#2563eb"/>
@@ -172,13 +172,13 @@
 <circle cx="719.5" cy="1027" r="3.5" fill="#2563eb"/>
 <circle cx="772.5" cy="1029.9" r="3.5" fill="#2563eb"/>
 <circle cx="825.5" cy="1028" r="3.5" fill="#2563eb"/>
-<circle cx="878.5" cy="980.2" r="3.5" fill="#2563eb"/>
-<circle cx="931.5" cy="1002.9" r="3.5" fill="#2563eb"/>
-<circle cx="984.5" cy="1012.4" r="3.5" fill="#2563eb"/>
-<circle cx="1037.5" cy="1017.1" r="3.5" fill="#2563eb"/>
-<circle cx="1090.5" cy="1023.2" r="3.5" fill="#2563eb"/>
-<circle cx="1143.5" cy="1027.8" r="3.5" fill="#2563eb"/>
-<polyline points="136.5,950.4 189.5,971.4 242.5,982.9 295.5,993 348.5,999.5 401.5,1012.9 454.5,1017 507.5,1025.2 560.5,1029.9 613.5,1037.5 666.5,1040 719.5,1045.4 772.5,1052.1 825.5,1054.6 878.5,1061.6 931.5,1062.4 984.5,1063.4 1037.5,1065.8 1090.5,1068.6 1143.5,1071.7" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="878.5" cy="982.6" r="3.5" fill="#2563eb"/>
+<circle cx="931.5" cy="1009.8" r="3.5" fill="#2563eb"/>
+<circle cx="984.5" cy="1023.5" r="3.5" fill="#2563eb"/>
+<circle cx="1037.5" cy="1031.4" r="3.5" fill="#2563eb"/>
+<circle cx="1090.5" cy="1040.3" r="3.5" fill="#2563eb"/>
+<circle cx="1143.5" cy="1047.8" r="3.5" fill="#2563eb"/>
+<polyline points="136.5,950.4 189.5,971.4 242.5,982.9 295.5,993 348.5,999.5 401.5,1012.9 454.5,1017 507.5,1025.2 560.5,1029.9 613.5,1037.5 666.5,1040 719.5,1045.4 772.5,1052.1 825.5,1054.6 878.5,1061.6 931.5,1062.7 984.5,1064.4 1037.5,1067.7 1090.5,1070 1143.5,1073.3" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="136.5" cy="950.4" r="3.5" fill="#059669"/>
 <circle cx="189.5" cy="971.4" r="3.5" fill="#059669"/>
 <circle cx="242.5" cy="982.9" r="3.5" fill="#059669"/>
@@ -194,29 +194,29 @@
 <circle cx="772.5" cy="1052.1" r="3.5" fill="#059669"/>
 <circle cx="825.5" cy="1054.6" r="3.5" fill="#059669"/>
 <circle cx="878.5" cy="1061.6" r="3.5" fill="#059669"/>
-<circle cx="931.5" cy="1062.4" r="3.5" fill="#059669"/>
-<circle cx="984.5" cy="1063.4" r="3.5" fill="#059669"/>
-<circle cx="1037.5" cy="1065.8" r="3.5" fill="#059669"/>
-<circle cx="1090.5" cy="1068.6" r="3.5" fill="#059669"/>
-<circle cx="1143.5" cy="1071.7" r="3.5" fill="#059669"/>
+<circle cx="931.5" cy="1062.7" r="3.5" fill="#059669"/>
+<circle cx="984.5" cy="1064.4" r="3.5" fill="#059669"/>
+<circle cx="1037.5" cy="1067.7" r="3.5" fill="#059669"/>
+<circle cx="1090.5" cy="1070" r="3.5" fill="#059669"/>
+<circle cx="1143.5" cy="1073.3" r="3.5" fill="#059669"/>
 <polyline points="40,1149 64,1149" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="72" y="1153" font-size="14" fill="#1f2937" xml:space="preserve">L2 only, 1 copy, no coalescing</text>
-<text x="560" y="1153" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 9,328/s</text>
+<text x="560" y="1153" font-size="14" fill="#4b5563" xml:space="preserve">DB reads that second 9,328</text>
 <text x="800" y="1153" font-size="14" fill="#4b5563" xml:space="preserve">p99 that second 223 ms</text>
 <text x="1170" y="1153" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">5,333 timeouts</text>
 <polyline points="40,1175 64,1175" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="72" y="1179" font-size="14" fill="#1f2937" xml:space="preserve">L2 only, 1 copy, coalescing</text>
-<text x="560" y="1179" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 7,522/s</text>
+<text x="560" y="1179" font-size="14" fill="#4b5563" xml:space="preserve">DB reads that second 7,522</text>
 <text x="800" y="1179" font-size="14" fill="#4b5563" xml:space="preserve">p99 that second 39 ms</text>
 <text x="1170" y="1179" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">3,568 timeouts</text>
 <polyline points="40,1201 64,1201" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="72" y="1205" font-size="14" fill="#1f2937" xml:space="preserve">L1 + L2, 1 copy, coalescing</text>
-<text x="560" y="1205" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 5,687/s</text>
+<text x="560" y="1205" font-size="14" fill="#4b5563" xml:space="preserve">DB reads that second 5,687</text>
 <text x="800" y="1205" font-size="14" fill="#4b5563" xml:space="preserve">p99 that second 24 ms</text>
 <text x="1170" y="1205" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1,759 timeouts</text>
 <polyline points="40,1227 64,1227" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="72" y="1231" font-size="14" fill="#1f2937" xml:space="preserve">L1 + L2, 2 copies, coalescing</text>
-<text x="560" y="1231" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 2,963/s</text>
+<text x="560" y="1231" font-size="14" fill="#4b5563" xml:space="preserve">DB reads that second 2,963</text>
 <text x="800" y="1231" font-size="14" fill="#4b5563" xml:space="preserve">p99 that second 24 ms</text>
 <text x="1170" y="1231" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1,983 timeouts</text>
 <rect x="1220" y="740" width="560" height="560" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
@@ -236,9 +236,10 @@
 <text x="1240" y="966" font-size="15" fill="#4b5563" xml:space="preserve">what spreads it, every instance keeps its own copy.</text>
 <text x="1240" y="997" font-size="15" fill="#4b5563" xml:space="preserve">With one copy a node loss costs twice: its sixth of the keys is</text>
 <text x="1240" y="1018" font-size="15" fill="#4b5563" xml:space="preserve">refetched when it dies and again when it returns empty (the 14 s</text>
-<text x="1240" y="1039" font-size="15" fill="#4b5563" xml:space="preserve">bump). A second copy doubles L2 memory but turns the loss into a</text>
-<text x="1240" y="1060" font-size="15" fill="#4b5563" xml:space="preserve">non-event (green line): reads fail over after the 0.5 s detection and</text>
-<text x="1240" y="1081" font-size="15" fill="#4b5563" xml:space="preserve">the empty node refills from the other copy.</text>
+<text x="1240" y="1039" font-size="15" fill="#4b5563" xml:space="preserve">bump). A second copy, with twice the memory per node (30,000</text>
+<text x="1240" y="1060" font-size="15" fill="#4b5563" xml:space="preserve">entries here), turns the loss into a non-event (green line): reads fail</text>
+<text x="1240" y="1081" font-size="15" fill="#4b5563" xml:space="preserve">over at once, at the cost of one timeout each until the 0.5 s</text>
+<text x="1240" y="1102" font-size="15" fill="#4b5563" xml:space="preserve">detection, and the empty node refills from the other copy.</text>
 <rect x="20" y="1336" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1366" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1349" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>

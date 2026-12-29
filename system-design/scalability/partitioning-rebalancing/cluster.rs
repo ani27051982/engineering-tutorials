@@ -23,12 +23,18 @@
 //!    migration log.
 //! 2. *Log catch-up*: the log is replayed on the target, newer version
 //!    wins (so a write that the copy already saw is not undone).
-//! 3. *Write freeze*: when the log is (nearly) drained the leader stops
-//!    accepting writes for this one partition (`TRY_AGAIN`); reads go on.
-//! 4. *Atomic flip*: the last log entries are applied, the routing table
-//!    gets the target in place of the source and `epoch + 1`, the target
-//!    starts serving and the source drops its replica. A client that still
-//!    sends to the source gets `MOVED` with the new owner and epoch.
+//! 3. *Write freeze*: when the log is drained the leader stops accepting
+//!    writes for this one partition (`TRY_AGAIN`); reads go on. If writes
+//!    arrive faster than the copy budget lets the log drain, the rest is
+//!    replayed in one step after [`MAX_CATCH_UP_STEPS`] steps.
+//! 4. *Atomic flip*: the routing table gets the target in place of the
+//!    source and `epoch + 1`, the target starts serving and the source
+//!    drops its replica. A client that still sends to the source gets
+//!    `MOVED` with the new owner and epoch.
+//!
+//! Every step first checks that the partition's leader and the target can
+//! be reached; if one cannot, the move is aborted (the target's copy is
+//! dropped, writes are unfrozen) and the partition stays where it was.
 //!
 //! With `fenced: false` steps 3 and 4 are done the naive way: no freeze,
 //! the routing table and the target are updated but the source is not told
@@ -47,6 +53,15 @@ use std::ops::Bound;
 pub type NodeId = u32;
 /// A partition id, `0..P`.
 pub type PartitionId = u32;
+
+/// Catch-up steps of one move after which the rest of the log is replayed in
+/// one step, over the copy budget: a partition written faster than the
+/// throttle copies would otherwise never finish moving, and its log would
+/// grow without bound.
+pub const MAX_CATCH_UP_STEPS: u32 = 64;
+/// Finished migrations kept for [`Cluster::migrations`]; older ones are
+/// forgotten ([`Stats`] keeps the totals).
+pub const FINISHED_MIGRATIONS_KEPT: usize = 64;
 
 /// `n<id>`.
 pub fn node_name(n: NodeId) -> String {
@@ -90,7 +105,8 @@ pub struct Replica {
     pub data: BTreeMap<String, Entry>,
     /// The leader's view of its followers.
     pub followers: Vec<NodeId>,
-    /// Writes since a migration started copying from this leader.
+    /// Writes since a migration started copying from this leader that the
+    /// target has not replayed yet.
     pub log: Option<Vec<(String, Entry)>>,
 }
 
@@ -293,7 +309,9 @@ pub struct Migration {
     /// Where it is.
     pub phase: Phase,
     cursor: Option<String>,
-    log_applied: usize,
+    catch_up_steps: u32,
+    /// Why it was given up, if it was.
+    pub abort_reason: Option<String>,
     /// Bytes copied by the snapshot.
     pub bytes_copied: u64,
     /// Bytes replayed from the log.
@@ -438,7 +456,7 @@ impl Cluster {
         &self.nodes
     }
 
-    /// Every migration, active or finished.
+    /// Every active migration and the last finished ones.
     pub fn migrations(&self) -> &BTreeMap<u64, Migration> {
         &self.migrations
     }
@@ -460,6 +478,14 @@ impl Cluster {
             .filter(|(_, s)| s.up && !s.declared_dead && !s.draining)
             .map(|(&n, _)| n)
             .collect()
+    }
+
+    /// Whether `n` runs and the placement driver can reach it (it is not
+    /// cut off and not declared dead).
+    pub fn reachable(&self, n: NodeId) -> bool {
+        self.nodes
+            .get(&n)
+            .is_some_and(|s| s.up && !s.isolated && !s.declared_dead)
     }
 
     /// Start draining node `n` (graceful removal): a planner moves its
@@ -531,6 +557,9 @@ impl Cluster {
         let lease = self.cfg.lease_ms;
         if let Some(s) = self.nodes.get_mut(&n) {
             s.isolated = false;
+            if !s.up {
+                return; // the link is back, the process is not
+            }
             s.last_heartbeat_ms = now;
             s.lease_until_ms = now + lease;
             if s.declared_dead {
@@ -538,7 +567,11 @@ impl Cluster {
                 s.declared_dead = false;
             }
         }
-        let parts: Vec<PartitionId> = self.nodes[&n].replicas.keys().copied().collect();
+        let parts: Vec<PartitionId> = self
+            .nodes
+            .get(&n)
+            .map(|s| s.replicas.keys().copied().collect())
+            .unwrap_or_default();
         for p in parts {
             self.sync_node(n, p);
         }
@@ -799,7 +832,23 @@ impl Cluster {
         self.nodes[&leader].replicas.get(&p)?.data.get(key).cloned()
     }
 
-    /// Replicas per live node.
+    /// `(replicas, leaders)` the routing table gives each node, for every
+    /// node: also one that is draining or has crashed and still holds some.
+    pub fn table_counts(&self) -> BTreeMap<NodeId, (usize, usize)> {
+        let mut c: BTreeMap<NodeId, (usize, usize)> =
+            self.nodes.keys().map(|&n| (n, (0, 0))).collect();
+        for r in &self.table.routes {
+            for (i, n) in r.replicas.iter().enumerate() {
+                let v = c.entry(*n).or_default();
+                v.0 += 1;
+                v.1 += usize::from(i == 0);
+            }
+        }
+        c
+    }
+
+    /// Replicas per live node (a draining node is not one: see
+    /// [`Cluster::table_counts`]).
     pub fn replica_counts(&self) -> BTreeMap<NodeId, usize> {
         let mut c: BTreeMap<NodeId, usize> =
             self.live_nodes().into_iter().map(|n| (n, 0)).collect();
@@ -853,7 +902,7 @@ impl Cluster {
             .ok_or("no such partition")?
             .clone();
         let target = self.nodes.get(&to).ok_or("no such target node")?;
-        if !target.up || target.declared_dead {
+        if !self.reachable(to) {
             return Err(format!("{} is not live", node_name(to)));
         }
         if route.replicas.contains(&to) || target.replicas.contains_key(&p) {
@@ -872,7 +921,7 @@ impl Cluster {
             return Err(format!("partition {p} is already moving"));
         }
         let leader = route.leader().ok_or("partition has no replica")?;
-        if !self.nodes[&leader].up {
+        if !self.reachable(leader) {
             return Err(format!("leader {} is down", node_name(leader)));
         }
         self.nodes
@@ -887,6 +936,7 @@ impl Cluster {
             .unwrap()
             .replicas
             .insert(p, Replica::new(Role::Importing, route.epoch));
+        self.forget_old_migrations();
         let id = self.next_migration;
         self.next_migration += 1;
         self.migrations.insert(
@@ -899,7 +949,8 @@ impl Cluster {
                 reason: reason.to_string(),
                 phase: Phase::Copying,
                 cursor: None,
-                log_applied: 0,
+                catch_up_steps: 0,
+                abort_reason: None,
                 bytes_copied: 0,
                 log_bytes: 0,
                 keys_copied: 0,
@@ -920,6 +971,40 @@ impl Cluster {
         Ok(id)
     }
 
+    /// Whether a move of `p` to `to` has to wait before it can start: an end
+    /// is out of reach and not yet declared dead (it comes back, or the next
+    /// plan leaves it out), or the target still holds a copy it has not
+    /// been told to drop.
+    pub fn must_wait(&self, p: PartitionId, to: NodeId) -> bool {
+        let route = &self.table.routes[p as usize];
+        let away = |n: NodeId| !self.reachable(n);
+        route.leader().is_some_and(away)
+            || away(to)
+            || (!route.replicas.contains(&to) && self.nodes[&to].replicas.contains_key(&p))
+    }
+
+    fn forget_old_migrations(&mut self) {
+        let finished: Vec<u64> = self
+            .migrations
+            .values()
+            .filter(|m| matches!(m.phase, Phase::Done | Phase::Aborted))
+            .map(|m| m.id)
+            .collect();
+        let drop = finished.len().saturating_sub(FINISHED_MIGRATIONS_KEPT);
+        for id in &finished[..drop] {
+            self.migrations.remove(id);
+        }
+    }
+
+    /// The end of migration `id` that cannot be reached (the partition's
+    /// leader, which is the copy's source, or the target), if any.
+    fn lost_end(&self, id: u64) -> Option<NodeId> {
+        let m = self.migrations.get(&id)?;
+        [self.leader_of_migration(id)?, m.to]
+            .into_iter()
+            .find(|&n| !self.reachable(n))
+    }
+
     fn leader_of_migration(&self, id: u64) -> Option<NodeId> {
         let m = self.migrations.get(&id)?;
         self.table.routes[m.partition as usize].leader()
@@ -928,6 +1013,7 @@ impl Cluster {
     /// Do up to `max_bytes` of migration `id`'s work: copy the next chunk of
     /// the snapshot, or replay the next part of the log. When the log is
     /// drained, freeze writes (fenced) and report [`Advance::ReadyToFlip`].
+    /// A move whose leader or target cannot be reached is aborted.
     pub fn advance(&mut self, id: u64, max_bytes: u64) -> Advance {
         let Some(m) = self.migrations.get(&id).cloned() else {
             return Advance::Idle;
@@ -935,6 +1021,12 @@ impl Cluster {
         let Some(leader) = self.leader_of_migration(id) else {
             return Advance::Idle;
         };
+        if !matches!(m.phase, Phase::Done | Phase::Aborted) {
+            if let Some(n) = self.lost_end(id) {
+                self.abort(id, &format!("{} cannot be reached", node_name(n)));
+                return Advance::Idle;
+            }
+        }
         let p = m.partition;
         match m.phase {
             Phase::Copying => {
@@ -989,7 +1081,13 @@ impl Cluster {
                 Advance::Progress(bytes)
             }
             Phase::CatchingUp => {
-                let (bytes, left) = self.replay_log(id, leader, max_bytes);
+                let limit = if m.catch_up_steps < MAX_CATCH_UP_STEPS {
+                    max_bytes
+                } else {
+                    u64::MAX
+                };
+                self.migrations.get_mut(&id).unwrap().catch_up_steps += 1;
+                let (bytes, left) = self.replay_log(id, leader, limit);
                 if left == 0 {
                     let fenced = self.cfg.fenced;
                     let now = self.now_ms;
@@ -1023,38 +1121,46 @@ impl Cluster {
     /// Replay up to `max_bytes` of the leader's migration log onto the
     /// target. Returns (bytes replayed, entries still to replay).
     fn replay_log(&mut self, id: u64, leader: NodeId, max_bytes: u64) -> (u64, usize) {
-        let m = self.migrations[&id].clone();
-        let p = m.partition;
-        let log = self.nodes[&leader].replicas[&p]
-            .log
-            .clone()
-            .unwrap_or_default();
+        let (p, to) = (self.migrations[&id].partition, self.migrations[&id].to);
         let mut bytes = 0;
-        let mut i = m.log_applied;
+        let Some(log) = self
+            .nodes
+            .get_mut(&leader)
+            .and_then(|s| s.replicas.get_mut(&p))
+            .and_then(|r| r.log.as_mut())
+        else {
+            return (0, 0);
+        };
+        let mut n = 0;
+        while n < log.len() && (bytes < max_bytes || n == 0) {
+            bytes += log[n].1.size;
+            n += 1;
+        }
+        // Replayed entries leave the log, so it holds only what is missing.
+        let part: Vec<(String, Entry)> = log.drain(..n).collect();
+        let left = log.len();
         let tgt = self
             .nodes
-            .get_mut(&m.to)
+            .get_mut(&to)
             .unwrap()
             .replicas
             .get_mut(&p)
             .unwrap();
-        while i < log.len() && (bytes < max_bytes || i == m.log_applied) {
-            let (k, e) = log[i].clone();
-            bytes += e.size;
+        for (k, e) in part {
             apply_newer(&mut tgt.data, k, e);
-            i += 1;
         }
         let mm = self.migrations.get_mut(&id).unwrap();
-        mm.log_entries += (i - mm.log_applied) as u64;
-        mm.log_applied = i;
+        mm.log_entries += n as u64;
         mm.log_bytes += bytes;
-        (bytes, log.len() - i)
+        (bytes, left)
     }
 
-    /// The flip: apply what is left of the log, then in one step give the
-    /// partition its new replica list and `epoch + 1`, make the target serve
-    /// and drop the source's replica. Fenced: every replica and the source
-    /// are told. Unfenced: the source is not told (the bug).
+    /// The flip: in one step give the partition its new replica list and
+    /// `epoch + 1`, make the target serve and drop the source's replica.
+    /// Fenced: writes are frozen, so the log is empty, and every replica and
+    /// the source are told. Unfenced: writes that came after the log was
+    /// drained are replayed first, and the source is not told (the bug).
+    /// If the leader or the target cannot be reached, the move is aborted.
     pub fn flip(&mut self, id: u64) -> Result<(), String> {
         let m = self
             .migrations
@@ -1070,13 +1176,13 @@ impl Cluster {
         let leader = self
             .leader_of_migration(id)
             .ok_or("partition has no leader")?;
-        let p = m.partition;
-        loop {
-            let (_, left) = self.replay_log(id, leader, u64::MAX);
-            if left == 0 {
-                break;
-            }
+        if let Some(n) = self.lost_end(id) {
+            let why = format!("{} cannot be reached", node_name(n));
+            self.abort(id, &why);
+            return Err(why);
         }
+        let p = m.partition;
+        self.replay_log(id, leader, u64::MAX);
         let route = &mut self.table.routes[p as usize];
         match m.from {
             Some(f) => {
@@ -1167,13 +1273,15 @@ impl Cluster {
         }
         let mm = self.migrations.get_mut(&id).unwrap();
         mm.phase = Phase::Aborted;
+        mm.abort_reason = Some(why.to_string());
         mm.finished_ms = Some(self.now_ms);
         self.stats.moves_aborted += 1;
         self.log(format!("migration {id}: aborted ({why})"));
     }
 
     /// Make follower `to` the leader of `p` (no data copied: it has every
-    /// acknowledged write already). Epoch + 1; every replica is told.
+    /// acknowledged write already). Epoch + 1; every replica is told, so
+    /// both the old and the new leader must be reachable.
     pub fn transfer_leader(&mut self, p: PartitionId, to: NodeId) -> Result<(), String> {
         if self
             .migrations
@@ -1182,7 +1290,7 @@ impl Cluster {
         {
             return Err(format!("partition {p} is moving"));
         }
-        let route = &mut self.table.routes[p as usize];
+        let route = &self.table.routes[p as usize];
         let pos = route
             .replicas
             .iter()
@@ -1191,10 +1299,11 @@ impl Cluster {
         if pos == 0 {
             return Ok(());
         }
-        let ts = &self.nodes[&to];
-        if !ts.up || ts.declared_dead {
-            return Err(format!("{} is not live", node_name(to)));
+        let old = route.replicas[0];
+        if let Some(n) = [to, old].into_iter().find(|&n| !self.reachable(n)) {
+            return Err(format!("{} is not live", node_name(n)));
         }
+        let route = &mut self.table.routes[p as usize];
         route.replicas.swap(0, pos);
         route.epoch += 1;
         self.table.version += 1;

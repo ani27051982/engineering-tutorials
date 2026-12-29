@@ -96,8 +96,8 @@
 <text x="1669" y="491" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">4,000 entries</text>
 <text x="1709" y="266.7" font-size="12" fill="#0d9488" text-anchor="middle" xml:space="preserve">65.1</text>
 <text x="1630" y="284.4" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">59.2</text>
-<text x="930" y="524" font-size="15" fill="#4b5563" xml:space="preserve">Gray LRU, amber segmented LRU, teal W-TinyLFU (1% window, a 4-bit count-min sketch that halves every 10</text>
-<text x="930" y="545" font-size="15" fill="#4b5563" xml:space="preserve">x capacity). The Mattson curve equals the real LRU at every size.</text>
+<text x="930" y="524" font-size="15" fill="#4b5563" xml:space="preserve">Gray LRU, amber segmented LRU, teal W-TinyLFU (1% window, a 4-bit count-min sketch that halves after 10 x</text>
+<text x="930" y="545" font-size="15" fill="#4b5563" xml:space="preserve">capacity reads, then every 5 x). The Mattson curve equals the real LRU at every size.</text>
 <text x="930" y="572" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Hit ratio at 1,000 entries as crawler traffic grows:</text>
 <text x="930" y="599" font-size="14" fill="#1f2937" xml:space="preserve">0% one-off reads</text>
 <text x="1160" y="599" font-size="14" fill="#4b5563" xml:space="preserve">LRU 49.7%</text>

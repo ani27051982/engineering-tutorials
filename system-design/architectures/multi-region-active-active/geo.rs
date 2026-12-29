@@ -43,6 +43,19 @@ use crate::session::VersionVector;
 use crate::store::{OrSet, PnCounter, Record, Reg, Store, N, REGION_NAMES};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+/// How long a region remembers which requests it already executed. A client
+/// gives up after a few seconds, so a retry never comes later than this.
+const REPLAY_KEEP_US: u64 = 60_000_000;
+
+/// The longest answer remembered with an executed request, bytes. Without a
+/// limit a minute of large writes would stay in memory, long after newer
+/// ones replaced them in the store.
+const REPLAY_VALUE_MAX: usize = 1_024;
+
+/// After this long a region asks the claim's coordinator whether a
+/// reservation is still needed (the release may have been lost).
+const RESERVATION_ASK_US: u64 = 5_000_000;
+
 /// How concurrent writes to one key are reconciled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Strategy {
@@ -175,6 +188,9 @@ pub struct Config {
     /// Home strategy: fail a dead region's groups over to the nearest
     /// healthy region after it has been unhealthy this long.
     pub failover_after_us: Option<u64>,
+    /// Give up a home move that has not finished after this long: the old
+    /// home accepts the group's writes again.
+    pub move_timeout_us: u64,
     /// Single-home uniqueness: one region for every name (`None`: by hash).
     pub unique_home: Option<usize>,
 }
@@ -208,6 +224,7 @@ impl Config {
             gate_failback: true,
             ready_backlog: 100,
             failover_after_us: Some(2_000_000),
+            move_timeout_us: 10_000_000,
             unique_home: None,
         }
     }
@@ -436,10 +453,14 @@ pub struct Entry {
     pub rec: Record,
     /// When the origin committed it.
     pub commit_us: u64,
+    /// The client request that made it (home strategy): whoever is the home
+    /// next recognises a retry of a request that was already executed.
+    pub req: Option<u64>,
 }
 
 impl Entry {
-    /// Wire size (key, encoded record, headers).
+    /// Wire size: key, encoded record, and 24 bytes for the sequence
+    /// number, commit time and request id.
     pub fn bytes(&self) -> u64 {
         (self.key.len() + self.rec.encode().len() + 24) as u64
     }
@@ -450,6 +471,26 @@ struct PeerState {
     acked: u64,
     sent_upto: u64,
     progress_at: u64,
+}
+
+/// A write a region executed or applied, kept to answer a retry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Done {
+    key: String,
+    /// The value shown to the client, if it is at most
+    /// [`REPLAY_VALUE_MAX`] long.
+    value: Option<String>,
+    write: (usize, u64),
+    commit_us: u64,
+}
+
+/// A name reserved for one user, by every open claim of that user.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Reservation {
+    user: String,
+    /// (request, attempt) -> (the region that coordinates it, when the
+    /// reservation was made or last asked about).
+    holders: BTreeMap<(u64, u32), (usize, u64)>,
 }
 
 /// One region.
@@ -465,11 +506,17 @@ pub struct Region {
     peers: [PeerState; N],
     workers: Vec<u64>,
     waiting: Vec<u64>,
-    reservations: BTreeMap<String, (String, u64, u32)>,
+    reservations: BTreeMap<String, Reservation>,
     released: BTreeSet<(u64, u32)>,
+    done: BTreeMap<u64, Done>,
     crashed_at: Option<u64>,
     recovered_at: Option<u64>,
     failed_over: bool,
+    /// The failover of this dead region waits for the other two.
+    failover_held: bool,
+    /// The store still holds writes a failover voided: they go, and what
+    /// they hid comes back from a peer, as soon as one can be reached.
+    repair_owed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -479,7 +526,7 @@ struct FwdRes {
     detail: &'static str,
     retryable: bool,
     write: Option<(usize, u64)>,
-    read: Option<(usize, u64)>,
+    read: Option<VersionVector>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -519,6 +566,12 @@ enum Msg {
         name: String,
     },
     Release {
+        req: u64,
+        attempt: u32,
+        name: String,
+    },
+    /// "Is this claim still open or committed? If not, release it."
+    AskClaim {
         req: u64,
         attempt: u32,
         name: String,
@@ -568,12 +621,28 @@ struct Pending {
     denies: u32,
     taken: bool,
     granted_by: Vec<usize>,
+    /// An earlier attempt was forwarded and never answered: the write may
+    /// have been applied, whatever the last attempt says.
+    maybe_done: bool,
     // The answer travelling back to the client.
     outcome: Outcome,
     value: Option<String>,
     detail: &'static str,
     retryable: bool,
     write: Option<(usize, u64)>,
+}
+
+impl Pending {
+    /// What the client is told. "Unavailable" and "overloaded" promise that
+    /// nothing was done, which holds only if no earlier attempt is open.
+    fn verdict(&self, outcome: Outcome, detail: &'static str) -> (Outcome, &'static str) {
+        let refused = matches!(outcome, Outcome::Unavailable | Outcome::Overloaded);
+        if refused && self.maybe_done {
+            (Outcome::Timeout, "an earlier attempt may have been applied")
+        } else {
+            (outcome, detail)
+        }
+    }
 }
 
 /// What a region crash left unreplicated.
@@ -604,9 +673,11 @@ pub struct FailoverReport {
     pub to: usize,
     /// When.
     pub at_us: u64,
-    /// Groups moved.
+    /// Groups moved: users with an entry in the directory and hash shards.
+    /// Users without an entry move with their default home, uncounted.
     pub groups: u64,
-    /// Acknowledged writes voided by the fence (data loss).
+    /// Writes voided by the fence (data loss). If the dead region's log had
+    /// been truncated, every dropped entry is counted, whoever's it was.
     pub void_writes: u64,
     /// From the oldest voided write to the crash: the RPO.
     pub rpo_us: u64,
@@ -672,14 +743,19 @@ pub struct Stats {
     pub last_connect_failure_us: u64,
     /// Requests shed by a full queue.
     pub shed: u64,
-    /// Requests served per region.
+    /// Requests answered per region (the region the client reached; a
+    /// request shed by a full queue does not count).
     pub served: [u64; N],
+    /// Retries answered from memory because the write was already executed.
+    pub replayed: u64,
     /// Region crashes.
     pub crashes: Vec<CrashReport>,
     /// Home-strategy failovers.
     pub failovers: Vec<FailoverReport>,
     /// Completed moves: (group, duration).
     pub moves: Vec<(String, u64)>,
+    /// Moves given up because they did not finish in time.
+    pub moves_cancelled: u64,
     /// Recoveries: (region, time until its inbound backlog was drained).
     pub catch_ups: Vec<(usize, u64)>,
 }
@@ -707,9 +783,11 @@ impl Default for Stats {
             last_connect_failure_us: 0,
             shed: 0,
             served: [0; N],
+            replayed: 0,
             crashes: Vec::new(),
             failovers: Vec::new(),
             moves: Vec::new(),
+            moves_cancelled: 0,
             catch_ups: Vec::new(),
         }
     }
@@ -756,9 +834,12 @@ impl Geo {
                 waiting: Vec::new(),
                 reservations: BTreeMap::new(),
                 released: BTreeSet::new(),
+                done: BTreeMap::new(),
                 crashed_at: None,
                 recovered_at: None,
                 failed_over: false,
+                failover_held: false,
+                repair_owed: false,
             })
             .collect();
         let mut g = Geo {
@@ -887,15 +968,45 @@ impl Geo {
     }
 
     /// Has region `r` applied (nearly) everything its reachable, running
-    /// peers have written? (What the readiness gate checks.)
+    /// peers have written, and dropped what a failover voided? (What the
+    /// readiness gate checks.) A region that came back from a crash and has
+    /// not caught up since must also reach every running peer: behind a cut
+    /// it cannot know what it missed. A region that was only cut off stays
+    /// ready, so a partition alone takes nobody out of rotation.
     pub fn ready(&self, r: usize) -> bool {
-        self.regions[r].up
+        let reg = &self.regions[r];
+        let rejoining = reg.recovered_at.is_some();
+        reg.up
+            && !reg.repair_owed
             && (0..N).all(|p| {
-                p == r
-                    || !self.regions[p].up
-                    || !self.net.connected(p, r)
-                    || self.backlog(p, r) <= self.cfg.ready_backlog
+                if p == r || !self.regions[p].up {
+                    true
+                } else if self.net.connected(p, r) {
+                    self.backlog(p, r) <= self.cfg.ready_backlog
+                } else {
+                    !rejoining
+                }
             })
+    }
+
+    /// Does region `r` still hold writes that a failover voided?
+    pub fn repair_owed(&self, r: usize) -> bool {
+        self.regions[r].repair_owed
+    }
+
+    /// Names region `r` holds reserved for a claim (majority mode).
+    pub fn reservations(&self, r: usize) -> usize {
+        self.regions[r].reservations.len()
+    }
+
+    /// Bytes of answers region `r` remembers for retries (home strategy).
+    pub fn replay_bytes(&self, r: usize) -> usize {
+        self.regions[r]
+            .done
+            .values()
+            .filter_map(|d| d.value.as_ref())
+            .map(String::len)
+            .sum()
     }
 
     /// Do all running regions hold identical stores?
@@ -978,6 +1089,7 @@ impl Geo {
                 denies: 0,
                 taken: false,
                 granted_by: Vec::new(),
+                maybe_done: false,
                 outcome: Outcome::Ok,
                 value: None,
                 detail: "",
@@ -1095,7 +1207,9 @@ impl Geo {
     }
 
     /// Bring region `r` back. Writes of it that a failover fenced out are
-    /// discarded and repaired from a peer.
+    /// discarded and repaired from a peer: at once if one can be reached,
+    /// otherwise at the first tick when one can. Until then the region is
+    /// not ready.
     pub fn recover(&mut self, r: usize) {
         let (stranded, rpo) = self.stranded(r);
         if let Some(c) = self.stats.crashes.iter_mut().rev().find(|c| c.region == r) {
@@ -1106,6 +1220,8 @@ impl Geo {
         let reg = &mut self.regions[r];
         reg.up = true;
         reg.recovered_at = Some(now);
+        reg.failed_over = false;
+        reg.failover_held = false;
         for w in reg.workers.iter_mut() {
             *w = now;
         }
@@ -1120,32 +1236,59 @@ impl Geo {
                 ps.progress_at = now;
             }
         }
-        let void: Vec<String> = self.regions[r]
+        self.note(format!("{} recovered", rname(r)));
+        if !self.void_keys(r).is_empty() {
+            self.regions[r].repair_owed = true;
+            self.repair(r);
+        }
+    }
+
+    /// Is this record a write that a failover voided?
+    fn is_void(&self, key: &str, rec: &Record) -> bool {
+        match rec {
+            Record::Reg(g) => self.dir.is_fenced(key, g.ts.region as usize, g.seq),
+            _ => false,
+        }
+    }
+
+    /// Keys whose record in region `r` is a voided write.
+    fn void_keys(&self, r: usize) -> Vec<String> {
+        self.regions[r]
             .store
             .iter()
-            .filter(|(k, rec)| match rec {
-                Record::Reg(g) => self.dir.is_fenced(k, r, g.seq) && g.ts.region as usize == r,
-                _ => false,
-            })
+            .filter(|(k, rec)| self.is_void(k, rec))
             .map(|(k, _)| k.clone())
-            .collect();
+            .collect()
+    }
+
+    /// Drop the voided writes region `r` holds and fetch what they had
+    /// overwritten from the nearest reachable peer, in one step, so that no
+    /// key is missing in between. Any peer that owes no repair itself will
+    /// do: at the failover both survivors held the same data, and neither
+    /// has forgotten any since.
+    fn repair(&mut self, r: usize) {
+        let peer = (0..N)
+            .filter(|&p| {
+                p != r
+                    && self.regions[p].up
+                    && !self.regions[p].repair_owed
+                    && self.net.connected(p, r)
+            })
+            .min_by_key(|&p| REGION_ONE_WAY_US[r][p]);
+        let Some(p) = peer else {
+            return;
+        };
+        let void = self.void_keys(r);
         for k in &void {
             self.regions[r].store.remove(k);
         }
-        self.note(format!("{} recovered", rname(r)));
-        if !void.is_empty() {
-            self.note(format!(
-                "{} discarded {} fenced records",
-                rname(r),
-                void.len()
-            ));
-            let peer = (0..N)
-                .filter(|&p| p != r && self.regions[p].up && self.net.connected(p, r))
-                .min_by_key(|&p| REGION_ONE_WAY_US[r][p]);
-            if let Some(p) = peer {
-                self.anti_entropy(r, p);
-            }
-        }
+        self.note(format!(
+            "{} discarded {} fenced records",
+            rname(r),
+            void.len()
+        ));
+        self.regions[r].repair_owed = false;
+        self.anti_entropy(r, p);
     }
 
     /// Cut the network between two groups of regions.
@@ -1179,29 +1322,47 @@ impl Geo {
     }
 
     /// Move a group's home safely: fence the old home, wait until the new
-    /// home has applied everything the old one wrote, then flip.
-    pub fn start_move(&mut self, group: &str, to: usize) {
+    /// home has applied everything the old one had applied, then flip.
+    ///
+    /// Refused (with the reason) when the move cannot finish now: a home is
+    /// down, cut off from the other one or not repaired yet, or the group
+    /// is already on its way elsewhere. A move that has not finished after
+    /// `move_timeout_us` is given up and the old home carries on.
+    pub fn start_move(&mut self, group: &str, to: usize) -> Result<(), &'static str> {
         let g = self.dir.group(group);
-        if g.home == to || g.moving.is_some() {
-            return;
+        if let Some(m) = g.moving {
+            return if m.to == to {
+                Ok(())
+            } else {
+                Err("the group is already moving to another region")
+            };
         }
-        let fence_seq = self.regions[g.home].log_end;
+        if g.home == to {
+            return Ok(());
+        }
+        if !self.regions[g.home].up || !self.regions[to].up || !self.net.connected(g.home, to) {
+            return Err("the old and the new home must be up and connected");
+        }
+        if self.regions[to].repair_owed {
+            return Err("the new home still holds writes that a failover voided");
+        }
         self.dir.begin_move(
             group,
             Move {
                 to,
-                fence_seq,
+                fence: self.regions[g.home].applied,
                 started_us: self.now,
             },
         );
         self.moves_in_progress += 1;
         self.check_moves();
+        Ok(())
     }
 
     /// Move a group's home at once, without waiting for replication (the
     /// bug the safe move exists to avoid).
     pub fn naive_move(&mut self, group: &str, to: usize) {
-        self.dir.flip(group, to);
+        self.flip(group, to);
         self.stats.moves.push((group.to_string(), 0));
     }
 
@@ -1210,11 +1371,33 @@ impl Geo {
             return;
         }
         for (group, m) in self.dir.moving() {
-            let from = self.dir.group(&group).home;
-            if self.regions[m.to].applied.0[from] >= m.fence_seq {
-                self.dir.flip(&group, m.to);
-                self.moves_in_progress -= 1;
+            let new = &self.regions[m.to];
+            if new.up && !new.repair_owed && new.applied.dominates(&m.fence) {
+                self.flip(&group, m.to);
                 self.stats.moves.push((group, self.now - m.started_us));
+            }
+        }
+    }
+
+    /// Change a group's home now, ending any move of it.
+    fn flip(&mut self, group: &str, to: usize) {
+        if self.dir.group(group).moving.is_some() {
+            self.moves_in_progress -= 1;
+        }
+        self.dir.flip(group, to);
+    }
+
+    /// Give up moves that have waited too long (the new home died or was
+    /// cut off after the move began): the old home still has everything.
+    fn cancel_late_moves(&mut self) {
+        if self.moves_in_progress == 0 {
+            return;
+        }
+        for (group, m) in self.dir.moving() {
+            if self.now - m.started_us >= self.cfg.move_timeout_us && self.dir.cancel_move(&group) {
+                self.moves_in_progress -= 1;
+                self.stats.moves_cancelled += 1;
+                self.note(format!("move of {group} to {} given up", rname(m.to)));
             }
         }
     }
@@ -1296,6 +1479,7 @@ impl Geo {
 
     fn finish_now(&mut self, id: u64, outcome: Outcome, detail: &'static str) {
         if let Some(p) = self.pending.remove(&id) {
+            let (outcome, detail) = p.verdict(outcome, detail);
             self.completed.push(OpResult {
                 id,
                 from: p.req.from,
@@ -1345,7 +1529,9 @@ impl Geo {
             p.executed_at = Some(region);
         }
         let loc = p.req.from;
-        self.stats.served[region] += 1;
+        if outcome != Outcome::Overloaded {
+            self.stats.served[region] += 1;
+        }
         let t = self.net.client_trip(loc, region);
         self.at(self.now + t, Ev::ClientReply(id));
     }
@@ -1364,14 +1550,15 @@ impl Geo {
             return;
         }
         let p = self.pending.remove(&id).expect("pending");
+        let (outcome, detail) = p.verdict(p.outcome, p.detail);
         self.completed.push(OpResult {
             id,
             from: p.req.from,
             kind: p.req.op.kind(),
             key: p.req.op.key(),
-            outcome: p.outcome,
+            outcome,
             value: p.value,
-            detail: p.detail,
+            detail,
             region: Some(p.region),
             executed_at: p.executed_at,
             attempts: p.attempt,
@@ -1453,11 +1640,19 @@ impl Geo {
                     } else if g.home != r {
                         self.forward(id, r, g.home);
                     } else {
-                        let (o, v, w) = self.write_local(r, &op);
+                        let (o, v, w) = self.write_at_home(id, r, &op);
                         self.reply(id, r, o, v, "home", false, Some(w));
                     }
                 } else {
-                    let (o, v, w) = self.write_local(r, &op);
+                    let (o, v, w) = self.write_local(r, &op, None);
+                    if self.cfg.strategy == Strategy::Crdt && !matches!(op, Op::Put { .. }) {
+                        // The answer shows the merged counter or set, so the
+                        // client has now seen every region's part of it.
+                        let seen = self.regions[r].applied;
+                        if let Some(p) = self.pending.get_mut(&id) {
+                            p.token.merge(&seen);
+                        }
+                    }
                     self.reply(id, r, o, v, "local", false, Some(w));
                 }
             }
@@ -1490,6 +1685,9 @@ impl Geo {
         let r = p.region;
         self.stats.forward_timeouts += 1;
         if !self.regions[r].up {
+            if let Some(p) = self.pending.get_mut(&id) {
+                p.maybe_done |= p.req.op.is_write();
+            }
             self.retry_or_fail(id, Outcome::Unavailable, "region failed", Some(r));
         } else {
             self.reply(
@@ -1569,7 +1767,7 @@ impl Geo {
                         read: None,
                     }
                 } else {
-                    let (o, v, w) = self.write_local(r, &op);
+                    let (o, v, w) = self.write_at_home(id, r, &op);
                     FwdRes {
                         outcome: o,
                         value: v,
@@ -1593,25 +1791,31 @@ impl Geo {
         );
     }
 
-    fn read_local(&self, r: usize, key: &str) -> (Outcome, Option<String>, Option<(usize, u64)>) {
+    /// The value of `key` in region `r`, and what a session has seen by
+    /// reading it. A register is one write; a counter or a set is the sum of
+    /// writes from every region, and the record does not say which, so the
+    /// session has seen everything the region had applied.
+    fn read_local(&self, r: usize, key: &str) -> (Outcome, Option<String>, Option<VersionVector>) {
         match self.regions[r].store.get(key) {
-            Some(Record::Reg(g)) => match &g.value {
-                Some(v) => (
-                    Outcome::Ok,
-                    Some(v.clone()),
-                    Some((g.ts.region as usize, g.seq)),
-                ),
-                None => (Outcome::NotFound, None, Some((g.ts.region as usize, g.seq))),
-            },
-            Some(rec) => (Outcome::Ok, rec.display(), None),
+            Some(Record::Reg(g)) => {
+                let mut seen = VersionVector::new();
+                seen.observe(g.ts.region as usize, g.seq);
+                let o = if g.value.is_some() {
+                    Outcome::Ok
+                } else {
+                    Outcome::NotFound
+                };
+                (o, g.value.clone(), Some(seen))
+            }
+            Some(rec) => (Outcome::Ok, rec.display(), Some(self.regions[r].applied)),
             None => (Outcome::NotFound, None, None),
         }
     }
 
     fn serve_read(&mut self, id: u64, r: usize, key: &str) {
         let (o, v, read) = self.read_local(r, key);
-        if let (Some(p), Some((rr, s))) = (self.pending.get_mut(&id), read) {
-            p.token.observe(rr, s);
+        if let (Some(p), Some(seen)) = (self.pending.get_mut(&id), read) {
+            p.token.merge(&seen);
         }
         self.reply(id, r, o, v, "local read", false, None);
     }
@@ -1648,6 +1852,7 @@ impl Geo {
             .filter(|&x| {
                 x != r
                     && self.regions[x].up
+                    && !self.regions[x].repair_owed
                     && self.net.connected(r, x)
                     && self.regions[x].applied.dominates(&token)
             })
@@ -1710,8 +1915,60 @@ impl Geo {
         }
     }
 
+    /// Execute request `id` at the group's home, once: if the region that
+    /// forwarded it died before the answer came back, the client's retry
+    /// carries the same request id and gets the stored answer. The id
+    /// travels with the write, so a new home knows it as well. The answer to
+    /// a put is the value the request carries. A set too long to remember is
+    /// left out of the repeated answer.
+    fn write_at_home(
+        &mut self,
+        id: u64,
+        r: usize,
+        op: &Op,
+    ) -> (Outcome, Option<String>, (usize, u64)) {
+        if let Some(d) = self.regions[r].done.get(&id) {
+            if !self.dir.is_fenced(&d.key, d.write.0, d.write.1) {
+                self.stats.replayed += 1;
+                let value = match op {
+                    Op::Put { value, .. } => Some(value.clone()),
+                    _ => d.value.clone(),
+                };
+                return (Outcome::Ok, value, d.write);
+            }
+        }
+        self.write_local(r, op, Some(id))
+    }
+
+    /// Remember a write that carries a request id.
+    fn remember(&mut self, r: usize, e: &Entry) {
+        let Some(id) = e.req else {
+            return;
+        };
+        if self.now < e.commit_us + REPLAY_KEEP_US {
+            // The entry's origin is the region in its timestamp.
+            let Record::Reg(g) = &e.rec else {
+                return;
+            };
+            self.regions[r].done.insert(
+                id,
+                Done {
+                    key: e.key.clone(),
+                    value: g.value.clone().filter(|v| v.len() <= REPLAY_VALUE_MAX),
+                    write: (g.ts.region as usize, e.seq),
+                    commit_us: e.commit_us,
+                },
+            );
+        }
+    }
+
     /// Apply a write in region `r` and append it to the log.
-    fn write_local(&mut self, r: usize, op: &Op) -> (Outcome, Option<String>, (usize, u64)) {
+    fn write_local(
+        &mut self,
+        r: usize,
+        op: &Op,
+        req: Option<u64>,
+    ) -> (Outcome, Option<String>, (usize, u64)) {
         let strategy = self.cfg.strategy;
         let now = self.now;
         let reg = &mut self.regions[r];
@@ -1794,14 +2051,18 @@ impl Geo {
             self.stats.lww_discards += 1;
         }
         let reg = &mut self.regions[r];
-        reg.log.push_back(Entry {
+        let entry = Entry {
             seq,
             key: key.clone(),
             rec: rec.clone(),
             commit_us: now,
-        });
+            req,
+        };
+        reg.log.push_back(entry.clone());
         reg.log_end = seq;
         reg.applied.0[r] = seq;
+        self.remember(r, &entry);
+        let reg = &self.regions[r];
         let shown = reg.store.get(&key).and_then(|x| x.display());
         let shown = match op {
             Op::Put { value, .. } => Some(value.clone()),
@@ -1842,7 +2103,7 @@ impl Geo {
                     name: name.to_string(),
                     user: user.to_string(),
                 };
-                let (o, v, w) = self.write_local(r, &op);
+                let (o, v, w) = self.write_local(r, &op, None);
                 (o, v, Some(w), "claimed")
             }
         }
@@ -1878,7 +2139,7 @@ impl Geo {
                 p.taken = false;
                 p.granted_by.clear();
                 let attempt = p.attempt;
-                let own = self.vote(r, name, user, id, attempt);
+                let own = self.vote(r, name, user, (id, attempt), r);
                 self.record_vote(id, attempt, r, own, name);
                 for peer in (0..N).filter(|&x| x != r) {
                     self.send(r, peer, Msg::Reserve { req: id, attempt }, 64);
@@ -1891,8 +2152,19 @@ impl Geo {
         }
     }
 
-    /// An acceptor's answer to a reservation.
-    fn vote(&mut self, r: usize, name: &str, user: &str, req: u64, attempt: u32) -> VoteRes {
+    /// An acceptor's answer to a reservation for `claim` (request and
+    /// attempt), which `coordinator` runs. Two claims of one user may hold
+    /// the same name, and each gives back only its own hold: if the second
+    /// one fails, the name must stay reserved for the first, which may have
+    /// been committed.
+    fn vote(
+        &mut self,
+        r: usize,
+        name: &str,
+        user: &str,
+        claim: (u64, u32),
+        coordinator: usize,
+    ) -> VoteRes {
         if let Some(owner) = self.owner_of(r, name) {
             return if owner == user {
                 VoteRes::Grant
@@ -1900,17 +2172,73 @@ impl Geo {
                 VoteRes::DenyTaken
             };
         }
+        let now = self.now;
         let reg = &mut self.regions[r];
-        if reg.released.contains(&(req, attempt)) {
+        if reg.released.contains(&claim) {
             return VoteRes::DenyReserved;
         }
-        match reg.reservations.get(name) {
-            Some((u, _, _)) if u != user => VoteRes::DenyReserved,
-            _ => {
-                reg.reservations
-                    .insert(name.to_string(), (user.to_string(), req, attempt));
-                VoteRes::Grant
+        let held = reg
+            .reservations
+            .entry(name.to_string())
+            .or_insert_with(|| Reservation {
+                user: user.to_string(),
+                holders: BTreeMap::new(),
+            });
+        if held.user != user {
+            return VoteRes::DenyReserved;
+        }
+        held.holders.insert(claim, (coordinator, now));
+        VoteRes::Grant
+    }
+
+    /// Clean up reservations in every running region, once per probe
+    /// interval. A name whose owner is known needs none. One that is a few
+    /// seconds old may be left over from a claim whose release was lost, so
+    /// its coordinator is asked. No clock decides here: while the
+    /// coordinator cannot answer, the name stays reserved, because the claim
+    /// may have been committed there.
+    fn check_reservations(&mut self) {
+        let now = self.now;
+        for r in 0..N {
+            if !self.regions[r].up {
+                continue;
             }
+            let mut ask = Vec::new();
+            let reg = &mut self.regions[r];
+            let store = &reg.store;
+            reg.reservations.retain(|name, held| {
+                if store.get(&format!("uname:{name}")).is_some() {
+                    return false;
+                }
+                for (claim, (coordinator, since)) in held.holders.iter_mut() {
+                    if now - *since >= RESERVATION_ASK_US {
+                        *since = now;
+                        ask.push((*claim, *coordinator, name.clone()));
+                    }
+                }
+                true
+            });
+            let pending = &self.pending;
+            reg.released.retain(|(q, _)| pending.contains_key(q));
+            for ((req, attempt), coordinator, name) in ask {
+                if coordinator == r {
+                    self.answer_ask(req, attempt, r, r, &name);
+                } else {
+                    self.send(r, coordinator, Msg::AskClaim { req, attempt, name }, 64);
+                }
+            }
+        }
+    }
+
+    /// The coordinator's answer to [`Msg::AskClaim`]: a claim that neither
+    /// runs nor was committed gives its reservation back.
+    fn answer_ask(&mut self, req: u64, attempt: u32, at: usize, asker: usize, name: &str) {
+        let open = self
+            .pending
+            .get(&req)
+            .is_some_and(|p| p.attempt == attempt && p.awaiting == Await::Claim);
+        if !open && !self.committed_claims.contains(&req) {
+            self.release(req, attempt, at, asker, name);
         }
     }
 
@@ -1950,7 +2278,7 @@ impl Geo {
                 name,
                 user: user.clone(),
             };
-            let (o, v, w) = self.write_local(r, &op);
+            let (o, v, w) = self.write_local(r, &op, None);
             self.reply(id, r, o, v, "claimed by majority", false, Some(w));
         } else if denies > (N as u32 - majority) {
             let granted =
@@ -1967,12 +2295,11 @@ impl Geo {
         if from == at {
             let reg = &mut self.regions[at];
             reg.released.insert((id, attempt));
-            if reg
-                .reservations
-                .get(name)
-                .is_some_and(|(_, q, a)| *q == id && *a == attempt)
-            {
-                reg.reservations.remove(name);
+            if let Some(held) = reg.reservations.get_mut(name) {
+                held.holders.remove(&(id, attempt));
+                if held.holders.is_empty() {
+                    reg.reservations.remove(name);
+                }
             }
         } else {
             self.send(
@@ -2068,8 +2395,8 @@ impl Geo {
                 if p.attempt != attempt || p.awaiting != Await::Forward {
                     return;
                 }
-                if let Some((r, s)) = res.read {
-                    p.token.observe(r, s);
+                if let Some(seen) = res.read {
+                    p.token.merge(&seen);
                 }
                 self.reply(
                     req,
@@ -2087,7 +2414,7 @@ impl Geo {
                 else {
                     return;
                 };
-                let res = self.vote(to, &name, &user, req, attempt);
+                let res = self.vote(to, &name, &user, (req, attempt), from);
                 self.send(
                     to,
                     from,
@@ -2107,6 +2434,7 @@ impl Geo {
                 name,
             } => self.record_vote(req, attempt, from, res, &name),
             Msg::Release { req, attempt, name } => self.release(req, attempt, to, to, &name),
+            Msg::AskClaim { req, attempt, name } => self.answer_ask(req, attempt, to, from, &name),
         }
     }
 
@@ -2125,7 +2453,18 @@ impl Geo {
             if self.dir.is_fenced(&e.key, origin, e.seq) {
                 self.stats.fenced += 1;
             } else {
+                // A voided write must not win against a valid one, however
+                // new its timestamp is.
+                let beaten = self.regions[r].repair_owed
+                    && self.regions[r]
+                        .store
+                        .get(&e.key)
+                        .is_some_and(|cur| self.is_void(&e.key, cur));
+                self.remember(r, &e);
                 let reg = &mut self.regions[r];
+                if beaten {
+                    reg.store.remove(&e.key);
+                }
                 if let Record::Reg(g) = &e.rec {
                     reg.clock.observe(now, g.ts);
                 }
@@ -2146,9 +2485,13 @@ impl Geo {
     /// Ship every region's log to its peers (one tick).
     fn ship(&mut self) {
         let now = self.now;
+        self.cancel_late_moves();
         for s in 0..N {
             if !self.regions[s].up {
                 continue;
+            }
+            if self.regions[s].repair_owed {
+                self.repair(s);
             }
             for p in 0..N {
                 if p == s {
@@ -2157,7 +2500,11 @@ impl Geo {
                 // A peer that needs entries already dropped from the log
                 // can only be repaired by anti-entropy.
                 if self.regions[s].peers[p].acked + 1 < self.regions[s].log_first {
-                    if self.regions[p].up && self.net.connected(s, p) {
+                    if self.regions[p].up
+                        && self.net.connected(s, p)
+                        && !self.regions[s].repair_owed
+                        && !self.regions[p].repair_owed
+                    {
                         self.note(format!(
                             "{} log truncated past {}: anti-entropy",
                             rname(s),
@@ -2231,18 +2578,23 @@ impl Geo {
             reg.log.pop_front();
             reg.log_first += 1;
         }
+        // Request ids only grow, so the first is (about) the oldest.
+        while let Some(e) = reg.done.first_entry() {
+            if self.now < e.get().commit_us + REPLAY_KEEP_US {
+                break;
+            }
+            e.remove();
+        }
     }
 
     fn probe(&mut self) {
+        self.check_reservations();
         for r in 0..N {
             let healthy = self.router.health(r).healthy;
             let ok = self.regions[r].up && (healthy || !self.cfg.gate_failback || self.ready(r));
             if let Some(state) = self.router.probe(r, ok, self.now) {
                 let s = if state { "healthy" } else { "unhealthy" };
                 self.note(format!("health check: {} {}", rname(r), s));
-                if state {
-                    self.regions[r].failed_over = false;
-                }
             }
         }
         if self.cfg.strategy != Strategy::Home {
@@ -2253,18 +2605,57 @@ impl Geo {
         };
         for r in 0..N {
             let h = self.router.health(r);
-            if !h.healthy && !self.regions[r].failed_over && self.now - h.since_us >= after {
+            // Unhealthy may also mean "back, but still catching up".
+            let down_since = match self.regions[r].crashed_at {
+                Some(t) if !self.regions[r].up => t.max(h.since_us),
+                _ => continue,
+            };
+            if !h.healthy && !self.regions[r].failed_over && self.now - down_since >= after {
                 self.failover_home(r);
             }
         }
     }
 
     /// Fail every group homed in dead region `r` over to the nearest
-    /// healthy region, fencing the writes it had not shipped.
+    /// healthy region, fencing the writes that no other region had received.
+    ///
+    /// The two survivors first bring each other up to date. So a write that
+    /// reached only the farther one is kept, the new home holds everything
+    /// the group ever got from an earlier home, and no running region holds
+    /// a write the fence voids. That needs both of them: if one is down, cut
+    /// off from the other or not repaired itself, nothing happens (`None`)
+    /// and the groups wait. Like any majority, two of three regions must be
+    /// able to talk to each other.
     pub fn failover_home(&mut self, r: usize) -> Option<FailoverReport> {
-        let to = (0..N)
-            .filter(|&x| x != r && self.router.in_rotation(x))
+        if self.regions[r].up {
+            return None;
+        }
+        let survivors: Vec<usize> = (0..N).filter(|&x| x != r).collect();
+        let can_agree = survivors.iter().all(|&x| {
+            self.regions[x].up
+                && !self.regions[x].repair_owed
+                && survivors.iter().all(|&y| self.net.connected(x, y))
+        });
+        if !can_agree {
+            if !self.regions[r].failover_held {
+                self.regions[r].failover_held = true;
+                self.note(format!(
+                    "failover of {} waits: the other two regions cannot agree",
+                    rname(r)
+                ));
+            }
+            return None;
+        }
+        let to = survivors
+            .iter()
+            .copied()
+            .filter(|&x| self.router.in_rotation(x))
             .min_by_key(|&x| REGION_ONE_WAY_US[r][x])?;
+        for x in survivors {
+            if self.regions[x].applied != self.regions[to].applied {
+                self.anti_entropy(to, x);
+            }
+        }
         self.regions[r].failed_over = true;
         let mut groups: Vec<String> = self.dir.groups_at(r);
         for i in 0..SHARDS {
@@ -2274,11 +2665,12 @@ impl Geo {
             }
         }
         let fence = self.regions[to].applied.0[r];
-        let gset: BTreeSet<&String> = groups.iter().collect();
-        let mut void = 0;
+        // Entries a full log had to drop before anybody received them: gone,
+        // too, and it can no longer be told which groups they belonged to.
+        let mut void = self.regions[r].log_first.saturating_sub(fence + 1);
         let mut oldest = None;
         for e in self.regions[r].log.iter().filter(|e| e.seq > fence) {
-            if gset.contains(&group_of(&e.key)) {
+            if self.dir.owns(r, &e.key) {
                 void += 1;
                 oldest.get_or_insert(e.commit_us);
             }
@@ -2286,8 +2678,10 @@ impl Geo {
         let last = self.regions[r].log_end;
         for g in &groups {
             self.dir.fence(g, r, fence, last);
-            self.dir.flip(g, to);
+            self.flip(g, to);
         }
+        // Users who never moved have no entry in the directory.
+        self.dir.fail_over_defaults(r, to, fence, last);
         let crashed = self.regions[r].crashed_at.unwrap_or(self.now);
         let rep = FailoverReport {
             region: r,
@@ -2310,8 +2704,17 @@ impl Geo {
 
     /// Anti-entropy between `a` and `b`: compare Merkle trees, swap the
     /// records of differing buckets, then both know everything the other
-    /// had (their applied vectors merge).
+    /// had (their applied vectors merge). A region that still holds voided
+    /// writes is repaired first.
     pub fn anti_entropy(&mut self, a: usize, b: usize) -> AeReport {
+        for x in [a, b] {
+            if self.regions[x].repair_owed {
+                self.repair(x);
+            }
+        }
+        if self.regions[a].repair_owed || self.regions[b].repair_owed {
+            return AeReport::default();
+        }
         let depth = self.cfg.merkle_depth;
         let ta = MerkleTree::build(&self.regions[a].store, depth);
         let tb = MerkleTree::build(&self.regions[b].store, depth);
@@ -2327,6 +2730,8 @@ impl Geo {
                 .map(|(k, r)| (k.clone(), r.clone()))
                 .collect()
         };
+        // Counted before the merge: what copying both stores would send now.
+        let keys_total = (self.regions[a].store.len() + self.regions[b].store.len()) as u64;
         let from_a = pick(&self.regions[a].store);
         let from_b = pick(&self.regions[b].store);
         let now = self.now;
@@ -2340,6 +2745,19 @@ impl Geo {
                 }
                 self.regions[dst].store.merge(k, rec);
             }
+        }
+        // Which requests were executed goes along with their writes.
+        for (src, dst) in [(a, b), (b, a)] {
+            let known: Vec<(u64, Done)> = self.regions[src]
+                .done
+                .iter()
+                .filter(|(id, d)| {
+                    !self.regions[dst].done.contains_key(id)
+                        && !self.dir.is_fenced(&d.key, d.write.0, d.write.1)
+                })
+                .map(|(id, d)| (*id, d.clone()))
+                .collect();
+            self.regions[dst].done.extend(known);
         }
         let (va, vb) = (self.regions[a].applied, self.regions[b].applied);
         for x in 0..N {
@@ -2363,7 +2781,7 @@ impl Geo {
             buckets: d.buckets.len() as u64,
             keys_sent: (from_a.len() + from_b.len()) as u64,
             keys_differing: differing,
-            keys_total: (self.regions[a].store.len() + self.regions[b].store.len()) as u64,
+            keys_total,
             duration_us: d.round_trips as u64 * self.net.rtt_us(a, b),
         };
         let t = &mut self.stats.ae_total;

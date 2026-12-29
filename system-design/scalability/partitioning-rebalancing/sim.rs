@@ -39,7 +39,8 @@ use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap};
 /// The modelled workload and cluster.
 #[derive(Debug, Clone)]
 pub struct Workload {
-    /// Seed for arrivals, keys and service times.
+    /// Seed for the requests (times, keys, reads or writes, clients) and,
+    /// from a second generator, for the service times.
     pub seed: u64,
     /// Length of the run.
     pub duration_ms: u64,
@@ -276,8 +277,8 @@ enum Ev {
     NodeRefresh,
     AddNode,
     KillNode,
-    /// A migration's next chunk; `true` once its pacer budget is booked.
-    ChunkIssue(u64, bool),
+    /// A migration's next chunk, or the next look at the pacer's budget.
+    ChunkIssue(u64),
     ChunkDone(u64, bool),
     Flip(u64),
 }
@@ -289,6 +290,9 @@ struct Sim<'a> {
     seq: u64,
     heap: BinaryHeap<Reverse<(u64, u64, usize)>>,
     events: Vec<Option<Ev>>,
+    /// Draws the requests only, so every configuration gets the same ones.
+    arrivals: SplitMix64,
+    /// Draws the service times.
     rng: SplitMix64,
     cluster: Cluster,
     reb: Rebalancer,
@@ -372,7 +376,8 @@ impl<'a> Sim<'a> {
             seq: 0,
             heap: BinaryHeap::new(),
             events: Vec::new(),
-            rng: SplitMix64::new(w.seed),
+            arrivals: SplitMix64::new(w.seed),
+            rng: SplitMix64::new(w.seed + 1),
             cluster,
             reb: Rebalancer::new(cfg.rebalance.clone()),
             busy: BTreeMap::new(),
@@ -415,10 +420,10 @@ impl<'a> Sim<'a> {
 
     fn pick_key(&mut self) -> u64 {
         let hot = ((self.w.keys as f64) * self.w.hot_keys_share) as u64;
-        if self.rng.chance(self.w.hot_requests_share) {
-            self.rng.below(hot)
+        if self.arrivals.chance(self.w.hot_requests_share) {
+            self.arrivals.below(hot)
         } else {
-            hot + self.rng.below(self.w.keys - hot)
+            hot + self.arrivals.below(self.w.keys - hot)
         }
     }
 
@@ -499,7 +504,7 @@ impl<'a> Sim<'a> {
         let (started, _) = self.reb.start_ready(&mut self.cluster);
         for id in started {
             for _ in 0..self.cfg.inflight_chunks {
-                self.at(self.now, Ev::ChunkIssue(id, false));
+                self.at(self.now, Ev::ChunkIssue(id));
             }
         }
         self.check_idle();
@@ -533,8 +538,8 @@ impl<'a> Sim<'a> {
         match ev {
             Ev::Arrival => {
                 let key = self.pick_key();
-                let write = self.rng.chance(w.write_share);
-                let client = self.rng.below(w.clients as u64) as usize;
+                let write = self.arrivals.chance(w.write_share);
+                let client = self.arrivals.below(w.clients as u64) as usize;
                 self.next_req += 1;
                 self.requests += 1;
                 let r = Req {
@@ -547,7 +552,7 @@ impl<'a> Sim<'a> {
                     floor: self.acked.get(&key).copied().unwrap_or(0),
                 };
                 self.at(self.now, Ev::Attempt(r));
-                let gap = self.rng.exp(1e6 / w.rate_per_s as f64) as u64;
+                let gap = self.arrivals.exp(1e6 / w.rate_per_s as f64) as u64;
                 if self.now + gap < w.duration_ms * 1000 {
                     self.at(self.now + gap, Ev::Arrival);
                 }
@@ -655,7 +660,7 @@ impl<'a> Sim<'a> {
                 self.cluster.kill(w.kill_node);
                 self.kill_at = Some(self.now);
             }
-            Ev::ChunkIssue(id, booked) => {
+            Ev::ChunkIssue(id) => {
                 let Some(m) = self.cluster.migrations().get(&id).cloned() else {
                     return;
                 };
@@ -666,16 +671,12 @@ impl<'a> Sim<'a> {
                     return;
                 };
                 let nodes = [src, m.to];
-                if !booked {
-                    let start = self
-                        .reb
-                        .pacer
-                        .reserve(&nodes, self.reb.cfg.chunk_bytes, self.now);
-                    if start > self.now {
-                        // The budget is booked from `start`: come back then.
-                        self.at(start, Ev::ChunkIssue(id, true));
-                        return;
-                    }
+                // As the service does: wait until both nodes have budget, then
+                // book the bytes really copied, not a full chunk.
+                let free = nodes.iter().map(|&n| self.reb.pacer.free_at(n)).max();
+                if let Some(t) = free.filter(|&t| t > self.now) {
+                    self.at(t, Ev::ChunkIssue(id));
+                    return;
                 }
                 let adv = self.cluster.advance(id, self.reb.cfg.chunk_bytes);
                 let (bytes, ready) = match adv {
@@ -683,6 +684,7 @@ impl<'a> Sim<'a> {
                     Advance::ReadyToFlip(b) => (b, true),
                     Advance::Idle => return,
                 };
+                self.reb.pacer.reserve(&nodes, bytes, self.now);
                 let dur = bytes * 1_000_000 / w.node_copy_bytes_per_s;
                 let src_done = self.node_work(src, self.now, dur);
                 let dst_done = self.node_work(m.to, src_done - dur.min(src_done), dur);
@@ -694,7 +696,7 @@ impl<'a> Sim<'a> {
                         self.at(self.now + w.flip_delay_us, Ev::Flip(id));
                     }
                 } else {
-                    self.at(self.now, Ev::ChunkIssue(id, false));
+                    self.at(self.now, Ev::ChunkIssue(id));
                 }
             }
             Ev::Flip(id) => {

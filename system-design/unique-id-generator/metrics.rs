@@ -275,9 +275,8 @@ pub fn render_scalar(out: &mut String, name: &str, help: &str, kind: &str, value
 }
 
 /// One structured log line: a JSON object on one line, fields in the order
-/// they were added. Every line the service writes carries the request id,
-/// so one request can be followed across the router, the node and the
-/// lease store.
+/// they were added. Every line the service writes carries the request id, so
+/// a client's report can be matched with the server's log.
 #[derive(Debug, Clone)]
 pub struct LogLine(String);
 

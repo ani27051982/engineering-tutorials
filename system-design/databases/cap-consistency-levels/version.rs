@@ -14,9 +14,9 @@
 //!   with a lower timestamp is silently dropped, even if it happened later
 //!   in real time (clock skew) or on the other side of a partition.
 //! * **Vector clocks with siblings** (Dynamo's and early Riak's model): a
-//!   version replaces another only if its clock *descends* from it (the
-//!   writer had seen it). Concurrent versions are both kept as siblings and
-//!   returned to the client, which must resolve them.
+//!   version replaces another only if its writer had seen it
+//!   ([`Version::has_seen`]). Concurrent versions are both kept as siblings
+//!   and returned to the client, which must resolve them.
 //! * **CRDT values** ([`Val::Counter`], [`Val::Set`]) are merged by their
 //!   own join, whatever the resolution: never a conflict, never a sibling.
 //!
@@ -118,6 +118,38 @@ impl VClock {
         }
     }
 
+    /// Has the write with this dot (one actor's counter) been seen?
+    pub fn covers(&self, dot: (u64, u64)) -> bool {
+        self.0.get(&dot.0).is_some_and(|c| *c >= dot.1)
+    }
+
+    /// At most `max` entries of this clock: those in `keep` first, then the
+    /// highest actors (the HTTP service numbers its writers in order, so
+    /// those are the latest ones). A clock that forgot an old write can make
+    /// an old copy look concurrent (a sibling too many); it can never make
+    /// a write look seen that was not, so nothing is lost.
+    pub fn bounded(&self, keep: &[u64], max: usize) -> VClock {
+        let kept = keep.iter().filter_map(|a| self.0.get_key_value(a));
+        let rest = self.0.iter().rev().filter(|(a, _)| !keep.contains(a));
+        VClock(kept.chain(rest).take(max).map(|(a, c)| (*a, *c)).collect())
+    }
+
+    /// `actor:counter,...`, the form the HTTP service hands out.
+    pub fn encode(&self) -> String {
+        let parts: Vec<String> = self.0.iter().map(|(a, c)| format!("{a}:{c}")).collect();
+        parts.join(",")
+    }
+
+    /// Parse [`VClock::encode`]'s form.
+    pub fn parse(s: &str) -> Option<VClock> {
+        let mut out = VClock::new();
+        for part in s.split(',').filter(|p| !p.is_empty()) {
+            let (a, c) = part.split_once(':')?;
+            out.bump(a.parse().ok()?, c.parse().ok()?);
+        }
+        Some(out)
+    }
+
     /// `{actor:counter,...}` for reports.
     pub fn render(&self) -> String {
         let parts: Vec<String> = self.0.iter().map(|(a, c)| format!("c{a}:{c}")).collect();
@@ -164,6 +196,8 @@ pub struct Version {
     pub ts: Ts,
     /// Vector clock (used by [`Resolution::VectorClock`]).
     pub clock: VClock,
+    /// This write's own entry in its clock: (client, counter).
+    pub dot: Option<(u64, u64)>,
     /// What the writer's session had seen (empty without session tokens).
     pub deps: Deps,
     /// Unique id of the client write (0 for CRDT states, which merge).
@@ -177,8 +211,20 @@ impl Version {
             val: Val::Str(value.to_string()),
             ts,
             clock,
+            dot: None,
             deps: Arc::new(BTreeMap::new()),
             write_id,
+        }
+    }
+
+    /// Had the writer of this version seen `other` (or is it the same
+    /// write)? One look at `other`'s own entry is enough, and it stays right
+    /// when a long clock has forgotten its oldest entries; without a dot the
+    /// whole clocks are compared.
+    pub fn has_seen(&self, other: &Version) -> bool {
+        match other.dot {
+            Some(dot) => self.clock.covers(dot),
+            None => self.clock.descends(&other.clock),
         }
     }
 }
@@ -219,10 +265,10 @@ pub fn merge_into(held: &mut Vec<Version>, incoming: &Version, mode: Resolution)
             }
         },
         Resolution::VectorClock => {
-            if held.iter().any(|h| h.clock.descends(&incoming.clock)) {
+            if held.iter().any(|h| h.has_seen(incoming)) {
                 return false;
             }
-            held.retain(|h| !incoming.clock.descends(&h.clock));
+            held.retain(|h| !incoming.has_seen(h));
             held.push(incoming.clone());
             // A stable order, so equal states compare (and hash) equal.
             held.sort_by_key(|v| (v.ts, v.write_id));
@@ -282,10 +328,19 @@ pub fn digest(vs: &[Version]) -> u64 {
                 .entries()
                 .iter()
                 .fold(0x51u64, |acc, (n, x)| mix(acc ^ ((*n as u64) << 40) ^ x)),
-            Val::Set(s) => s
-                .elements()
-                .iter()
-                .fold(0x77u64, |acc, e| mix(acc ^ crate::rng::hash_str(e))),
+            // The dots and the context, not only the elements: two replicas
+            // that show the same items under different adds are not equal
+            // (a remove at one of them would leave the item at the other).
+            Val::Set(s) => {
+                let context = s.context();
+                let dots = s
+                    .tagged()
+                    .flat_map(|(e, d)| [crate::rng::hash_str(e), d.0 as u64, d.1]);
+                let seen = context.iter().flat_map(|(n, c)| [*n as u64, *c]);
+                dots.chain([u64::MAX])
+                    .chain(seen)
+                    .fold(0x77u64, |acc, x| mix(acc ^ x))
+            }
         };
         h = mix(h ^ part);
     }
@@ -379,6 +434,7 @@ mod tests {
             val: Val::Counter(c1),
             ts: Ts { micros: 1, node: 0 },
             clock: VClock::new(),
+            dot: None,
             deps: Arc::new(BTreeMap::new()),
             write_id: 0,
         };
@@ -392,5 +448,28 @@ mod tests {
         }
         assert_eq!(newest(&[a.clone(), b.clone()]), Ts { micros: 2, node: 1 });
         assert_ne!(digest(&[a]), digest(&[b]));
+    }
+
+    #[test]
+    fn a_bounded_clock_still_replaces_what_its_writer_saw() {
+        let clock = VClock((1..=100).map(|a| (a, a)).collect());
+        // Entry 2 belongs to a version the writer read: it must stay.
+        let short = clock.bounded(&[2], 4);
+        assert_eq!(short.encode(), "2:2,98:98,99:99,100:100");
+        assert_eq!(VClock::parse(&short.encode()), Some(short.clone()));
+        for bad in ["1", "1:x", "a:1", "1:-1"] {
+            assert_eq!(VClock::parse(bad), None, "{bad}");
+        }
+        let written = |clock: VClock, actor: u64| Version {
+            dot: Some((actor, actor)),
+            clock,
+            ..v("x", actor, 0, &[], actor)
+        };
+        let read = written(VClock((1..=2).map(|a| (a, a)).collect()), 2);
+        let forgotten = written(VClock([(1, 1)].into_iter().collect()), 1);
+        let new = written(short, 101);
+        assert!(new.has_seen(&read), "although it forgot client 1");
+        assert!(!new.has_seen(&forgotten), "a sibling too many, not a loss");
+        assert!(!read.has_seen(&new));
     }
 }

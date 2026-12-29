@@ -8,7 +8,8 @@
 //! more reads pile up behind the miss, so even more queries go out: a
 //! stampede that feeds itself. With coalescing, each application instance
 //! sends at most one query per key at a time, however many reads are
-//! waiting (`coalescing_caps_database_queries_per_key`).
+//! waiting (`concurrent_misses_on_one_instance_make_one_database_query`).
+//! (Two for a moment after a write to the key: see `forget` below.)
 //!
 //! [`SingleFlight`] is the thread version the HTTP service uses. If the
 //! leader panics, the waiters are woken and one of them becomes the new

@@ -53,7 +53,7 @@ and 40% of traffic). From one region, a user on another continent waits a
 round trip of up to 196 ms on every request; from three regions that each
 take writes, every user is about 8 to 10 ms from a region that can answer.
 But the regions are 80 to 190 ms apart, so a write acknowledged in eu-west
-reaches us-east about 70 ms later at best, and much later if a link drops
+reaches us-east about 45 ms later at best, and much later if a link drops
 packets or fails. In that window:
 
 * two users like the same post in two regions, and with a naive
@@ -119,7 +119,8 @@ Functional:
   (fixed primary), a probe every 1 s (3 failures mark a region down, 2
   successes mark it up), client DNS caches with a 5 s TTL, a 300 ms connect
   timeout and client retries on the next region, drains, and a readiness
-  gate so a recovering region rejoins only after it caught up.
+  gate so a region that was taken out of rotation rejoins only after it
+  caught up.
 * Usernames: claimed locally, at a single home region per name, or by a
   majority of the 3 regions.
 * Session tokens (version vectors) for read-your-writes and monotonic reads
@@ -130,21 +131,25 @@ Functional:
 
 Non-functional (the numbers the simulation and tests check):
 
-* Local reads and writes: p50 12.78 ms and p99 19.71 ms for requests served
+* Local reads and writes: p50 12.78 ms and p99 19.71 ms (LWW) for requests served
   by the nearest region on the first try (600 requests/s, load test).
 * Replication lag between healthy regions: p50 about 70 ms, p99 under
   120 ms (measured 115.23 ms steady, 112.29 ms in the load test).
 * Read-your-writes with a token: 0 violations among 35,853 requests,
   including users that roam between regions and a region outage.
-* A region outage: detected in 3 s, every client moved within the 5 s DNS
-  TTL plus the probe interval (routing RTO 5,323 ms), 100% of requests
-  answered with CRDTs at N+1 capacity, 0 lost increments.
-* After recovery: the backlog drains in under 1 s (160 ms) and the region
-  rejoins rotation 2 s later; every region ends identical (`divergent_keys`
-  0).
+* A region outage: detected in 3 s, every client moved within detection
+  plus the 5 s DNS TTL, so at most about 8 s (routing RTO 5,323 ms in the
+  load test), 100% of requests answered with CRDTs at N+1 capacity, 0 lost
+  increments.
+* After recovery: the backlog drains in under 1 s (150 to 160 ms) and the
+  region rejoins rotation 2 s later; every region ends identical
+  (`divergent_keys` 0).
+* Home regions: every acknowledged increment counts exactly once through
+  moves in a row, dying forwarders, cuts and failovers, except the writes a
+  failover reports as void (see [what is not promised](#what-this-design-does-not-promise)).
 * Usernames: never two owners with the majority mode, and still 30 of 30
   claims succeed with any one region down.
-* `make test` in under 2 minutes (about 2 s once built; 44 s from a clean
+* `make test` in under 2 minutes (about 5 s once built; 44 s from a clean
   build with 2 jobs), `make load-test` in under 60 s (about 1 s once built).
 
 ## Architecture
@@ -176,7 +181,9 @@ flowchart TB
     D[home directory<br/>user:, uname:, shard: groups] -.-> AP
     D -.-> EU
     D -.-> US
-    M[Merkle anti-entropy<br/>when a log was truncated] -.-> EU
+    M[Merkle anti-entropy<br/>after a truncated log or a home failover] -.-> AP
+    M -.-> EU
+    M -.-> US
 ```
 
 A request carries the client's location (`from=india|europe|us`). The
@@ -224,8 +231,13 @@ time from the crash to the last request that paid that timeout. A
 **drain** takes a region out of rotation while it stays up, so clients
 leave as their caches expire and its outbound backlog empties before it is
 stopped (RPO 0). A recovering region is **ready** only when its inbound
-backlog is at most 100 entries; without that gate it would rejoin and
-serve reads older than what its users already saw.
+backlog is at most 100 entries, when it can reach every other running
+region (behind a cut it cannot know what it missed) and when it holds no
+write that a failover voided; without that gate it would rejoin and serve
+reads older than what its users already saw. A region that was only cut
+off, without a crash, stays ready and in rotation. The gate also has a
+blind spot: a region that crashes and returns within the 3 s the probes
+need was never out of rotation, and serves what it has while it catches up.
 
 ### Replication
 
@@ -237,9 +249,10 @@ highest contiguous sequence; the sender retransmits from the first
 unacknowledged entry after 1 s. Because apply is in order per origin, a
 region's state is summarised by a version vector such as
 `ap-south:3,eu-west:1,us-east:1`. **Backlog** is the number of entries the
-sender has not had acknowledged; **lag** is the age of the oldest of them.
-During a partition the backlog grows by the write rate; after healing it
-drains at link speed. If the log is capped and the gap was truncated, the
+other region has not applied yet; **lag** is the age of the oldest of them.
+During a partition the backlog grows by the write rate. After healing the
+sender first has to notice, at its next retransmit timer (up to 1 s), that
+nothing arrived; then the backlog drains at link speed. If the log is capped and the gap was truncated, the
 peers compare **Merkle trees** (1,024 buckets of keys by hash, hashes
 compared level by level) and exchange only the differing buckets.
 
@@ -257,7 +270,16 @@ OR-set tags every add and a remove deletes only the tags it saw, so a
 concurrent add survives. A **home region** per key group forwards every
 write to one region, which serialises them: no conflict, no lost update,
 but writes from far away pay the round trip and the side of a partition
-without the home cannot write.
+without the home cannot write. If the region that forwarded a write dies
+before the answer comes back, the client retries through another region.
+Every request keeps its id over its attempts, and the id travels with the
+write in the replication log, so the home (also a new one after a move)
+recognises a write it already has and repeats the answer instead of adding
+again. Ids are remembered for 60 s, far longer than a client retries; the
+answer is remembered with them only up to 1 KiB, or a minute of large
+writes would fill the memory. (A repeated put needs no memory, its value is
+in the request; the repeated answer to a change of a longer set comes
+without the set.)
 
 ### Usernames
 
@@ -267,12 +289,20 @@ the name. A **single home** per name (by hash) serialises claims for that
 name but needs that region up and reachable. A **majority** claim asks all
 three regions to reserve the name and succeeds with 2 grants; any one
 region can be down, and a cut-off minority correctly refuses (times out)
-rather than say yes.
+rather than say yes. A claim that fails gives its reservations back. That
+message can be lost, too, so a region that has held a reservation for 5 s
+without learning of an owner asks the claim's region whether it is still
+needed. It never lets go on its own clock: if that region is down, the
+claim may have been committed there, so the name stays reserved (`409`
+contended for everybody else) until it can answer.
 
 ### Session tokens
 
 Every answer carries the client's token: the version vector of everything
-the client wrote or read. A read in a region that has not applied the
+the client wrote or read. Reading a register adds the one write that made
+its value. A CRDT counter or set is the sum of many writes, so reading or
+changing one adds everything the serving region had applied: a stricter
+token, and now and then a wait that was not strictly needed. A read in a region that has not applied the
 token waits up to 250 ms for replication; if that is not enough it is
 forwarded to the nearest reachable region that has applied it, and if no
 such region exists, to the region that took the write (where it may time
@@ -283,14 +313,52 @@ out). A token is about 30 bytes, whatever the number of keys.
 Keys are grouped (`user:42` for everything of user 42, `uname:neo` for a
 name, `shard:7` for other keys by hash) and each group has a home and an
 epoch. A **safe move** fences the group at the old home, waits until the
-new home has applied everything the old home wrote, then flips the home
-and bumps the epoch; writes during the move are retried by the client. A
+new home has applied everything the old home had applied, then flips the
+home and bumps the epoch; writes during the move are retried by the client.
+"Had applied", not "wrote": after moves from A to B to C, the data at B
+still contains the writes made at A, and if C has not received those yet it
+would go on from an old value and overwrite them. A move is refused if one
+of the two homes is down or they are cut off from each other, and given up
+after 10 s if it cannot finish; the old home then accepts writes again. A
 **naive move** flips at once, so a write in the new home can be overwritten
-later by an older write still in flight from the old one. **Home
-failover** moves every group of a dead region to the nearest healthy one
-after 2 s unhealthy; when the old home returns, any entry it acknowledged
-in the old epoch but never replicated is fenced (discarded) and counted:
-that is the RPO of the home strategy.
+later by an older write still in flight from the old one.
+
+**Home failover** moves every group of a dead region to the nearest healthy
+one after 2 s unhealthy, users who never moved included. First the two
+surviving regions bring each other up to date (one Merkle exchange), so a
+write that reached only the farther one is kept, and the new home also has
+what the group got from earlier homes. Only then is everything else the
+dead home acknowledged, writes that no other region received, fenced and
+counted: that is the RPO of the home strategy. When the old home returns it
+discards those writes and takes what they had overwritten from a peer. If
+it returns behind a cut, it owes that repair, stays out of rotation, and
+does it as soon as a peer can be reached.
+
+### What this design does not promise
+
+* **A failover can lose acknowledged writes.** Those that neither surviving
+  region had received are void. `geo_failover_void_writes_total` counts them, but the client was told "ok" and hears nothing more.
+* **A failover needs both other regions**, running, connected to each other
+  and repaired: two of three, like any majority. If one of them is down or
+  cut off as well, the dead region's groups cannot be written until it is
+  back or the dead region returns. Choosing availability here would mean
+  voiding writes that a live region still holds.
+* **A timeout stays open.** `504` on a write means it may have been applied.
+  The retries inside one request are recognised; a new request that the
+  user sends after a timeout is a new write, and an increment then counts
+  twice. An application that must not do that needs its own idempotency key
+  (see [idempotency-keys](../../patterns/idempotency-keys/)).
+* **A session that saw a voided write waits.** Its token names a write no
+  running region has, so its reads time out until the dead region returns,
+  or until the client starts a new session.
+* **Exactly once holds for home regions and CRDTs.** Under LWW concurrent
+  increments are lost by design, and with home regions a naive move, or a
+  physical clock that runs behind at the new home, can lose an acknowledged
+  write.
+* **A name can stay reserved** as long as the region that ran the claim is
+  unreachable, even if nobody owns it.
+* The Merkle exchange before a failover takes no time in the simulation. For
+  real it costs its round trips (example 6: 11 of them) on top of the 2 s.
 
 ## Worked examples
 
@@ -385,7 +453,7 @@ from india with us-east down, and 30 from the us with us-east cut off:
 | majority (2 of 3) | 134.67 / 95.61 / 93.87 ms | ben | 0 | 30/30 | 0/30 (1,014 ms timeouts) |
 
 Local claims are fast and always available, and wrong: both users were
-told yes and asha lost the name after replication. A single home is right
+told yes and ben lost the name after replication. A single home is right
 but fails for names homed on the missing region (8 of 30). The majority is
 right and survives any one region down; the price is a round trip to the
 nearest other region on every claim, and the cut-off region refuses.
@@ -402,7 +470,7 @@ nearest other region on every claim, and the cut-off region refuses.
 |---|---|---|
 | write in europe, read from the us | `not_found` (12.19 ms) | `v1` after a 21.52 ms wait |
 | read v2 in europe, then read in india | `v1`: back in time | `v2` after a 30.34 ms wait |
-| eu-west to us-east link cut, read from the us | | forwarded to ap-south, `v1`, 456.79 ms |
+| eu-west to us-east link cut, read from the us | `not_found` (12.19 ms) | forwarded to ap-south, `v1`, 456.79 ms |
 | eu-west cut off from both, read from the us | stale `v1` (12.95 ms) | timeout after 1,260.36 ms |
 | after the link heals | | `v2`, 11.01 ms, local |
 
@@ -450,10 +518,14 @@ complete with p50 71.25 ms each and about 609 KB copied.
 
 A 10 s partition that cuts us-east off from both other regions: the
 backlog between us-east and eu-west grows by about 100 entries a second
-each way to 999, and drains 140 ms after healing.
+each way to 999, and drains 140 ms after healing. That is the best case:
+this link heals just before the sender's 1 s retransmit timer fires. Healed
+at another moment, catching up takes up to about 1.1 s
+(`catch_up_after_a_heal_waits_for_the_retransmit_timer`).
 With the log capped at 500 entries the gap cannot be replayed: 2
 anti-entropy runs send 6,538 keys (4,002 really differ) instead of the
-11,976 a full copy would. A Merkle compare between two regions of 20,000
+7,974 a full copy of both stores would. That saves only 18%, because half
+of all keys differ after 10 s apart; the tree pays off when few do. A Merkle compare between two regions of 20,000
 keys each with 7 differing keys takes 103 hash comparisons in 11 round
 trips and sends 288 keys instead of 40,000 (1,320 ms at a 120 ms RTT).
 
@@ -493,7 +565,7 @@ details change between versions.
 
 | choice | you gain | you pay |
 |---|---|---|
-| active-active vs active-passive | local writes everywhere (11 to 14 ms instead of up to 199 ms); recovery in seconds | conflicts, session logic, N+1 capacity in every region |
+| active-active vs active-passive | local writes everywhere (11 to 14 ms instead of up to 199 ms); recovery in seconds | conflicts, session logic, N+1 capacity in the regions that others fail over to |
 | LWW | simple, any value type, always available | lost updates (100 of 150 likes; 20 of 40 in split brain), clock dependence |
 | HLC instead of physical clocks | causally later writes win despite skew | still loses concurrent updates |
 | CRDTs | no lost updates, always available, converge exactly | only for types with merge rules (counters, sets, maps); metadata grows; no invariants |
@@ -518,13 +590,16 @@ details change between versions.
   about 100 ms on a good day, but as long as the links were down if the
   network failed first (993 ms after a 1 s partition). A planned
   evacuation has RPO 0 because it waits for the backlog to empty.
-* **Routing RTO.** Detection (3 probes, about 3 s) is not the bound; the
-  DNS TTL is: clients keep the old answer up to 5 s, and each request in
-  that window pays the 300 ms connect timeout. RTO is about TTL plus a
-  fraction of detection, here 4.9 to 5.3 s.
+* **Routing RTO.** Clients keep a cached answer for up to 5 s, and each
+  request in that window pays the 300 ms connect timeout. An answer that
+  expires just before the crash is detected is replaced by the dead region
+  once more, for another full TTL. So the bound is detection (2 to 3 s)
+  plus the TTL, about 8 s, and a lucky client is done as soon as the region
+  is marked down; the runs here show 2.0, 4.9 and 5.3 s.
 * **Backlog.** Write rate times partition length: 100 writes/s for 10 s is
   999 entries each way. At 200 entries per 5 ms batch it drains in tens of
-  milliseconds once the link is back (140 ms measured, mostly one RTT).
+  milliseconds once the sender tries again: 0 to 1 s for the retransmit
+  timer plus about one RTT (140 ms measured at best).
 * **Capacity.** At 600,000 requests/s peak (25/35/40%), 5,000 per node at
   60%: ap-south 50 nodes, eu-west 70, us-east 80 sized N (200). When
   us-east fails its 240,000 requests/s move to eu-west (worst case 450,000);
@@ -555,6 +630,31 @@ details change between versions.
 * **Naive home moves.** An older write in flight from the old home
   overwrites a newer one at the new home
   (`regression_naive_home_move_loses_acknowledged_write`).
+* **Moves in a row.** A safe move that waits only for the old home's own
+  writes forgets those made in the home before it
+  (`regression_second_home_move_forgets_the_writes_of_the_first_home`).
+* **Moves that never end.** A move to a dead or cut-off region blocks every
+  write of the group while its old home is fine: refuse it, and give up a
+  move that takes too long
+  (`regression_move_to_a_dead_region_blocks_the_group`).
+* **Retries after the forwarder died.** The home executed the increment, the
+  answer was lost, and the retry adds it again. Send the request id with
+  every attempt and remember it where the write is
+  (`regression_retry_after_the_forwarder_died_counts_twice`); and never
+  answer "nothing was done" while an earlier attempt is open
+  (`regression_unavailable_for_a_write_that_was_applied`).
+* **Fences that forget the third region.** Fencing at what the new home has
+  voids writes that another live region already holds, and the regions stay
+  different for good. Let the survivors agree first
+  (`regression_failover_splits_the_write_only_the_third_region_has`).
+* **Repairs that need luck.** A region that discards fenced writes while it
+  is cut off must remember that it still owes itself the values below them
+  (`regression_fenced_region_recovers_behind_a_cut_and_is_never_repaired`),
+  and must not count as ready because it sees nobody to compare with
+  (`regression_region_recovered_behind_a_cut_is_ready_at_once`).
+* **Failing over only what is listed.** Users who never moved have no entry
+  in the directory and are easily left at their dead default home
+  (`regression_users_at_their_default_home_never_fail_over`).
 * **Fences that are too wide.** After a home failover the fence must
   cover only the writes the dead home had not shipped; a fence on every
   later sequence number discards the region's new writes once it takes its
@@ -569,9 +669,18 @@ details change between versions.
   (`regression_replication_reorder_stalls_lag`).
 * **Two owners of a name.** A majority claim that counts a region's vote
   for another name as a vote for this one tells two racing users yes
-  (`regression_majority_claim_race_leaves_two_owners`).
+  (`regression_majority_claim_race_leaves_two_owners`). So does a second
+  claim by the winner that fails and gives back the winner's reservation
+  (`regression_second_claim_of_one_user_releases_the_first`), and any other
+  way to the stored owner: `/kv` refuses keys that start with `uname:`
+  (`a_name_cannot_be_taken_through_the_key_value_api`).
+* **Names nobody can have.** A lost release keeps the reservation of a claim
+  that failed (`regression_lost_release_keeps_a_name_nobody_owns`).
+* **Counters outside the token.** If reading a counter leaves the session
+  token as it was, the next region may show a smaller count
+  (`regression_counter_read_leaves_no_trace_in_the_token`).
 * **Under-provisioning.** Sized N, the surviving region queues and sheds:
-  1,115 requests shed and p99 640 ms in the load test.
+  1,117 requests shed and p99 639 ms in the load test.
 * **Unbounded metric labels.** Keys or paths in labels create a time series
   per request (`regression_unbounded_metric_labels_from_random_paths`).
 
@@ -589,7 +698,8 @@ details change between versions.
   (`shard:{hash % 64}`), and usernames by hash too (`uname:{name}`).
 * **Rebalancing.** When users relocate, their group moves with a safe move
   (fence, wait for the new home to catch up, flip): 406 moves, p50
-  71.25 ms, about 609 KB copied, no lost write. Move groups, not keys, so a
+  71.25 ms, about 609 KB copied, no lost write, also when a group moves
+  several times in a row. Move groups, not keys, so a
   user's data stays together.
 * **Within a region.** Each region in this lesson is one store; in
   production each region is itself a sharded, replicated cluster (see
@@ -613,7 +723,8 @@ details change between versions.
 
 Session tokens give read-your-writes and monotonic reads on top of any of
 these: 0 violations in the load test (35,853 requests, users roaming 5% of
-the time, one region down for 20 s).
+the time, one region down for 20 s). The exception is a write that a home
+failover voided ([above](#what-this-design-does-not-promise)).
 
 ### 3. Failure handling
 
@@ -626,11 +737,13 @@ the time, one region down for 20 s).
 | lossy or reordering links | `geo_replication_retransmits_total`; lag p99 | go-back-N retransmission, in-order apply, shorter retransmit timeout | `links_that_reorder_still_converge`, `regression_replication_reorder_stalls_lag`, `replication_claims` |
 | log truncated during a long partition | `geo_divergent_keys` > 0 after heal | Merkle anti-entropy | `replication_claims` |
 | user's request lands in a stale region | `geo_session_waits_total`, `geo_session_forwards_total` | session token: wait, forward, or fail closed | `the_session_token_follows_the_user_between_regions`, `a_session_never_reads_an_older_own_write`, `a_cut_off_writer_makes_the_token_read_fail_closed`, `regression_session_forward_to_unreachable_writer`, `regression_session_token_reset_on_any_read` |
-| home region dies | `geo_home_failovers_total`; `geo_fenced_writes_total` | fail groups over after 2 s; fence the old epoch | `regression_fence_voids_writes_after_failback`, `failover_claims` |
-| home move under load | refused or retried writes | safe move (fence, drain, flip) | `a_safe_home_move_over_http`, `regression_naive_home_move_loses_acknowledged_write` |
-| username race | two `ok` claims for one name | majority claims | `uniqueness_claims`, `regression_majority_claim_race_leaves_two_owners` |
+| home region dies | `geo_home_failovers_total`; `geo_failover_void_writes_total` | after 2 s the two survivors agree, take its groups over and fence what neither has; if they cannot agree, the groups wait | `regression_fence_voids_writes_after_failback`, `regression_failover_splits_the_write_only_the_third_region_has`, `home_regions_apply_every_acknowledged_increment_once_or_report_it_void`, `failover_claims` |
+| forwarding region dies before the answer | `geo_forward_timeouts_total`; `geo_replayed_writes_total` | retry with the same request id; the home repeats its answer | `regression_retry_after_the_forwarder_died_counts_twice` |
+| home move under load | refused or retried writes; `geo_home_moves_cancelled_total` | safe move (fence, drain, flip), refused or given up when a home is unreachable | `a_safe_home_move_over_http`, `a_move_that_cannot_happen_is_refused`, `regression_naive_home_move_loses_acknowledged_write`, `regression_second_home_move_forgets_the_writes_of_the_first_home` |
+| username race | two `ok` claims for one name | majority claims | `uniqueness_claims`, `regression_majority_claim_race_leaves_two_owners`, `a_claimed_name_has_one_owner_through_random_faults` |
 | clock skew | `geo_hlc_drift_microseconds` | HLC | `conflict_claims` |
-| surviving region overloaded | `geo_shed_total`; latency p99 | N+1 capacity; shedding with `Retry-After` | `loadtest_claims` |
+| surviving region overloaded (simulation only: the service sets no worker limit, so it never sheds) | shed requests; latency p99 | N+1 capacity; shedding after 250 ms of queueing | `loadtest_claims` |
+| slow, endless or too many HTTP requests | 408, 431, 503 answers | 16 KiB of head, 1 MiB of body, 10 s per request, 256 connections | `a_request_that_never_ends_is_given_up`, `an_endless_request_line_or_header_is_refused_while_it_is_read`, `connections_are_limited_and_come_back` |
 | random paths and keys | metric series count | fixed endpoint labels; keys never in labels | `regression_unbounded_metric_labels_from_random_paths`, `labels_are_bounded_request_ids_echoed_and_logs_are_json` |
 
 ### 4. Observability
@@ -643,20 +756,23 @@ counters and gauges, histograms, JSON log lines). `GET /metrics` exposes:
 | `geo_requests_total{op,region,outcome}` | counter | Requests by `get`, `put`, `incr`, `set_add`, `set_remove`, `claim`, the serving region, and `ok`, `not_found`, `conflict`, `timeout`, `overloaded`, `unavailable` |
 | `geo_request_latency_seconds{scope}` | histogram | Simulated latency, `local` (nearest region, first try) or `remote` |
 | `geo_region_up`, `geo_region_in_rotation`, `geo_region_ready{region}` | gauge | Region state as the router sees it |
-| `geo_region_served_total{region}` | counter | Requests served per region |
-| `geo_replication_backlog_entries{from,to}`, `geo_replication_lag_milliseconds{from,to}` | gauge | Unacknowledged entries and the age of the oldest, per link |
+| `geo_region_served_total{region}` | counter | Requests answered per region the client reached (a forwarded write counts here, not at its home) |
+| `geo_replication_backlog_entries{from,to}`, `geo_replication_lag_milliseconds{from,to}` | gauge | Entries `to` has not applied yet and the age of the oldest, per link |
 | `geo_replication_apply_lag_seconds` | histogram | Time from acknowledgement at the origin to apply at a peer |
 | `geo_cross_region_bytes_total{from,to}` | counter | Bytes sent between regions (the bandwidth bill) |
 | `geo_replication_batches_total`, `geo_replication_entries_total`, `geo_replication_retransmits_total` | counter | Replication traffic |
-| `geo_lww_discards_total`, `geo_fenced_writes_total` | counter | Writes that lost to a newer timestamp; acknowledged writes voided by a fence |
+| `geo_lww_discards_total`, `geo_fenced_writes_total` | counter | Register writes that lost to a newer timestamp (CRDT counters and sets never add to it); voided writes discarded on arrival, once per receiving region |
 | `geo_forwards_total`, `geo_forward_timeouts_total`, `geo_session_waits_total`, `geo_session_forwards_total` | counter | Home and session forwards, and reads that waited for a token |
-| `geo_client_retries_total`, `geo_connect_failures_total`, `geo_shed_total` | counter | Client failover and overload |
+| `geo_client_retries_total`, `geo_connect_failures_total`, `geo_shed_total` | counter | Client failover and overload (`geo_shed_total` stays 0 in the service, which sets no worker limit) |
+| `geo_failover_void_writes_total` | counter | Acknowledged writes a home failover gave up: the RPO in writes |
+| `geo_replayed_writes_total`, `geo_home_moves_cancelled_total` | counter | Retries answered from memory because the home already had the write; home moves given up after 10 s |
 | `geo_anti_entropy_runs_total`, `geo_anti_entropy_keys_total`, `geo_region_crashes_total`, `geo_home_failovers_total`, `geo_router_probes_total` | counter | Repair and operations |
-| `geo_hlc_drift_microseconds{region}` | gauge | How far each region's HLC is ahead of real time |
+| `geo_hlc_drift_microseconds{region}` | gauge | How far each region's HLC runs ahead of that region's own wall clock |
 | `geo_partitioned`, `geo_divergent_keys`, `geo_virtual_clock_milliseconds` | gauge | Partition state, keys that differ between regions, the virtual clock |
 | `geo_http_requests_total{endpoint,status}`, `geo_http_request_duration_seconds` | counter, histogram | Endpoint from a fixed list (`health`, `metrics`, `kv`, `counters`, `sets`, `usernames`, `regions`, `admin`, `other`); wall-clock time per HTTP request |
 
-A real scrape after the curl session in [How to run](#how-to-run):
+From a real scrape after the curl session in [How to run](#how-to-run)
+(some lines left out):
 
 ```text
 geo_requests_total{op="claim",region="ap-south",outcome="ok"} 1
@@ -676,15 +792,17 @@ geo_partitioned 0
 geo_divergent_keys 0
 ```
 
-Every request writes one JSON log line to stderr with `request_id` (from
+Every request that could be parsed writes one JSON log line to stderr with `request_id` (from
 `X-Request-Id` if it is 1 to 64 safe characters, otherwise `req-<n>`),
 the method, path, client location, serving and executing region, outcome,
 simulated latency, status and duration; the same id comes back in
-`X-Request-Id`:
+`X-Request-Id`. A request that cannot be parsed is answered (`400`, `408`,
+`411`, `413` or `431`) before it gets that far: no log line, no metric, no
+id.
 
 ```text
-{"ts_ms":1797558083698,"level":"info","msg":"request","request_id":"req-2","method":"PUT","path":"/kv/user:1:bio","from":"europe","region":"eu-west","executed_at":"eu-west","outcome":"ok","simulated_latency_ms":"13.23","status":200,"duration_us":61}
-{"ts_ms":1797558090104,"level":"warn","msg":"request","request_id":"req-23","method":"POST","path":"/usernames/trinity","from":"us","region":"us-east","executed_at":"us-east","outcome":"timeout","simulated_latency_ms":"1012.61","status":504,"duration_us":46}
+{"ts_ms":1798561543104,"level":"info","msg":"request","request_id":"req-2","method":"PUT","path":"/kv/user:1:bio","from":"europe","region":"eu-west","executed_at":"eu-west","outcome":"ok","simulated_latency_ms":"13.23","status":200,"duration_us":40}
+{"ts_ms":1798561543651,"level":"warn","msg":"request","request_id":"req-22","method":"POST","path":"/usernames/trinity","from":"us","region":"us-east","executed_at":"us-east","outcome":"timeout","simulated_latency_ms":"1012.61","status":504,"duration_us":83}
 ```
 
 The integration tests check the counters against what the requests did
@@ -701,16 +819,19 @@ bounded labels (`labels_are_bounded_request_ids_echoed_and_logs_are_json`).
 | Share served remotely | `sum(rate(geo_request_latency_seconds_count{scope="remote"}[5m])) / sum(rate(geo_request_latency_seconds_count[5m]))` | under 5% outside incidents |
 | Replication lag | `max(geo_replication_lag_milliseconds)` | p99 under 1 s; this is the RPO you are promising |
 | Convergence | `max_over_time(geo_divergent_keys[15m])` after a heal | 0 within 5 minutes |
-| Lost updates | `rate(geo_lww_discards_total[5m])` on CRDT data, `geo_fenced_writes_total` | 0 for counters and sets; fences only in a failover |
+| Lost updates | `rate(geo_lww_discards_total[5m])` (registers only), `increase(geo_failover_void_writes_total[1h])` | discards within twice the usual rate: concurrent register writes always cause some; void writes only in a failover |
 
 **Alerts that page:** any `geo_region_in_rotation` 0 for 2 minutes (a
 region out of rotation; are the others at N+1?); replication lag above
 5 s for 5 minutes (the RPO is growing); availability burning the error
-budget 14.4 times too fast over 1 h and 5 min; `geo_shed_total` rising.
+budget 14.4 times too fast over 1 h and 5 min; `geo_shed_total` rising
+(in a service that limits its workers).
 **Tickets:** `geo_divergent_keys` above 0 for 15 minutes after a heal
-(anti-entropy is behind); any `geo_fenced_writes_total` increase (an
+(anti-entropy is behind); any `geo_failover_void_writes_total` increase (an
 acknowledged write was voided: tell the user); HLC drift above 1 s (a bad
-clock); cross-region bytes 20% over plan.
+clock somewhere: the region that shows about 0 while the others are high is
+the one that runs fast, since the others follow its timestamps);
+cross-region bytes 20% over plan.
 
 ### 5. Load test
 
@@ -728,25 +849,29 @@ the same on every run and are checked by
 | configuration | avail. | during outage | us clients, outage | p50 | p99 | local p99 | remote p50 | write p50 | lost likes | RYW violations | shed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | LWW, N+1 | 100% | 100% | 100% | 13.32 ms | 371.04 ms | 19.71 ms | 92.59 ms | 13.31 ms | 1,008 of 7,080 | 0 | 0 |
-| CRDT, N+1 | 100% | 100% | 100% | 13.32 ms | 371.04 ms | 19.71 ms | 92.59 ms | 13.31 ms | 0 of 7,080 | 0 | 0 |
-| Home region, N+1 | 98.98% | 96.98% | 94.89% | 13.84 ms | 367.24 ms | 19.71 ms | 96.95 ms | 16.20 ms | 0 of 6,892 | 0 | 0 |
-| CRDT, N (no headroom) | 96.89% | 92.81% | 90.02% | 14.43 ms | 640.31 ms | 265.98 ms | 359.09 ms | 14.41 ms | 0 of 6,870 | 0 | 1,115 |
+| CRDT, N+1 | 100% | 100% | 100% | 13.31 ms | 371.04 ms | 19.73 ms | 92.59 ms | 13.31 ms | 0 of 7,080 | 0 | 0 |
+| Home region, N+1 | 98.98% | 96.98% | 94.89% | 13.84 ms | 367.24 ms | 19.72 ms | 96.91 ms | 16.27 ms | 0 of 6,892 | 0 | 0 |
+| CRDT, N (no headroom) | 96.88% | 92.85% | 90.16% | 14.43 ms | 639.26 ms | 266.45 ms | 359.07 ms | 14.40 ms | 0 of 6,895 | 0 | 1,117 |
 
 For every configuration: health checks marked us-east down after 3,000 ms,
 the last client paid a connect timeout at 5,323 ms (routing RTO), after
-recovery the backlog drained in 160 ms and us-east rejoined rotation after
-2,000 ms; replication lag p99 before the outage about 110 to 112 ms; about
-5.3 MB crossed regions; every region identical at the end.
+recovery the backlog drained in 150 to 160 ms and us-east rejoined rotation
+after 2,000 ms; replication lag p99 before the outage 109 to 112 ms; about
+5.3 to 5.5 MB crossed regions; every region identical at the end.
 
-What it shows. LWW and CRDTs behave identically for availability and
-latency (same seed and routing); the difference is correctness: LWW loses
-1,008 acknowledged likes, CRDTs none. Home regions lose nothing but
-writes away from home cost more (write p50 16.20 ms) and writes to groups
+What it shows. LWW and CRDTs are alike in availability and latency (same
+seed and routing; reading a counter makes the CRDT tokens stricter, so 134
+reads wait instead of 113); the difference is correctness: LWW loses 1,008
+acknowledged likes, CRDTs none. Loss is summed per post, and no post holds
+more likes than were acknowledged, so nothing hides a loss. Home regions
+lose nothing, but writes away from home cost more (write p50 16.27 ms) and
+writes to groups
 homed on us-east time out until home failover (367 timeouts, us clients
 94.89% during the outage). Without headroom the surviving regions queue:
-local p99 goes from 19.71 ms to 265.98 ms and 1,115 requests are shed.
-The remote tail (p99 about 370 ms everywhere) is the routing RTO: requests
-that tried the dead region and paid the connect timeout.
+local p99 goes from 19.73 ms to 266.45 ms and 1,117 requests are shed.
+The tail at N+1 (p99 of all requests about 370 ms, of the remote ones
+395 ms) is the routing RTO: requests that tried the dead region and paid
+the connect timeout.
 
 **The real HTTP run** starts the service on 127.0.0.1 (port 0) and sends
 4,000 requests from 8 client threads: each user's requests bounce between
@@ -828,14 +953,14 @@ latency, not the HTTP call's time.
 | `GET /kv/{key}?from=us` | `200` with `value`; `404` no value; `504` a session read that timed out |
 | `POST /counters/{key}/incr?by=1`, `GET /counters/{key}` | a counter (PN-counter with CRDTs, a read-modify-write register with LWW) |
 | `POST /sets/{key}/add?elem=x`, `POST /sets/{key}/remove?elem=x`, `GET /sets/{key}` | a set (OR-set with CRDTs) |
-| `POST /usernames/{name}?user=asha`, `GET /usernames/{name}` | claim a name: `200` claimed, `409` taken (with `owner`), `504` no majority in time |
+| `POST /usernames/{name}?user=asha`, `GET /usernames/{name}` | claim a name: `200` claimed, `409` taken (with `owner` if the serving region already knows it) or contended (another claim holds the reservation), `504` no majority in time |
 | `GET /regions` | per region: up, in rotation, drained, ready, applied version vector, log, keys, homes, inbound backlog and lag |
 | `GET /metrics` | Prometheus text (the table above) |
 | `POST /admin/crash?region=us-east`, `POST /admin/recover?region=us-east` | crash a region (it keeps its disk; the answer counts unreplicated writes) or bring it back (stranded writes and RPO) |
 | `POST /admin/partition?isolate=us-east` (or `?a=us-east&b=ap-south,eu-west`), `POST /admin/heal` | cut or heal links |
 | `POST /admin/drain?region=..`, `POST /admin/undrain?region=..` | planned evacuation |
 | `POST /admin/link?a=..&b=..&latency_ms=..&loss=..` | change one link (both directions; latency 0 to 10,000 ms, loss 0 to 1) |
-| `POST /admin/move?group=user:42&to=eu-west&mode=safe` | move a group's home (`mode=naive` flips at once) |
+| `POST /admin/move?group=user:42&to=eu-west&mode=safe` | move a group's home (`user:{id}` or `shard:0` to `shard:63`; `409` if one of the two homes is down or cut off; `mode=naive` flips at once) |
 | `POST /admin/anti-entropy?a=..&b=..` | one Merkle exchange between two regions |
 | `POST /admin/clock/advance?ms=N` | run the virtual clock forward (at most 600,000 ms): replication, probes, failover |
 
@@ -845,11 +970,23 @@ the previous answer for read-your-writes and monotonic reads; every answer
 carries the updated token. Headers on every data answer: `X-From`,
 `X-Region` (where the router sent it), `X-Executed-At` (where it ran,
 after any forward), `X-Outcome`, `X-Simulated-Latency-Ms`,
-`X-Session-Token`, `X-Request-Id`; `503` answers (overloaded) carry
-`Retry-After`. Errors: `400` for a bad key (1 to 128 letters, digits,
-`_`, `-`, `.` or `:`), location, region, token (at most 256 bytes) or
-parameter; `404` for an unknown path; `405` with `Allow` for a wrong
-method. Flags: `--addr`, `--strategy lww|crdt|home` (default `crdt`),
+`X-Session-Token`, `X-Request-Id`; `503` answers (no region could serve
+the request, nothing was done) carry `Retry-After`. Errors: `400` for a bad
+key (1 to 128 letters, digits, `_`, `-`, `.` or `:`; `uname:` at the start
+is reserved for `/usernames`), location, region, token (at most 256 bytes)
+or parameter, and for a request that is not proper HTTP; `404` for an
+unknown path; `405` with `Allow` for a wrong method; `408` if the request
+takes longer than 10 s to arrive; `411` for a chunked body; `413` for a
+body over 1 MiB; `431` for more than 16 KiB of headers; `503` when 256
+connections are open; `500` if the handler panics.
+
+There is no login. Whoever reaches the port can crash regions, move homes
+and cut links with `/admin`, and session tokens are not signed. The service
+binds to 127.0.0.1 by default: keep it there, and in a real system put
+`/admin` behind an authenticated operator network and check the user on
+every other path.
+
+Flags: `--addr`, `--strategy lww|crdt|home` (default `crdt`),
 `--unique local|single-home|majority` (default `majority`), `--clock
 physical|hybrid` (default `hybrid`), `--skew-ms REGION=MS`,
 `--anti-entropy-ms N`, `--seed N`.
@@ -861,7 +998,7 @@ Commands run from this folder (Rust 1.82 or newer; the only dependency is
 and is not part of a workspace):
 
 ```bash
-make test       # unit, integration and regression tests (about 2 s once built)
+make test       # unit, integration and regression tests (about 5 s once built)
 make run        # the service on http://127.0.0.1:18125 (Ctrl-C stops it)
 make run-all    # every worked example, then a smoke check of the service on 127.0.0.1:18125
 make load-test  # the simulation table, capacity, and a real HTTP run (about 1 s once built)
@@ -889,9 +1026,10 @@ curl -s -H "X-Session-Token: ap-south:0,eu-west:1,us-east:0" "$B/kv/user:1:bio?f
                                                      # "value":"hello","latency_ms":32.31,"session_wait_ms":21.52
 curl -s -X POST "$B/counters/post:1/incr?by=1&from=india"   # "region":"ap-south","value":"1"
 curl -s -X POST "$B/counters/post:1/incr?by=2&from=us"      # "region":"us-east","value":"2"
+curl -s -X POST "$B/sets/post:1/add?elem=rust&from=india"    # "region":"ap-south","value":"rust"
 curl -s -X POST "$B/admin/clock/advance?ms=1000"
 curl -s "$B/counters/post:1?from=europe"             # "value":"3" (the PN-counter merged both)
-curl -s -X POST "$B/usernames/neo?user=asha&from=india"     # "outcome":"ok","detail":"claimed by majority","latency_ms":139.83
+curl -s -X POST "$B/usernames/neo?user=asha&from=india"     # "outcome":"ok","detail":"claimed by majority","latency_ms":131.99
 curl -s -X POST "$B/usernames/neo?user=ben&from=us"         # 409 "outcome":"conflict","owner":"asha"
 # A region crash: the client pays a connect timeout, then the router notices
 curl -s -X POST "$B/admin/crash?region=us-east"      # "up":["ap-south","eu-west"],"in_rotation":[.., "us-east"]
@@ -913,7 +1051,7 @@ curl -s -X POST "$B/admin/move?group=user:42&to=eu-west&mode=safe"   # "home":"e
 curl -s -X POST "$B/admin/anti-entropy?a=ap-south&b=us-east"         # "keys_differing":0,"divergent_keys":0
 curl -s "$B/regions"                                 # per region: applied vector, backlog, lag
 curl -s "$B/kv/x?from=mars"                          # 400 {"error":"from must be one of india, europe, us"}
-curl -s $B/metrics | grep -E '^geo_(requests_total|session_waits_total|divergent|partitioned)'
+curl -s $B/metrics | grep -E '^geo_(requests_total|cross_region|replication_backlog|session_waits_total|divergent|partitioned)'
 ```
 
 Real output of the first write:
@@ -942,7 +1080,7 @@ tests/
   regression/    golden JSON for every worked example + one test per named bug
 ```
 
-* **Unit tests** (`make test-unit`, 57 tests, inside each module): the
+* **Unit tests** (`make test-unit`, 60 tests, inside each module): the
   engine (a local write is fast and replicates everywhere, concurrent
   increments lose updates under LWW but not with CRDTs or a home region,
   the home strategy forwards and refuses on a partition, a session token
@@ -951,29 +1089,35 @@ tests/
   survived by retransmission); routing policies, drains and DNS caches;
   link latency, loss, FIFO and reordering links and partitions; HLC
   ordering under skew; LWW, PN-counter and OR-set merges; version vectors
-  and tokens; key groups, moves and fences; Merkle trees finding exactly
+  and tokens; key groups, default homes, moves and fences; Merkle trees finding exactly
   the differing buckets; N+1 sizing and failover targets; the simulation
   (same seed, same report); SplitMix64, Zipf and the exact `ln`, `exp`
   and `pow`; metrics and JSON logs; the HTTP parser and server; the
   service's routes and bounded labels; the load run.
-* **Integration tests** (`make test-integration`, 18 tests): the service
+* **Integration tests** (`make test-integration`, 31 tests): the service
   over real HTTP (each location served by its nearest region, the session
   token following a user between regions, counters, sets and names, a
   crash with failover and failback, a partition with both sides writing, a
   safe home move, concurrent clients, error statuses, a token read that
-  fails closed), metrics against what the requests did, backlog and lag
+  fails closed, a name that cannot be taken through `/kv`, link changes and
+  moves that are refused as a whole), the limits of the HTTP server over raw
+  sockets (endless heads, unclear lengths, cut and slow requests, too many
+  connections, a panicking handler), metrics against what the requests did, backlog and lag
   gauges during a partition, bounded labels, request ids and JSON logs, a
   short real load run; and seeded properties on the engine: every strategy
   converges after random faults, CRDT counters keep every acknowledged
   increment, reordering links still converge, a session never reads an
-  older own write, stranded writes replay when the region returns.
-* **Regression tests** (`make test-regression`, 18 tests):
+  older own write, stranded writes replay when the region returns, home
+  regions apply every acknowledged increment once or report it void, a
+  claimed name has one owner, remembered requests hold no large values, and
+  catching up after a cut waits for the retransmit timer.
+* **Regression tests** (`make test-regression`, 29 tests):
   `every_scenario_matches_its_golden_file` compares the 7 scenarios
   (the 6 worked examples and the load test) with their golden files,
   `no_stray_golden_files`, seven tests that pin the claims this README and
   the images make (`routing_claims`, `conflict_claims`,
   `uniqueness_claims`, `session_claims`, `failover_claims`,
-  `replication_claims`, `loadtest_claims`), and 9 named bugs:
+  `replication_claims`, `loadtest_claims`), and 20 named bugs:
   `regression_lww_discard_counted_on_normal_overwrite`,
   `regression_fence_voids_writes_after_failback`,
   `regression_replication_reorder_stalls_lag`,
@@ -982,12 +1126,24 @@ tests/
   `regression_session_token_reset_on_any_read`,
   `regression_naive_home_move_loses_acknowledged_write`,
   `regression_majority_claim_race_leaves_two_owners`,
-  `regression_unbounded_metric_labels_from_random_paths`.
+  `regression_unbounded_metric_labels_from_random_paths`,
+  `regression_second_home_move_forgets_the_writes_of_the_first_home`,
+  `regression_failover_splits_the_write_only_the_third_region_has`,
+  `regression_fenced_region_recovers_behind_a_cut_and_is_never_repaired`,
+  `regression_retry_after_the_forwarder_died_counts_twice`,
+  `regression_unavailable_for_a_write_that_was_applied`,
+  `regression_users_at_their_default_home_never_fail_over`,
+  `regression_lost_release_keeps_a_name_nobody_owns`,
+  `regression_second_claim_of_one_user_releases_the_first`,
+  `regression_counter_read_leaves_no_trace_in_the_token`,
+  `regression_region_recovered_behind_a_cut_is_ready_at_once`,
+  `regression_move_to_a_dead_region_blocks_the_group`.
 
 Every test is deterministic: the engine, the simulation and the scenarios
 use a virtual clock and seeded random numbers, HTTP tests bind port 0 and
-move the service's clock instead of sleeping, and the real load run checks
-counts and outcomes, not speed.
+move the service's clock instead of sleeping (only the slow-request test
+lets a 200 ms deadline pass), and the real load run checks counts and
+outcomes, not speed.
 
 ## Further reading
 

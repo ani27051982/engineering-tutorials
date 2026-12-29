@@ -68,6 +68,18 @@
     "session_wait_ms": 250.0,
     "value": "v1"
   },
+  "eu_west_us_east_link_cut_without_token": {
+    "attempts": 1,
+    "detail": "local read",
+    "executed_at": "us-east",
+    "forwarded": false,
+    "from": "us",
+    "key": "user:6:bio",
+    "latency_ms": 12.19,
+    "op": "get",
+    "outcome": "not_found",
+    "region": "us-east"
+  },
   "monotonic_reads": {
     "read_in_europe": {
       "attempts": 1,

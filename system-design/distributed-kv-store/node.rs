@@ -26,8 +26,9 @@
 //! write-ahead log and the memtable, flushes become SSTables, and
 //! compaction merges them. A crash ([`Node::crash`]) loses the memtable;
 //! the restart replays the log, so every acknowledged write survives
-//! (unless group commit was configured, see the engine docs). Hints live in
-//! memory here; a real node keeps them in a separate hint log on disk.
+//! (unless group commit was configured, see the engine docs). Hints are a
+//! plain list that a simulated crash leaves alone, because they count as
+//! acknowledged copies; a real node must keep them in a hint log on disk.
 //! The engine purges tombstones after its grace period (10 days by
 //! default, never reached in the examples, which keep virtual time at 0).
 //!
@@ -142,6 +143,7 @@ pub struct Node {
     name: String,
     up: bool,
     crashed: bool,
+    generation: u64,
     engine: Engine,
     hints: Vec<Hint>,
     last_recovery: Option<Recovery>,
@@ -155,10 +157,17 @@ impl Node {
 
     /// An empty node that is up, with this storage engine configuration.
     pub fn with_storage(name: &str, cfg: EngineConfig) -> Self {
+        Node::with_generation(name, cfg, 1)
+    }
+
+    /// [`Node::with_storage`] for a name that was used before: `generation`
+    /// must be above every generation the name has had.
+    pub fn with_generation(name: &str, cfg: EngineConfig, generation: u64) -> Self {
         Node {
             name: name.to_string(),
             up: true,
             crashed: false,
+            generation,
             engine: Engine::new(cfg),
             hints: Vec::new(),
             last_recovery: None,
@@ -168,6 +177,25 @@ impl Node {
     /// The node's name.
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    /// How often the node has started over with a disk that may have
+    /// forgotten writes it coordinated (1 = never). The cluster's membership
+    /// keeps it, not the node's own disk; Cassandra's gossip has such a
+    /// generation too.
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    /// The name this node signs its writes with in vector clocks: its own,
+    /// or `name~2`, `name~3`, ... once it has forgotten counters. Reusing an
+    /// old counter would give a new write the clock of an old one, and the
+    /// replicas that still know the old one would ignore the new one.
+    pub fn clock_name(&self) -> String {
+        match self.generation {
+            1 => self.name.clone(),
+            g => format!("{}~{g}", self.name),
+        }
     }
 
     /// Whether the node answers requests.
@@ -180,7 +208,13 @@ impl Node {
     /// node that [crashed](Node::crash) first replays its write-ahead log.
     pub fn set_up(&mut self, up: bool) {
         if up && self.crashed {
-            self.last_recovery = Some(self.engine.recover());
+            let rec = self.engine.recover();
+            // Group commit or a damaged log can lose writes this node
+            // coordinated and the other replicas hold.
+            if self.engine.config().wal_sync_every > 1 || rec.damage.is_some() {
+                self.generation += 1;
+            }
+            self.last_recovery = Some(rec);
             self.crashed = false;
         }
         self.up = up;
@@ -216,8 +250,13 @@ impl Node {
     }
 
     /// Lose every key and hint (a replaced disk). Anti-entropy rebuilds it.
+    /// The clock on the wall goes on, and the node signs its next writes as
+    /// a new generation, because it no longer knows its old counters.
     pub fn wipe(&mut self) {
+        let now = self.engine.now();
         self.engine = Engine::new(self.engine.config().clone());
+        self.engine.set_now(now);
+        self.generation += 1;
         self.hints.clear();
         self.crashed = false;
     }
@@ -238,15 +277,22 @@ impl Node {
         self.engine.get(key).unwrap_or_default()
     }
 
-    /// The highest counter `coordinator` has in any held version of `key`.
-    /// A coordinator starts its next write above it so that a write sent
-    /// without a context can never be mistaken for an old version.
-    pub fn counter_for(&self, key: &str, coordinator: &str) -> u64 {
+    /// The highest counter `node` has in any held version of `key`.
+    pub fn counter_for(&self, key: &str, node: &str) -> u64 {
         self.versions(key)
             .iter()
-            .map(|v| v.clock.get(coordinator))
+            .map(|v| v.clock.get(node))
             .max()
             .unwrap_or(0)
+    }
+
+    /// The highest counter this node can have given to a write of `key`:
+    /// from the versions it holds and from the entries its storage engine
+    /// has dropped. The next write it coordinates goes above it, so no two
+    /// writes ever share a dot.
+    pub fn highest_issued(&self, key: &str) -> u64 {
+        let me = self.clock_name();
+        self.counter_for(key, &me).max(self.engine.forgotten(&me))
     }
 
     /// Keys held (tombstones included), in order.
@@ -293,8 +339,12 @@ impl Node {
     /// Remove and return the hints whose target satisfies `deliverable`,
     /// keeping the others in order.
     pub fn take_hints(&mut self, mut deliverable: impl FnMut(&str) -> bool) -> Vec<Hint> {
-        let (go, stay): (Vec<Hint>, Vec<Hint>) =
-            self.hints.drain(..).partition(|h| deliverable(&h.for_node));
+        self.take_hints_where(|h| deliverable(&h.for_node))
+    }
+
+    /// Remove and return the hints for which `take` is true.
+    pub fn take_hints_where(&mut self, take: impl FnMut(&Hint) -> bool) -> Vec<Hint> {
+        let (go, stay): (Vec<Hint>, Vec<Hint>) = self.hints.drain(..).partition(take);
         self.hints = stay;
         go
     }
@@ -415,8 +465,12 @@ mod tests {
         assert_eq!((n.len(), n.keys().len()), (1, 1));
         n.set_up(false);
         assert!(!n.is_up());
+        assert_eq!((n.highest_issued("k"), n.clock_name()), (4, "a".into()));
+        n.engine_mut().set_now(70);
         n.wipe();
         assert!(n.is_empty() && n.hints().is_empty());
         assert_eq!(n.name(), "a");
+        assert_eq!(n.engine().now(), 70, "a new disk does not turn back time");
+        assert_eq!((n.highest_issued("k"), n.clock_name()), (0, "a~2".into()));
     }
 }

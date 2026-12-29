@@ -3,13 +3,13 @@
 <rect x="0" y="0" width="1800" height="1420" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Exactly-once at scale: what each strategy costs under the same faults</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, seed 42, every strategy sees the same payments and faults. Numbers from messaging/exactly-once/tests/regression/golden/.</text>
-<rect x="20" y="140" width="1760" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="20" y="140" width="1760" height="516" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Nine strategies, one fault schedule, 20,264 payments (loadtest.json)</text>
 <text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">2000 payments/s for 10 s on 4 partitions; 1% of requests and 2% of acks lost, 1% of card responses lost, 0.2% resubmitted; a zombie producer, a broker failover, a processor crash, a sink crash and a rebalance.</text>
 <text x="40" y="253" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">strategy</text>
 <text x="560" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lost</text>
 <text x="690" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">duplicates</text>
-<text x="830" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">2x charged</text>
+<text x="830" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">extra charges</text>
 <text x="950" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50 ms</text>
 <text x="1060" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99 ms</text>
 <text x="1170" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">ops/pay</text>
@@ -95,6 +95,7 @@
 <text x="1060" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">475</text>
 <text x="1170" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.44</text>
 <rect x="1200" y="598" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="40" y="645" font-size="14" fill="#4b5563" xml:space="preserve">At-most-once loses 941 because its producer never resends and 16 by committing first. Left with the idempotent producer: 627 from the zombie's replacement, 336 redelivered to consumers, 41 resubmits.</text>
 <rect x="20" y="670" width="870" height="340" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="38" y="698" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Dedupe window: duplicates against memory</text>
 <text x="40" y="723" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">rows kept per partition</text>
@@ -137,7 +138,7 @@
 <text x="1180" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">30</text>
 <text x="1300" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">299</text>
 <text x="1440" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4.09</text>
-<text x="1580" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4,895</text>
+<text x="1580" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4,896</text>
 <text x="930" y="791" font-size="14" fill="#1f2937" xml:space="preserve">100 ms</text>
 <text x="1180" y="791" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">139</text>
 <text x="1300" y="791" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">475</text>
@@ -152,7 +153,7 @@
 <text x="930" y="889" font-size="14" fill="#4b5563" xml:space="preserve">plus the commit. Shorter intervals cost markers and coordinator round trips.</text>
 <rect x="20" y="1030" width="1760" height="310" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="38" y="1058" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Partitions, hot keys and moving dedupe state</text>
-<text x="40" y="1083" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">partitions at 4,000/s, 400 us per apply</text>
+<text x="40" y="1083" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">4,000/s, each 400 us + 50 us for the inbox</text>
 <text x="560" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">hottest load</text>
 <text x="690" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50 ms</text>
 <text x="810" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99 ms</text>
@@ -182,7 +183,8 @@
 <text x="810" y="1219" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,800</text>
 <text x="1000" y="1219" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
 <text x="40" y="1259" font-size="14" fill="#4b5563" xml:space="preserve">One partition is offered 184% of what one consumer can apply: 13,308 payments still queued at the end. With half the traffic on one</text>
-<text x="40" y="1279" font-size="14" fill="#4b5563" xml:space="preserve">account, that account's partition is at 114% whatever the partition count, because one key is ordered on one partition.</text>
+<text x="40" y="1279" font-size="14" fill="#4b5563" xml:space="preserve">account, that account's partition is at 114% on 4 partitions. More partitions take the other accounts off it, but never the hot account's</text>
+<text x="40" y="1299" font-size="14" fill="#4b5563" xml:space="preserve">own 90%: one key is ordered on one partition.</text>
 <text x="1060" y="1083" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Same faults, inbox kept with the partition or on the consumer:</text>
 <rect x="1060" y="1106" width="276.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1198.1" y="1124.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">moves with its partition: 0 duplicates</text>

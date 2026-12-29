@@ -104,6 +104,18 @@ impl OrSet {
         self.entries.contains_key(elem)
     }
 
+    /// Every element with each dot that supports it, in a stable order.
+    pub fn tagged(&self) -> impl Iterator<Item = (&str, Dot)> {
+        self.entries
+            .iter()
+            .flat_map(|(e, dots)| dots.iter().map(move |d| (e.as_str(), *d)))
+    }
+
+    /// The highest counter seen from each node.
+    pub fn context(&self) -> &BTreeMap<u32, u64> {
+        &self.context
+    }
+
     /// The elements, sorted.
     pub fn elements(&self) -> Vec<String> {
         self.entries.keys().cloned().collect()

@@ -61,7 +61,12 @@ pub fn test_config() -> ServiceConfig {
 pub fn start(cfg: ServiceConfig) -> Running {
     let service = Arc::new(Service::new(cfg).expect("valid config"));
     let background = Some(service.spawn_background());
-    let server = Server::start("127.0.0.1:0", service.clone().handler()).expect("bind 127.0.0.1:0");
+    let server = Server::start_with(
+        "127.0.0.1:0",
+        service.clone().handler(),
+        service.clone().refusal_handler(),
+    )
+    .expect("bind 127.0.0.1:0");
     Running {
         server,
         service,

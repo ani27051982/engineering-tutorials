@@ -22,7 +22,7 @@ fn row(name: &str) -> &'static Report {
 fn every_payment_is_accounted_for() {
     for r in &standard().1 {
         assert_eq!(r.payments, standard().1[0].payments, "{}", r.name);
-        assert!(r.applied + r.losses >= r.payments, "{}", r.name);
+        assert_eq!(r.applied + r.losses, r.payments, "{}", r.name);
         assert!(r.p50_us <= r.p95_us && r.p95_us <= r.p99_us, "{}", r.name);
     }
 }
@@ -42,6 +42,46 @@ fn the_idempotent_producer_removes_only_producer_duplicates() {
     assert!(idem.broker_deduplicated > 0);
     assert!(idem.duplicates < row("at-least-once").duplicates);
     assert!(idem.duplicates > 0, "consumer crashes still redeliver");
+    // And a restarted producer is a new one to the broker: the zombie and
+    // its replacement both wrote what was not acknowledged.
+    assert!(idem.payments_log_dups > row("transactions (Kafka-style EOS)").payments_log_dups);
+}
+
+/// The two explanations in the guide that are easy to get wrong: which side
+/// of the pipeline the losses and the duplicates come from.
+#[test]
+fn losses_and_duplicates_come_from_the_side_the_guide_names() {
+    let run = |name: &str, change: &dyn Fn(&mut Workload)| {
+        let mut w = standard_workload();
+        change(&mut w);
+        let s = exactly_once::sim::standard_strategies();
+        simulate(&w, s.iter().find(|s| s.name == name).expect(name))
+    };
+    let consumers_only = |w: &mut Workload| {
+        (w.request_loss, w.ack_loss) = (0.0, 0.0);
+        (w.faults.zombie_at, w.faults.failover_at) = (None, None);
+    };
+    let producers_only = |w: &mut Workload| {
+        w.faults.processor_crash_at = None;
+        (w.faults.sink_crash_at, w.faults.sink_pause_at) = (None, None);
+    };
+    // At-most-once: committing first loses 16, never resending loses 941.
+    let committing_first = run("at-most-once", &consumers_only).losses;
+    let never_resending = run("at-most-once", &producers_only).losses;
+    assert_eq!((committing_first, never_resending), (16, 941));
+    assert_eq!(row("at-most-once").losses, 957);
+    // The idempotent producer: 41 client resubmits in every run, 627 written
+    // by both the zombie and its replacement, 336 redelivered to consumers.
+    let idem = |change: &dyn Fn(&mut Workload)| run("idempotent producer", change).duplicates;
+    let no_zombie = |w: &mut Workload| w.faults.zombie_at = None;
+    let neither = |w: &mut Workload| {
+        producers_only(w);
+        no_zombie(w);
+    };
+    assert_eq!(idem(&neither), 41);
+    assert_eq!(idem(&producers_only), 41 + 627);
+    assert_eq!(idem(&no_zombie), 41 + 336);
+    assert_eq!(row("idempotent producer").duplicates, 41 + 627 + 336);
 }
 
 #[test]

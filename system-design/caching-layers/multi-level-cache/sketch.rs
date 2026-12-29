@@ -17,7 +17,8 @@
 //! * **Conservative update.** Only the counters equal to the current
 //!   minimum are incremented, which cuts the over-estimate from collisions.
 //! * **Aging ("reset").** After `sample_size` increments (10 x the cache
-//!   capacity) every counter is halved. Without it a key that was hot
+//!   capacity) every counter is halved, and so is the count of increments:
+//!   the next halvings come every 5 x the capacity. Without it a key that was hot
 //!   yesterday would keep a full counter forever and block today's hot keys
 //!   (`regression_tinylfu_sketch_never_ages`).
 //!
@@ -48,8 +49,8 @@ pub struct FrequencySketch {
 impl FrequencySketch {
     /// A sketch for a cache of `capacity` entries: `next_pow2(4 x capacity)`
     /// counters per row (at least 64), so 8 bytes per cached entry for the
-    /// four rows, aged every `10 x capacity` increments. (Caffeine also
-    /// keeps 16 counters per entry.)
+    /// four rows, first aged after `10 x capacity` increments, then every
+    /// `5 x capacity`. (Caffeine also keeps 16 counters per entry.)
     pub fn new(capacity: usize) -> Self {
         let width = (4 * capacity).max(64).next_power_of_two();
         FrequencySketch {

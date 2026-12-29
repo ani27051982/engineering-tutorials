@@ -380,7 +380,7 @@
       "invalidations": 0,
       "invalidations_lost": 0,
       "l1_hit_pct": 48.98,
-      "l1_kb_per_instance": 1119,
+      "l1_kb_per_instance": 1120,
       "l2_entries": 90000,
       "l2_hit_pct": 82.02,
       "l2_hottest_node_pct": 17.77,

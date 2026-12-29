@@ -31,9 +31,9 @@
 <text x="145" y="745.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">Idempotency-Key</text>
 <text x="145" y="771.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">is the same.</text>
 <text x="145" y="897.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(3) stops it under</text>
-<text x="145" y="923.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">any key. Both use the</text>
-<text x="145" y="949.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">payment id, not a</text>
-<text x="145" y="975.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">producer sequence.</text>
+<text x="145" y="923.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">any key: its inbox</text>
+<text x="145" y="949.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">row is the payment</text>
+<text x="145" y="975.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">id itself.</text>
 <rect x="750" y="140" width="440" height="500" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="768" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Log broker (broker.rs), acks=all</text>
 <rect x="775" y="184" width="390" height="200" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
@@ -124,10 +124,11 @@
 <text x="1250" y="831" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">The simulation (sim.rs)</text>
 <text x="1250" y="858" font-size="17" fill="#4b5563" xml:space="preserve">adds the transactional processor and the entries topic</text>
 <text x="1250" y="879" font-size="17" fill="#4b5563" xml:space="preserve">between payments and the sink.</text>
-<text x="1250" y="919" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">In both</text>
-<text x="1250" y="946" font-size="17" fill="#4b5563" xml:space="preserve">the sink reads with read_committed, so aborted data is</text>
-<text x="1250" y="967" font-size="17" fill="#4b5563" xml:space="preserve">never applied. It charges the card, then commits the inbox</text>
-<text x="1250" y="988" font-size="17" fill="#4b5563" xml:space="preserve">row and the ledger entry, then its offset.</text>
+<text x="1250" y="919" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">The sink</text>
+<text x="1250" y="946" font-size="17" fill="#4b5563" xml:space="preserve">reads with read_committed in the service and in the</text>
+<text x="1250" y="967" font-size="17" fill="#4b5563" xml:space="preserve">end-to-end strategy, so aborted data is never applied. It</text>
+<text x="1250" y="988" font-size="17" fill="#4b5563" xml:space="preserve">charges the card, then commits the inbox row and the</text>
+<text x="1250" y="1009" font-size="17" fill="#4b5563" xml:space="preserve">ledger entry, then its offset.</text>
 <rect x="20" y="1092" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1122" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1105" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>

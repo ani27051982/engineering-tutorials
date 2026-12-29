@@ -284,3 +284,70 @@ fn a_cut_off_writer_makes_the_token_read_fail_closed() {
     assert_eq!(s, 200);
     assert_eq!(v["value"], "fresh");
 }
+
+/// Bug: a claimed name is stored under a plain key, and /kv accepted that
+/// key, so one PUT made somebody else the owner without any claim.
+#[test]
+fn a_name_cannot_be_taken_through_the_key_value_api() {
+    let r = start(lesson(Strategy::Crdt));
+    let a = r.addr();
+    let (s, _, _) = call(a, "POST", "/usernames/neo?user=asha&from=india", "", None);
+    assert_eq!(s, 200);
+    for (m, p) in [
+        ("PUT", "/kv/uname:neo"),
+        ("GET", "/kv/uname:neo"),
+        ("PUT", "/kv/uname%3Aneo"),
+        ("POST", "/counters/uname:neo/incr"),
+        ("POST", "/sets/uname:neo/add?elem=x"),
+    ] {
+        let (s, _, v) = call(a, m, p, "mallory", None);
+        assert_eq!(s, 400, "{m} {p}: {v}");
+    }
+    admin(a, "/admin/clock/advance?ms=1000");
+    for from in ["india", "europe", "us"] {
+        let (_, v) = get(a, &format!("/usernames/neo?from={from}"));
+        assert_eq!(v["value"], "asha", "{from}");
+    }
+}
+
+/// Bug: a refused /admin/link had already changed the latency.
+#[test]
+fn a_refused_link_change_changes_nothing() {
+    let r = start(lesson(Strategy::Crdt));
+    let a = r.addr();
+    let link = "/admin/link?a=us-east&b=eu-west";
+    let (s, _, _) = req(a, "POST", &format!("{link}&latency_ms=9000&loss=7"));
+    assert_eq!(s, 400);
+    assert_eq!(admin(a, link)["one_way_ms"], 40.0);
+    let v = admin(a, &format!("{link}&latency_ms=50&loss=0.5"));
+    assert_eq!(
+        (v["one_way_ms"].as_f64(), v["loss"].as_f64()),
+        (Some(50.0), Some(0.5))
+    );
+}
+
+/// Bug: names that are no group were "moved", and a move to a region that
+/// is down was accepted.
+#[test]
+fn a_move_that_cannot_happen_is_refused() {
+    let r = start(lesson(Strategy::Home));
+    let a = r.addr();
+    for g in [
+        "user:42:cart",
+        "user:",
+        "shard:64",
+        "shard:999",
+        "uname:neo",
+        "x",
+    ] {
+        let (s, _, b) = req(a, "POST", &format!("/admin/move?group={g}&to=eu-west"));
+        assert_eq!(s, 400, "{g}: {b}");
+    }
+    let v = admin(a, "/admin/move?group=user:42&to=eu-west");
+    assert_eq!(v["home"], "eu-west", "{v}");
+    admin(a, "/admin/crash?region=us-east");
+    let (s, _, b) = req(a, "POST", "/admin/move?group=user:42&to=us-east");
+    assert_eq!(s, 409, "{b}");
+    let (s, _, v) = put(a, "/kv/user:42:cart?from=europe", "1 item");
+    assert_eq!(s, 200, "{v}");
+}

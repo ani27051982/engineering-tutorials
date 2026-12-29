@@ -59,9 +59,14 @@ impl Database {
         self.written.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Whether there is an item `id`.
+    pub fn exists(&self, id: u64) -> bool {
+        (1..=CATALOGUE).contains(&id)
+    }
+
     /// Read a row; `None` if there is no such item.
     pub fn read(&self, id: u64) -> Option<Arc<Row>> {
-        if !(1..=CATALOGUE).contains(&id) {
+        if !self.exists(id) {
             return None;
         }
         let written = self.rows().get(&id).cloned();
@@ -72,7 +77,7 @@ impl Database {
         Some(row)
     }
 
-    /// The current version of a row, without the cost of a query.
+    /// The current version of an existing row, without the cost of a query.
     pub fn version(&self, id: u64) -> u64 {
         self.rows().get(&id).map_or(1, |r| r.version)
     }
@@ -80,7 +85,7 @@ impl Database {
     /// Replace a row's value (and its cost, if given); returns the new row,
     /// or `None` if there is no such item.
     pub fn write(&self, id: u64, value: String, cost_us: Option<u64>) -> Option<Arc<Row>> {
-        if !(1..=CATALOGUE).contains(&id) {
+        if !self.exists(id) {
             return None;
         }
         let mut rows = self.rows();

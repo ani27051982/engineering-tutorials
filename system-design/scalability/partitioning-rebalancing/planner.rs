@@ -5,7 +5,9 @@
 //! **Triggers.** A node added (move replicas onto it), a node removed or
 //! declared dead (re-create the replicas it held, from the survivors), and
 //! a hot spot (one node serving much more than the mean: move leadership
-//! or a partition off it).
+//! or a partition off it). The service reacts to the first two; the hot-spot
+//! policy needs the load of every partition, which the service does not
+//! count, so only the worked examples run it.
 //!
 //! **Two strategies** with the same machinery, to compare:
 //!
@@ -26,7 +28,7 @@
 //! Author: Animesh Kumar Dubey
 
 use crate::cluster::{node_name, Advance, Cluster, NodeId, PartitionId, RoutingTable};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// One step a plan asks for.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -112,7 +114,10 @@ fn counts(routes: &[Vec<NodeId>], live: &[NodeId], leaders: bool) -> BTreeMap<No
 }
 
 /// The moves that take `table` to a balanced placement over `live` with
-/// `rf` replicas per partition (fewer if there are fewer live nodes).
+/// `rf` replicas per partition. With fewer live nodes than `rf` every live
+/// node gets a replica and a draining node keeps its own: a drain never
+/// lowers the number of copies. A partition whose every replica is lost has
+/// nothing to copy from and is left out.
 pub fn plan_moves(
     table: &RoutingTable,
     live: &[NodeId],
@@ -144,6 +149,7 @@ pub fn plan_moves(
                 .collect()
         })
         .collect();
+    let full = rf;
     let rf = rf.min(live.len());
     let mut out = Vec::new();
     if live.is_empty() {
@@ -152,18 +158,20 @@ pub fn plan_moves(
     match strategy {
         Strategy::ModN => {
             for (p, cur) in routes.iter().enumerate() {
+                if cur.is_empty() && leaving[p].is_empty() {
+                    continue;
+                }
                 let want: Vec<NodeId> = (0..rf).map(|i| live[(p + i) % live.len()]).collect();
-                let mut remove: Vec<NodeId> = leaving[p].clone();
+                let mut copies = cur.len() + leaving[p].len();
+                let mut remove = leaving[p].clone();
                 remove.extend(cur.iter().copied().filter(|n| !want.contains(n)));
                 for &to in want.iter().filter(|n| !cur.contains(n)) {
-                    let from = if cur.len() >= rf || !remove.is_empty() {
-                        if remove.is_empty() {
-                            None
-                        } else {
-                            Some(remove.remove(0))
-                        }
-                    } else {
+                    // Add missing copies first, then replace the others.
+                    let from = if copies < full || remove.is_empty() {
+                        copies += 1;
                         None
+                    } else {
+                        Some(remove.remove(0))
                     };
                     out.push(Action::Move {
                         partition: p as PartitionId,
@@ -177,6 +185,9 @@ pub fn plan_moves(
         Strategy::MinimalMoves => {
             // 1. Back to the replication factor.
             for p in 0..routes.len() {
+                if routes[p].is_empty() && leaving[p].is_empty() {
+                    continue;
+                }
                 while routes[p].len() < rf {
                     let c = counts(&routes, live, false);
                     let to = *live
@@ -184,10 +195,16 @@ pub fn plan_moves(
                         .filter(|n| !routes[p].contains(n))
                         .min_by_key(|&&n| (c[&n], n))
                         .expect("a node without this partition");
+                    // Add missing copies first, then replace the others.
+                    let from = if routes[p].len() + leaving[p].len() < full {
+                        None
+                    } else {
+                        leaving[p].pop()
+                    };
                     routes[p].push(to);
                     out.push(Action::Move {
                         partition: p as PartitionId,
-                        from: leaving[p].pop(),
+                        from,
                         to,
                         reason: reason.to_string(),
                     });
@@ -212,6 +229,20 @@ pub fn plan_moves(
                 let Some(p) = pick else { break };
                 let pos = routes[p].iter().position(|&n| n == max).unwrap();
                 routes[p][pos] = min;
+                // A replica this plan only just puts on `max` goes straight
+                // to `min`: one copy instead of two.
+                let planned = out.iter_mut().find_map(|a| match a {
+                    Action::Move { partition, to, .. }
+                        if *partition == p as PartitionId && *to == max =>
+                    {
+                        Some(to)
+                    }
+                    _ => None,
+                });
+                if let Some(to) = planned {
+                    *to = min;
+                    continue;
+                }
                 out.push(Action::Move {
                     partition: p as PartitionId,
                     from: Some(max),
@@ -442,9 +473,9 @@ impl Pacer {
             .max()
             .unwrap_or(0)
             .max(now_us);
-        let cost = bytes * 1_000_000 / rate.max(1);
+        let cost = bytes.saturating_mul(1_000_000) / rate.max(1);
         for &n in nodes {
-            self.free_at_us.insert(n, start + cost);
+            self.free_at_us.insert(n, start.saturating_add(cost));
         }
         start
     }
@@ -511,7 +542,6 @@ impl Rebalancer {
     /// Plan again from the cluster's current table (after any trigger).
     /// Moves already running keep running.
     pub fn replan(&mut self, c: &Cluster, reason: &str) -> usize {
-        let live = c.live_nodes();
         let moving: Vec<PartitionId> = c
             .active_migrations()
             .iter()
@@ -527,9 +557,7 @@ impl Rebalancer {
                 None => r.push(m.to),
             }
         }
-        self.pending = plan_moves(&t, &live, c.config().replication, self.cfg.strategy, reason)
-            .into_iter()
-            .collect();
+        self.pending = self.plan(c, &t, reason);
         // A partition already moving gets its next move after the current one.
         self.pending.make_contiguous().sort_by_key(
             |a| matches!(a, Action::Move { partition, .. } if moving.contains(partition)),
@@ -537,6 +565,17 @@ impl Rebalancer {
         self.leaders_planned = false;
         self.reason = reason.to_string();
         self.pending.len()
+    }
+
+    fn plan(&self, c: &Cluster, t: &RoutingTable, reason: &str) -> VecDeque<Action> {
+        plan_moves(
+            t,
+            &c.live_nodes(),
+            c.config().replication,
+            self.cfg.strategy,
+            reason,
+        )
+        .into()
     }
 
     fn busy(c: &Cluster) -> BTreeMap<NodeId, usize> {
@@ -551,12 +590,42 @@ impl Rebalancer {
         b
     }
 
-    /// Start every pending move whose nodes have room; when nothing is
-    /// pending or running, apply leadership transfers. Returns the
+    /// Start every pending move whose nodes have room and can be reached.
+    /// When nothing is pending or running, plan once more: a move that was
+    /// aborted or went stale since the last plan is made up for here. When
+    /// that plan is empty too, apply leadership transfers. Returns the
     /// migrations started and the transfers applied.
     pub fn start_ready(&mut self, c: &mut Cluster) -> (Vec<u64>, Vec<Action>) {
+        let mut started = self.start_pending(c);
+        let quiet = |me: &Self, c: &Cluster| {
+            me.pending.is_empty() && c.active_migrations().is_empty() && !me.leaders_planned
+        };
+        if !quiet(self, c) {
+            return (started, Vec::new());
+        }
+        self.pending = self.plan(c, c.table(), &self.reason);
+        started.extend(self.start_pending(c));
+        if !quiet(self, c) {
+            return (started, Vec::new());
+        }
+        self.leaders_planned = true;
+        let mut transfers = Vec::new();
+        for a in plan_leaders(c.table(), &c.live_nodes(), self.cfg.strategy, &self.reason) {
+            if let Action::TransferLeader { partition, to, .. } = &a {
+                if c.transfer_leader(*partition, *to).is_ok() {
+                    transfers.push(a);
+                }
+            }
+        }
+        (started, transfers)
+    }
+
+    fn start_pending(&mut self, c: &mut Cluster) -> Vec<u64> {
         let mut started = Vec::new();
         let mut keep = VecDeque::new();
+        // Partitions with an earlier move still waiting: a later one of the
+        // same partition builds on it, so it must not overtake.
+        let mut behind: BTreeSet<PartitionId> = BTreeSet::new();
         while let Some(a) = self.pending.pop_front() {
             let Action::Move {
                 partition,
@@ -576,7 +645,13 @@ impl Rebalancer {
             let full = |n: Option<NodeId>| {
                 n.is_some_and(|n| busy.get(&n).copied().unwrap_or(0) >= self.cfg.max_moves_per_node)
             };
-            if moving || full(Some(*to)) || full(leader) {
+            if moving
+                || behind.contains(partition)
+                || c.must_wait(*partition, *to)
+                || full(Some(*to))
+                || full(leader)
+            {
+                behind.insert(*partition);
                 keep.push_back(a);
                 continue;
             }
@@ -586,19 +661,7 @@ impl Rebalancer {
             }
         }
         self.pending = keep;
-        let mut transfers = Vec::new();
-        if self.pending.is_empty() && c.active_migrations().is_empty() && !self.leaders_planned {
-            self.leaders_planned = true;
-            let live = c.live_nodes();
-            for a in plan_leaders(c.table(), &live, self.cfg.strategy, &self.reason) {
-                if let Action::TransferLeader { partition, to, .. } = &a {
-                    if c.transfer_leader(*partition, *to).is_ok() {
-                        transfers.push(a);
-                    }
-                }
-            }
-        }
-        (started, transfers)
+        started
     }
 
     /// Nothing pending, nothing running, leaders balanced.
@@ -607,17 +670,15 @@ impl Rebalancer {
     }
 
     /// Run everything to completion with no live traffic and no pacing
-    /// (for worked examples and tests). Returns the flips done.
+    /// (for worked examples and tests). Returns the flips done. Stops early
+    /// when every pending move waits for a node that is out of reach.
     pub fn run_to_completion(&mut self, c: &mut Cluster) -> u64 {
         let mut flips = 0;
         for _ in 0..1_000_000 {
             self.start_ready(c);
             let active = c.active_migrations();
             if active.is_empty() {
-                if self.idle(c) {
-                    break;
-                }
-                continue;
+                break;
             }
             for id in active {
                 if let Advance::ReadyToFlip(_) = c.advance(id, self.cfg.chunk_bytes) {

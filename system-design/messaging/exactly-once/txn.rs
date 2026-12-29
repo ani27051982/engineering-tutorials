@@ -80,6 +80,9 @@ pub struct TxnMeta {
     pub groups: BTreeSet<String>,
     /// When the open transaction started (virtual ms).
     pub started_ms: u64,
+    /// The used-up producer id whose last transaction still needs its
+    /// markers (set only when `init_producer_id` moved on to a new pid).
+    closing: Option<(Pid, u16)>,
 }
 
 /// Why a coordinator call was refused.
@@ -96,6 +99,10 @@ pub enum TxnError {
     /// The previous transaction's markers are still being written; retry.
     Concurrent,
 }
+
+/// The epoch that only fences: no producer instance ever gets it. When the
+/// epochs below it are used up, the transactional id gets a new pid.
+const LAST_EPOCH: u16 = u16::MAX;
 
 /// The coordinator.
 #[derive(Debug, Clone)]
@@ -146,8 +153,9 @@ impl Coordinator {
         (self.next_pid, 0)
     }
 
-    /// Register an instance of `txn_id`: same pid, epoch + 1. An open
-    /// transaction of the previous instance is aborted first.
+    /// Register an instance of `txn_id`: same pid, epoch + 1 (a new pid and
+    /// epoch 0 once the epochs are used up). An open transaction of the
+    /// previous instance is aborted first.
     pub fn init_producer_id(&mut self, broker: &mut Broker, txn_id: &str) -> (Pid, u16) {
         self.requests += 1;
         if !self.txns.contains_key(txn_id) {
@@ -159,6 +167,7 @@ impl Coordinator {
                 partitions: BTreeSet::new(),
                 groups: BTreeSet::new(),
                 started_ms: 0,
+                closing: None,
             };
             self.log.push(format!(
                 "{txn_id}: InitProducerId -> pid {} epoch 0",
@@ -170,12 +179,28 @@ impl Coordinator {
         // Finish a prepared transaction first (its outcome is decided).
         let _ = self.finish(broker, txn_id);
         let meta = self.txns.get_mut(txn_id).expect("present");
-        meta.epoch += 1;
-        let (pid, epoch) = (meta.pid, meta.epoch);
         let was_open = meta.state == TxnState::Ongoing;
+        let old = (meta.pid, meta.epoch);
+        meta.epoch = meta.epoch.saturating_add(1);
+        if meta.epoch == LAST_EPOCH {
+            // Going on would wrap to 0 and fence the new instance instead of
+            // the old one. The markers of what is open still carry the old
+            // pid, with the last epoch, which fences every instance it had.
+            if was_open || matches!(meta.state, TxnState::PrepareCommit | TxnState::PrepareAbort) {
+                meta.closing.get_or_insert((meta.pid, LAST_EPOCH));
+            }
+            self.next_pid += 1;
+            (meta.pid, meta.epoch) = (self.next_pid, 0);
+        }
+        let (pid, epoch) = (meta.pid, meta.epoch);
         self.log.push(format!(
-            "{txn_id}: InitProducerId -> pid {pid} epoch {epoch} (fences epoch {})",
-            epoch - 1
+            "{txn_id}: InitProducerId -> pid {pid} epoch {epoch} (fences {}epoch {})",
+            if old.0 == pid {
+                String::new()
+            } else {
+                format!("pid {} ", old.0)
+            },
+            old.1
         ));
         if was_open {
             let meta = self.txns.get_mut(txn_id).expect("present");
@@ -255,6 +280,9 @@ impl Coordinator {
     ) -> Result<(), TxnError> {
         self.requests += 1;
         let meta = self.check(txn_id, pid, epoch)?;
+        if matches!(meta.state, TxnState::PrepareCommit | TxnState::PrepareAbort) {
+            return Err(TxnError::Concurrent);
+        }
         if !meta.groups.contains(group) {
             meta.groups.insert(group.to_string());
         }
@@ -315,7 +343,9 @@ impl Coordinator {
     }
 
     /// Phase two for a prepared transaction: write the markers (with the
-    /// current epoch) and finish the staged offsets. A no-op otherwise.
+    /// current epoch) and finish the staged offsets. A no-op otherwise. A
+    /// partition without a leader does not hold up the others: each marker
+    /// is written once, and a later call writes only the missing ones.
     fn finish(&mut self, broker: &mut Broker, txn_id: &str) -> Result<usize, TxnError> {
         let meta = self.txns.get_mut(txn_id).ok_or(TxnError::Unknown)?;
         let commit = match meta.state {
@@ -323,24 +353,36 @@ impl Coordinator {
             TxnState::PrepareAbort => false,
             _ => return Ok(0),
         };
-        let (pid, epoch) = (meta.pid, meta.epoch);
-        let mut written = 0;
-        for (t, p) in meta.partitions.clone() {
-            match broker.partition_mut(&t, p).write_marker(pid, epoch, commit) {
-                Ok(Some(_)) => written += 1,
-                Ok(None) => {}
-                Err(e) => return Err(TxnError::MarkerFailed(e)),
-            }
-        }
+        let (pid, epoch) = meta.closing.unwrap_or((meta.pid, meta.epoch));
+        // The offsets do not wait for a partition without a leader: a new
+        // instance reads them as soon as it has its epoch, and from the old
+        // ones it would process the decided transaction's input again.
         broker.offsets.complete(pid, commit);
+        let mut written = 0;
+        let mut failed = None;
+        meta.partitions.retain(|(t, p)| {
+            match broker.partition_mut(t, *p).write_marker(pid, epoch, commit) {
+                Ok(_) => {
+                    written += 1;
+                    false
+                }
+                Err(e) => {
+                    failed = Some(e);
+                    true
+                }
+            }
+        });
         self.markers += written as u64;
+        if let Some(e) = failed {
+            return Err(TxnError::MarkerFailed(e));
+        }
         let meta = self.txns.get_mut(txn_id).expect("present");
         meta.state = if commit {
             TxnState::CompleteCommit
         } else {
             TxnState::CompleteAbort
         };
-        meta.partitions.clear();
+        meta.closing = None;
         meta.groups.clear();
         self.log.push(format!(
             "{txn_id}: {} ({written} markers)",
@@ -394,7 +436,8 @@ impl Coordinator {
             .collect();
         for id in &stale {
             let meta = self.txns.get_mut(id).expect("present");
-            meta.epoch += 1;
+            // At most LAST_EPOCH: no instance has that one.
+            meta.epoch = meta.epoch.saturating_add(1);
             meta.state = TxnState::PrepareAbort;
             self.log.push(format!(
                 "{id}: timed out, PrepareAbort with epoch {}",
@@ -483,6 +526,97 @@ mod tests {
             b.append("out", 0, &txn_batch("z2", pid, e0, 1)),
             Err(AppendError::Fenced { current: 1 })
         ));
+    }
+
+    #[test]
+    fn used_up_epochs_give_a_new_pid_and_still_fence() {
+        let (mut b, mut c) = setup();
+        let (pid, _) = c.init_producer_id(&mut b, "proc");
+        let mut last = (pid, 0);
+        for _ in 1..LAST_EPOCH {
+            last = c.init_producer_id(&mut b, "proc");
+        }
+        assert_eq!(last, (pid, LAST_EPOCH - 1));
+        c.add_partitions("proc", pid, last.1, &[("out", 0), ("out", 1)], 0)
+            .unwrap();
+        b.append("out", 0, &txn_batch("z", pid, last.1, 0)).unwrap();
+        // The abort markers cannot be written yet, so the old transaction
+        // is still closing while the new pid is already given out.
+        b.partition_mut("out", 0).set_available(false);
+        let (new, epoch) = c.init_producer_id(&mut b, "proc");
+        assert!(new != pid && epoch == 0);
+        assert_eq!(
+            c.add_partitions("proc", new, 0, &[("out", 0)], 1),
+            Err(TxnError::Concurrent)
+        );
+        b.partition_mut("out", 0).set_available(true);
+        assert_eq!(c.retry_markers(&mut b), 1);
+        for p in 0..2 {
+            assert_eq!(
+                b.append("out", p, &txn_batch("z2", pid, last.1, 1)),
+                Err(AppendError::Fenced {
+                    current: LAST_EPOCH
+                })
+            );
+        }
+        // The next transaction closes under the new pid.
+        c.add_partitions("proc", new, 0, &[("out", 0)], 2).unwrap();
+        b.append("out", 0, &txn_batch("a", new, 0, 0)).unwrap();
+        assert_eq!(c.end_txn(&mut b, "proc", new, 0, true), Ok(1));
+        let r = b.fetch("out", 0, 0, Isolation::ReadCommitted, 9).records;
+        assert_eq!(r.len(), 1);
+        // A timeout may use the last epoch too.
+        for _ in 1..LAST_EPOCH {
+            last = c.init_producer_id(&mut b, "proc");
+        }
+        c.add_partitions("proc", new, last.1, &[("out", 0)], 0)
+            .unwrap();
+        assert_eq!(c.expire(&mut b, 5_000).len(), 1);
+        assert_eq!(c.init_producer_id(&mut b, "proc").1, 0);
+    }
+
+    #[test]
+    fn one_leaderless_partition_does_not_hold_up_the_other_markers() {
+        let (mut b, mut c) = setup();
+        let (pid, e0) = c.init_producer_id(&mut b, "p");
+        c.add_partitions("p", pid, e0, &[("out", 0), ("out", 1)], 0)
+            .unwrap();
+        b.partition_mut("out", 0).set_available(false);
+        c.init_producer_id(&mut b, "p");
+        assert!(
+            matches!(
+                b.append("out", 1, &txn_batch("zombie", pid, e0, 0)),
+                Err(AppendError::Fenced { current: 1 })
+            ),
+            "partition 1 has its marker although partition 0 has no leader"
+        );
+        b.partition_mut("out", 0).set_available(true);
+        assert_eq!(c.retry_markers(&mut b), 1);
+        assert_eq!((c.markers, b.partition("out", 1).end()), (2, 1));
+    }
+
+    #[test]
+    fn a_new_instance_sees_the_offsets_of_a_decided_transaction() {
+        let (mut b, mut c) = setup();
+        let (pid, ep) = c.init_producer_id(&mut b, "p");
+        c.add_partitions("p", pid, ep, &[("out", 0)], 0).unwrap();
+        b.append("out", 0, &txn_batch("a", pid, ep, 0)).unwrap();
+        c.txn_offset_commit(&mut b, "p", pid, ep, "g", &[("in", 0, 7)])
+            .unwrap();
+        // The commit is decided, but its marker has to wait for a leader.
+        b.partition_mut("out", 0).set_available(false);
+        assert!(c.end_txn(&mut b, "p", pid, ep, true).is_err());
+        assert_eq!(
+            c.txn_offset_commit(&mut b, "p", pid, ep, "g", &[("in", 0, 9)]),
+            Err(TxnError::Concurrent)
+        );
+        // The process dies here. Its successor must not redo offsets 0 to 6.
+        c.init_producer_id(&mut b, "p");
+        assert_eq!(b.offsets.committed("g", "in", 0), 7);
+        b.partition_mut("out", 0).set_available(true);
+        assert_eq!(c.retry_markers(&mut b), 1);
+        let r = b.fetch("out", 0, 0, Isolation::ReadCommitted, 9).records;
+        assert_eq!((r.len(), b.offsets.committed("g", "in", 0)), (1, 7));
     }
 
     #[test]

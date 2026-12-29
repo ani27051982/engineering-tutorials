@@ -17,14 +17,19 @@
 //! 2. Write the new value to L2 (versioned, so a concurrent older fill
 //!    loses).
 //! 3. Stop sharing instance `i`'s running fetch of the key, and put the value
-//!    in its own L1 (read-your-writes for the writer).
+//!    in its own L1, with a floor (read-your-writes for the writer).
 //! 4. Publish `(key, version)` on the invalidation bus; every other instance
-//!    stops sharing its running fetch and drops its L1 entry if it is older. Here delivery is immediate (or
-//!    lost, by the bus's drop rules); the simulation adds the delay.
+//!    stops sharing its running fetch and drops its L1 entry if it is older.
+//!    Here delivery is immediate (or lost, by the bus's drop rules); the
+//!    simulation adds the delay.
+//!
+//! An instance that dies between steps 1 and 2 leaves the old version in L2
+//! with nobody told: see "Consistency choices" in the README.
 //!
 //! The HTTP service ([`crate::server`]) is one `Fleet<String>`; the worked
 //! examples drive one on a virtual clock. Every lock is held only for one
-//! level's operation, never across a database call.
+//! level's operation (a write also forgets the running fetch under the lock of
+//! the L1 it changes), never across a database call.
 //!
 //! Author: Animesh Kumar Dubey
 
@@ -165,6 +170,10 @@ pub struct FleetStats {
     pub writes: AtomicU64,
 }
 
+/// Longest wait of one query on a held database: every waiting reader keeps
+/// its connection to the service, and a forgotten hold must not keep them all.
+pub const MAX_HOLD: Duration = Duration::from_secs(60);
+
 #[derive(Debug, Default)]
 struct DbGate {
     held: Mutex<bool>,
@@ -251,8 +260,8 @@ impl<V: Clone + ValueSize + Send + 'static> Fleet<V> {
         &self.flights[i]
     }
 
-    /// Make database queries wait until [`Fleet::release_db`] (for demos and
-    /// tests of coalescing).
+    /// Make database queries wait until [`Fleet::release_db`], but none
+    /// longer than [`MAX_HOLD`] (for demos and tests of coalescing).
     pub fn hold_db(&self) {
         *lock(&self.gate.held) = true;
     }
@@ -275,7 +284,7 @@ impl<V: Clone + ValueSize + Send + 'static> Fleet<V> {
             let _g = self
                 .gate
                 .cv
-                .wait_while(g, |held| *held)
+                .wait_timeout_while(g, MAX_HOLD, |held| *held)
                 .unwrap_or_else(|p| p.into_inner());
             self.gate.waiting.fetch_sub(1, Ordering::SeqCst);
         }
@@ -377,15 +386,20 @@ impl<V: Clone + ValueSize + Send + 'static> Fleet<V> {
             .l2_rejected_older
             .fetch_add(w.rejected_older as u64, Ordering::Relaxed);
         // A fetch that started before this write may carry the old version. No
-        // reader that starts now may join it. This comes before the L1 change
-        // (here and on every other instance below): a reader that sees the new
-        // version in L1 and then misses must not find the old fetch either.
-        self.flights[i].forget(key);
+        // reader that starts now may join it, and it must not fill L1 any
+        // more. Both change under one hold of the L1 lock (here and on every
+        // other instance below): a reader that sees the new version in L1 and
+        // then misses must not find the old fetch, and a new fetch must not
+        // fill L1 before the floor is there.
+        {
+            let mut l1 = lock(&self.l1s[i]);
+            self.flights[i].forget(key);
+            if self.cfg.l1.is_some() && self.cfg.local_write_through {
+                l1.put_own_write(key, version, value, size, now_us);
+            }
+        }
         if self.cfg.l1.is_none() {
             return (version, 0);
-        }
-        if self.cfg.local_write_through {
-            lock(&self.l1s[i]).put(key, version, Some(value), size, now_us);
         }
         let mut lost = 0;
         if self.cfg.invalidate {
@@ -398,8 +412,9 @@ impl<V: Clone + ValueSize + Send + 'static> Fleet<V> {
             for (j, at) in plan {
                 match at {
                     Some(_) => {
+                        let mut l1 = lock(&self.l1s[j]);
                         self.flights[j].forget(key);
-                        lock(&self.l1s[j]).invalidate(key, version, now_us);
+                        l1.invalidate(key, version, now_us);
                     }
                     None => lost += 1,
                 }

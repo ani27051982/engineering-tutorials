@@ -95,11 +95,11 @@
         "single_partition_pct": 100.0
       },
       {
-        "fail_pct_if_each_partition_is_down_0_1_pct": 0.575,
+        "fail_pct_if_each_partition_is_down_0_1_pct": 0.754,
         "hash_tag": false,
         "keys": 8,
-        "mean_messages": 23.058,
-        "mean_partitions": 5.765,
+        "mean_messages": 30.266,
+        "mean_partitions": 7.567,
         "mean_round_trips": 2.0,
         "single_partition_pct": 0.0
       },

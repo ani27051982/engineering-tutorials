@@ -13,18 +13,35 @@
 //! `offset + increment`, `offset + 2 x increment`, ...
 //! [`TicketPair`] is the two of them with round robin and failover.
 //!
+//! **Restarts.** A counter kept only in memory starts at 1 again when the
+//! process does, and hands out every ticket a second time. MySQL keeps its
+//! counter on disk; here [`TicketServer::open`] keeps it in a small file and
+//! *reserves* numbers there, a block of [`BLOCK`] at a time, before it hands
+//! out the first of them. A crash therefore loses at most the reserved rest
+//! (a gap) and never repeats a ticket. [`TicketServer::new`] is the
+//! in-memory counter for tests and simulations.
+//!
 //! **Segment allocation** removes the database round trip from every ID. A
 //! client takes a whole range (a *segment*) of, say, 1,000 tickets in one
 //! request (`UPDATE ... SET max_id = max_id + step`) and hands them out from
 //! memory. With *double buffering* it fetches the next segment early, when
-//! the current one is partly used, so a slow or briefly unavailable
-//! database is hidden from callers. Meituan's Leaf (its "segment" mode)
-//! documents this design. The price: a client that crashes loses the rest
+//! the current one is partly used, so a briefly unavailable database is
+//! hidden from callers. Meituan's Leaf (its "segment" mode) documents this
+//! design. Leaf fetches in the background, which hides a slow database too.
+//! This lesson keeps it to one thread: the caller that crosses the threshold
+//! makes the fetch and waits for it, and while no server answers every later
+//! call tries again. The price: a client that crashes loses the rest
 //! of its segment (gaps), and IDs from different clients interleave.
 //!
 //! Author: Animesh Kumar Dubey
 
 use std::fmt;
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Seek, Write};
+use std::path::{Path, PathBuf};
+
+/// Tickets a server with a file reserves at a time: one byte of the file.
+pub const BLOCK: u64 = 1_000;
 
 /// Why no ticket could be issued.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -81,21 +98,76 @@ pub struct TicketServer {
     name: String,
     next: u64,
     increment: u64,
+    offset: u64,
+    /// The counter's file, and how many tickets from `next` on are reserved
+    /// in it; `None` for a counter in memory.
+    file: Option<(PathBuf, u64)>,
+    /// The last write to the file failed (reported once, not on every try).
+    failing: bool,
     up: bool,
     requests: u64,
 }
 
 impl TicketServer {
     /// A server handing out `offset, offset + increment, ...` (offset >= 1,
-    /// increment >= 1; zeros are raised to 1).
+    /// increment >= 1; zeros are raised to 1). The counter lives in memory:
+    /// a new one starts at `offset` again.
     pub fn new(name: &str, offset: u64, increment: u64) -> Self {
         TicketServer {
             name: name.to_string(),
             next: offset.max(1),
             increment: increment.max(1),
+            offset: offset.max(1),
+            file: None,
+            failing: false,
             up: true,
             requests: 0,
         }
+    }
+
+    /// The same server with its counter in `dir/ticket-<name>`, so that it
+    /// goes on where it stopped after a restart or a crash. The file starts
+    /// empty; keep it (a deleted one starts the numbers from `offset` again).
+    pub fn open(name: &str, offset: u64, increment: u64, dir: &Path) -> io::Result<Self> {
+        let path = dir.join(format!("ticket-{name}"));
+        OpenOptions::new().append(true).create(true).open(&path)?;
+        File::open(dir)?.sync_all()?; // the file's name must survive a power cut too
+        Ok(TicketServer {
+            file: Some((path, 0)),
+            ..Self::new(name, offset, increment)
+        })
+    }
+
+    /// Reserve enough blocks for `size` tickets and move `next` to the first.
+    ///
+    /// The file's length is the counter: every byte in it is one block of
+    /// [`BLOCK`] tickets that is gone. Appending is the reservation. The
+    /// system puts each append at the end of the file as one step, so two
+    /// processes on one machine that share the file get different bytes and
+    /// so different blocks. The bytes are flushed to disk before the first
+    /// ticket leaves. After any error the block is simply not used.
+    fn reserve(&mut self, size: u64) -> io::Result<()> {
+        let Some((path, reserved)) = &mut self.file else {
+            return Ok(());
+        };
+        if *reserved >= size {
+            return Ok(());
+        }
+        let blocks = size.div_ceil(BLOCK);
+        // Never created here: a file that vanished must not start again at 1.
+        let mut file = OpenOptions::new().append(true).open(&*path)?;
+        if file.write(&vec![b'.'; blocks as usize])? as u64 != blocks {
+            return Err(io::ErrorKind::WriteZero.into());
+        }
+        let end = file.stream_position()?;
+        file.sync_all()?;
+        let first = self.offset + (end - blocks) * BLOCK * self.increment;
+        if first < self.next {
+            return Err(io::Error::other("the ticket file got shorter"));
+        }
+        self.next = first;
+        *reserved = blocks * BLOCK;
+        Ok(())
     }
 
     /// The server's name.
@@ -124,7 +196,8 @@ impl TicketServer {
     }
 
     /// `size` tickets in one round trip. The counter jumps past the whole
-    /// range at once, so no other client can receive any of them.
+    /// range at once, so no other client can receive any of them. A server
+    /// that cannot save its counter is as good as down.
     pub fn allocate(&mut self, size: u64) -> Result<Segment, TicketError> {
         if !self.up {
             return Err(TicketError::Unavailable(self.name.clone()));
@@ -132,6 +205,14 @@ impl TicketServer {
         if size == 0 {
             return Err(TicketError::EmptySegment);
         }
+        if let Err(e) = self.reserve(size) {
+            if !self.failing {
+                let _ = writeln!(io::stderr(), "ticket server {}: {e}", self.name);
+            }
+            self.failing = true;
+            return Err(TicketError::Unavailable(self.name.clone()));
+        }
+        self.failing = false;
         self.requests += 1;
         let seg = Segment {
             next: self.next,
@@ -139,6 +220,9 @@ impl TicketServer {
             stride: self.increment,
         };
         self.next += size * self.increment;
+        if let Some((_, reserved)) = &mut self.file {
+            *reserved -= size;
+        }
         Ok(seg)
     }
 }
@@ -158,12 +242,31 @@ impl Default for TicketPair {
 }
 
 impl TicketPair {
-    /// Server "A" (1, 3, 5, ...) and server "B" (2, 4, 6, ...).
+    /// Server "A" (1, 3, 5, ...) and server "B" (2, 4, 6, ...), counting in
+    /// memory (tests and simulations).
     pub fn new() -> Self {
         TicketPair {
             servers: [TicketServer::new("A", 1, 2), TicketServer::new("B", 2, 2)],
             turn: 0,
         }
+    }
+
+    /// The same pair with each counter in a file in `dir` (made if missing),
+    /// see [`TicketServer::open`].
+    pub fn open(dir: &Path) -> io::Result<Self> {
+        if !dir.is_dir() {
+            fs::create_dir(dir)?;
+            // A power cut must not take the new folder's name with it.
+            let parent = dir.parent().filter(|p| !p.as_os_str().is_empty());
+            File::open(parent.unwrap_or(Path::new(".")))?.sync_all()?;
+        }
+        Ok(TicketPair {
+            servers: [
+                TicketServer::open("A", 1, 2, dir)?,
+                TicketServer::open("B", 2, 2, dir)?,
+            ],
+            turn: 0,
+        })
     }
 
     /// Bring server `name` ("A" or "B") up or down. Unknown names are ignored.
@@ -264,8 +367,10 @@ impl SegmentAllocator {
         let mut seg = self.current.ok_or(TicketError::AllUnavailable)?;
         let id = seg.take().expect("a current segment is never empty here");
         self.current = Some(seg);
-        // Prefetch after serving, so the fetch overlaps with the remaining
-        // tickets instead of stalling the caller who empties the segment.
+        // Prefetch while tickets are left, so that a server that is down at
+        // this moment has the rest of the segment as time to come back. This
+        // caller waits for the fetch; a real client does it in a thread of
+        // its own and pauses between failed tries.
         if seg.remaining <= self.refill_below && self.buffered.is_none() {
             self.buffered = self.fetch();
         }
@@ -292,8 +397,9 @@ impl SegmentAllocator {
         &mut self.source
     }
 
-    /// Simulate a crash and restart: everything cached in memory is lost
-    /// (those tickets are never issued: gaps, but never duplicates).
+    /// Simulate a crash and restart of this client (the ticket servers run
+    /// on): everything cached in memory is lost (those tickets are never
+    /// issued: gaps, but never duplicates).
     pub fn restart(&mut self) {
         self.current = None;
         self.buffered = None;
@@ -326,6 +432,93 @@ mod tests {
         assert_eq!(s.name(), "A");
         let z = TicketServer::new("Z", 0, 0);
         assert_eq!((z.next, z.increment), (1, 1));
+    }
+
+    /// An empty folder of this test's own, removed when the test ends.
+    struct TempDir(PathBuf);
+
+    impl TempDir {
+        fn new(test: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!("idgen-{test}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            TempDir(dir)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn a_counter_in_a_file_goes_on_after_a_restart() {
+        let dir = TempDir::new("restart");
+        let file_len = || fs::metadata(dir.0.join("ticket-A")).unwrap().len();
+        let mut p = TicketPair::open(&dir.0).unwrap();
+        let ids: Vec<u64> = (0..5).map(|_| p.next_ticket().unwrap()).collect();
+        assert_eq!(ids, vec![1, 2, 3, 4, 5], "as in memory");
+        assert_eq!(file_len(), 1, "one block reserved for A's three tickets");
+        // The crash: nothing is written on the way out, so nothing is lost.
+        drop(p);
+        let mut p = TicketPair::open(&dir.0).unwrap();
+        assert_eq!(p.next_ticket(), Ok(2 * BLOCK + 1), "A's next block");
+        assert_eq!(p.next_ticket(), Ok(2 * BLOCK + 2), "B's next block");
+        // A segment is one run of numbers, so one that does not fit into the
+        // rest of its block starts a new run, of as many blocks as it needs.
+        let (seg, name) = p.allocate(2_500).unwrap();
+        assert_eq!((seg.next, name.as_str()), (4 * BLOCK + 1, "A"));
+        assert_eq!(file_len(), 5);
+        assert_eq!(p.allocate(1).unwrap().1, "B");
+        let after = seg.next + 2_500 * 2;
+        assert_eq!(p.allocate(500).unwrap().0.next, after, "the rest is used");
+        assert_eq!(file_len(), 5);
+    }
+
+    #[test]
+    fn a_counter_that_cannot_be_saved_is_a_server_that_is_down() {
+        let dir = TempDir::new("broken");
+        let mut p = TicketPair::open(&dir.0).unwrap();
+        p.allocate(BLOCK).unwrap();
+        p.allocate(BLOCK).unwrap();
+        // Gone, or put back from an older copy: never start again from there.
+        fs::remove_file(dir.0.join("ticket-A")).unwrap();
+        assert_eq!(p.allocate(1).unwrap().1, "B", "B covers");
+        fs::write(dir.0.join("ticket-A"), "").unwrap();
+        assert_eq!(p.allocate(1).unwrap().1, "B");
+        assert!(TicketPair::open(&dir.0.join("ticket-A")).is_err(), "a file");
+        fs::remove_file(dir.0.join("ticket-A")).unwrap();
+        fs::remove_file(dir.0.join("ticket-B")).unwrap();
+        assert_eq!(p.allocate(BLOCK), Err(TicketError::AllUnavailable));
+    }
+
+    /// Several servers on the same two files, as several processes on one
+    /// machine have them: each opens the files itself, and nothing but the
+    /// files keeps them apart.
+    #[test]
+    fn servers_sharing_the_files_never_hand_out_the_same_ticket() {
+        let dir = TempDir::new("shared");
+        TicketPair::open(&dir.0).unwrap();
+        let handles: Vec<_> = (0..6)
+            .map(|i| {
+                let dir = dir.0.clone();
+                std::thread::spawn(move || {
+                    let mut ids = Vec::new();
+                    for round in 0..20 {
+                        let mut p = TicketPair::open(&dir).unwrap();
+                        for size in [BLOCK, 700, 1 + i * round, 2 * BLOCK] {
+                            let (mut seg, _) = p.allocate(size).unwrap();
+                            ids.extend(std::iter::from_fn(|| seg.take()));
+                        }
+                    }
+                    ids
+                })
+            })
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        for id in handles.into_iter().flat_map(|h| h.join().unwrap()) {
+            assert!(seen.insert(id), "ticket {id} issued twice");
+        }
     }
 
     #[test]

@@ -82,8 +82,8 @@
 <text x="212" y="955.5" font-size="17" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">C</text>
 <rect x="830" y="190" width="540" height="500" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="848" y="218" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">L2: shared cluster (l2.rs)</text>
-<text x="848" y="243" font-size="16" fill="#4b5563" xml:space="preserve">Consistent hashing, 128 virtual nodes each, every key on 2</text>
-<text x="848" y="265" font-size="16" fill="#4b5563" xml:space="preserve">distinct nodes. Writes and fills are set-if-newer.</text>
+<text x="848" y="243" font-size="16" fill="#4b5563" xml:space="preserve">Consistent hashing, 128 virtual nodes each, every key written</text>
+<text x="848" y="265" font-size="16" fill="#4b5563" xml:space="preserve">to 2 distinct nodes. Writes and fills are set-if-newer.</text>
 <rect x="850" y="310" width="160" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="930" y="351" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 0</text>
 <text x="930" y="376" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">15,000 entries</text>

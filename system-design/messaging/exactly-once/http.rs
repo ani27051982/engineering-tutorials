@@ -4,23 +4,36 @@
 //!
 //! A production service would use a real server (hyper, axum, actix); the
 //! point here is to stay on the standard library and keep every byte on the
-//! wire visible.
+//! wire visible. What a client can take is bounded all the same: the head
+//! and the body in bytes, the whole request in time, the open connections
+//! in number.
 //!
-//! (Copied from the bulkhead lesson; `422` added to the reason phrases.)
+//! (Began as a copy of the bulkhead lesson's `http.rs`.)
 //!
 //! Author: Animesh Kumar Dubey
 
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Largest request head (request line + headers) accepted.
 pub const MAX_HEAD_BYTES: usize = 16 * 1024;
 /// Largest request body accepted.
 pub const MAX_BODY_BYTES: usize = 1024 * 1024;
+/// The whole request must have arrived this long after the connection was
+/// accepted; the answer may take as long again to be read.
+pub const REQUEST_DEADLINE: Duration = Duration::from_secs(10);
+/// Connections served at once, each on its own thread; one more is answered
+/// `503` and closed.
+pub const MAX_CONNECTIONS: usize = 256;
+
+/// Stack of a connection's thread. A handler here needs little, and the
+/// default (2 MiB) times [`MAX_CONNECTIONS`] would reserve half a gigabyte.
+const STACK_BYTES: usize = 256 * 1024;
 
 /// A parsed request.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,6 +73,89 @@ fn bad(msg: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, msg.to_string())
 }
 
+/// Why a request was not read, and the status that says so.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refused {
+    /// `400`, `408`, `411`, `413` or `431`.
+    pub status: u16,
+    /// The reason, for the client.
+    pub message: &'static str,
+}
+
+fn refuse(status: u16, message: &'static str) -> Refused {
+    Refused { status, message }
+}
+
+/// The connection, read with whatever is left of the request's time. A plain
+/// read timeout would start again with every byte, so a client sending one
+/// byte at a time could hold its thread for hours.
+struct Timed<'a> {
+    stream: &'a TcpStream,
+    until: Instant,
+}
+
+impl Read for Timed<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let left = self.until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        self.stream.set_read_timeout(Some(left))?;
+        let mut stream = self.stream;
+        stream.read(buf)
+    }
+}
+
+fn read_failed(e: io::Error) -> Refused {
+    match e.kind() {
+        io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock => {
+            refuse(408, "the request took too long to arrive")
+        }
+        _ => refuse(400, "the request was cut off"),
+    }
+}
+
+/// One line of the head, without its line end. `left` is what remains of
+/// [`MAX_HEAD_BYTES`]; it bounds the read itself, so a line without an end
+/// is never collected in memory.
+fn head_line(reader: &mut impl BufRead, left: &mut usize) -> Result<String, Refused> {
+    let mut line = Vec::new();
+    let n = reader
+        .take(*left as u64)
+        .read_until(b'\n', &mut line)
+        .map_err(read_failed)?;
+    *left -= n;
+    if line.pop() != Some(b'\n') {
+        return Err(if *left == 0 {
+            refuse(431, "request head too large")
+        } else {
+            refuse(400, "the request was cut off")
+        });
+    }
+    if line.last() == Some(&b'\r') {
+        line.pop();
+    }
+    String::from_utf8(line).map_err(|_| refuse(400, "the request head is not UTF-8"))
+}
+
+/// The body's length from the headers (0 without a `Content-Length`).
+fn body_length(headers: &[(String, String)]) -> Result<usize, Refused> {
+    if headers.iter().any(|(k, _)| k == "transfer-encoding") {
+        return Err(refuse(411, "send a Content-Length, not chunks"));
+    }
+    let mut lengths = headers.iter().filter(|(k, _)| k == "content-length");
+    let Some((_, v)) = lengths.next() else {
+        return Ok(0);
+    };
+    if lengths.next().is_some() || v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(refuse(400, "bad content-length"));
+    }
+    match v.parse() {
+        Ok(n) if n <= MAX_BODY_BYTES => Ok(n),
+        _ => Err(refuse(413, "body too large")),
+    }
+}
+
 /// Decode `%XX` escapes (and `+` as space when `plus` is set, as in query
 /// strings). Invalid escapes are kept as written.
 pub fn percent_decode(s: &str, plus: bool) -> String {
@@ -69,15 +165,14 @@ pub fn percent_decode(s: &str, plus: bool) -> String {
     while i < b.len() {
         match b[i] {
             b'%' if i + 2 < b.len() => {
-                let hex = std::str::from_utf8(&b[i + 1..i + 3])
-                    .ok()
-                    .and_then(|h| u8::from_str_radix(h, 16).ok());
-                match hex {
-                    Some(v) => {
-                        out.push(v);
+                // Digit by digit: `from_str_radix` would also take "+1".
+                let digit = |c: u8| (c as char).to_digit(16);
+                match (digit(b[i + 1]), digit(b[i + 2])) {
+                    (Some(hi), Some(lo)) => {
+                        out.push((hi * 16 + lo) as u8);
                         i += 3;
                     }
-                    None => {
+                    _ => {
                         out.push(b'%');
                         i += 1;
                     }
@@ -96,42 +191,38 @@ pub fn percent_decode(s: &str, plus: bool) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// Read one request from `stream`.
-pub fn read_request(stream: &mut TcpStream) -> io::Result<Request> {
-    let mut reader = BufReader::new(stream);
-    let mut head_bytes = 0;
-    let mut line = String::new();
-    reader.read_line(&mut line)?;
-    head_bytes += line.len();
+/// Read one request from `stream`, all of it within `time`.
+pub fn read_request(stream: &TcpStream, time: Duration) -> Result<Request, Refused> {
+    let mut reader = BufReader::new(Timed {
+        stream,
+        until: Instant::now() + time,
+    });
+    let mut left = MAX_HEAD_BYTES;
+    let line = head_line(&mut reader, &mut left)?;
     let mut parts = line.split_whitespace();
-    let (method, target) = match (parts.next(), parts.next(), parts.next()) {
-        (Some(m), Some(t), Some(v)) if v.starts_with("HTTP/1.") => (m.to_string(), t.to_string()),
-        _ => return Err(bad("malformed request line")),
+    let (method, target) = match (parts.next(), parts.next(), parts.next(), parts.next()) {
+        (Some(m), Some(t), Some(v), None) if v.starts_with("HTTP/1.") => {
+            (m.to_string(), t.to_string())
+        }
+        _ => return Err(refuse(400, "malformed request line")),
     };
     let mut headers = Vec::new();
     loop {
-        line.clear();
-        let n = reader.read_line(&mut line)?;
-        head_bytes += n;
-        if n == 0 || head_bytes > MAX_HEAD_BYTES {
-            return Err(bad("request head too large or truncated"));
-        }
-        let l = line.trim_end_matches(['\r', '\n']);
-        if l.is_empty() {
+        let line = head_line(&mut reader, &mut left)?;
+        if line.is_empty() {
             break;
         }
-        let (k, v) = l.split_once(':').ok_or_else(|| bad("malformed header"))?;
-        headers.push((k.trim().to_ascii_lowercase(), v.trim().to_string()));
+        // A space in or before the name (or a folded line) could make two
+        // readers of the same bytes see different headers.
+        match line.split_once(':') {
+            Some((k, v)) if !k.is_empty() && !k.contains([' ', '\t']) => {
+                headers.push((k.to_ascii_lowercase(), v.trim().to_string()))
+            }
+            _ => return Err(refuse(400, "malformed header")),
+        }
     }
-    let len: usize = match headers.iter().find(|(k, _)| k == "content-length") {
-        Some((_, v)) => v.parse().map_err(|_| bad("bad content-length"))?,
-        None => 0,
-    };
-    if len > MAX_BODY_BYTES {
-        return Err(bad("body too large"));
-    }
-    let mut body = vec![0; len];
-    reader.read_exact(&mut body)?;
+    let mut body = vec![0; body_length(&headers)?];
+    reader.read_exact(&mut body).map_err(read_failed)?;
     let (raw_path, raw_query) = target.split_once('?').unwrap_or((&target, ""));
     let query = raw_query
         .split('&')
@@ -202,9 +293,13 @@ pub fn reason(status: u16) -> &'static str {
         400 => "Bad Request",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        408 => "Request Timeout",
         409 => "Conflict",
+        411 => "Length Required",
+        413 => "Content Too Large",
         422 => "Unprocessable Entity",
         429 => "Too Many Requests",
+        431 => "Request Header Fields Too Large",
         500 => "Internal Server Error",
         503 => "Service Unavailable",
         504 => "Gateway Timeout",
@@ -258,13 +353,57 @@ pub fn json_string(s: &str) -> String {
 /// A request handler: called on a connection's own thread.
 pub type Handler = Arc<dyn Fn(&Request) -> Response + Send + Sync>;
 
-/// A running HTTP server: one accept thread, one thread per connection.
-/// Dropping it (or calling [`Server::shutdown`]) stops accepting and joins
-/// the accept thread.
+/// A running HTTP server: one accept thread, one thread per connection (at
+/// most [`MAX_CONNECTIONS`]). Dropping it (or calling [`Server::shutdown`])
+/// stops accepting and joins the accept thread.
 pub struct Server {
     addr: SocketAddr,
     stop: Arc<AtomicBool>,
     accept: Option<JoinHandle<()>>,
+}
+
+/// One open connection in the count, taken out again when it ends, however
+/// it ends.
+struct Slot(Arc<AtomicUsize>);
+
+impl Slot {
+    fn take(open: &Arc<AtomicUsize>) -> Option<Slot> {
+        // Only the accept thread adds, so this cannot pass the limit.
+        if open.load(Ordering::SeqCst) >= MAX_CONNECTIONS {
+            return None;
+        }
+        open.fetch_add(1, Ordering::SeqCst);
+        Some(Slot(open.clone()))
+    }
+}
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+fn serve(mut stream: TcpStream, handler: &Handler) {
+    let _ = stream.set_write_timeout(Some(REQUEST_DEADLINE));
+    match read_request(&stream, REQUEST_DEADLINE) {
+        Ok(req) => {
+            // A bug in a handler costs its own request a 500, nothing else.
+            let resp = catch_unwind(AssertUnwindSafe(|| handler(&req)))
+                .unwrap_or_else(|_| Response::error(500, "internal error"));
+            let _ = write_response(&mut stream, &resp);
+        }
+        Err(r) => {
+            let _ = write_response(&mut stream, &Response::error(r.status, r.message));
+            // Closing with bytes unread resets the connection, and the
+            // client may never see the answer: read on for a moment.
+            let _ = stream.shutdown(Shutdown::Write);
+            let rest = Timed {
+                stream: &stream,
+                until: Instant::now() + Duration::from_secs(1),
+            };
+            let _ = io::copy(&mut rest.take(4 * MAX_BODY_BYTES as u64), &mut io::sink());
+        }
+    }
 }
 
 impl Server {
@@ -275,23 +414,34 @@ impl Server {
         let addr = listener.local_addr()?;
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
+        let open = Arc::new(AtomicUsize::new(0));
         let accept = thread::spawn(move || {
             for conn in listener.incoming() {
                 if flag.load(Ordering::SeqCst) {
                     break;
                 }
-                let Ok(mut stream) = conn else { continue };
+                let Ok(mut stream) = conn else {
+                    // Out of file descriptors, for example: wait for some
+                    // connections to end instead of spinning.
+                    thread::sleep(Duration::from_millis(50));
+                    continue;
+                };
+                let Some(slot) = Slot::take(&open) else {
+                    let _ = stream.set_write_timeout(Some(Duration::from_millis(100)));
+                    let busy = Response::error(503, "too many connections");
+                    let _ = write_response(&mut stream, &busy.with_header("Retry-After", "1"));
+                    continue;
+                };
                 let handler = handler.clone();
-                thread::spawn(move || {
-                    // A client that connects and sends nothing must not
-                    // hold a thread forever.
-                    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-                    let resp = match read_request(&mut stream) {
-                        Ok(req) => handler(&req),
-                        Err(e) => Response::error(400, &e.to_string()),
-                    };
-                    let _ = write_response(&mut stream, &resp);
-                });
+                // `thread::spawn` panics when the system has no thread left,
+                // and would end this accept thread with it. Here the closure
+                // is dropped instead, which closes this one connection.
+                let _ = thread::Builder::new()
+                    .stack_size(STACK_BYTES)
+                    .spawn(move || {
+                        let _slot = slot;
+                        serve(stream, &handler);
+                    });
             }
         });
         Ok(Server {
@@ -374,7 +524,7 @@ pub fn send(
 mod tests {
     use super::*;
 
-    fn round_trip(raw: &'static [u8]) -> io::Result<Request> {
+    fn round_trip(raw: &'static [u8]) -> Result<Request, Refused> {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let client = thread::spawn(move || {
@@ -382,8 +532,8 @@ mod tests {
             s.write_all(raw).unwrap();
             s.shutdown(std::net::Shutdown::Write).unwrap();
         });
-        let (mut stream, _) = listener.accept().unwrap();
-        let r = read_request(&mut stream);
+        let (stream, _) = listener.accept().unwrap();
+        let r = read_request(&stream, REQUEST_DEADLINE);
         client.join().unwrap();
         r
     }
@@ -405,16 +555,60 @@ mod tests {
 
     #[test]
     fn rejects_garbage() {
-        assert!(round_trip(b"NONSENSE\r\n\r\n").is_err());
-        assert!(round_trip(b"GET / HTTP/1.1\r\nno colon\r\n\r\n").is_err());
-        assert!(round_trip(b"GET / HTTP/1.1\r\nContent-Length: x\r\n\r\n").is_err());
-        assert!(round_trip(b"GET / HTTP/1.1\r\nContent-Length: 99999999\r\n\r\n").is_err());
-        assert!(round_trip(b"GET / HTTP/1.1\r\n").is_err(), "truncated head");
+        let status = |raw| round_trip(raw).unwrap_err().status;
+        for raw in [
+            &b"NONSENSE\r\n\r\n"[..],
+            b"GET / HTTP/1.1 more\r\n\r\n",
+            b"GET / HTTP/1.1\r\nno colon\r\n\r\n",
+            b"GET / HTTP/1.1\r\nX-A : 1\r\n\r\n",
+            b"GET / HTTP/1.1\r\nX-A: 1\r\n folded: 2\r\n\r\n",
+            b"GET / HTTP/1.1\r\nX-A: \xff\r\n\r\n",
+            b"GET / HTTP/1.1\r\nContent-Length: x\r\n\r\n",
+            b"GET / HTTP/1.1\r\nContent-Length: +5\r\n\r\nhello",
+            b"GET / HTTP/1.1\r\nContent-Length: -1\r\n\r\n",
+            b"GET / HTTP/1.1\r\nContent-Length: 1\r\nContent-Length: 1\r\n\r\nh",
+            b"POST / HTTP/1.1\r\nContent-Length: 9\r\n\r\nshort",
+            b"GET / HTTP/1.1\r\n",
+            b"",
+        ] {
+            assert_eq!(status(raw), 400, "{}", String::from_utf8_lossy(raw));
+        }
+        for raw in [
+            &b"GET / HTTP/1.1\r\nContent-Length: 99999999\r\n\r\n"[..],
+            b"GET / HTTP/1.1\r\nContent-Length: 99999999999999999999999\r\n\r\n",
+        ] {
+            assert_eq!(status(raw), 413);
+        }
+        assert_eq!(
+            status(b"POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n"),
+            411
+        );
+    }
+
+    #[test]
+    fn the_whole_request_shares_one_deadline() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (stream, _) = listener.accept().unwrap();
+        // One byte whenever the server might be about to give up waiting for
+        // it: every single read is quick, the request never ends.
+        let dripping = thread::spawn(move || {
+            while client.write_all(b"x").is_ok() {
+                thread::sleep(Duration::from_millis(5));
+            }
+        });
+        let r = read_request(&stream, Duration::from_millis(100));
+        assert_eq!(r.unwrap_err().status, 408);
+        drop(stream);
+        dripping.join().unwrap();
     }
 
     #[test]
     fn server_round_trip_and_shutdown() {
-        let handler: Handler = Arc::new(|r: &Request| {
+        let served = Arc::new(AtomicUsize::new(0));
+        let count = served.clone();
+        let handler: Handler = Arc::new(move |r: &Request| {
+            count.fetch_add(1, Ordering::SeqCst);
             Response::json(200, format!("{{\"path\":{}}}", json_string(&r.path)))
         });
         let server = Server::start("127.0.0.1:0", handler).unwrap();
@@ -432,16 +626,33 @@ mod tests {
         s.read_to_string(&mut out).unwrap();
         assert!(out.starts_with("HTTP/1.1 400"), "{out}");
         server.shutdown();
-        assert!(
-            send(addr, "GET", "/", &[], "").is_err(),
+        // Another program may have the port by now, so whether somebody
+        // answers there says nothing: count what reached this handler.
+        let before = served.load(Ordering::SeqCst);
+        let _ = send(addr, "GET", "/", &[], "");
+        assert_eq!(
+            served.load(Ordering::SeqCst),
+            before,
             "stopped server still answers"
         );
+    }
+
+    #[test]
+    fn a_panicking_handler_answers_500_and_the_server_goes_on() {
+        let handler: Handler = Arc::new(|r: &Request| {
+            assert_ne!(r.path, "/bug", "expected in this test");
+            Response::json(200, "{}".into())
+        });
+        let server = Server::start("127.0.0.1:0", handler).unwrap();
+        let get = |path| send(server.local_addr(), "GET", path, &[], "").unwrap().0;
+        assert_eq!((get("/bug"), get("/ok")), (500, 200));
     }
 
     #[test]
     fn percent_decoding() {
         assert_eq!(percent_decode("a%2Fb%zz%", false), "a/b%zz%");
         assert_eq!(percent_decode("a+b", false), "a+b");
+        assert_eq!(percent_decode("%+1%2", false), "%+1%2");
         assert_eq!(percent_decode("a+b%2B", true), "a b+");
     }
 
@@ -454,7 +665,7 @@ mod tests {
         assert_eq!(r.body, "{\"error\":\"bad \\\"count\\\"\"}");
         assert_eq!(r.headers[0].0, "Retry-After");
         for s in [
-            200, 201, 204, 400, 404, 405, 409, 422, 429, 500, 503, 504, 418,
+            200, 201, 204, 400, 404, 405, 408, 409, 411, 413, 422, 429, 431, 500, 503, 504, 418,
         ] {
             assert!(!reason(s).is_empty());
         }

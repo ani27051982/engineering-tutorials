@@ -118,7 +118,7 @@ pub fn inventory_app(state: Arc<AppState>) -> Handler {
                 200,
                 format!(
                     "{{\"item\":{id},\"stock\":{},\"replica\":{},\"peer\":{},\"trace_id\":{}}}",
-                    (id * 7) % 100,
+                    (id % 100) * 7 % 100,
                     json_string(&state.name),
                     json_string(req.header(PEER_HEADER).unwrap_or("")),
                     json_string(&trace_id(req))
@@ -206,6 +206,7 @@ mod tests {
                 "spiffe://mesh.local/ns/shop/sa/orders".into(),
             )],
             body: Vec::new(),
+            peer: None,
         }
     }
 
@@ -215,7 +216,7 @@ mod tests {
         let h = inventory_app(st.clone());
         let r = h(&get("/inventory/items/42"));
         assert_eq!(r.status, 200);
-        assert!(r.body.starts_with("{\"item\":42,\"stock\":94,\"replica\":\"inventory-0\",\"peer\":\"spiffe://mesh.local/ns/shop/sa/orders\""), "{}", r.body);
+        assert!(r.body_text().starts_with("{\"item\":42,\"stock\":94,\"replica\":\"inventory-0\",\"peer\":\"spiffe://mesh.local/ns/shop/sa/orders\""), "{}", r.body_text());
         assert_eq!(h(&get("/inventory/nope")).status, 404);
         st.set_fault(Fault::Fail);
         assert_eq!(h(&get("/inventory/items/1")).status, 503);
@@ -231,17 +232,14 @@ mod tests {
 
     #[test]
     fn orders_reports_an_unreachable_sidecar() {
-        let free = std::net::TcpListener::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap();
+        let nobody = crate::http::nobody_there();
         let cell = Arc::new(OnceLock::new());
         let h = orders_app(AppState::new("orders-0"), cell.clone());
         assert_eq!(h(&get("/orders/1")).status, 502);
-        cell.set(free).unwrap();
+        cell.set(nobody).unwrap();
         let r = h(&get("/orders/1"));
         assert_eq!(r.status, 502);
-        assert!(r.body.contains("connect_failure"), "{}", r.body);
+        assert!(r.body_text().contains("connect_failure"));
         assert_eq!(h(&get("/orders/x")).status, 404);
     }
 }

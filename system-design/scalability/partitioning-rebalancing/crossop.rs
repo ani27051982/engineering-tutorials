@@ -60,7 +60,10 @@ pub struct TxnCost {
 /// with or without a hash tag, over `partitions` partitions.
 pub fn txn_costs(n: usize, k: usize, partitions: u32, tagged: bool, seed: u64) -> TxnCost {
     let mut rng = SplitMix64::new(seed);
-    let fields = ["profile", "cart", "orders", "points", "settings", "inbox"];
+    let fields = [
+        "profile", "cart", "orders", "points", "settings", "inbox", "wishlist", "reviews",
+    ];
+    assert!(k <= fields.len(), "a transaction's keys must be different");
     let (mut single, mut parts_sum, mut msgs, mut rts, mut fail) =
         (0usize, 0usize, 0usize, 0usize, 0.0f64);
     for _ in 0..n {
@@ -68,9 +71,9 @@ pub fn txn_costs(n: usize, k: usize, partitions: u32, tagged: bool, seed: u64) -
         let parts: BTreeSet<u32> = (0..k)
             .map(|i| {
                 let key = if tagged {
-                    format!("{{user:{u}}}:{}", fields[i % fields.len()])
+                    format!("{{user:{u}}}:{}", fields[i])
                 } else {
-                    format!("user:{u}:{}", fields[i % fields.len()])
+                    format!("user:{u}:{}", fields[i])
                 };
                 tagged_partition(&key, partitions)
             })
@@ -168,6 +171,16 @@ pub fn torn_transfer() -> (i64, i64, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn eight_keys_are_eight_different_keys() {
+        // k random keys over P partitions touch P (1 - (1 - 1/P)^k) of them.
+        for k in [2, 4, 8] {
+            let expected = 64.0 * (1.0 - (63.0f64 / 64.0).powi(k));
+            let got = txn_costs(10_000, k as usize, 64, false, 1).mean_partitions;
+            assert!((got - expected).abs() < 0.05, "{k}: {got} vs {expected}");
+        }
+    }
 
     #[test]
     fn hash_tags_keep_a_users_keys_together() {

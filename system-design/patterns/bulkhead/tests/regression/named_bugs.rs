@@ -8,9 +8,11 @@ use bulkhead::http::Request;
 use bulkhead::limit::{erlang_b, size_for_blocking, AimdLimit, FixedLimit, GradientLimit, Limit};
 use bulkhead::loadtest::metric_sum;
 use bulkhead::semaphore::{Rejection, Semaphore};
-use bulkhead::server::{Gateway, GatewayConfig};
+use bulkhead::server::{Gateway, GatewayConfig, MAX_PLACED_TENANTS};
 use bulkhead::shard::{binomial, ShuffleSharder};
-use bulkhead::sim::{limiter_phases, simulate_limiter};
+use bulkhead::sim::{
+    limiter_phases, simulate, simulate_limiter, standard_configs, standard_workload, Isolation,
+};
 use bulkhead::threadpool::ThreadPoolBulkhead;
 use std::sync::{mpsc, Arc, Barrier};
 use std::thread;
@@ -325,6 +327,73 @@ fn regression_threadpool_admits_more_than_workers_plus_queue() {
         gate_tx.send(()).unwrap();
     }
     wait_until(|| pool.stats().completed == 5);
+}
+
+/// Bug: the pool sends a job's result before it frees the job's slot, so a
+/// caller that has its answer and submits the next job at once is refused by
+/// a pool with nothing to do.
+#[test]
+fn regression_threadpool_refuses_the_next_job_of_an_answered_caller() {
+    let pool = ThreadPoolBulkhead::new("payments", 1, 0);
+    for i in 0..20_000 {
+        let rx = pool
+            .submit(move || i)
+            .unwrap_or_else(|_| panic!("job {i} refused by an idle pool"));
+        assert_eq!(rx.recv().unwrap(), i);
+    }
+    assert_eq!(pool.stats().rejected, 0);
+}
+
+/// Bug: every adaptive limit may grow to the worker's whole thread count.
+/// In a long overload the limits of A and B both get there, and from then on
+/// nothing separates the dependencies: when A turns slow its calls take every
+/// thread and B and C go down with it.
+#[test]
+fn regression_adaptive_limits_climb_to_the_whole_thread_count() {
+    let mut w = standard_workload();
+    // The flood starts at 5 s as usual, but it is A that turns slow, at 12 s.
+    w.slow_dep = 0;
+    w.slow_from_ms = 12_000;
+    let configs = standard_configs(&w);
+    let (fixed, adaptive) = (simulate(&w, &configs[1]), simulate(&w, &configs[2]));
+    let sizes = fixed.limits_w0[0];
+    assert_eq!(sizes.iter().sum::<usize>(), w.threads);
+    for l in &adaptive.limits_w0 {
+        assert!((0..3).all(|d| l[d] <= sizes[d]), "{l:?} above {sizes:?}");
+    }
+    assert_eq!(
+        adaptive.rejected_attempts[3], 0,
+        "a pool with room always finds a thread"
+    );
+    // The second in which A turns slow: the other two keep working.
+    assert!(fixed.timeline[12] > 75.0, "{:?}", fixed.timeline);
+    assert!(adaptive.timeline[12] > 75.0, "{:?}", adaptive.timeline);
+    // The same run with the bug: the shared thread cap is all that is left.
+    let mut buggy = configs[2].clone();
+    buggy.isolation = Isolation::Adaptive {
+        initial: 10,
+        max: [w.threads; 3],
+    };
+    let buggy = simulate(&w, &buggy);
+    assert!(buggy.limits_w0.iter().any(|l| l[0] == w.threads));
+    assert!(buggy.rejected_attempts[3] > 0);
+    assert!(buggy.timeline[12] < 25.0, "{:?}", buggy.timeline);
+}
+
+/// Bug: `GET /route` remembers every tenant name it is asked about, so made-up
+/// names fill the memory of the cell directory.
+#[test]
+fn regression_made_up_tenant_names_fill_the_cell_directory() {
+    let gw = Gateway::new(GatewayConfig::default());
+    let route = |name: &str| gw.handle(&get("/route", &[("tenant", name)])).body;
+    let first = route("tenant-0");
+    for i in 1..MAX_PLACED_TENANTS {
+        route(&format!("tenant-{i}"));
+    }
+    let late = route("one-too-many");
+    assert!(late.contains("\"cell\":null,\"cell_workers\":[]"), "{late}");
+    assert!(late.contains("\"shard\":["), "the shard needs no memory");
+    assert_eq!(route("tenant-0"), first, "known tenants keep their cell");
 }
 
 /// Bug: the raw path is used as a metric label, so a scanner creates one

@@ -47,14 +47,14 @@
 <text x="788" y="562.5" font-size="12" fill="#4b5563" xml:space="preserve">100%</text>
 <text x="40" y="613" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">CRDT, N capacity (no headroom)</text>
 <text x="60" y="636" font-size="13" fill="#4b5563" xml:space="preserve">during the outage</text>
-<rect x="330" y="622" width="234.3" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="572.3" y="634.5" font-size="12" fill="#4b5563" xml:space="preserve">92.81%</text>
+<rect x="330" y="622" width="235.5" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="573.5" y="634.5" font-size="12" fill="#4b5563" xml:space="preserve">92.85%</text>
 <text x="60" y="658" font-size="13" fill="#4b5563" xml:space="preserve">us clients, outage</text>
-<rect x="330" y="644" width="150.6" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="488.6" y="656.5" font-size="12" fill="#4b5563" xml:space="preserve">90.02%</text>
+<rect x="330" y="644" width="154.8" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="492.8" y="656.5" font-size="12" fill="#4b5563" xml:space="preserve">90.16%</text>
 <text x="60" y="680" font-size="13" fill="#4b5563" xml:space="preserve">after recovery</text>
-<rect x="330" y="666" width="386.4" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="724.4" y="678.5" font-size="12" fill="#4b5563" xml:space="preserve">97.88%</text>
+<rect x="330" y="666" width="384.6" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="722.6" y="678.5" font-size="12" fill="#4b5563" xml:space="preserve">97.82%</text>
 <rect x="910" y="130" width="870" height="600" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Latency: local vs cross-region (loadtest.json)</text>
 <text x="930" y="180" font-size="15" fill="#4b5563" xml:space="preserve">Simulated client latency, log scale; bar p50, tick p95, dot p99. Local = served by the client's nearest region;</text>
@@ -94,8 +94,8 @@
 <circle cx="1561.4" cy="348" r="4" fill="#dc2626"/>
 <text x="1650" y="352" font-size="12" fill="#4b5563" xml:space="preserve">13 / 98 / 371</text>
 <text x="930" y="391" font-size="13" fill="#1f2937" xml:space="preserve">all: CRDT, N+1 capacity</text>
-<rect x="1220" y="380" width="77.7" height="16" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<polyline points="1297.7,388 1561.4,388" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1220" y="380" width="77.6" height="16" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<polyline points="1297.6,388 1561.4,388" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="1455.6,382 1455.6,394" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="1561.4" cy="388" r="4" fill="#059669"/>
 <text x="1650" y="392" font-size="12" fill="#4b5563" xml:space="preserve">13 / 98 / 371</text>
@@ -107,13 +107,13 @@
 <text x="1650" y="432" font-size="12" fill="#4b5563" xml:space="preserve">14 / 205 / 367</text>
 <text x="930" y="471" font-size="13" fill="#1f2937" xml:space="preserve">all: CRDT, N capacity (no headroom)</text>
 <rect x="1220" y="460" width="84" height="16" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
-<polyline points="1304,468 1604.7,468" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1304,468 1604.5,468" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="1564.1,462 1564.1,474" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1604.7" cy="468" r="4" fill="#d97706"/>
-<text x="1650" y="472" font-size="12" fill="#4b5563" xml:space="preserve">14 / 384 / 640</text>
-<text x="930" y="539" font-size="14" fill="#4b5563" xml:space="preserve">29,831 local and 6,022 remote requests. The remote tail is the outage: requests that paid a connect timeout before</text>
-<text x="930" y="558" font-size="14" fill="#4b5563" xml:space="preserve">the health check pulled us-east, then the 80 ms trip to eu-west. A home region pays the trip on every write away</text>
-<text x="930" y="577" font-size="14" fill="#4b5563" xml:space="preserve">from home; no headroom (N capacity) adds queueing.</text>
+<circle cx="1604.5" cy="468" r="4" fill="#d97706"/>
+<text x="1650" y="472" font-size="12" fill="#4b5563" xml:space="preserve">14 / 384 / 639</text>
+<text x="930" y="539" font-size="14" fill="#4b5563" xml:space="preserve">29,831 local and 6,022 remote requests. The remote tail is the outage: requests that paid a connect timeout until the</text>
+<text x="930" y="558" font-size="14" fill="#4b5563" xml:space="preserve">health check pulled us-east and the cached DNS answer expired, then the 80 ms trip to eu-west. A home region pays</text>
+<text x="930" y="577" font-size="14" fill="#4b5563" xml:space="preserve">the trip on every write away from home; no headroom (N capacity) adds queueing.</text>
 <rect x="20" y="750" width="1190" height="400" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="778" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Detection, failover, RPO and RTO (routing.json, failover.json)</text>
 <text x="40" y="800" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">us-east crashes at 0 s; requests from the us over 20 s (where they ran, simulated latency):</text>
@@ -189,7 +189,7 @@
 <rect x="1340" y="956" width="240" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="1588" y="968.5" font-size="12" fill="#4b5563" xml:space="preserve">N+1: 150</text>
 <text x="1250" y="1001" font-size="13" fill="#4b5563" xml:space="preserve">200 nodes become 350 (+75%) so either big region can absorb the other.</text>
-<text x="1250" y="1019" font-size="13" fill="#4b5563" xml:space="preserve">Without headroom the load test shed 1,115 requests.</text>
+<text x="1250" y="1019" font-size="13" fill="#4b5563" xml:space="preserve">Without headroom the load test shed 1,117 requests.</text>
 <text x="1250" y="1045" font-size="13" fill="#4b5563" xml:space="preserve">Replication: 60,000 writes/s x 1,000 bytes x 2 peers = 120 MB/s at peak; at</text>
 <text x="1250" y="1063" font-size="13" fill="#4b5563" xml:space="preserve">the average (peak / 3) 103,680 GB a month, about $2,073.60 at $0.02/GB.</text>
 <text x="1250" y="1089" font-size="13" fill="#4b5563" xml:space="preserve">30,000 users homed 7,524 / 10,379 / 12,097; 406 moved to eu-west, p50</text>

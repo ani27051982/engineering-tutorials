@@ -81,8 +81,8 @@
 <text x="1010" y="838" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">re-made from survivors</text>
 <text x="1010" y="862" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">node drained: its 26</text>
 <text x="1010" y="886" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replicas move away</text>
-<text x="1010" y="910" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot spot: move a leader,</text>
-<text x="1010" y="934" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">with hysteresis</text>
+<text x="1010" y="910" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot spot: a library policy,</text>
+<text x="1010" y="934" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the service does not run it</text>
 <rect x="1220" y="724" width="260" height="230" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
 <text x="1350" y="794" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Failure detector</text>
 <text x="1350" y="820" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">heartbeat every 100 ms</text>

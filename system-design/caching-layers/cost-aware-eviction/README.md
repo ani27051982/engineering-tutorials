@@ -300,7 +300,8 @@ they are here so that you can check the mechanics by hand.
 ### 2. Items read only once (`one_hit_items.json`)
 
 Half of 200,000 reads ask for an item nobody asks for again. The cache holds
-2,000 items. An endless cache would hit 57.82%.
+2,000 items. An endless cache would hit 42.18%: the one-off half always
+misses, and so does the first read of every other item.
 
 | policy | hit ratio | cache held by one-off items | mean stay of one |
 |---|---|---|---|
@@ -483,7 +484,7 @@ assert_eq!(cache.lookup(42), Lookup::Miss);
 | LRU | simple; best when items are read again soon and then never | one-hit items hold 61% of the cache in example 2; a lock and a move on every hit |
 | W-TinyLFU | best or close to it on most traces with equal items | a sketch, three queues, a lock on every hit |
 | SIEVE | the least code of the filters; almost no writes on a hit | slow to notice new favourites; a row read twice counts as popular |
-| S3-FIFO | no lock on a hit; the only filter that ignored all three scans | three queues; loses when items are read exactly twice |
+| S3-FIFO | no exclusive lock on a hit; the only filter that ignored all three scans | three queues; loses when items are read exactly twice |
 | GDSF | the most database time saved, by far, on mixed costs | needs cost and size of each item; low byte hit ratio; O(log n) under a lock on every hit |
 | Flash tier | many more hits, on a cheaper medium than memory | a second place to invalidate, a wear budget, a slow refill after a loss |
 | `reject-first` | fewer writes and more hits than `all` | memory for the keys seen lately |
@@ -521,6 +522,10 @@ assert_eq!(cache.lookup(42), Lookup::Miss);
 | A huge item meets an empty main queue | S3-FIFO loops for ever | fall back to small | `regression_s3fifo_loops_forever_when_main_is_empty` |
 | Refused items use up the write budget | nothing is written any more | ask the rule first, the budget last | `regression_refused_items_spend_the_write_budget` |
 | A slow query under the lock | every hit waits for it | no lock during the query | `a_hit_does_not_wait_for_another_items_slow_query` |
+| One absurd cost | its item stays in GDSF almost for ever, and the sums of database time overflow | an upper limit for the cost | `regression_an_absurd_cost_overflows_the_database_time` |
+| A client that sends its request very slowly | its thread is held for as long as it likes | one deadline for the whole request, and a limit on open connections | `a_request_that_trickles_in_is_cut_off`, `a_connection_over_the_limit_gets_a_503_and_the_places_come_back` |
+| No thread left | the accept loop dies while the process stays alive | give up that connection only | `a_thread_that_cannot_start_costs_one_connection_and_not_the_service` |
+| Nobody reads the log any more | writing a line fails, and with `eprintln!` the request too | ignore the lost line | `server_answers_when_nobody_reads_its_log` |
 | Random paths | one metric series per path | fixed endpoint labels | `request_ids_logs_and_labels` |
 
 ## Going deeper: running it at scale
@@ -545,6 +550,11 @@ LRU at 16 threads, the SIEVE paper more than twice, both in CacheLib. FIFO
 policies move the work from hits to evictions, which are rarer and already
 need the exclusive side.
 
+The counts are for the lock of the cache alone. In this service every request
+also takes two mutexes, one for the request counter and one for the log, and
+adds to shared atomic counters. A server that wants the full gain keeps those
+per thread and adds them up when `/metrics` is read.
+
 An LRU can be relaxed as well: CacheLib by default does not move an item
 again within 60 seconds of its last move.
 
@@ -560,11 +570,13 @@ for a node is [hot keys](../hot-keys/). For copies in several regions see
 
 ### 2. Consistency
 
-Within one process a read never returns a version older than the last
-finished write: the load run checks this for every read, for all policies
-(`a_small_load_run_is_correct_for_every_policy`). The two rules are "drop
-from both tiers after the database write" and "store only the current
-version".
+Within one process a read that **starts** after a write has finished never
+returns an older version. A read that was already under way may still return
+the old row, but it does not store it. The two rules are "drop from both
+tiers after the database write" and "store only the current version". The
+load run checks a part of this: no client ever sees an older version than one
+it has already seen or written. `make load-test` does so for three policies,
+the test `a_small_load_run_is_correct_for_every_policy` for all five.
 
 The guarantee ends at the process. A second instance does not hear of the
 write. Then you need invalidation messages, versions or a TTL, as in the
@@ -653,7 +665,7 @@ database for the hit ratio of memory alone, or shed load:
 | `cae_reads_total{source}`, `cae_read_bytes_total{source}` | counter | reads and bytes answered by `memory`, `flash`, `db` |
 | `cae_hit_locks_total{mode}` | counter | locks taken for memory hits: `shared`, `exclusive` |
 | `cae_hit_counter_writes_total` | counter | hits that wrote a bit or counter |
-| `cae_evictions_total`, `cae_eviction_search_steps_total` | counter | items that left memory, and queue steps to find them |
+| `cae_evictions_total`, `cae_eviction_search_steps_total` | counter | items that left memory or were refused by it, and queue steps to find them |
 | `cae_memory_bytes{kind}`, `cae_memory_items` | gauge | `used` and `capacity`; items |
 | `cae_flash_written_bytes_total` | counter | bytes written: wear |
 | `cae_flash_offers_total{result}` | counter | `written`, `already_there`, `refused`, `over_budget`, `down`, `too_big` |
@@ -667,14 +679,15 @@ database for the hit ratio of memory alone, or shed load:
 | Database time saved | `sum(rate(cae_db_seconds_total{result="saved"}[10m])) / sum(rate(cae_db_seconds_total[10m]))` | above 75% |
 | Busy database connections | `sum(rate(cae_db_seconds_total{result="spent"}[5m]))` | below 60% of the pool |
 | Drive writes per day | `increase(cae_flash_written_bytes_total[1d]) / 64e6` | below the rating of the drive |
-| Exclusive locks per hit | `rate(cae_hit_locks_total{mode="exclusive"}[5m]) / rate(cae_hit_locks_total{mode="shared"}[5m])` | 0 for SIEVE and S3-FIFO |
+| Exclusive locks per hit | `sum(rate(cae_hit_locks_total{mode="exclusive"}[5m])) / sum(rate(cae_hit_locks_total{mode="shared"}[5m]))` | 0 for SIEVE and S3-FIFO |
 
 **Page** when busy connections stay above the target for 5 minutes, or
 `cae_flash_up` is 0 for 2 minutes. **Ticket** when the share of database
 time saved falls while the hit ratio stays the same: the mix of costs has
 changed. **Ticket** when `over_budget` is a growing part of the offers.
 
-Each request writes one JSON line with its id:
+Each request that can be parsed writes one JSON line with its id. One that
+is refused before that (see [API](#api)) has no line and is not counted:
 
 ```text
 {"ts_ms":1798122059036,"level":"info","msg":"request","request_id":"req-1","method":"GET","path":"/items/42","source":"db","status":200,"duration_us":114}
@@ -765,7 +778,8 @@ gdsf      reads 1880 (memory 615, flash 15, db 1250), writes 80, missing 40, err
   workloads.
 * **Measuring the cost.** Store the duration of the query with the row. It
   is noisy: use the median of the last few, and an upper limit, so that one
-  slow query during an incident does not pin a useless item.
+  slow query during an incident does not pin a useless item. This service
+  refuses a cost above one minute.
 
 **What changes at 10x and 100x**
 
@@ -784,16 +798,22 @@ gdsf      reads 1880 (memory 615, flash 15, db 1250), writes 80, missing 40, err
 |---|---|
 | `GET /health` | `{"status":"ok"}` |
 | `GET /items/{id}` | the value as text, with `X-Cache-Source` (`memory`, `flash` or `db`), `X-Item-Version` and `X-Rebuild-Cost-Us`; 404 for an id outside 1 to 20,000 |
-| `PUT /items/{id}?cost_us=N` (body: the value) | `{"id":2,"version":2,"size":11,"cost_us":2000000}`; without `cost_us` the item keeps its original rebuild time |
-| `GET /inspect/{id}` | `{"id":42,"memory":false,"flash":true,"db_version":1}`; does not count as a read |
+| `PUT /items/{id}?cost_us=N` (body: the value) | `{"id":2,"version":2,"size":11,"cost_us":2000000}`; `cost_us` is at most 60,000,000 (one minute); without it the item gets its original rebuild time |
+| `GET /inspect/{id}` | `{"id":42,"memory":false,"flash":true,"db_version":1}`; does not count as a read; 404 like `GET /items/{id}` |
 | `GET /policy` | the policy, its budget, bytes used and the length of each queue |
 | `GET /metrics` | Prometheus text |
 | `POST /admin/flash/fail`, `POST /admin/flash/recover` | lose the flash tier; bring an empty one back; 409 without a flash tier |
-| `POST /admin/clock/advance?ms=N` | move the clock of the write budget |
+| `POST /admin/clock/advance?ms=N` | move the clock of the write budget, by ten years at most in all calls together |
 
 Errors: 400 for a bad id, body or parameter; 404 for an unknown path; 405
-with `Allow` for a wrong method. The admin endpoints have no authentication;
-do not expose them.
+with `Allow` for a wrong method. The admin endpoints have no authentication,
+and neither has `PUT`; do not expose them.
+
+[http.rs](http.rs) answers one request per connection and limits what a
+client can use up: 408 if the whole request has not arrived after 10 s, 411
+for `Transfer-Encoding`, 413 for a body over 1 MiB, 431 for a head over 16
+KiB, 400 for anything else that is malformed or cut short, and 503 for a
+connection beyond 256 open ones. A panic in the handler is a 500.
 
 Flags: `--addr`, `--policy lru|w-tinylfu|sieve|s3-fifo|gdsf`,
 `--memory-bytes`, `--flash-bytes` (0: no flash), `--flash-admission
@@ -855,22 +875,25 @@ tests/
   cmd/           the programs under cmd/, run as a user runs them
 ```
 
-* **Unit tests** (`make test-unit`, 61 tests, inside each module):
+* **Unit tests** (`make test-unit`, 63 tests, inside each module):
   each policy's rules at the edges, a random script that checks every policy
   against a plain set (budget, no lost items, every departure reported), the
   admission rules and the write budget, the traces, the HTTP parser.
-* **Integration tests** (`make test-integration`, 13 tests): the
-  service over real HTTP and the failure test: a scan that flushes LRU, a
-  scan that defeats SIEVE, the loss of the flash tier.
-* **Regression tests** (`make test-regression`, 25 tests): every
+* **Integration tests** (`make test-integration`, 18 tests): the
+  service over real HTTP; slow, greedy and broken clients; and the failure
+  test: a scan that flushes LRU, a scan that defeats SIEVE, the loss of the
+  flash tier.
+* **Regression tests** (`make test-regression`, 28 tests): every
   example against its golden file, every result table of this README against
-  the same files, the claims made from them, and 15 named bugs in
+  the same files, the claims made from them, and 18 named bugs in
   [named_bugs.rs](tests/regression/named_bugs.rs).
-* **Program tests** (`make test-cmd`, 6 tests): flags, a busy address, the
-  generated files.
+* **Program tests** (`make test-cmd`, 7 tests): flags, a busy address, a
+  log nobody reads, the generated files.
 
-The tests use seeded traces and a virtual clock. The one test that measures
-time checks that a hit does not wait for a query of 1.5 s.
+The tests use seeded traces and a virtual clock. Three tests measure time: a
+hit does not wait for a query of 1.5 s, a database that is told to wait takes
+at least the cost of the row (20 ms), and the server pauses for at least 50
+ms after a connection that it could not accept.
 
 ## Common mistakes
 

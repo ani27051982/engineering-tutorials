@@ -12,7 +12,7 @@
 //!   uniformly random reads over the whole catalog (a crawler: keys read
 //!   once, the traffic that pollutes an LRU), plus a share of reads of ids
 //!   that do not exist (a broken client: negative caching);
-//! * writes of Zipf-distributed keys (hot items change most often).
+//! * writes to uniformly random keys among the `write_keys` hottest items.
 //!
 //! The simulation drives the real [`NearCache`], [`L2Cluster`],
 //! [`Database`] and [`Bus`]; only time and latency are modelled:
@@ -52,7 +52,7 @@ pub struct Workload {
     pub duration_ms: u64,
     /// Items `1..=catalog` exist.
     pub catalog: u64,
-    /// Zipf exponent of the popular reads and of the writes.
+    /// Zipf exponent of the popular reads.
     pub zipf_s: f64,
     /// Share of requests that are crawler reads (uniform over the catalog).
     pub crawler_share: f64,
@@ -71,8 +71,8 @@ pub struct Workload {
     pub seed: u64,
 }
 
-/// The workload of `make load-test`: 50 instances x 400 requests/s for
-/// 30 s over 200,000 items.
+/// The workload of `make load-test`: 50 instances x 1,000 requests/s for
+/// 20 s over 100,000 items.
 pub fn standard_workload() -> Workload {
     Workload {
         instances: 50,
@@ -613,7 +613,7 @@ impl State<'_> {
             return;
         }
         if self.cfg.local_write_through {
-            self.l1s[inst as usize].put(key, version, Some(()), size, t);
+            self.l1s[inst as usize].put_own_write(key, version, (), size, t);
         }
         if self.cfg.invalidation {
             self.r.invalidations += 1;
@@ -634,7 +634,7 @@ impl State<'_> {
     fn event(&mut self, t: u64, ev: Ev) {
         match ev {
             Ev::Fail(n) => self.l2.fail(n, t),
-            Ev::Recover(n) => self.l2.recover(n),
+            Ev::Recover(n) => self.l2.recover(n, t),
             Ev::WriteCommit(i, k) => self.write_commit(t, i, k),
             Ev::Deliver(i, k, v) => {
                 self.inflight[i as usize].remove(&k);

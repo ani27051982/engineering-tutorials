@@ -10,16 +10,20 @@
 //!
 //! * requests arrive at a steady rate, 80% reads, keys drawn from a Zipf
 //!   distribution (a few hot keys, a long tail);
-//! * every message between the client, the coordinator and a replica takes
-//!   a modelled network delay (a base, jitter, a 1% chance of a 5 to 15 ms
-//!   spike, and one slower node), and every replica serves operations one
-//!   at a time from a queue;
-//! * a write's coordinator stores its own copy at once and sends the
-//!   others; each copy is applied when it reaches its replica, so a replica
-//!   that has not received it yet still answers with the old version (the
-//!   source of stale reads when `R + W <= N`). The write succeeds at its
-//!   W-th acknowledgement; a read at its R-th reply, from those replies.
-//!   Replicas answer a read with what they hold when the read starts;
+//! * every message takes a modelled network delay (a base, jitter, a 1%
+//!   chance of a 5 to 15 ms spike, and one slower node), and every replica
+//!   serves operations one at a time, in the order they arrive;
+//! * a write goes from the client to a coordinating replica, which stores
+//!   its own copy and sends the others; each copy is applied when its
+//!   replica has served it, so a replica that has not received it yet still
+//!   answers with the old version (the source of stale reads when
+//!   `R + W <= N`). The write succeeds when the news of its W-th
+//!   acknowledgement is back at the client;
+//! * a read is coordinated by the client library itself, which asks every
+//!   replica it believes to be up (the Dynamo paper's client-driven
+//!   coordination). It succeeds at its R-th reply, from those replies. So a
+//!   read has no hop through a coordinator, and a write has: do not compare
+//!   the two latencies with each other, only between settings;
 //! * one node crashes (memtable lost, WAL replayed on restart). Until the
 //!   detector suspects it, copies sent to it are lost and requests that
 //!   need it time out; once suspected, writes go to a stand-in as hints;
@@ -304,15 +308,57 @@ struct Req {
 #[derive(Debug, Clone)]
 enum Event {
     Request(Req),
-    Deliver {
-        key: String,
-        target: Target,
-        version: Versioned,
+    /// A read reaches a replica.
+    ReplicaRead {
+        op: u64,
+        node: String,
     },
+    /// The replica's reply reaches the client.
+    ReadReply {
+        op: u64,
+        node: String,
+        versions: Vec<Versioned>,
+    },
+    /// A write reaches its coordinator.
+    Coordinate(u64),
+    /// A copy of a write reaches the node it was sent to.
+    ReplicaWrite(Copy),
+    /// That node has stored the copy.
+    Stored(Copy),
+    /// An acknowledgement reaches the coordinator.
+    CopyAck(u64),
+    /// The coordinator's answer reaches the client.
+    WriteAnswer(u64),
+    /// The client stops waiting for this attempt.
+    Timeout(u64),
     HeartbeatSend(String),
     HeartbeatArrive(String),
     Crash(String),
     Recover(String),
+}
+
+/// One copy of a write on its way.
+#[derive(Debug, Clone)]
+struct Copy {
+    op: u64,
+    key: String,
+    target: Target,
+    version: Versioned,
+}
+
+/// One attempt of a request while it is running.
+struct Op {
+    req: Req,
+    /// The coordinator (writes).
+    coordinator: String,
+    /// Replies or acknowledgements it waits for.
+    need: usize,
+    /// Replicas asked (reads).
+    asked: usize,
+    replies: Vec<(String, Vec<Versioned>)>,
+    acks: usize,
+    /// The new version's clock (writes).
+    clock: VClock,
 }
 
 struct Sim<'a> {
@@ -322,6 +368,8 @@ struct Sim<'a> {
     heap: BinaryHeap<Reverse<(u64, u64)>>,
     events: HashMap<u64, Event>,
     seq: u64,
+    ops: HashMap<u64, Op>,
+    next_op: u64,
     busy_until: BTreeMap<String, u64>,
     replica_ops: BTreeMap<String, u64>,
     detectors: BTreeMap<String, PhiAccrual>,
@@ -351,10 +399,13 @@ impl Sim<'_> {
         d
     }
 
-    /// A replica serves one operation arriving at `at`: returns when done.
-    fn serve(&mut self, node: &str, at: u64, service: u64) -> u64 {
+    /// A replica serves the operation that arrives now: returns when done.
+    /// Only ever called at the arrival's own event, so the queue is in
+    /// arrival order. (Booking the slot when the request starts would let
+    /// one delayed message hold up everything that arrives before it.)
+    fn serve(&mut self, node: &str, now_us: u64, service: u64) -> u64 {
         let busy = self.busy_until.entry(node.to_string()).or_insert(0);
-        let start = at.max(*busy);
+        let start = now_us.max(*busy);
         *busy = start + service;
         *self.replica_ops.entry(node.to_string()).or_insert(0) += 1;
         start + service
@@ -414,79 +465,125 @@ impl Sim<'_> {
         }
     }
 
+    /// Register one attempt and its timeout.
+    fn begin(&mut self, t: u64, op: Op) -> u64 {
+        self.next_op += 1;
+        self.ops.insert(self.next_op, op);
+        let deadline = t + self.cfg.timeout_ms * 1_000;
+        self.push(deadline, Event::Timeout(self.next_op));
+        self.next_op
+    }
+
     fn read(&mut self, req: Req, t: u64) {
         let need = self.cfg.read.replicas(3);
-        let contacted: Vec<String> = self
+        let asked: Vec<String> = self
             .cluster
             .preference_list(&req.key)
             .into_iter()
             .filter(|n| self.cluster.believed_up(n))
             .collect();
-        if contacted.len() < need {
+        if asked.len() < need {
             // Too few replicas believed up: fail at once (Cassandra's
             // UnavailableException), no point in waiting or retrying now.
             self.report.failed += 1;
             self.report.unavailable += 1;
             return;
         }
-        let mut replies: Vec<(u64, String, Vec<Versioned>)> = Vec::new();
-        for n in &contacted {
-            let there = t + self.net(n);
-            if !self.up_at(n, there) {
-                continue; // a crashed node never answers
-            }
-            let done = self.serve(n, there, self.cfg.network.read_service_us);
-            let back = self.net(n);
-            let vs = self.cluster.node(n).expect("known").versions(&req.key);
-            replies.push((done + back, n.clone(), vs));
+        let op = Op {
+            req,
+            coordinator: String::new(),
+            need,
+            asked: asked.len(),
+            replies: Vec::new(),
+            acks: 0,
+            clock: VClock::new(),
+        };
+        let op = self.begin(t, op);
+        for node in asked {
+            let there = t + self.net(&node);
+            self.push(there, Event::ReplicaRead { op, node });
         }
-        replies.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
-        let deadline = t + self.cfg.timeout_ms * 1_000;
-        if replies.len() < need || replies[need - 1].0 > deadline {
-            self.retry_or_fail(req, deadline, None);
+    }
+
+    fn replica_read(&mut self, op: u64, node: String, t: u64) {
+        let Some(key) = self.ops.get(&op).map(|o| o.req.key.clone()) else {
+            return; // the client has given up
+        };
+        if !self.up_at(&node, t) {
+            return; // a crashed node never answers
+        }
+        let done = self.serve(&node, t, self.cfg.network.read_service_us);
+        let versions = self.cluster.node(&node).expect("known").versions(&key);
+        let back = done + self.net(&node);
+        self.push(back, Event::ReadReply { op, node, versions });
+    }
+
+    fn read_reply(&mut self, id: u64, node: String, versions: Vec<Versioned>, t: u64) {
+        let Some(op) = self.ops.get_mut(&id) else {
             return;
-        }
-        let answer = reconcile(replies[..need].iter().flat_map(|r| r.2.iter().cloned()));
-        self.report.ok_reads += 1;
-        self.read_hist.observe(replies[need - 1].0 - req.first_us);
-        // Stale: some write was acknowledged before this read started and
-        // no returned version descends it.
-        if let Some(clock) = self.acked.get(&req.key).and_then(|v| {
-            v.iter()
-                .filter(|(at, _)| *at <= req.first_us)
-                .max_by_key(|(at, _)| *at)
-                .map(|(_, c)| c.clone())
-        }) {
-            if !answer.iter().any(|v| v.clock.descends(&clock)) {
+        };
+        op.replies.push((node, versions));
+        if op.replies.len() == op.need {
+            let answer = reconcile(op.replies.iter().flat_map(|r| r.1.iter().cloned()));
+            self.report.ok_reads += 1;
+            self.read_hist.observe(t - op.req.first_us);
+            // Stale: some write was acknowledged before this read started
+            // and no returned version descends it.
+            let acked = self.acked.get(&op.req.key).and_then(|v| {
+                v.iter()
+                    .filter(|(at, _)| *at <= op.req.first_us)
+                    .max_by_key(|(at, _)| *at)
+            });
+            if acked.is_some_and(|(_, c)| !answer.iter().any(|v| v.clock.descends(c))) {
                 self.report.stale_reads += 1;
             }
         }
-        let all: Vec<(String, Vec<Versioned>)> =
-            replies.into_iter().map(|(_, n, vs)| (n, vs)).collect();
-        self.report.read_repairs += self.cluster.repair(&req.key, &all).len() as u64;
+        if op.replies.len() == op.asked {
+            self.finish_read(id);
+        }
+    }
+
+    /// Every reply is in, or the wait for the last ones is over.
+    fn finish_read(&mut self, id: u64) {
+        let op = self.ops.remove(&id).expect("running");
+        self.report.read_repairs += self.cluster.repair(&op.req.key, &op.replies).len() as u64;
     }
 
     fn write(&mut self, req: Req, t: u64) {
-        let need = self.cfg.write.replicas(3);
         let coordinator = self
             .cluster
             .preference_list(&req.key)
             .into_iter()
             .find(|n| self.cluster.believed_up(n) && !req.avoid.contains(n));
-        let Some(coord) = coordinator else {
+        let Some(coordinator) = coordinator else {
             self.report.failed += 1;
             self.report.unavailable += 1;
             return;
         };
-        let deadline = t + self.cfg.timeout_ms * 1_000;
-        let to_coord = t + self.net(&coord);
-        if !self.up_at(&coord, to_coord) {
-            // The client sent it to a crashed coordinator: it times out.
-            self.retry_or_fail(req, deadline, Some(coord));
+        let there = t + self.net(&coordinator);
+        let op = Op {
+            req,
+            coordinator,
+            need: self.cfg.write.replicas(3),
+            asked: 0,
+            replies: Vec::new(),
+            acks: 0,
+            clock: VClock::new(),
+        };
+        let op = self.begin(t, op);
+        self.push(there, Event::Coordinate(op));
+    }
+
+    fn coordinate(&mut self, id: u64, t: u64) {
+        let Some(op) = self.ops.get(&id) else {
             return;
+        };
+        let (coord, req) = (op.coordinator.clone(), op.req.clone());
+        if !self.up_at(&coord, t) {
+            return; // a crashed coordinator: the client will time out
         }
         // The coordinator writes on top of what it holds (a server-side
-        // read-before-write, as when the client sends no context).
+        // read-before-write, as when the client is the key's only writer).
         let ctx = self
             .cluster
             .node(&coord)
@@ -495,57 +592,96 @@ impl Sim<'_> {
             .iter()
             .fold(VClock::new(), |acc, v| acc.merge(&v.clock));
         let value = format!("v{}", req.id);
-        let Ok(p) = self
+        let p = self
             .cluster
             .prepare_write(&coord, &req.key, Some(&value), &ctx)
-        else {
-            self.retry_or_fail(req, deadline, Some(coord));
-            return;
-        };
-        let mut acks = Vec::new();
-        for target in &p.targets {
-            if target.node == coord && target.hint_for.is_none() {
+            .expect("an up replica and a context of its own");
+        self.ops.get_mut(&id).expect("running").clock = p.version.clock.clone();
+        for target in p.targets {
+            let copy = Copy {
+                op: id,
+                key: req.key.clone(),
+                target,
+                version: p.version.clone(),
+            };
+            if copy.target.node == coord {
                 // Local copy first, so the next write through this
                 // coordinator builds on it.
-                let done = self.serve(&coord, to_coord, self.cfg.network.write_service_us);
-                self.cluster.deliver(&req.key, target, &p.version);
-                let back = self.net(&coord);
-                acks.push(done + back);
-                continue;
+                let done = self.serve(&coord, t, self.cfg.network.write_service_us);
+                self.cluster.deliver(&copy.key, &copy.target, &copy.version);
+                self.push(done, Event::CopyAck(id));
+            } else {
+                let there = t + self.net(&copy.target.node);
+                self.push(there, Event::ReplicaWrite(copy));
             }
-            let there = to_coord + self.net(&target.node);
-            if !self.up_at(&target.node, there) {
-                if target.hint_for.is_none() {
-                    self.report.lost_copies += 1;
-                }
-                continue;
-            }
-            let done = self.serve(&target.node, there, self.cfg.network.write_service_us);
-            if target.hint_for.is_some() {
-                self.report.hints_stored += 1;
-            }
-            self.push(
-                done,
-                Event::Deliver {
-                    key: req.key.clone(),
-                    target: target.clone(),
-                    version: p.version.clone(),
-                },
-            );
-            let back = self.net(&target.node) + self.net(&coord);
-            acks.push(done + back);
         }
-        acks.sort_unstable();
-        if acks.len() < need || acks[need - 1] > deadline {
-            self.retry_or_fail(req, deadline, None);
+    }
+
+    fn lost(&mut self, copy: &Copy) {
+        if copy.target.hint_for.is_none() {
+            self.report.lost_copies += 1;
+        }
+    }
+
+    fn replica_write(&mut self, copy: Copy, t: u64) {
+        if !self.up_at(&copy.target.node, t) {
+            self.lost(&copy);
             return;
         }
+        let service = self.cfg.network.write_service_us;
+        let done = self.serve(&copy.target.node, t, service);
+        self.push(done, Event::Stored(copy));
+    }
+
+    fn stored(&mut self, copy: Copy, t: u64) {
+        if !self.cluster.deliver(&copy.key, &copy.target, &copy.version) {
+            self.lost(&copy); // it crashed in the last moment
+            return;
+        }
+        if copy.target.hint_for.is_some() {
+            self.report.hints_stored += 1;
+        }
+        let back = t + self.net(&copy.target.node);
+        self.push(back, Event::CopyAck(copy.op));
+    }
+
+    fn copy_ack(&mut self, id: u64, t: u64) {
+        let Some(op) = self.ops.get_mut(&id) else {
+            return;
+        };
+        op.acks += 1;
+        let (enough, coord) = (op.acks == op.need, op.coordinator.clone());
+        if enough && self.up_at(&coord, t) {
+            let back = t + self.net(&coord);
+            self.push(back, Event::WriteAnswer(id));
+        }
+    }
+
+    fn write_answer(&mut self, id: u64, t: u64) {
+        let Some(op) = self.ops.remove(&id) else {
+            return;
+        };
         self.report.ok_writes += 1;
-        self.write_hist.observe(acks[need - 1] - req.first_us);
+        self.write_hist.observe(t - op.req.first_us);
         self.acked
-            .entry(req.key.clone())
+            .entry(op.req.key)
             .or_default()
-            .push((acks[need - 1], p.version.clock.clone()));
+            .push((t, op.clock));
+    }
+
+    fn timeout(&mut self, id: u64, t: u64) {
+        let Some(op) = self.ops.get(&id) else {
+            return; // answered in time
+        };
+        if op.req.read && op.replies.len() >= op.need {
+            // Answered long ago; a crashed replica never sent its reply.
+            self.finish_read(id);
+            return;
+        }
+        let op = self.ops.remove(&id).expect("running");
+        // Another coordinator next time.
+        let avoid = (!op.req.read).then_some(op.coordinator);
+        self.retry_or_fail(op.req, t, avoid);
     }
 }
 
@@ -606,6 +742,8 @@ pub fn simulate(cfg: &SimConfig) -> SimReport {
         heap: BinaryHeap::new(),
         events: HashMap::new(),
         seq: 0,
+        ops: HashMap::new(),
+        next_op: 0,
         busy_until: BTreeMap::new(),
         replica_ops: BTreeMap::new(),
         detectors: NODES
@@ -669,13 +807,14 @@ pub fn simulate(cfg: &SimConfig) -> SimReport {
                     sim.write(req, t);
                 }
             }
-            Event::Deliver {
-                key,
-                target,
-                version,
-            } => {
-                sim.cluster.deliver(&key, &target, &version);
-            }
+            Event::ReplicaRead { op, node } => sim.replica_read(op, node, t),
+            Event::ReadReply { op, node, versions } => sim.read_reply(op, node, versions, t),
+            Event::Coordinate(op) => sim.coordinate(op, t),
+            Event::ReplicaWrite(copy) => sim.replica_write(copy, t),
+            Event::Stored(copy) => sim.stored(copy, t),
+            Event::CopyAck(op) => sim.copy_ack(op, t),
+            Event::WriteAnswer(op) => sim.write_answer(op, t),
+            Event::Timeout(op) => sim.timeout(op, t),
             Event::HeartbeatSend(n) => {
                 if sim.up_at(&n, t) {
                     let arrive = t + sim.net(&n);
@@ -1021,6 +1160,12 @@ mod tests {
         c
     }
 
+    /// The longest ordinary trip: no spike, not the slow node.
+    fn one_way_us() -> u64 {
+        let n = standard_network();
+        n.base_us + n.jitter_us
+    }
+
     #[test]
     fn quorums_never_read_stale_and_one_one_does() {
         use Consistency::*;
@@ -1050,6 +1195,11 @@ mod tests {
         assert!(one.stale_reads > 0, "R + W <= N reads stale data");
         assert_eq!(quorum.stale_reads, 0, "R + W > N never does here");
         assert!(one.read_p99_us < quorum.read_p99_us);
+        // The nodes are idle most of the time, and the fastest of three
+        // replies is hardly ever a delayed one. If one late message held up
+        // everybody behind it, this would be several times higher.
+        let two_ways = 2 * (one_way_us() + standard_network().read_service_us);
+        assert!(one.read_p99_us < two_ways, "{}", one.read_p99_us);
     }
 
     #[test]

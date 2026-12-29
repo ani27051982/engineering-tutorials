@@ -10,16 +10,24 @@
 //!   nodes clockwise (virtual nodes of the same machine are skipped, see
 //!   `regression_ring_owners_repeat_a_node`). Reads go to the first owner
 //!   and fall back to the next one when it is down or misses; a hit on a
-//!   later owner is written back to the earlier one (read repair).
+//!   later owner is written back to the earlier one (read repair) with the
+//!   expiry it has, not with a new TTL.
 //! * **Failures.** A node that dies is not known to be dead at once: until
 //!   the client's failure detector notices (`detect_ms`), every request to
 //!   it waits out a timeout. After that the client skips it, and its keys
 //!   are served by the next owners on the ring. A node that comes back is
 //!   flushed (empty), because it missed every write made while it was away
-//!   (`regression_l2_node_rejoins_with_stale_data`).
+//!   (`regression_l2_node_rejoins_with_stale_data`), and the nodes that
+//!   stood in for it drop the keys that go back to it: they get no more
+//!   writes of them, so in a second outage they would serve old versions
+//!   (`regression_l2_stand_in_serves_an_old_version_in_the_next_outage`).
 //! * **Versions.** A set with an older version than the entry held is
 //!   refused, so a slow cache fill that read the database before a write
-//!   cannot overwrite the writer's newer value.
+//!   cannot overwrite the writer's newer value. This works while an owner
+//!   still holds the newer value: L2 keeps no floors, so if the newer entry
+//!   is evicted, or lost with its nodes, while that slow fill runs, the old
+//!   version is stored for up to the L2 TTL. A lease (a token handed out on
+//!   the miss and cancelled by the write) would close that window.
 //! * **Hot keys.** All reads of one key go to one node (its first owner):
 //!   the per-node request counters show the skew, and the L1 in front of
 //!   L2 is what flattens it.
@@ -353,24 +361,28 @@ impl<V: Clone> L2Cluster<V> {
         size: u32,
         now_us: u64,
     ) -> bool {
+        let expires_us = now_us + self.ttl_us(value.is_none());
+        let entry = Entry {
+            version,
+            value,
+            expires_us,
+            size,
+        };
+        self.node_store(n, key, entry, now_us)
+    }
+
+    fn node_store(&mut self, n: usize, key: u64, entry: Entry<V>, now_us: u64) -> bool {
         let versioned = self.cfg.versioned;
-        let ttl = self.ttl_us(value.is_none());
         let node = &mut self.nodes[n];
         node.stats.requests += 1;
         if versioned {
             if let Some(e) = node.store.peek(key) {
-                if e.version > version && e.expires_us > now_us {
+                if e.version > entry.version && e.expires_us > now_us {
                     node.stats.rejected_older += 1;
                     return false;
                 }
             }
         }
-        let entry = Entry {
-            version,
-            value,
-            expires_us: now_us + ttl,
-            size,
-        };
         if node.store.insert(key, entry).is_some() {
             node.stats.evictions += 1;
         }
@@ -380,7 +392,8 @@ impl<V: Clone> L2Cluster<V> {
 
     /// Read `key`: the first live owner, then the next on a miss or a
     /// timeout. A hit on a later owner is written back to the owners before
-    /// it that missed (read repair).
+    /// it that missed (read repair). The copy keeps the expiry of the entry
+    /// found: with a new TTL on every repair an entry could outlive its TTL.
     pub fn get(&mut self, key: u64, now_us: u64) -> L2Read<V> {
         let owners = self.live_owners(key, now_us);
         let mut r = L2Read {
@@ -402,10 +415,11 @@ impl<V: Clone> L2Cluster<V> {
             r.round_trips += 1;
             match self.node_get(n, key, now_us) {
                 Some(found) => {
-                    for m in missed.drain(..) {
-                        let size = self.nodes[n].store.peek(key).map_or(0, |e| e.size);
-                        self.node_set(m, key, found.0, found.1.clone(), size, now_us);
-                        r.requests += 1;
+                    if let Some(entry) = self.nodes[n].store.peek(key).cloned() {
+                        for m in missed.drain(..) {
+                            self.node_store(m, key, entry.clone(), now_us);
+                            r.requests += 1;
+                        }
                     }
                     r.found = Some(found);
                     r.node = Some(n);
@@ -468,19 +482,39 @@ impl<V: Clone> L2Cluster<V> {
         n.failed_at_us = Some(now_us);
     }
 
-    /// Bring a node back. With `flush_on_recover` it comes back empty.
-    pub fn recover(&mut self, node: usize) {
+    /// Bring a node back at `now_us`. With `flush_on_recover` it comes back
+    /// empty, and the nodes that stood in for it drop the keys they no
+    /// longer own.
+    pub fn recover(&mut self, node: usize, now_us: u64) {
         let flush = self.cfg.flush_on_recover;
         let n = &mut self.nodes[node];
         n.up = true;
         n.failed_at_us = None;
         if flush {
             n.store.clear();
+            self.drop_unowned(now_us);
         }
     }
 
-    /// Add a new, empty node to the ring; returns its id.
-    pub fn add_node(&mut self) -> usize {
+    /// Every node that is up drops the keys whose reads and writes no longer
+    /// go to it. A copy left behind gets no more updates, and would be served
+    /// as if it were fresh when the node owns the key again.
+    fn drop_unowned(&mut self, now_us: u64) {
+        for n in 0..self.nodes.len() {
+            if !self.nodes[n].up {
+                continue;
+            }
+            for key in self.nodes[n].store.keys() {
+                if !self.live_owners(key, now_us).contains(&n) {
+                    self.nodes[n].store.remove(key);
+                }
+            }
+        }
+    }
+
+    /// Add a new, empty node to the ring at `now_us`; returns its id. The
+    /// old owners drop the keys that move to it.
+    pub fn add_node(&mut self, now_us: u64) -> usize {
         let id = self.nodes.len();
         self.nodes.push(Node {
             up: true,
@@ -489,6 +523,7 @@ impl<V: Clone> L2Cluster<V> {
             stats: NodeStats::default(),
         });
         self.ring.add(id);
+        self.drop_unowned(now_us);
         id
     }
 
@@ -593,7 +628,7 @@ mod tests {
         let r = c.get(5, 600_000);
         assert_eq!((r.timeouts, r.requests, r.node), (0, 1, Some(owners[1])));
         assert_eq!(c.live_owners(5, 600_000)[0], owners[1]);
-        c.recover(owners[0]);
+        c.recover(owners[0], 700_000);
         assert!(c.is_up(owners[0]));
         assert_eq!(c.node_len(owners[0]), 0, "flushed on recover");
     }

@@ -110,6 +110,28 @@ impl Session {
         parts.join(",")
     }
 
+    /// [`Session::encode`] in at most `max` bytes. When the token is too long
+    /// its oldest versions are left out, but never `last`, the key just
+    /// used: for a forgotten key the session promises nothing any more.
+    pub fn encode_within(&self, max: usize, last: &str) -> String {
+        let mut entries: Vec<(&String, &Ts)> = self.token.iter().collect();
+        entries.sort_by_key(|(k, t)| (k.as_str() != last, std::cmp::Reverse(**t)));
+        let mut left = max + 1; // the first entry needs no comma
+        let mut short = Session {
+            token: BTreeMap::new(),
+            ..self.clone()
+        };
+        for (k, t) in entries {
+            let len = k.len() + t.encode().len() + 2;
+            if len > left {
+                break;
+            }
+            left -= len;
+            short.token.insert(k.clone(), *t);
+        }
+        short.encode()
+    }
+
     /// Parse [`Session::encode`]'s form into a token.
     pub fn decode(s: &str) -> Option<BTreeMap<String, Ts>> {
         let mut out = BTreeMap::new();
@@ -136,6 +158,23 @@ mod tests {
         assert_eq!(Session::decode(&s.encode()), Some(s.token.clone()));
         assert_eq!(Session::decode("a"), None);
         assert_eq!(Session::decode(""), Some(BTreeMap::new()));
+    }
+
+    #[test]
+    fn a_token_over_its_limit_forgets_its_oldest_versions() {
+        let mut s = Session::new(1, 0, false);
+        for i in 0..50u64 {
+            let ts = Ts {
+                micros: 100 + i,
+                node: 0,
+            };
+            s.raise(&format!("k{i:02}"), ts);
+        }
+        assert_eq!(s.encode_within(10_000, "k00"), s.encode());
+        // k00 was just read again: it stays although its version is the oldest.
+        let short = s.encode_within(29, "k00");
+        assert_eq!(short, "k00=100.0,k48=148.0,k49=149.0");
+        assert_eq!(s.encode_within(28, "k00"), "k00=100.0,k49=149.0");
     }
 
     #[test]

@@ -57,7 +57,8 @@ pub enum ExitPolicy {
     Immediately,
     /// After a fixed time (a common half fix).
     After(u64),
-    /// When the app has no request in flight, or after `max_ms`.
+    /// When the grace period for new inbound requests is over and the app
+    /// has no request in flight, or after `max_ms`.
     WhenAppDone {
         /// Upper bound on the drain.
         max_ms: u64,
@@ -136,7 +137,10 @@ impl Lifecycle {
         match self.exit {
             ExitPolicy::Immediately => true,
             ExitPolicy::After(ms) => waited >= ms,
-            ExitPolicy::WhenAppDone { max_ms } => app_active == 0 || waited >= max_ms,
+            // An idle app is not done while callers may still send to it.
+            ExitPolicy::WhenAppDone { max_ms } => {
+                (app_active == 0 && waited >= self.inbound_grace_ms) || waited >= max_ms
+            }
         }
     }
 
@@ -336,6 +340,10 @@ mod tests {
         assert!(lc.accepts_inbound(1_099) && !lc.accepts_inbound(1_100));
         assert!(lc.accepts_outbound());
         assert!(!lc.may_exit(5_000, 2));
+        assert!(
+            !lc.may_exit(1_099, 0) && lc.may_exit(1_100, 0),
+            "an idle sidecar still waits out the inbound grace period"
+        );
         assert!(lc.may_exit(5_000, 0));
         assert!(lc.may_exit(30_100, 2), "bounded by max_ms");
         lc.on_config_applied();

@@ -20,5 +20,6 @@
 
 mod faults;
 mod http_api;
+mod limits;
 mod observability;
 mod support;

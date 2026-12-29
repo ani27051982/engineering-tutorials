@@ -18,6 +18,7 @@
       "linearizability": {
         "keys": 200,
         "keys_violating": 174,
+        "operations": 17536,
         "segments": 14777,
         "unknown": 0,
         "violations": 1760
@@ -72,6 +73,7 @@
       "linearizability": {
         "keys": 200,
         "keys_violating": 81,
+        "operations": 15534,
         "segments": 13048,
         "unknown": 0,
         "violations": 1046
@@ -127,6 +129,7 @@
       "linearizability": {
         "keys": 200,
         "keys_violating": 162,
+        "operations": 16694,
         "segments": 13733,
         "unknown": 0,
         "violations": 1589
@@ -182,6 +185,7 @@
       "linearizability": {
         "keys": 200,
         "keys_violating": 0,
+        "operations": 8098,
         "segments": 6382,
         "unknown": 0,
         "violations": 0
@@ -237,6 +241,7 @@
       "linearizability": {
         "keys": 194,
         "keys_violating": 0,
+        "operations": 2681,
         "segments": 1829,
         "unknown": 0,
         "violations": 0

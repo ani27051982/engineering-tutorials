@@ -1,3 +1,5 @@
 # Cargo build output
 /target/
+# idserver's ticket counters
+/ticket-data/
 **/*.rs.bk

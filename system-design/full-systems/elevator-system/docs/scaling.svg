@@ -2,7 +2,7 @@
 <title>Elevator system at scale: a working day, controller failover, a fleet of buildings</title>
 <rect x="0" y="0" width="1800" height="1180" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Elevator system at scale: a working day, controller failover, a fleet of buildings</text>
-<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, seed 42. Numbers from full-systems/elevator-system/tests/regression/golden/.</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, fixed seeds (42 for the day). Numbers from full-systems/elevator-system/tests/regression/golden/.</text>
 <rect x="20" y="140" width="1160" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. A whole working day, hour by hour (loadtest.json)</text>
 <text x="40" y="192" font-size="15" fill="#4b5563" xml:space="preserve">40 floors, 8 cars, 3120 people, a working day of 15 segments, seed 42. Bars: people per hour; lines: average wait, ETD and DD.</text>
@@ -141,7 +141,7 @@
 <text x="670" y="931" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8 stale commands sent</text>
 <text x="670" y="954" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8 accepted by the cars</text>
 <text x="670" y="977" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7 calls sent two cars</text>
-<text x="40" y="1035" font-size="14" fill="#4b5563" xml:space="preserve">After a crash: TTL 1.2 s: 0.5 s leaderless   TTL 3 s: 2.5 s leaderless   TTL 10 s: 9.5 s leaderless</text>
+<text x="40" y="1035" font-size="14" fill="#4b5563" xml:space="preserve">After a crash at 200 s: TTL 1.2 s: 0.5 s leaderless   TTL 3 s: 2.5 s leaderless   TTL 10 s: 9.5 s leaderless</text>
 <text x="40" y="1059" font-size="14" fill="#4b5563" xml:space="preserve">But a 1.5 s network blip makes a 1.2 s lease fail over (1 needless takeover); 3 s rides it out.</text>
 <rect x="910" y="660" width="870" height="430" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Fleet and capacity (fleet_and_capacity.json)</text>
@@ -159,7 +159,7 @@
 <text x="930" y="871" font-size="15" fill="#4b5563" xml:space="preserve">Telemetry over a bad link: sequence numbers give the exact 21,276 door cycles; adding deltas counts 22,381</text>
 <text x="930" y="892" font-size="15" fill="#4b5563" xml:space="preserve">and the status goes back in time 4,275 times.</text>
 <text x="930" y="921" font-size="15" fill="#4b5563" xml:space="preserve">Up-peak model, 8 cars: round trip 192.1 s, interval 24 s, 200 people per 5 min = 6.4% of 3,120 (the</text>
-<text x="930" y="942" font-size="15" fill="#4b5563" xml:space="preserve">simulation measured 183 to 230).</text>
+<text x="930" y="942" font-size="15" fill="#4b5563" xml:space="preserve">simulation measured 193 to 230 at heavy up-peak).</text>
 <text x="930" y="970" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Cars to carry 12% in 5 min with an interval of at most 30 s:</text>
 <text x="930" y="996" font-size="14" fill="#4b5563" xml:space="preserve">1,560 people</text>
 <text x="1080" y="996" font-size="14" fill="#4b5563" xml:space="preserve">1 bank: 8,  2 banks: 12,  3 banks: 16,  4 banks: 20</text>

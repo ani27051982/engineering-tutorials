@@ -12,7 +12,8 @@
 #                           100 on a virtual clock (no bulkhead, fixed, adaptive,
 #                           adaptive + shuffle shards), then a short real HTTP
 #                           run on 127.0.0.1:0
-#   make run                start the gateway on 127.0.0.1:18105
+#   make run                start the gateway on 127.0.0.1:18105 (more flags:
+#                           make run ARGS="--call-timeout-ms 60000")
 #   make run-all            print every worked example, then start the gateway,
 #                           check /health, one call and /metrics, and stop it
 #
@@ -48,7 +49,7 @@ load-test:
 	$(CARGO) run --quiet --example loadtest
 
 run:
-	$(CARGO) run --bin gateway -- --addr 127.0.0.1:18105
+	$(CARGO) run --bin gateway -- --addr 127.0.0.1:18105 $(ARGS)
 
 lint:
 	$(CARGO) clippy --all-targets -- -D warnings

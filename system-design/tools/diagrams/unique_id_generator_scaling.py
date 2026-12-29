@@ -108,7 +108,7 @@ def _loadtest(c: Canvas) -> None:
     w = lt["workload"]
     zone(c, 20, 950, 1180, 1270, "make load-test: 1, 4 and 16 nodes on a virtual clock (loadtest.json)", "purple")
     c.text(40, 990, f"{w['base_ids_per_ms']} IDs/ms, bursts of {w['burst_ids_per_ms']} IDs/ms; "
-                    f"{w['ids_per_ms_per_node']} IDs per ms per node; two clock steps; p99 on a log scale", 15,
+                    f"{w['ids_per_ms_per_node']} IDs per ms per node; two clock steps; p99 on a log scale, red over 5 ms", 15,
            color=QUIET)
     heads = [(40, "config"), (330, "busiest 10 ms, /s"), (520, "waits"), (600, "errors"), (700, "p99 latency")]
     for x, h in heads:
@@ -122,14 +122,14 @@ def _loadtest(c: Canvas) -> None:
         c.text(600, y, f"{r['error_pct']}%", 16, mono=True)
         frac = (math.log10(max(r["p99_us"], 10)) - lo) / (hi - lo)
         bw = 320 * frac
-        kind = "red" if r["p99_us"] > 1_000 else "green"
+        kind = "red" if r["p99_us"] > 5_000 else "green"
         stroke, fill = PAL[kind]
         c.rect(700, y - 2, 700 + max(bw, 6), y + 22, 5, fill, stroke, 2)
         label = f"{r['p99_us'] / 1000:.1f} ms" if r["p99_us"] >= 1_000 else f"{r['p99_us']} us"
         c.text(710 + max(bw, 6), y, label, 16, color=QUIET)
     dups = sum(r["duplicates"] for r in lt["configs"])
     c.text(40, 1260 - 34, f"Duplicates across all four runs: {dups}. One node is capped by its 8-bit sequence; "
-                          "sticky routing piles a hot client on one node.", 15, color=QUIET)
+                          "sticky routing sends all of the hot client to one node.", 15, color=QUIET)
 
 
 def _ksort(c: Canvas) -> None:

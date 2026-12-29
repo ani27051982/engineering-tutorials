@@ -100,31 +100,27 @@ fn with_the_control_plane_down_the_data_plane_keeps_its_last_config() {
 fn retries_without_a_budget_turn_a_partial_outage_into_a_total_one() {
     let (_, storm) = run_storm();
     let by = |n: &str| storm.iter().find(|r| r.name == n).unwrap();
-    let none = by("no retries");
-    let unbounded = by("3 retries, no budget");
+    // Average success of the 15 seconds after the fault, in whole percent:
+    // the README and the image quote these.
+    let after = |n: &str| {
+        let s = &by(n).success_by_second;
+        assert!(s[..5].iter().all(|&v| v > 99.0), "{n}: healthy until 5 s");
+        (s[5..].iter().sum::<f64>() / 15.0).round()
+    };
+    assert_eq!(after("no retries"), 70.0);
+    assert_eq!(after("3 retries, no budget"), 3.0);
+    assert_eq!(after("3 retries, budget 20%"), 63.0);
+    let all = by("3 retries, no budget");
+    assert!(all.success_by_second[6..19].iter().all(|&v| v == 0.0));
+    // The run has 5 healthy seconds of 20 with one try per request.
+    let tries_after = (all.tries_per_request * 20.0 - 5.0) / 15.0;
+    assert!(tries_after > 3.85, "load on the upstream x{tries_after}");
     let budget = by("3 retries, budget 20%");
-    assert!(
-        unbounded.success_pct < 10.0,
-        "collapse: {}",
-        unbounded.success_pct
-    );
-    assert!(
-        unbounded.tries_per_request > 3.5,
-        "load on the upstream x{}",
-        unbounded.tries_per_request
-    );
-    assert!(budget.success_pct > 65.0, "{}", budget.success_pct);
     assert!(budget.tries_per_request < 1.35);
     assert!(budget.budget_refused > 0);
-    assert!(none.success_pct > 70.0);
     // Ejecting 3 of 10 moves their share onto the other 7: 1,429 tries/s
     // each against a capacity of 1,500, and bursts tip survivors over.
-    let ejecting = by("3 retries, budget 20%, outlier detection");
-    assert!(
-        ejecting.success_pct < budget.success_pct,
-        "{}",
-        ejecting.success_pct
-    );
+    assert_eq!(after("3 retries, budget 20%, outlier detection"), 37.0);
 }
 
 #[test]

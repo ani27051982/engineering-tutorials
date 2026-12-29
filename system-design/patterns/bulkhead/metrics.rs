@@ -46,7 +46,7 @@ impl Counter {
     }
 }
 
-/// A number that goes up and down (cached IDs, nodes up).
+/// A number that goes up and down (calls in flight, a limit).
 #[derive(Debug, Default)]
 pub struct Gauge(AtomicI64);
 
@@ -331,8 +331,7 @@ pub fn render_scalar(out: &mut String, name: &str, help: &str, kind: &str, value
 
 /// One structured log line: a JSON object on one line, fields in the order
 /// they were added. Every line the service writes carries the request id,
-/// so one request can be followed across the router, the node and the
-/// lease store.
+/// so a caller's id leads to the line that says how its request ended.
 #[derive(Debug, Clone)]
 pub struct LogLine(String);
 

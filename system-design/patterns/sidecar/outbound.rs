@@ -7,7 +7,11 @@
 //!
 //! * **Routing:** longest path prefix to a cluster ([`crate::config`]).
 //! * **Load balancing:** round robin over the endpoints that are not
-//!   ejected, skipping the ones this request already tried.
+//!   ejected, skipping the ones this request already tried. Each sidecar
+//!   starts at its own place in the list (drawn from its seed) and keeps its
+//!   place over a config push: if all started at the first endpoint, 1,000
+//!   sidecars that begin together would send their first requests to the
+//!   same one.
 //! * **Timeouts:** a per-try timeout and one deadline for the whole request,
 //!   retries included; a try never gets more time than the deadline leaves.
 //! * **Retries:** on 5xx, timeout and connect failure for idempotent
@@ -19,14 +23,14 @@
 //!   a retry storm.
 //! * **Outlier detection:** `consecutive_errors` failures in a row eject an
 //!   endpoint for `base_ejection_ms` x (times ejected); never more than
-//!   `max_ejection_pct` of a cluster at once, so a cluster-wide problem
-//!   cannot eject everything. Each sidecar keeps its own view: a sidecar
+//!   `max_ejection_pct` of a cluster at once (but always one), so a
+//!   cluster-wide problem cannot eject everything. Each sidecar keeps its own view: a sidecar
 //!   that sends little traffic detects a bad endpoint slowly.
 //!
 //! Author: Animesh Kumar Dubey
 
 use crate::config::{Cluster, Snapshot};
-use crate::rng::SplitMix64;
+use crate::rng::{hash_str, SplitMix64};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
@@ -73,7 +77,8 @@ impl Outcome {
 /// did, when the proxy (not the app) decided it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Flag {
-    /// Nothing special.
+    /// The proxy decided nothing: a success, or a failure that was the
+    /// upstream's own and is not retried (a 503 to a `POST`, for example).
     None,
     /// No config yet (the sidecar is not ready): `NC`.
     NoConfig,
@@ -222,12 +227,13 @@ pub struct ClusterState {
 }
 
 impl ClusterState {
-    fn new(cluster: Arc<Cluster>) -> Self {
+    /// `start` is the endpoint of the first request.
+    fn new(cluster: Arc<Cluster>, start: usize) -> Self {
         let r = &cluster.retry;
         ClusterState {
             health: vec![Health::default(); cluster.endpoints.len()],
             budget: RetryBudget::new(r.budget_pct, r.min_retries_per_s),
-            rr: 0,
+            rr: start,
             ejections: 0,
             cluster,
         }
@@ -253,8 +259,8 @@ impl ClusterState {
 
     /// Pick an endpoint: round robin over endpoints that are not ejected and
     /// not in `tried`; if every healthy one was tried, any healthy one; if
-    /// all are ejected (only possible when one endpoint may be ejected and
-    /// the cluster has one), any endpoint (panic mode).
+    /// all are ejected (a cluster of one, whose endpoint may always be
+    /// ejected, or `max_ejection_pct` = 100), any endpoint (panic mode).
     pub fn pick(&mut self, now_ms: u64, tried: &[usize]) -> Option<usize> {
         let n = self.health.len();
         if n == 0 {
@@ -287,7 +293,7 @@ impl ClusterState {
             h.consecutive = 0;
             return false;
         }
-        h.consecutive += 1;
+        h.consecutive = h.consecutive.saturating_add(1);
         if policy.consecutive_errors == 0
             || h.consecutive < policy.consecutive_errors
             || h.ejected_until > now_ms
@@ -312,16 +318,38 @@ pub struct Outbound {
     snapshot: Option<Arc<Snapshot>>,
     clusters: BTreeMap<String, ClusterState>,
     rng: SplitMix64,
+    seed: u64,
+    first: Option<usize>,
 }
 
 impl Outbound {
-    /// No config yet.
+    /// No config yet. `seed` decides the backoff jitter and the endpoint
+    /// each cluster's round robin starts at.
     pub fn new(seed: u64) -> Self {
         Outbound {
             snapshot: None,
             clusters: BTreeMap::new(),
             rng: SplitMix64::new(seed),
+            seed,
+            first: None,
         }
+    }
+
+    /// Start every round robin at endpoint `i` instead of a drawn one: for
+    /// worked examples and tests that name endpoints.
+    pub fn starting_at(mut self, i: usize) -> Self {
+        self.first = Some(i);
+        self
+    }
+
+    /// Where the round robin of a new cluster starts: another place for
+    /// every sidecar (seed) and cluster.
+    fn start(&self, c: &Cluster) -> usize {
+        if let Some(i) = self.first {
+            return i;
+        }
+        let n = c.endpoints.len().max(1) as u64;
+        SplitMix64::new(self.seed ^ hash_str(&c.name)).below(n) as usize
     }
 
     /// The config version in use (0: none).
@@ -329,8 +357,9 @@ impl Outbound {
         self.snapshot.as_ref().map_or(0, |s| s.version)
     }
 
-    /// Switch to a new config atomically. Endpoint health and the budget
-    /// carry over for endpoints that are still there.
+    /// Switch to a new config atomically. Endpoint health carries over for
+    /// endpoints that are still there, the budget and the round-robin
+    /// position for clusters that are.
     pub fn set_snapshot(&mut self, s: Arc<Snapshot>) {
         let mut next = BTreeMap::new();
         for (name, c) in &s.clusters {
@@ -340,7 +369,7 @@ impl Outbound {
                     ..old
                 },
                 Some(old) => {
-                    let mut st = ClusterState::new(c.clone());
+                    let mut st = ClusterState::new(c.clone(), old.rr);
                     st.budget = old.budget.clone();
                     st.ejections = old.ejections;
                     for (i, e) in c.endpoints.iter().enumerate() {
@@ -350,7 +379,7 @@ impl Outbound {
                     }
                     st
                 }
-                None => ClusterState::new(c.clone()),
+                None => ClusterState::new(c.clone(), self.start(c)),
             };
             next.insert(name.clone(), state);
         }
@@ -388,15 +417,22 @@ impl Outbound {
         }
     }
 
-    /// Pick an endpoint not in `tried`: (index, address).
+    /// Pick an endpoint whose address is not in `tried`: (index, address).
+    /// Addresses, because a push may have changed the list since the last
+    /// try, and the endpoint that just failed may be at another index now.
     pub fn pick(
         &mut self,
         cluster: &str,
         now_ms: u64,
-        tried: &[usize],
+        tried: &[String],
     ) -> Result<(usize, String), Flag> {
         let c = self.clusters.get_mut(cluster).ok_or(Flag::NoRoute)?;
-        let i = c.pick(now_ms, tried).ok_or(Flag::NoHealthyUpstream)?;
+        let eps = c.cluster.endpoints.iter().enumerate();
+        let tried: Vec<usize> = eps
+            .filter(|(_, e)| tried.contains(e))
+            .map(|(i, _)| i)
+            .collect();
+        let i = c.pick(now_ms, &tried).ok_or(Flag::NoHealthyUpstream)?;
         Ok((i, c.cluster.endpoints[i].clone()))
     }
 
@@ -493,7 +529,7 @@ pub fn drive<R>(
     loop {
         let now = clock();
         let picked = lock().pick(&cluster.name, now, &tried);
-        let (idx, endpoint) = match picked {
+        let (_, endpoint) = match picked {
             Ok(p) => p,
             Err(flag) => {
                 return Call {
@@ -518,7 +554,7 @@ pub fn drive<R>(
         let now = clock();
         let ejected = lock().record(&cluster.name, &endpoint, outcome, now);
         tries.push(Try {
-            endpoint,
+            endpoint: endpoint.clone(),
             outcome,
             ejected,
         });
@@ -535,13 +571,14 @@ pub fn drive<R>(
             method,
             tries.len() as u32,
             outcome,
-            now - start,
+            // The system clock can be set back while a try is in flight.
+            now.saturating_sub(start),
             now,
         );
         match decision {
             Ok(backoff) => {
                 sleep(backoff);
-                tried.push(idx);
+                tried.push(endpoint);
             }
             Err(stop) => {
                 let flag = match (stop, outcome) {
@@ -578,9 +615,69 @@ mod tests {
     }
 
     fn outbound(c: Cluster) -> Outbound {
-        let mut ob = Outbound::new(1);
+        let mut ob = Outbound::new(1).starting_at(0);
         ob.set_snapshot(Arc::new(Snapshot::new(1).with("/inv/", c)));
         ob
+    }
+
+    #[test]
+    fn sidecars_start_at_different_endpoints_and_keep_their_place_over_a_push() {
+        let snap = |v: u64, last: &str| {
+            let mut c = cluster(10, 0);
+            c.endpoints[9] = last.into();
+            Arc::new(Snapshot::new(v).with("/inv/", c))
+        };
+        let mut first = [0u32; 10];
+        for seed in 0..1_000u64 {
+            let mut ob = Outbound::new(crate::rng::mix(seed));
+            ob.set_snapshot(snap(1, "10.0.0.9:80"));
+            let i = ob.pick("inv", 0, &[]).unwrap().0;
+            first[i] += 1;
+            // A push that changes the cluster does not send it back.
+            ob.set_snapshot(snap(2, "10.0.0.99:80"));
+            assert_eq!(ob.pick("inv", 0, &[]).unwrap().0, (i + 1) % 10);
+        }
+        assert!(first.iter().all(|&n| (60..150).contains(&n)), "{first:?}");
+    }
+
+    #[test]
+    fn a_retry_avoids_the_endpoint_that_failed_even_if_a_push_moved_it() {
+        let ob = Mutex::new(outbound(cluster(2, 0)));
+        let c = cluster(2, 0);
+        let mut calls = 0;
+        let mut send = |_: &str, _: u64| {
+            calls += 1;
+            if calls == 1 {
+                // While the first try runs, a push swaps the two endpoints.
+                let mut swapped = cluster(2, 0);
+                swapped.endpoints.reverse();
+                ob.lock()
+                    .unwrap()
+                    .set_snapshot(Arc::new(Snapshot::new(2).with("/inv/", swapped)));
+            }
+            (Outcome::Status5xx, Some(503u16))
+        };
+        let call = drive(&ob, &c, "GET", &|| 0, &mut |_| {}, &mut send);
+        assert_ne!(call.tries[0].endpoint, call.tries[1].endpoint);
+    }
+
+    #[test]
+    fn a_clock_set_back_during_a_try_does_not_end_the_request() {
+        let ob = Mutex::new(outbound(cluster(2, 0)));
+        let now = Cell::new(100_000u64);
+        let mut calls = 0;
+        let mut send = |_: &str, _: u64| {
+            calls += 1;
+            now.set(50_000); // the system clock is corrected by 50 s
+            if calls == 1 {
+                (Outcome::Status5xx, Some(503u16))
+            } else {
+                (Outcome::Ok, Some(200))
+            }
+        };
+        let c = cluster(2, 0);
+        let call = drive(&ob, &c, "GET", &|| now.get(), &mut |_| {}, &mut send);
+        assert_eq!((call.reply, call.tries.len()), (Some(200), 2));
     }
 
     #[test]
@@ -598,7 +695,8 @@ mod tests {
         let mut ob = outbound(cluster(3, 2));
         let picks: Vec<usize> = (0..4).map(|_| ob.pick("inv", 0, &[]).unwrap().0).collect();
         assert_eq!(picks, vec![0, 1, 2, 0]);
-        assert_eq!(ob.pick("inv", 0, &[1, 2]).unwrap().0, 0);
+        let tried = ["10.0.0.1:80".to_string(), "10.0.0.2:80".to_string()];
+        assert_eq!(ob.pick("inv", 0, &tried).unwrap().0, 0);
         assert!(!ob.record("inv", "10.0.0.1:80", Outcome::Timeout, 10));
         assert!(
             ob.record("inv", "10.0.0.1:80", Outcome::Status5xx, 20),

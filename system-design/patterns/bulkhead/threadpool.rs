@@ -19,10 +19,18 @@
 //!
 //! Admission is counted with an atomic (`outstanding <= workers + queue`),
 //! not by the channel, so exactly `workers + queue` jobs are accepted while
-//! the workers are busy, whatever the thread timing.
+//! the workers are busy, whatever the thread timing. A job's slot is freed
+//! before its result is sent, so a caller that has its answer may submit
+//! the next job at once.
+//!
+//! Dropping the pool waits: the queued jobs still run and the threads are
+//! joined. A job that hangs for ever therefore blocks whoever drops the
+//! pool, so keep the pool for the life of the process, or give the client a
+//! timeout of its own.
 //!
 //! Author: Animesh Kumar Dubey
 
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
@@ -89,12 +97,10 @@ impl ThreadPoolBulkhead {
                         };
                         let Ok(job) = job else { return };
                         shared.active.fetch_add(1, Ordering::SeqCst);
-                        // A panicking job must not kill the worker or leak
-                        // its slot.
-                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job));
-                        shared.active.fetch_sub(1, Ordering::SeqCst);
-                        shared.outstanding.fetch_sub(1, Ordering::SeqCst);
-                        shared.completed.fetch_add(1, Ordering::SeqCst);
+                        // `submit` catches a panic of the caller's code; this
+                        // one is for a result whose own `Drop` panics when
+                        // nobody waits for it. Neither may kill the worker.
+                        let _ = catch_unwind(AssertUnwindSafe(job));
                     })
                     .expect("spawn worker")
             })
@@ -120,20 +126,33 @@ impl ThreadPoolBulkhead {
         f: impl FnOnce() -> R + Send + 'static,
     ) -> Result<Receiver<R>, Rejected> {
         let cap = self.workers + self.max_queue;
-        let admitted = self
-            .shared
-            .outstanding
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
-                (n < cap).then_some(n + 1)
-            })
-            .is_ok();
-        if !admitted {
-            self.shared.rejected.fetch_add(1, Ordering::SeqCst);
-            return Err(Rejected);
+        let outstanding = &self.shared.outstanding;
+        let mut n = outstanding.load(Ordering::SeqCst);
+        loop {
+            if n >= cap {
+                self.shared.rejected.fetch_add(1, Ordering::SeqCst);
+                return Err(Rejected);
+            }
+            // Check and add in one step: if another submit was faster, look
+            // at the new count and decide again.
+            match outstanding.compare_exchange_weak(n, n + 1, Ordering::SeqCst, Ordering::SeqCst) {
+                Ok(_) => break,
+                Err(now) => n = now,
+            }
         }
         let (rtx, rrx) = mpsc::channel();
+        let shared = self.shared.clone();
         let job: Job = Box::new(move || {
-            let _ = rtx.send(f());
+            // A panicking job must not leak its slot.
+            let result = catch_unwind(AssertUnwindSafe(f));
+            // Free the slot first, then send: the other way round, a caller
+            // that has its answer finds the idle pool still full.
+            shared.active.fetch_sub(1, Ordering::SeqCst);
+            shared.outstanding.fetch_sub(1, Ordering::SeqCst);
+            shared.completed.fetch_add(1, Ordering::SeqCst);
+            if let Ok(r) = result {
+                let _ = rtx.send(r);
+            }
         });
         self.tx
             .as_ref()
@@ -157,6 +176,8 @@ impl ThreadPoolBulkhead {
 }
 
 impl Drop for ThreadPoolBulkhead {
+    /// Runs what is queued and joins the threads, so it takes as long as the
+    /// slowest job (see the module comment).
     fn drop(&mut self) {
         // Closing the channel ends every worker's loop once the queue is empty.
         self.tx.take();

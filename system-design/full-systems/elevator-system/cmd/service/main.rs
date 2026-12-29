@@ -61,10 +61,11 @@ fn main() {
     // One JSON line per request, delivery, failover and operator action.
     svc.log_to_stderr(true);
     let _clock = svc.spawn_clock();
-    let server = Server::start(&addr, svc.clone().handler()).unwrap_or_else(|e| {
-        eprintln!("cannot listen on {addr}: {e}");
-        std::process::exit(1)
-    });
+    let server = Server::start_with(&addr, svc.clone().handler(), svc.clone().refuser())
+        .unwrap_or_else(|e| {
+            eprintln!("cannot listen on {addr}: {e}");
+            std::process::exit(1)
+        });
     println!(
         "elevator-service listening on http://{} ({summary})",
         server.local_addr()

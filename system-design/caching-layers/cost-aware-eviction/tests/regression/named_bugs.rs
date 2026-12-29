@@ -4,13 +4,15 @@
 
 use cost_aware_eviction::flash::{Admission, Flash, FlashConfig, Offer};
 use cost_aware_eviction::gdsf::{Aging, CostModel, Gdsf};
+use cost_aware_eviction::http::{read_request, Response};
+use cost_aware_eviction::metrics::read_metric;
 use cost_aware_eviction::policy::{EvictionPolicy, Item, PolicyKind, Touch};
 use cost_aware_eviction::s3fifo::S3Fifo;
-use cost_aware_eviction::server::{CacheService, ServiceConfig};
+use cost_aware_eviction::server::{CacheService, ServiceConfig, MAX_ADVANCE_US, MAX_COST_US};
 use cost_aware_eviction::sieve::Sieve;
-use cost_aware_eviction::sim::Source;
+use cost_aware_eviction::sim::{replay, Source, SEED, TRACE_READS};
 use cost_aware_eviction::tier::{Lookup, TieredCache};
-use cost_aware_eviction::trace::{mixed_size, CATALOGUE};
+use cost_aware_eviction::trace::{mixed_size, Workload, CATALOGUE};
 
 fn one(key: u64) -> Item {
     Item::new(key, 1, 1)
@@ -229,4 +231,53 @@ fn regression_rows_over_64_kb_panic() {
     let big = (1..=CATALOGUE).find(|&k| mixed_size(k) > 65_535).unwrap();
     let (row, _) = s.read(big).expect("a large item");
     assert_eq!(row.value.len() as u64, mixed_size(big));
+}
+
+fn ask(s: &CacheService, method: &str, target: &str, body: &str) -> Response {
+    let length = body.len();
+    let raw = format!("{method} {target} HTTP/1.1\r\ncontent-length: {length}\r\n\r\n{body}");
+    s.handle(&read_request(raw.as_bytes()).expect("a request"))
+}
+
+/// The share of reads that an endless cache answers was once reported as the
+/// share that it misses.
+#[test]
+fn regression_an_endless_cache_reports_its_misses_as_hits() {
+    let g = crate::golden_files::golden("one_hit_items");
+    let best = crate::golden_files::num(&g["best_possible_hit_pct"]);
+    let trace = Workload::OneHit.trace(TRACE_READS, SEED);
+    // Room for everything: nothing is ever evicted.
+    let endless = replay(PolicyKind::Lru, u64::MAX / 2, None, &trace);
+    assert_eq!((endless.tier.evictions, endless.hit_pct()), (0, best));
+    let one_offs = crate::golden_files::num(&g["one_off_reads_pct"]);
+    assert!(best < 100.0 - one_offs, "a one-off read is never a hit");
+}
+
+/// A rebuild time near 2^64 us pins its item in GDSF, and two reads of it
+/// overflow the sums of database time (a panic in a debug build).
+#[test]
+fn regression_an_absurd_cost_overflows_the_database_time() {
+    let s = CacheService::new(&ServiceConfig::default());
+    for id in 1..=3 {
+        ask(&s, "PUT", &format!("/items/{id}?cost_us={}", u64::MAX), "x");
+        (0..3).for_each(|_| drop(s.read(id).expect("an item")));
+    }
+    let page = s.render_metrics();
+    let seconds = |result: &str| read_metric(&page, "cae_db_seconds_total", result);
+    let most = MAX_COST_US as f64 / 1e6;
+    let (spent, saved) = (seconds("spent"), seconds("saved"));
+    assert!(spent > 0.0 && spent <= 3.0 * most, "{spent} s spent");
+    assert!(saved > 0.0 && saved <= 6.0 * most, "{saved} s saved");
+}
+
+/// One call was limited, the sum of all calls was not: the clock wrapped,
+/// went back, and the write budget earned nothing any more.
+#[test]
+fn regression_many_clock_advances_overflow_the_clock() {
+    let s = CacheService::new(&ServiceConfig::default());
+    let most = format!("/admin/clock/advance?ms={}", MAX_ADVANCE_US / 1_000);
+    assert_eq!(ask(&s, "POST", &most, "").status, 200);
+    let answers = [most.as_str(), "/admin/clock/advance?ms=1"].map(|t| ask(&s, "POST", t, ""));
+    assert_eq!(answers.map(|r| r.status), [400, 400]);
+    assert_eq!(ask(&s, "POST", "/admin/clock/advance?ms=0", "").status, 200);
 }

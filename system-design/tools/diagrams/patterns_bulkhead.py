@@ -1,9 +1,11 @@
 """Diagrams of system-design/patterns/bulkhead (Rust): architecture, algorithms, scaling.
 
-Every number drawn in the algorithms and scaling images is read from
+Every measured number drawn in the algorithms and scaling images is read from
 patterns/bulkhead/tests/regression/golden/*.json, so the images show what
 the lesson code produced (the semaphore trace, Erlang B sizing, the limiter
 comparison, the shuffle-shard overlap math and the virtual-clock load test).
+The architecture image shows the gateway's default limits, the load test's
+latencies and an example occupancy.
 
 Author: Animesh Kumar Dubey
 """
@@ -61,12 +63,12 @@ def _chart(c: Canvas, x0, y0, x1, y1, xmax, ymax, xticks, yticks, xfmt, yfmt, sh
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
     c = Canvas(1062, "Bulkhead: one gateway worker and the pools that keep its dependencies apart",
-               "patterns/bulkhead/ (Rust, standard library). Each tenant is routed to a shard of workers; inside a "
-               "worker every dependency has its own bounded pool.")
+               "patterns/bulkhead/ (Rust, standard library). Limits are the gateway's defaults, latencies the load test's, "
+               "calls in flight an example.")
     amber, teal = PAL["amber"][0], PAL["teal"][0]
     tn = box(c, 20, 185, 250, 300, "Tenants", ["100 tenants,", "tenant 0 is noisy"], "gray")
-    rt = box(c, 20, 400, 250, 610, "Router (shard.rs)", ["shuffle shard:", "2 of 8 workers,", "or a cell from",
-                                                       "a directory", "(GET /route shows it)"],
+    rt = box(c, 20, 400, 250, 640, "Router (shard.rs)", ["shuffle shard:", "2 of 8 workers, or a", "cell from a directory.",
+                                                       "Library and simulation;", "the gateway only", "shows it: GET /route"],
              "purple", title_size=19, line_size=17)
     zone(c, 320, 130, 1340, 932, "Gateway worker (server.rs), one of 8", "blue")
     hd = box(c, 345, 185, 775, 300, "HTTP handler", ["GET /call/{dep}?tenant=...", "request id, one JSON log line"], "blue",
@@ -74,7 +76,8 @@ def architecture() -> Canvas:
     tc = box(c, 865, 185, 1315, 300, "Tenant cap (bulkhead.rs)", ["one tenant holds at most a share", "of a pool, else 429"],
              "purple", title_size=20, line_size=17)
     zone(c, 345, 360, 1315, 685, "Semaphore per dependency (semaphore.rs)", "teal")
-    zone(c, 1410, 360, 1780, 785, "Dependencies", "gray")
+    zone(c, 1410, 360, 1780, 762, "Dependencies", "gray")
+    zone(c, 1410, 805, 1780, 932, "Library only, not in the gateway", "teal")
     rows = [("pool a", "limit 16, wait 4: 6 in flight, nobody waiting", "green", "dependency A", "healthy, 20 ms"),
             ("pool b", "limit 16, wait 4: 5 in flight, nobody waiting", "green", "dependency B", "healthy, 30 ms"),
             ("pool c", "limit 8, wait 4: full, 4 waiting, the next call gets 503 at once", "red", "dependency C",
@@ -87,12 +90,14 @@ def architecture() -> Canvas:
     c.text(1440, 678, "C is the slow one. Its pool", 17, color=QUIET)
     c.text(1440, 702, "fills, A and B keep their", 17, color=QUIET)
     c.text(1440, 726, "own permits and answer.", 17, color=QUIET)
-    lm = box(c, 345, 785, 655, 907, "Limit (limit.rs)", ["fixed: Little's law, Erlang B", "or adaptive: gradient, AIMD"],
+    lm = box(c, 345, 785, 800, 907, "Limit (limit.rs), one per pool", ["fixed: Little's law, Erlang B; or adaptive:",
+                                                                     "gradient, with a maximum for each pool",
+                                                                     "(AIMD is in the library only)"],
              "amber", title_size=19, line_size=17)
-    mt = box(c, 690, 785, 980, 907, "GET /metrics, /pools", ["in flight, limit, waiting,", "utilization, rejections", "by reason"],
+    mt = box(c, 850, 785, 1315, 907, "GET /metrics, /pools", ["in flight, limit, waiting,", "utilization, rejections by reason"],
              "gray", title_size=19, line_size=17)
-    tp = box(c, 1015, 785, 1315, 907, "Thread-pool bulkhead", ["threadpool.rs: N threads", "and a bounded queue"],
-             "teal", title_size=19, line_size=17)
+    tp = box(c, 1430, 846, 1760, 922, "Thread pool (threadpool.rs)", ["N threads and a bounded queue"],
+             "teal", title_size=18, line_size=16)
 
     c.arrow([(tn.cx, tn.y1), (tn.cx, rt.y0)])
     c.text(tn.cx + 12, 339, "requests", 18, color=QUIET)
@@ -105,10 +110,9 @@ def architecture() -> Canvas:
     c.text(502, 724, "RTT, timeouts", 17, color=QUIET)
     c.arrow([(mt.cx, 685), (mt.cx, mt.y0)], dash=True)
     c.text(mt.cx + 12, 724, "gauges", 17, color=QUIET)
-    c.arrow([(tp.cx - 50, 685), (tp.cx - 50, tp.y0)], dash=True, color=teal)
-    c.text(tp.cx - 38, 713, "for clients that", 17, color=teal)
-    c.text(tp.cx - 38, 735, "block a thread", 17, color=teal)
-    legend(c, [("blue", "request path"), ("purple", "tenant isolation"), ("teal", "pool type"),
+    c.arrow([(tp.cx, 805), (tp.cx, 762)], dash=True, color=teal)
+    c.text(tp.cx + 14, 773, "blocking clients", 17, color=teal)
+    legend(c, [("blue", "request path"), ("purple", "tenant isolation"), ("teal", "pool type, thread pool"),
                ("green", "healthy, has room"), ("red", "slow or full"), ("amber", "pool size"),
                ("gray", "tenants, metrics"), ("arrow", "call"), ("arrow-amber", "sets the limit"),
                ("dash", "samples and gauges"), ("dash-teal", "alternative to a semaphore")])
@@ -302,8 +306,24 @@ def _timeline_panel(c: Canvas) -> None:
             c.circle(p[0], p[1], 3.5, PAL[CONFIG_KIND[cfg["name"]]][0])
 
 
+def _mean(xs):
+    return sum(xs) / len(xs)
+
+
+def _during(cfg, w):
+    """Mean success of the calls to C in the seconds in which C is slow."""
+    lo, hi = (ms // 1000 for ms in w["slow_window_ms"])
+    return _mean(cfg["slow_dep_success_by_second"][lo:hi])
+
+
+def _after(cfg, w):
+    """The same for the seconds after the slowdown."""
+    return _mean(cfg["slow_dep_success_by_second"][w["slow_window_ms"][1] // 1000:])
+
+
 def _table_panel(c: Canvas) -> None:
     lt = _g("loadtest")
+    w = lt["workload"]
     zone(c, 1120, 140, 1780, 700, "2. The whole 20 s run", "blue")
     y = 180
     for cfg in lt["configs"]:
@@ -317,7 +337,8 @@ def _table_panel(c: Canvas) -> None:
         c.text(1180, y, f"rejected {cfg['rejected']:,}   timeouts {cfg['timeouts']:,}   "
                         f"tenants affected {cfg['tenants_affected']}", 15, color=QUIET)
         y += 23
-        c.text(1180, y, f"calls to slow C that still succeed: {cfg['slow_dep_success_pct']:.1f}%", 15, color=QUIET)
+        c.text(1180, y, f"calls to C that succeed: {cfg['slow_dep_success_pct']:.1f}% "
+                        f"({_during(cfg, w):.0f}% while C is slow, {_after(cfg, w):.0f}% after)", 15, color=QUIET)
         y += 44
     _para(c, 1140, y - 8, "Rejecting is the point: a refused call costs microseconds and can be retried on another "
                           "worker; a queued one waits out the 1 s deadline.", 620, 15, step=21)
@@ -342,7 +363,7 @@ def _tenant_panel(c: Canvas) -> None:
         name = r["name"].replace("adaptive + ", "+ ").replace("adaptive (gradient)", "adaptive")
         chip(c, 40, y - 6, name, kind, size=14, h=30, pad=10)
         c.text(560, y, f"{r['healthy_success_pct']:.2f}%", 15, anchor="r")
-        c.text(700, y, f"{r['noisy_success_pct']:.1f}%", 15, anchor="r")
+        c.text(700, y, f"{r['noisy_success_pct']:.2f}%", 15, anchor="r")
         c.text(860, y, str(r["tenants_affected"]), 15, anchor="r")
     _para(c, 40, y + 56, "The cap makes the noisy tenant pay for its own load: it gets less, everyone else gets "
                          "everything. Shards limit who shares a worker; the cap limits what one tenant takes from it.",

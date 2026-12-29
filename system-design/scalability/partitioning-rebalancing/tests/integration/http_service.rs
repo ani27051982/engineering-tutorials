@@ -163,6 +163,8 @@ fn writes_during_a_throttled_move_are_never_lost() {
 fn a_decommissioned_node_is_drained_to_empty() {
     let mut cfg = test_config();
     cfg.nodes = 5;
+    // A slow start (a budget of 1 KiB/s), to look while it still holds data.
+    cfg.rebalance.bytes_per_s = Some(1024);
     let r = start(cfg);
     let a = r.addr();
     let before = node_stats(a, "n2")["replicas"].as_u64().unwrap();
@@ -170,14 +172,84 @@ fn a_decommissioned_node_is_drained_to_empty() {
     let (s, _, b) = req(a, "POST", "/admin/decommission?node=n2", "");
     assert_eq!(s, 202, "{b}");
     assert!(b.contains(&format!("\"moves_planned\":{before}")), "{b}");
+    // It is not empty the moment it is asked to go.
+    let n2 = node_stats(a, "n2");
+    assert!(n2["replicas"].as_u64().unwrap() > 0, "{n2}");
+    assert!(n2["keys"].as_u64().unwrap() > 0, "{n2}");
+    assert_eq!(req(a, "POST", "/admin/nodes?id=2", "").0, 409);
+    assert_eq!(req(a, "POST", "/admin/throttle?bytes_per_s=0", "").0, 202);
     wait_idle(a);
     let n2 = node_stats(a, "n2");
-    assert_eq!(n2["replicas"], 0, "{n2}");
+    for held in ["replicas", "leaders", "keys", "bytes"] {
+        assert_eq!(n2[held], 0, "{n2}");
+    }
     assert_eq!(n2["draining"], true);
     for k in (0..400).step_by(11) {
         assert_eq!(get_json(a, &format!("/kv/key:{k:05}")).0, 200);
     }
     assert_eq!(req(a, "POST", "/admin/decommission?node=9", "").0, 404);
+}
+
+#[test]
+fn a_target_that_crashes_during_its_moves_gets_no_partition() {
+    let mut cfg = test_config();
+    // A move takes most of a second, so the crash falls into one.
+    cfg.rebalance.bytes_per_s = Some(4 * 1024);
+    let r = start(cfg);
+    let a = r.addr();
+    assert_eq!(req(a, "POST", "/admin/nodes?id=5", "").0, 202);
+    wait_json(a, "/rebalance", |v| {
+        !v["active"].as_array().unwrap().is_empty()
+    });
+    assert_eq!(req(a, "POST", "/admin/kill?node=5", "").0, 202);
+    let held = node_stats(a, "n5")["replicas"].clone();
+    // Long before n5 is declared dead its moves are given up, and said so.
+    wait_json(a, "/rebalance", |v| v["moves_aborted"].as_u64() > Some(0));
+    wait_json(a, "/stats", |v| {
+        let n5 = &v["nodes"][4];
+        assert_eq!(n5["replicas"], held, "a partition moved onto a dead node");
+        n5["declared_dead"] == true
+    });
+    let logs = r.service.recent_logs();
+    assert!(logs.iter().any(|l| l.contains("\"migration aborted\"")));
+    wait_idle(a);
+    let (_, routing) = get_json(a, "/routing");
+    for route in routing["routes"].as_array().unwrap() {
+        assert_eq!(route["replicas"].as_array().unwrap().len(), 2, "{route}");
+    }
+}
+
+#[test]
+fn an_unfenced_old_owner_learns_at_its_next_refresh() {
+    let mut cfg = test_config();
+    cfg.cluster.fenced = false;
+    let r = start(cfg);
+    let a = r.addr();
+    let owners = |a| {
+        let (_, v) = get_json(a, "/routing");
+        let routes = v["routes"].as_array().unwrap().clone();
+        routes
+            .iter()
+            .map(|r| r["replicas"][0].as_str().unwrap().to_string())
+            .collect::<Vec<_>>()
+    };
+    let before = owners(a);
+    assert_eq!(req(a, "POST", "/admin/nodes?id=5", "").0, 202);
+    wait_idle(a);
+    let after = owners(a);
+    let p = (0..16).find(|&p| after[p] == "n5").expect("n5 leads one");
+    let key = (0..1_000)
+        .map(|i| format!("k{i}"))
+        .find(|k| partition_of(k, 16) == p as u32)
+        .unwrap();
+    // The lost write needs the old owner not to know; after a refresh it
+    // redirects like a fenced one.
+    let old = format!("/node/{}/kv/{key}", before[p]);
+    let t0 = std::time::Instant::now();
+    while req(a, "PUT", &old, "x").0 != 421 {
+        assert!(t0.elapsed().as_secs() < 60, "the old owner never learns");
+        thread::sleep(std::time::Duration::from_millis(20));
+    }
 }
 
 #[test]
@@ -206,6 +278,15 @@ fn a_crashed_node_is_declared_dead_and_its_partitions_recover() {
         assert_eq!(get_json(a, &format!("/kv/key:{k:05}")).0, 200);
     }
     assert_eq!(req(a, "POST", "/admin/kill?node=8", "").0, 404);
+    let (_, _, m) = req(a, "GET", "/metrics", "");
+    assert!(m.contains("pr_node_up{node=\"n3\"} 0\n"), "{m}");
+    // A new process under the old id comes back empty and is filled again.
+    assert_eq!(req(a, "POST", "/admin/nodes?id=3", "").0, 202);
+    wait_idle(a);
+    assert_eq!(node_stats(a, "n3")["replicas"], 8);
+    for k in (0..400).step_by(13) {
+        assert_eq!(get_json(a, &format!("/kv/key:{k:05}")).0, 200);
+    }
 }
 
 #[test]

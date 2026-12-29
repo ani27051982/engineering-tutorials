@@ -196,9 +196,9 @@ fn golden_numbers_quoted_in_going_deeper() {
     let tr = &lt["traffic"];
     assert_eq!(
         find(tr, "name", "no retries, no outlier detection")["success_pct"],
-        91.643
+        91.641
     );
-    assert_eq!(find(tr, "name", "outlier detection")["success_pct"], 98.279);
+    assert_eq!(find(tr, "name", "outlier detection")["success_pct"], 98.277);
     assert_eq!(
         find(tr, "name", "retries + outlier detection")["success_pct"],
         100.0
@@ -211,10 +211,10 @@ fn golden_numbers_quoted_in_going_deeper() {
     let st = &lt["storm"];
     assert_eq!(
         find(st, "name", "3 retries, no budget")["success_pct"],
-        3.878
+        27.535
     );
     assert_eq!(
         find(st, "name", "3 retries, budget 20%")["success_pct"],
-        71.089
+        72.757
     );
 }

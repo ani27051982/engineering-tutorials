@@ -6,7 +6,7 @@
 //! | `GET /health` | `{"status":"ok"}` |
 //! | `GET /items/{id}` | the value as text; `X-Cache-Source` is `memory`, `flash` or `db`, with `X-Item-Version` and `X-Rebuild-Cost-Us` |
 //! | `PUT /items/{id}?cost_us=N` (body: the value) | writes the database and drops the item from both tiers |
-//! | `GET /inspect/{id}` | which tiers hold the item (reading this is not a hit) |
+//! | `GET /inspect/{id}` | which tiers hold an existing item (reading this is not a hit) |
 //! | `GET /policy` | the policy, its budget and the length of its queues |
 //! | `GET /metrics` | Prometheus text |
 //! | `POST /admin/flash/fail`, `POST /admin/flash/recover` | lose the flash tier, bring an empty one back |
@@ -26,12 +26,20 @@ use crate::policy::{Item, PolicyKind};
 use crate::sim::Source;
 use crate::tier::{Lookup, TieredCache};
 use std::collections::{BTreeMap, VecDeque};
+use std::io::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 /// Log lines kept for [`CacheService::recent_logs`].
 pub const LOG_LINES_KEPT: usize = 256;
+/// The largest rebuild time a `PUT` may set: one minute, 30 times the
+/// slowest original row. Without a limit one absurd value outranks every
+/// other item in GDSF and overflows the sums of database time.
+pub const MAX_COST_US: u64 = 60_000_000;
+/// How far `POST /admin/clock/advance` may move the clock, all calls
+/// together: ten years. So the clock never overflows.
+pub const MAX_ADVANCE_US: u64 = 315_360_000_000_000;
 
 /// How to build the service.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -254,7 +262,9 @@ impl CacheService {
             resp.status,
         );
         if self.log_to_stderr.load(Ordering::Relaxed) {
-            eprintln!("{line}");
+            // Not `eprintln!`: it panics when nobody reads standard error any
+            // more, and a lost log line must not cost the client its answer.
+            let _ = writeln!(std::io::stderr(), "{line}");
         }
         let mut logs = lock(&self.logs);
         logs.push_back(line);
@@ -308,7 +318,15 @@ impl CacheService {
         if value.is_empty() {
             return Response::error(400, "the value must be non-empty UTF-8 text");
         }
-        match self.write(id, value, req.number("cost_us")) {
+        let cost_us = match req.param("cost_us").map(str::parse) {
+            None => None,
+            Some(Ok(us)) if us <= MAX_COST_US => Some(us),
+            _ => {
+                let limit = "cost_us must be a whole number of at most 60000000";
+                return Response::error(400, limit);
+            }
+        };
+        match self.write(id, value, cost_us) {
             Some(row) => Response::json(
                 200,
                 format!(
@@ -323,6 +341,9 @@ impl CacheService {
     }
 
     fn inspect(&self, id: u64) -> Response {
+        if !self.db.exists(id) {
+            return Response::error(404, "no such item");
+        }
         let (memory, flash) = self.shared().holds(id);
         let version = self.db.version(id);
         Response::json(
@@ -368,13 +389,21 @@ impl CacheService {
     }
 
     fn advance_clock(&self, req: &Request) -> Response {
-        // Ten years at most, so the clock cannot overflow.
-        let Some(ms) = req.number("ms").filter(|&ms| ms <= 315_360_000_000) else {
-            return Response::error(400, "ms must be a whole number of at most ten years");
+        let ms = req.number("ms").unwrap_or(u64::MAX);
+        let moved = |offset: u64| {
+            let sum = ms.checked_mul(1_000)?.checked_add(offset)?;
+            (sum <= MAX_ADVANCE_US).then_some(sum)
         };
-        self.clock_offset_us
-            .fetch_add(ms * 1_000, Ordering::Relaxed);
-        Response::json(200, format!("{{\"advanced_ms\":{ms}}}"))
+        // Newer Rust calls it `try_update`, a name that 1.82 does not have.
+        #[allow(deprecated)]
+        let done = (self.clock_offset_us).fetch_update(Ordering::Relaxed, Ordering::Relaxed, moved);
+        match done {
+            Ok(_) => Response::json(200, format!("{{\"advanced_ms\":{ms}}}")),
+            Err(_) => Response::error(
+                400,
+                "ms must be a whole number, and all calls together at most ten years",
+            ),
+        }
     }
 
     /// The metrics page.
@@ -551,8 +580,14 @@ mod tests {
             ("GET", "/items/abc", "", 400),
             ("GET", "/inspect/-1", "", 400),
             ("GET", "/items/0", "", 404),
+            ("GET", "/inspect/0", "", 404),
+            ("GET", "/inspect/20001", "", 404),
             ("PUT", "/items/99999999", "x", 404),
             ("PUT", "/items/1", "", 400),
+            ("PUT", "/items/1?cost_us=abc", "x", 400),
+            ("PUT", "/items/1?cost_us=-5", "x", 400),
+            ("PUT", "/items/1?cost_us", "x", 400),
+            ("PUT", "/items/1?cost_us=60000001", "x", 400),
             ("DELETE", "/items/1", "", 405),
             ("POST", "/health", "", 405),
             ("PUT", "/inspect/1", "", 405),
@@ -570,6 +605,11 @@ mod tests {
                 "{method} {target}"
             );
         }
+        assert_eq!(s.db().version(1), 1, "a refused write changes nothing");
+        assert_eq!(
+            call(&s, "PUT", "/items/1?cost_us=60000000", "x").status,
+            200
+        );
         let none = CacheService::new(&ServiceConfig {
             flash: None,
             ..ServiceConfig::default()

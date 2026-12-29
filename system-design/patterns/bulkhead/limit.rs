@@ -60,7 +60,7 @@ pub trait Limit: Send {
     /// The current limit (at least 1).
     fn limit(&self) -> usize;
     /// One finished call: its round-trip time in microseconds, how many
-    /// calls were in flight when it started (including itself), and whether
+    /// calls were in flight when it ended (including itself), and whether
     /// it was dropped (timed out or refused by the dependency).
     fn on_sample(&mut self, rtt_us: u64, in_flight: usize, dropped: bool);
     /// A short name for reports (`fixed`, `aimd`, `gradient`).

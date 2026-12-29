@@ -24,6 +24,7 @@ use crate::http::{json_string, Handler, Request, Response};
 use crate::l1::L1Config;
 use crate::l2::L2Config;
 use crate::metrics::{render_scalar, Histogram, LabeledCounter, LabeledGauge, LogBuffer, LogLine};
+use std::io::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -151,7 +152,9 @@ impl CacheService {
 
     fn log(&self, line: String) {
         if self.log_to_stderr.load(Ordering::Relaxed) {
-            eprintln!("{line}");
+            // Not `eprintln!`: it panics when nobody reads standard error any
+            // more, and a lost log line must not cost the client its answer.
+            let _ = writeln!(std::io::stderr(), "{line}");
         }
         self.logs.push(line);
     }
@@ -361,7 +364,7 @@ impl CacheService {
                 if *action == "fail" {
                     l2.fail(node, now);
                 } else {
-                    l2.recover(node);
+                    l2.recover(node, now);
                 }
                 ok(format!("{{\"node\":{node},\"up\":{}}}", l2.is_up(node)))
             }

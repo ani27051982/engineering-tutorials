@@ -17,10 +17,12 @@
 //!   for at most the TTL (plus the jitter); the jitter spreads expiries so
 //!   keys loaded together do not all reload together.
 //! * **Versioned entries.** Every value carries the database row version. A
-//!   put with an older version than the entry held is refused, and an
-//!   invalidation leaves a short-lived *floor* (the newest version known
-//!   for the key) so a slow fetch that started before the write cannot
-//!   insert the old value after the invalidation removed the entry. An
+//!   put with an older version than the entry held is refused, and every
+//!   write this cache hears of (an invalidation, or its own instance's
+//!   write) leaves a short-lived *floor* (the newest version known for the
+//!   key) so a slow fetch that started before the write cannot insert the
+//!   old value later. The floor stays when the new version is stored,
+//!   because that entry can be evicted before the slow fetch ends. An
 //!   invalidation older than the entry is ignored (reordered or duplicate
 //!   messages).
 //! * **Negative entries.** "This id does not exist" is cached too (with a
@@ -148,7 +150,7 @@ pub struct L1Stats {
     pub invalidations_applied: u64,
     /// Invalidations ignored because the entry was already as new.
     pub invalidations_ignored: u64,
-    /// Times the floor table was full of live floors and had to be cleared.
+    /// Times the floor table was full of live floors and lost its older half.
     pub floor_overflows: u64,
 }
 
@@ -366,8 +368,11 @@ impl<V: Clone> NearCache<V> {
                 self.stats.rejected_older += 1;
                 return PutOutcome::RejectedOlder;
             }
-            if floor.is_some() {
-                self.floor.remove(&key);
+            // The floor stays: the entry stored here can be evicted (a new
+            // key waits in a window of 1%) before a slow fetch of an older
+            // version ends.
+            if let Some(f) = self.floor.get_mut(&key) {
+                f.0 = f.0.max(version);
             }
         }
         let expires_us = now_us + self.ttl_us(value.is_none());
@@ -465,9 +470,26 @@ impl<V: Clone> NearCache<V> {
         }
     }
 
+    /// Store the value this cache's own instance just committed: a put that
+    /// also leaves a floor, because the bus does not tell the writer about
+    /// its own write.
+    pub fn put_own_write(
+        &mut self,
+        key: u64,
+        version: u64,
+        value: V,
+        size: u32,
+        now_us: u64,
+    ) -> PutOutcome {
+        if self.cfg.versioned {
+            self.set_floor(key, version, now_us);
+        }
+        self.put(key, version, Some(value), size, now_us)
+    }
+
     /// Apply an invalidation for `key` at `version` (the version the writer
-    /// committed). Returns true if it removed an entry. For a key not held
-    /// it only leaves a floor.
+    /// committed). Returns true if it removed an entry. It always leaves a
+    /// floor, also when the entry held is new enough and stays.
     pub fn invalidate(&mut self, key: u64, version: u64, now_us: u64) -> bool {
         if !self.cfg.versioned {
             let removed = self.drop_entry(key).is_some();
@@ -478,12 +500,12 @@ impl<V: Clone> NearCache<V> {
             }
             return removed;
         }
+        self.set_floor(key, version, now_us);
         if self.peek(key).is_some_and(|e| e.version >= version) {
             self.stats.invalidations_ignored += 1;
             return false;
         }
         let removed = self.drop_entry(key).is_some();
-        self.set_floor(key, version, now_us);
         if removed {
             self.stats.invalidations_applied += 1;
         }
@@ -495,7 +517,12 @@ impl<V: Clone> NearCache<V> {
         if self.floor.len() >= limit && !self.floor.contains_key(&key) {
             self.floor.retain(|_, (_, exp)| *exp > now_us);
             if self.floor.len() >= limit {
-                self.floor.clear();
+                // All alive: give up the older half. The newest writes are
+                // the ones a fetch still running can have missed.
+                let mut ends: Vec<u64> = self.floor.values().map(|(_, exp)| *exp).collect();
+                let (_, median, _) = ends.select_nth_unstable(limit / 2);
+                let median = *median;
+                self.floor.retain(|_, (_, exp)| *exp > median);
                 self.stats.floor_overflows += 1;
             }
         }
@@ -569,7 +596,9 @@ mod tests {
         // The floor stops a slow fetch from putting version 5 back.
         assert_eq!(c.put(7, 5, Some(5), 8, 5), PutOutcome::RejectedOlder);
         assert_eq!(c.put(7, 6, Some(6), 8, 6), PutOutcome::Stored);
-        assert_eq!(c.floors(), 0, "a put at the floor's version clears it");
+        assert_eq!(c.floors(), 1, "the floor outlives the entry it let in");
+        assert!(c.remove(7));
+        assert_eq!(c.put(7, 5, Some(5), 8, 7), PutOutcome::RejectedOlder);
         let s = c.stats();
         assert_eq!(
             (
@@ -577,7 +606,7 @@ mod tests {
                 s.invalidations_applied,
                 s.invalidations_ignored
             ),
-            (2, 1, 1)
+            (3, 1, 1)
         );
     }
 

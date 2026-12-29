@@ -249,6 +249,29 @@ fn server_answers_http_until_killed() {
     assert!(answer.starts_with("HTTP/1.1 200"), "GET {HEALTH}: {answer}");
 }
 
+/// Bug: the log was written with `eprintln!`, which panics when standard
+/// error is closed, so a dead log reader ended every request without an
+/// answer.
+#[test]
+fn server_answers_when_nobody_reads_its_log() {
+    let mut child = Command::new(SERVER)
+        .args(START)
+        .args(["--addr", "127.0.0.1:0"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("start the server");
+    drop(child.stderr.take());
+    let mut first = String::new();
+    BufReader::new(child.stdout.take().expect("stdout"))
+        .read_line(&mut first)
+        .expect("read the first line");
+    let answer = http_get(&printed_addr(&first), HEALTH);
+    child.kill().expect("stop the server");
+    child.wait().expect("wait for the server");
+    assert!(answer.starts_with("HTTP/1.1 200"), "GET {HEALTH}: {answer}");
+}
+
 // ---- the examples ----------------------------------------------------------
 
 #[test]

@@ -321,7 +321,9 @@ pub struct Report {
     pub name: String,
     /// Distinct payments submitted.
     pub payments: u64,
-    /// Distinct payments in the ledger at the end.
+    /// Distinct payments in the ledger at the end: its entries without the
+    /// extra ones (counted on its own, so that `applied + losses` checks
+    /// the books).
     pub applied: u64,
     /// Payments never applied.
     pub losses: u64,
@@ -355,7 +357,8 @@ pub struct Report {
     pub txn_requests: u64,
     /// Transaction markers written.
     pub markers: u64,
-    /// Transactions aborted.
+    /// Aborted ranges in the partitions' indexes: a transaction that was
+    /// aborted on four partitions counts 4.
     pub aborted_txns: u64,
     /// Records of aborted transactions the sink applied (dirty reads).
     pub aborted_applied: u64,
@@ -370,7 +373,8 @@ pub struct Report {
     /// Rebalances of the sink group.
     pub rebalances: u64,
     /// Offered load on the busiest partition's sink, as a percentage of
-    /// what one sink instance can apply (`1e6 / apply_us` per second).
+    /// what one sink instance can apply (`1e6 / (apply_us + inbox_us)` per
+    /// second, without `inbox_us` when there is no inbox).
     pub hottest_partition_load_pct: f64,
 }
 
@@ -1332,7 +1336,7 @@ impl<'a> Sim<'a> {
         Report {
             name: self.s.name.to_string(),
             payments,
-            applied: payments - losses,
+            applied: self.ledger.entries().saturating_sub(dups),
             losses,
             duplicates: dups,
             double_charges: double,

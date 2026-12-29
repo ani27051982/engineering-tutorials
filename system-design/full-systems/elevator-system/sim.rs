@@ -30,7 +30,7 @@
 //!
 //! Author: Animesh Kumar Dubey
 
-use crate::car::{bit, Car, CarState, Dir, Event, FaultKind, Floor, Refusal};
+use crate::car::{bit, Car, CarState, Dir, Event, FaultKind, Floor, Refusal, DOOR_ZONE_M};
 use crate::dispatch::{
     ahead_mask, farthest, nearest, Call, CarView, Dispatcher, GroupView, Timing,
 };
@@ -256,7 +256,9 @@ pub enum Mode {
         since: f64,
         /// When the last car was parked at the recall floor.
         all_recalled_at: Option<f64>,
-        /// The alarm was reset: cars close their doors and resume.
+        /// The alarm was reset: every car finishes its recall (so that
+        /// nobody stays locked in between two floors), closes its doors
+        /// and resumes.
         resetting: bool,
     },
     /// Mains power lost: cars come down one at a time on the generator,
@@ -378,8 +380,10 @@ pub struct Sim {
     /// The cars.
     pub cars: Vec<Car>,
     dispatcher: Box<dyn Dispatcher>,
-    /// Every passenger so far.
+    /// Every passenger so far (except those forgotten, see
+    /// [`Sim::forget_pax`]).
     pub pax: Vec<Pax>,
+    free_pax: Vec<usize>,
     trips: Vec<Trip>,
     next_trip: usize,
     waiting: Vec<[Vec<usize>; 2]>,
@@ -396,6 +400,11 @@ pub struct Sim {
     demand: Vec<Vec<u32>>,
     demand_slot: u64,
     gen_down_until: f64,
+    /// `Some` while mains power is out: when the generator can take load.
+    /// Kept beside the mode, because a fire can happen during an outage.
+    generator_ready_at: Option<f64>,
+    /// The one car that may drive on the generator during a fire recall.
+    recall_turn: Option<usize>,
     active: usize,
     auto_repair: Vec<bool>,
     /// Counters.
@@ -406,6 +415,8 @@ pub struct Sim {
     pub trace: Vec<TraceRow>,
 }
 
+/// Distance of the terminal switches from the lowest and the highest floor, m.
+const TERMINAL_M: f64 = 1.0;
 const DEMAND_SLOTS: usize = 10;
 const DEMAND_SLOT_S: f64 = 30.0;
 
@@ -433,6 +444,7 @@ impl Sim {
             cars,
             dispatcher: d,
             pax: Vec::new(),
+            free_pax: Vec::new(),
             trips,
             next_trip: 0,
             dd_unassigned: Vec::new(),
@@ -440,6 +452,8 @@ impl Sim {
             mode: Mode::Normal,
             demand_slot: 0,
             gen_down_until: 0.0,
+            generator_ready_at: None,
+            recall_turn: None,
             active: 0,
             auto_repair: vec![false; cfg.cars],
             stats: Stats::default(),
@@ -485,17 +499,34 @@ impl Sim {
             .position(|z| z & bit(from) != 0 && z & bit(to) != 0)
     }
 
+    /// Forget a passenger who has arrived or taken the stairs; the next
+    /// passenger gets their place (and their number). A service that runs
+    /// for years calls this, an experiment keeps everyone.
+    pub fn forget_pax(&mut self, pid: usize) {
+        if matches!(
+            self.pax[pid].state,
+            PaxState::Delivered | PaxState::Evacuated
+        ) {
+            self.free_pax.push(pid);
+        }
+    }
+
+    /// Where a trip goes first and which bank takes it: straight there, or
+    /// between two zones first to the lobby, then on.
+    fn first_leg(&self, from: Floor, to: Floor) -> (Floor, usize) {
+        match self.bank_for(from, to) {
+            Some(b) => (to, b),
+            None => (0, self.bank_for(from, 0).unwrap_or(0)),
+        }
+    }
+
     /// A passenger arrives now at `from` for `to`; `dd` when they key in
     /// the destination. Returns their id.
     pub fn add_pax(&mut self, from: Floor, to: Floor, mass_kg: f64, dd: bool) -> usize {
         let now = self.now();
-        let id = self.pax.len();
-        // Between two zones: first to the lobby, then on.
-        let (leg_to, bank) = match self.bank_for(from, to) {
-            Some(b) => (to, b),
-            None => (0, self.bank_for(from, 0).unwrap_or(0)),
-        };
-        self.pax.push(Pax {
+        let id = self.free_pax.pop().unwrap_or(self.pax.len());
+        let (leg_to, bank) = self.first_leg(from, to);
+        let p = Pax {
             id,
             from,
             to: leg_to,
@@ -512,7 +543,11 @@ impl Sim {
             bank,
             reassigned: 0,
             retry_tick: 0,
-        });
+        };
+        match self.pax.get_mut(id) {
+            Some(slot) => *slot = p,
+            None => self.pax.push(p),
+        }
         self.stats.spawned += 1;
         self.active += 1;
         let slot = self.demand_slot as usize % DEMAND_SLOTS;
@@ -565,12 +600,13 @@ impl Sim {
     }
 
     /// Press a button inside car `car`. Returns whether it was accepted
-    /// (the car is in service and serves that floor).
+    /// (the car is in service and serves that floor). In a fire recall no
+    /// car takes calls, and on the generator only the car kept in service.
     pub fn press_car_call(&mut self, car: usize, floor: Floor) -> bool {
-        let c = &mut self.cars[car];
-        if !c.in_service() || c.zone & bit(floor) == 0 {
+        if !self.car_available(car) || self.cars[car].zone & bit(floor) == 0 {
             return false;
         }
+        let c = &mut self.cars[car];
         c.car_calls |= bit(floor);
         c.park_target = None;
         true
@@ -961,6 +997,14 @@ impl Sim {
                 stops[1] |= self.hall_on_mask(bank, Dir::Down) & c.zone;
             }
         }
+        if c.full_here && c.vel == 0.0 && !c.riders.is_empty() {
+            // Somebody here did not fit (their weight, perhaps) and called
+            // again. Opening for them once more would change nothing: take
+            // the people inside away first.
+            let away = !bit(c.floor(self.cfg.floor_h));
+            stops[0] &= away;
+            stops[1] &= away;
+        }
         (stops, c.car_calls)
     }
 
@@ -1045,13 +1089,22 @@ impl Sim {
                 let here = self.cars[i].floor(h);
                 if f == here && self.cars[i].level(h) {
                     if opens {
-                        self.open_here(i);
+                        if !self.sensor_fault_at_door_zone(i) {
+                            self.open_here(i);
+                        }
                     } else {
                         self.cars[i].park_target = None;
                     }
                 } else {
-                    let d = if f > here { Dir::Up } else { Dir::Down };
+                    // By position, not by floor number: a car that levelled
+                    // with the floor sensors may have to creep to where its
+                    // drifted encoder sees this same floor.
                     let c = &mut self.cars[i];
+                    let d = if f as f64 * h > c.measured_m() {
+                        Dir::Up
+                    } else {
+                        Dir::Down
+                    };
                     c.target = Some(f);
                     c.target_opens = opens;
                     self.apply(i, Event::Depart(d));
@@ -1085,7 +1138,9 @@ impl Sim {
                     let c = &mut self.cars[i];
                     c.target = None;
                     if opens {
-                        self.open_here(i);
+                        if !self.sensor_fault_at_door_zone(i) {
+                            self.open_here(i);
+                        }
                     } else if c.park_target == Some(f) {
                         c.park_target = None;
                     }
@@ -1133,13 +1188,52 @@ impl Sim {
         } else {
             (c.pos_m, p0)
         };
-        let crossed = (lo / h).ceil() <= (hi / h).floor() && hi > lo;
-        if crossed && self.cfg.sensor_check && c.encoder_bias_m.abs() > 0.03 {
+        // The floor sensors, and the terminal switches near both ends of the
+        // shaft: a car whose encoder is wrong there has to find out while it
+        // can still stop.
+        let ends = [TERMINAL_M, (self.cfg.floors - 1) as f64 * h - TERMINAL_M];
+        let crossed = hi > lo
+            && ((lo / h).ceil() <= (hi / h).floor() || ends.iter().any(|&e| lo <= e && e <= hi));
+        if crossed && self.cfg.sensor_check && c.encoder_bias_m.abs() > DOOR_ZONE_M {
             self.stats.sensor_faults_detected += 1;
-            self.fail_car(i, FaultKind::Sensor);
+            if std::mem::take(&mut self.auto_repair[i]) {
+                // Out of service only because of an outage that is over; now
+                // it needs a repair before it comes back.
+                self.cars[i].fault = Some(FaultKind::Sensor);
+            } else {
+                self.fail_car(i, FaultKind::Sensor);
+            }
             return true;
         }
         false
+    }
+
+    /// The same check at rest, before the doors open: a car whose encoder
+    /// drifted since the last floor can stop short of (or past) this one
+    /// without passing its sensor. Returns whether a fault was detected.
+    fn sensor_fault_at_door_zone(&mut self, i: usize) -> bool {
+        let h = self.cfg.floor_h;
+        let c = &self.cars[i];
+        let off = (c.pos_m - c.floor(h) as f64 * h).abs();
+        if !self.cfg.sensor_check || off <= DOOR_ZONE_M {
+            return false;
+        }
+        self.stats.sensor_faults_detected += 1;
+        self.fail_car(i, FaultKind::Sensor);
+        true
+    }
+
+    /// Whether car `i` stands at floor `f`, judged by the floor's door zone
+    /// sensor (or, with the check off, by the encoder alone).
+    fn stands_at(&self, i: usize, f: Floor) -> bool {
+        let c = &self.cars[i];
+        let level = f as f64 * self.cfg.floor_h;
+        c.vel == 0.0
+            && if self.cfg.sensor_check {
+                (c.pos_m - level).abs() <= DOOR_ZONE_M
+            } else {
+                (c.measured_m() - level).abs() < 1e-6
+            }
     }
 
     /// Doors open at the current floor: choose the lantern, answer calls.
@@ -1366,7 +1460,12 @@ impl Sim {
     /// Car `i` fails: it leaves service, stops, and its calls go to other
     /// cars.
     pub fn fail_car(&mut self, i: usize, kind: FaultKind) {
-        if self.cars[i].fault.is_some() && kind != FaultKind::Power {
+        // The first fault of its own stays: a power cut does not repair a
+        // broken car. A car that only lacked power can still break down.
+        if matches!(
+            self.cars[i].fault,
+            Some(FaultKind::Drive | FaultKind::Sensor)
+        ) {
             return;
         }
         self.apply(i, Event::Fault);
@@ -1398,6 +1497,17 @@ impl Sim {
             self.stats.reannounced += 1;
             self.dd_unassigned.push(pid);
         }
+        // The car had answered the call of this floor and people were still
+        // getting in: whoever is left on the landing presses again.
+        if let Some(l) = self.cars[i].lantern.take() {
+            let f = self.cars[i].floor(self.cfg.floor_h);
+            let left = self.waiting[f as usize][l.idx()]
+                .iter()
+                .any(|&p| !self.pax[p].dd && self.pax[p].bank == bank);
+            if left && self.press_hall_bank(bank, f, l) {
+                self.stats.reassigned_breakdown += 1;
+            }
+        }
         self.rescue[i] = if kind == FaultKind::Power {
             Rescue::None
         } else {
@@ -1412,24 +1522,48 @@ impl Sim {
     }
 
     /// Put a repaired car back in service (once its rescue is over).
-    /// Returns whether it was repaired.
+    /// Returns whether it was repaired: only in normal service, because a
+    /// car handed back during a fire or an outage would drive around the
+    /// procedure that is running.
     pub fn repair_car(&mut self, i: usize) -> bool {
-        let c = &self.cars[i];
-        if c.state != CarState::OutOfService || c.fault == Some(FaultKind::Power) {
+        if self.mode != Mode::Normal || !self.back_in_service(i) {
             return false;
         }
-        if !matches!(self.rescue[i], Rescue::Parked) {
+        let c = &mut self.cars[i];
+        c.encoder_bias_m = 0.0;
+        c.encoder_drift_per_m = 0.0;
+        true
+    }
+
+    /// Car `i`, parked after its rescue or its return on the generator,
+    /// takes calls again. Nothing on it is repaired by this.
+    fn back_in_service(&mut self, i: usize) -> bool {
+        if self.cars[i].state != CarState::OutOfService || self.rescue[i] != Rescue::Parked {
             return false;
         }
         self.rescue[i] = Rescue::None;
-        {
-            let c = &mut self.cars[i];
-            c.encoder_bias_m = 0.0;
-            c.encoder_drift_per_m = 0.0;
-        }
         self.apply(i, Event::Repair);
         self.cars[i].idle_since = self.now();
         true
+    }
+
+    /// Whether anything can be driven: mains power, or a running generator.
+    fn powered(&self) -> bool {
+        let now = self.now();
+        self.generator_ready_at
+            .is_none_or(|at| now >= at && now >= self.gen_down_until)
+    }
+
+    /// Whether mains power is out (in a fire recall too).
+    pub fn mains_out(&self) -> bool {
+        self.generator_ready_at.is_some()
+    }
+
+    fn fire_floor(&self) -> Option<Floor> {
+        match self.mode {
+            Mode::Fire { fire_floor, .. } => Some(fire_floor),
+            _ => None,
+        }
     }
 
     /// The rescue state of car `i`.
@@ -1451,24 +1585,17 @@ impl Sim {
                 self.active -= 1;
                 continue;
             }
-            if p.to == f && p.final_to == f {
+            if p.final_to == f {
                 self.arrive_leg(pid, f);
                 continue;
             }
-            // They still want to go: wait again from here.
-            let to = p.final_to;
+            // They still want to go: wait again from here, through the
+            // lobby when no car serves both floors.
+            let (to, bank) = self.first_leg(f, self.pax[pid].final_to);
+            let p = &mut self.pax[pid];
             p.from = f;
             p.to = to;
-            p.bank = self
-                .cfg
-                .zones
-                .iter()
-                .position(|z| z & bit(f) != 0 && z & bit(to) != 0)
-                .unwrap_or(0);
-            if p.from == p.to {
-                self.arrive_leg(pid, f);
-                continue;
-            }
+            p.bank = bank;
             p.leg_since = now;
             p.state = PaxState::Waiting;
             self.enqueue(pid);
@@ -1486,14 +1613,21 @@ impl Sim {
         if c.vel == 0.0 && (c.measured_m() - target_m).abs() < 1e-9 {
             return true;
         }
-        let away = c.vel != 0.0 && (target_m - c.measured_m()) * c.vel < 0.0;
-        let goal = if away {
+        // Moving away from `f`, or toward it but too close to stop there.
+        let room = (target_m - c.measured_m()) * c.vel.signum();
+        let past = c.vel != 0.0
+            && room
+                < physics::stopping_distance(c.vel.abs(), spec.accel_mps2)
+                    - c.vel.abs() * self.cfg.dt
+                    - 1e-6;
+        let goal = if past {
             c.next_stoppable(&spec, h, self.cfg.floors) as f64 * h
         } else {
             target_m
         };
+        let p0 = c.pos_m;
         match self.cars[i].drive(goal, speed, &spec, self.cfg.dt) {
-            Ok(arrived) => arrived && !away && (self.cars[i].measured_m() - target_m).abs() < 1e-9,
+            Ok(arrived) => !self.check_sensor(i, p0) && arrived && !past,
             Err(e) => {
                 self.violation(format!("car {} could not move: {e:?}", self.cars[i].name()));
                 false
@@ -1501,26 +1635,75 @@ impl Sim {
         }
     }
 
+    /// Where a rescued car lets its people out: the nearest floor, but
+    /// never the floor that is on fire (then the floor next to it, the
+    /// lower one when both are as near).
+    fn rescue_floor(&self, i: usize) -> Floor {
+        let h = self.cfg.floor_h;
+        let top = self.cfg.floors - 1;
+        // The floor sensors know where the floors really are.
+        let pos = self.cars[i].pos_m;
+        let f = (pos / h).round().clamp(0.0, top as f64) as Floor;
+        if self.fire_floor() != Some(f) {
+            return f;
+        }
+        let above = pos > f as f64 * h + DOOR_ZONE_M;
+        if f == 0 || (above && f < top) {
+            f + 1
+        } else {
+            f - 1
+        }
+    }
+
+    /// One braking step of a car in rescue; returns whether it stands. A car
+    /// that only an outage stopped goes back to work without a repair, so the
+    /// sensors that it passes still have to check its encoder.
+    fn brake_in_rescue(&mut self, i: usize) -> bool {
+        let p0 = self.cars[i].pos_m;
+        let stands = self.cars[i].brake(&self.cfg.spec, self.cfg.dt);
+        if self.auto_repair[i] {
+            self.check_sensor(i, p0);
+        }
+        stands
+    }
+
+    /// One step of the rescue of a broken car. Braking needs no power;
+    /// everything else waits for the mains or the generator. A rescue
+    /// moves at inspection speed and draws a few kW, so it fits on the
+    /// generator beside the one car that is running there.
     fn step_out_of_service(&mut self, i: usize) {
         let h = self.cfg.floor_h;
         let dt = self.cfg.dt;
         let spec = self.cfg.spec.clone();
+        if !self.powered() {
+            self.brake_in_rescue(i);
+            return;
+        }
+        let here = (self.cars[i].pos_m / h).round() as Floor;
+        let fire_here = self.fire_floor() == Some(here);
         match self.rescue[i] {
             Rescue::None | Rescue::Parked => {}
             Rescue::Stopping => {
-                if self.cars[i].door > 0.0 {
+                if self.cars[i].door > 0.0 && !fire_here {
                     // Stopped at a floor with doors open: just let people out.
                     self.rescue[i] = Rescue::Releasing;
-                } else if self.cars[i].brake(&spec, dt) {
-                    // The floor sensors know where the floors really are.
-                    let f = (self.cars[i].pos_m / h)
-                        .round()
-                        .clamp(0.0, (self.cfg.floors - 1) as f64)
-                        as Floor;
-                    self.rescue[i] = Rescue::Levelling(f);
+                } else if self.cars[i].door > 0.0 && self.cars[i].riders.is_empty() {
+                    self.rescue[i] = Rescue::Closing;
+                } else if self.brake_in_rescue(i) {
+                    self.rescue[i] = Rescue::Levelling(self.rescue_floor(i));
                 }
             }
             Rescue::Levelling(f) => {
+                if self.fire_floor() == Some(f) {
+                    // The alarm came during the rescue: stop, choose again.
+                    self.rescue[i] = Rescue::Stopping;
+                    return;
+                }
+                if self.cars[i].door > 0.0 {
+                    // It broke down with its doors open on the fire floor.
+                    let _ = self.cars[i].move_doors(false, &spec, dt);
+                    return;
+                }
                 let bias = self.cars[i].encoder_bias_m;
                 let goal = f as f64 * h + bias;
                 match self.cars[i].drive(goal, spec.inspection_speed_mps, &spec, dt) {
@@ -1529,11 +1712,20 @@ impl Sim {
                     Err(e) => self.violation(format!("rescue move refused: {e:?}")),
                 }
             }
+            Rescue::Releasing if fire_here => {
+                // The alarm for this floor came while the doors opened.
+                self.rescue[i] = if self.cars[i].riders.is_empty() {
+                    Rescue::Closing
+                } else {
+                    Rescue::Levelling(self.rescue_floor(i))
+                };
+            }
             Rescue::Releasing => {
                 let _ = self.cars[i].move_doors(true, &spec, dt);
                 if self.cars[i].door >= 1.0 {
-                    let f = (self.cars[i].pos_m / h).round() as Floor;
-                    self.release_riders(i, f, false);
+                    // In a fire nobody goes back to waiting for a lift.
+                    let evacuate = self.fire_floor().is_some();
+                    self.release_riders(i, here, evacuate);
                     self.rescue[i] = Rescue::Closing;
                 }
             }
@@ -1547,7 +1739,10 @@ impl Sim {
         }
     }
 
-    /// Fire alarm at `fire_floor`: recall every car (phase I).
+    /// Fire alarm at `fire_floor`: recall every car (phase I), in normal
+    /// service and during a power loss (then on the generator, one car at
+    /// a time). Only a broken car is not recalled: its own rescue lets its
+    /// people out at a floor that is not on fire.
     pub fn fire_alarm(&mut self, fire_floor: Floor) {
         let recall = if fire_floor == 0 {
             self.cfg.fire_alternate_floor
@@ -1556,10 +1751,10 @@ impl Sim {
         };
         let now = self.now();
         for i in 0..self.cars.len() {
+            self.apply(i, Event::FireRecall);
             if self.cars[i].state == CarState::OutOfService {
                 continue;
             }
-            self.apply(i, Event::FireRecall);
             let c = &mut self.cars[i];
             c.car_calls = 0;
             c.pickups = [0, 0];
@@ -1585,6 +1780,7 @@ impl Sim {
             }
         }
         self.dd_unassigned.clear();
+        self.recall_turn = None;
         self.mode = Mode::Fire {
             fire_floor,
             recall_floor: recall,
@@ -1594,11 +1790,25 @@ impl Sim {
         };
     }
 
-    /// Fire alarm reset: cars close their doors and return to service.
+    /// Fire alarm reset: every car finishes its recall first (somebody may
+    /// still be inside), then closes its doors and returns to service.
     pub fn fire_reset(&mut self) {
         if let Mode::Fire { resetting, .. } = &mut self.mode {
             *resetting = true;
         }
+    }
+
+    /// Whether car `i` may drive now in a fire recall on the generator: one
+    /// car at a time, cars with people inside first.
+    fn has_recall_turn(&mut self, i: usize, recall: Floor) -> bool {
+        let on_its_way =
+            |s: &Sim, c: usize| s.cars[c].state == CarState::FireService && !s.stands_at(c, recall);
+        if !self.recall_turn.is_some_and(|c| on_its_way(self, c)) {
+            self.recall_turn = (0..self.cars.len())
+                .filter(|&c| on_its_way(self, c))
+                .min_by_key(|&c| (self.cars[c].riders.is_empty(), c));
+        }
+        self.recall_turn == Some(i)
     }
 
     fn step_fire(&mut self, i: usize) {
@@ -1612,33 +1822,37 @@ impl Sim {
         };
         let spec = self.cfg.spec.clone();
         let dt = self.cfg.dt;
-        let h = self.cfg.floor_h;
-        if resetting {
-            if self.cars[i].door > 0.0 {
+        let at_recall = self.stands_at(i, recall_floor);
+        if self.mains_out()
+            && (!self.powered() || (!at_recall && !self.has_recall_turn(i, recall_floor)))
+        {
+            // No power, or not this car's turn on the generator. A sensor
+            // that it passes while it brakes counts like any other.
+            let p0 = self.cars[i].pos_m;
+            self.cars[i].brake(&spec, dt);
+            self.check_sensor(i, p0);
+            return;
+        }
+        if at_recall {
+            self.cars[i].special_target = None;
+            if !resetting || !self.cars[i].riders.is_empty() {
+                // Parked at the recall floor: doors open, people out.
+                if self.cars[i].door < 1.0 {
+                    let _ = self.cars[i].move_doors(true, &spec, dt);
+                }
+                if self.cars[i].door >= 1.0 && !self.cars[i].riders.is_empty() {
+                    self.release_riders(i, recall_floor, true);
+                }
+            } else if self.cars[i].door > 0.0 {
+                // The alarm is reset and nobody is inside: back to service.
                 let _ = self.cars[i].move_doors(false, &spec, dt);
                 if self.cars[i].door == 0.0 {
                     self.cars[i].door_cycles += 1;
                 }
-            } else if self.cars[i].vel == 0.0 {
+            } else {
                 self.apply(i, Event::FireReset);
                 self.cars[i].idle_since = self.now();
-            } else {
-                self.cars[i].brake(&spec, dt);
             }
-            return;
-        }
-        let at_recall =
-            self.cars[i].vel == 0.0 && (self.cars[i].pos_m - recall_floor as f64 * h).abs() < 1e-6;
-        if at_recall && (self.cars[i].door > 0.0 || self.cars[i].special_target.is_none()) {
-            // Parked at the recall floor: doors open, people out.
-            if self.cars[i].door < 1.0 {
-                let _ = self.cars[i].move_doors(true, &spec, dt);
-                if self.cars[i].door >= 1.0 && !self.cars[i].riders.is_empty() {
-                    let f = recall_floor;
-                    self.release_riders(i, f, true);
-                }
-            }
-            self.cars[i].special_target = None;
             return;
         }
         // Not there yet: close the doors first, then go nonstop.
@@ -1646,7 +1860,9 @@ impl Sim {
             let _ = self.cars[i].move_doors(false, &spec, dt);
             return;
         }
-        if self.drive_nonstop(i, recall_floor, spec.rated_speed_mps) {
+        if self.drive_nonstop(i, recall_floor, spec.rated_speed_mps)
+            && !self.sensor_fault_at_door_zone(i)
+        {
             self.cars[i].special_target = None;
             let _ = self.cars[i].move_doors(true, &spec, dt);
         }
@@ -1654,13 +1870,34 @@ impl Sim {
 
     /// Mains power lost: every car stops; on the generator, cars are
     /// brought down to the lobby (one at a time when sequential), then one
-    /// car stays in service.
+    /// car stays in service. In a fire recall the recall goes on, on the
+    /// generator. Broken cars keep their own fault and are left out.
     pub fn power_loss(&mut self) {
+        if self.mains_out() {
+            return;
+        }
+        let ready_at = self.now() + self.cfg.generator_start_s;
+        self.generator_ready_at = Some(ready_at);
+        self.recall_turn = None;
+        if self.fire_floor().is_none() {
+            self.start_power_return(ready_at);
+        }
+    }
+
+    fn start_power_return(&mut self, gen_ready_at: f64) {
         let now = self.now();
         let mut order: Vec<usize> = (0..self.cars.len()).collect();
         // Cars with people inside first.
         order.sort_by_key(|&i| (self.cars[i].riders.is_empty(), i));
         for i in 0..self.cars.len() {
+            if std::mem::take(&mut self.auto_repair[i]) {
+                // Not broken: still on its way back from the last outage.
+                self.cars[i].fault = None;
+            }
+            if self.cars[i].fault.is_some() {
+                order.retain(|&o| o != i);
+                continue;
+            }
             if self.cars[i].door > 0.0 && self.cars[i].vel == 0.0 {
                 let f = self.cars[i].floor(self.cfg.floor_h);
                 self.release_riders(i, f, false);
@@ -1669,7 +1906,7 @@ impl Sim {
         }
         self.mode = Mode::Power {
             since: now,
-            gen_ready_at: now + self.cfg.generator_start_s,
+            gen_ready_at,
             queue: order,
             returning: Vec::new(),
             returned: Vec::new(),
@@ -1680,8 +1917,13 @@ impl Sim {
 
     /// Mains power back: every car stopped by the outage levels at the
     /// nearest floor if it has to, lets anyone inside out, and returns to
-    /// normal service.
+    /// normal service. A fire recall simply goes on with full power.
     pub fn power_restored(&mut self) {
+        self.generator_ready_at = None;
+        self.recall_turn = None;
+        if self.fire_floor().is_some() {
+            return;
+        }
         self.mode = Mode::Normal;
         let h = self.cfg.floor_h;
         for i in 0..self.cars.len() {
@@ -1709,14 +1951,19 @@ impl Sim {
     }
 
     fn settle_auto_repairs(&mut self) {
+        if self.mode != Mode::Normal {
+            return;
+        }
         for i in 0..self.cars.len() {
-            if self.auto_repair[i] && self.rescue[i] == Rescue::Parked && self.repair_car(i) {
+            if self.auto_repair[i] && self.back_in_service(i) {
                 self.auto_repair[i] = false;
             }
         }
     }
 
-    fn step_power(&mut self) {
+    /// One step of the power sequence. Returns the cars whose encoder fault
+    /// was found while they drove: their rescue begins with the next step.
+    fn step_power(&mut self) -> Vec<usize> {
         let Mode::Power {
             gen_ready_at,
             mut queue,
@@ -1727,21 +1974,32 @@ impl Sim {
             since,
         } = self.mode.clone()
         else {
-            return;
+            return Vec::new();
         };
         let now = self.now();
         let spec = self.cfg.spec.clone();
         let dt = self.cfg.dt;
-        // No power: every car still moving brakes.
-        let powered = now >= gen_ready_at && now >= self.gen_down_until;
+        let mut broke_down = Vec::new();
+        // No power: every car still moving brakes, and the sensors that it
+        // passes on the way are checked.
+        let powered = self.powered();
         for i in 0..self.cars.len() {
             if self.cars[i].fault == Some(FaultKind::Power)
                 && (!powered || !returning.contains(&i))
                 && self.cars[i].vel != 0.0
             {
+                let p0 = self.cars[i].pos_m;
                 self.cars[i].brake(&spec, dt);
+                if self.check_sensor(i, p0) {
+                    broke_down.push(i);
+                }
             }
         }
+        // A car that breaks down on the way (its encoder drifts) leaves the
+        // sequence; its own rescue takes over.
+        let on_generator = |s: &Sim, i: usize| s.cars[i].fault == Some(FaultKind::Power);
+        queue.retain(|&i| on_generator(self, i));
+        returning.retain(|&i| on_generator(self, i));
         if powered {
             // Start cars down.
             let slots = if self.cfg.sequential_power_return {
@@ -1766,11 +2024,8 @@ impl Sim {
                 queue = back;
             } else {
                 let mut done = Vec::new();
-                let h = self.cfg.floor_h;
                 for &i in &returning {
-                    let c = &self.cars[i];
-                    let at_lobby = c.vel == 0.0 && c.floor(h) == 0 && c.level(h);
-                    if at_lobby {
+                    if self.stands_at(i, 0) {
                         if !self.cars[i].riders.is_empty() {
                             // Open, let people out.
                             let _ = self.cars[i].move_doors(true, &spec, dt);
@@ -1793,21 +2048,33 @@ impl Sim {
                         let _ = self.cars[i].move_doors(false, &spec, dt);
                         continue;
                     }
-                    self.drive_nonstop(i, 0, spec.rated_speed_mps);
+                    if self.drive_nonstop(i, 0, spec.rated_speed_mps) {
+                        self.sensor_fault_at_door_zone(i);
+                    }
                 }
                 for i in done {
                     returning.retain(|&r| r != i);
                     returned.push(i);
                 }
             }
-            if queue.is_empty() && returning.is_empty() && all_returned_at.is_none() {
-                all_returned_at = Some(now);
-                // One car back in service on the generator.
-                let keep = returned[0];
-                service_car = Some(keep);
-                self.cars[keep].fault = Some(FaultKind::Drive);
-                self.rescue[keep] = Rescue::Parked;
-                self.repair_car(keep);
+            returning.retain(|&i| {
+                let ok = on_generator(self, i);
+                if !ok {
+                    broke_down.push(i);
+                }
+                ok
+            });
+            if queue.is_empty() && returning.is_empty() {
+                all_returned_at.get_or_insert(now);
+                // One car back in service on the generator (another one if
+                // that car breaks down; none if every car is broken).
+                if service_car.is_none_or(|i| self.cars[i].state == CarState::OutOfService) {
+                    service_car = returned.iter().copied().find(|&i| on_generator(self, i));
+                    if let Some(keep) = service_car {
+                        self.rescue[keep] = Rescue::Parked;
+                        self.back_in_service(keep);
+                    }
+                }
             }
         }
         self.mode = Mode::Power {
@@ -1819,6 +2086,7 @@ impl Sim {
             all_returned_at,
             service_car,
         };
+        broke_down
     }
 
     // ------------------------------------------------------------------
@@ -1931,14 +2199,15 @@ impl Sim {
         {
             self.dispatch();
         }
+        let mut broke_down = Vec::new();
         if matches!(self.mode, Mode::Power { .. }) {
-            self.step_power();
+            broke_down = self.step_power();
         }
         for i in 0..self.cars.len() {
             let was_moving = self.cars[i].vel != 0.0;
             match self.cars[i].state {
                 CarState::OutOfService => {
-                    if self.cars[i].fault != Some(FaultKind::Power) {
+                    if self.cars[i].fault != Some(FaultKind::Power) && !broke_down.contains(&i) {
                         self.step_out_of_service(i);
                     }
                 }
@@ -1951,12 +2220,15 @@ impl Sim {
         }
         if let Mode::Fire {
             all_recalled_at: None,
+            recall_floor,
             ..
         } = self.mode
         {
             let parked = self.cars.iter().all(|c| {
                 c.state == CarState::OutOfService
-                    || (c.state == CarState::FireService && c.vel == 0.0 && c.door >= 1.0)
+                    || (c.state == CarState::FireService
+                        && self.stands_at(c.id, recall_floor)
+                        && c.door >= 1.0)
             });
             if parked {
                 if let Mode::Fire {
@@ -1973,6 +2245,10 @@ impl Sim {
         {
             if self.cars.iter().all(|c| c.state != CarState::FireService) {
                 self.mode = Mode::Normal;
+                if let Some(ready_at) = self.generator_ready_at {
+                    // The mains failed too, and is still out.
+                    self.start_power_return(ready_at);
+                }
             }
         }
         self.settle_auto_repairs();
@@ -2314,6 +2590,19 @@ mod tests {
         assert_eq!(s.stats.delivered, 1);
         assert_eq!(s.stats.transfers, 1);
         assert_eq!(s.stats.violations, 0);
+    }
+
+    #[test]
+    fn a_forgotten_passengers_place_is_used_again() {
+        let mut s = small(Box::new(Etd::default()), vec![]);
+        let first = s.add_pax(5, 9, 75.0, false);
+        s.forget_pax(first); // still waiting: not forgotten
+        assert_eq!(s.add_pax(3, 1, 75.0, false), 1);
+        s.run_all(300.0);
+        s.forget_pax(first);
+        assert_eq!(s.add_pax(2, 7, 75.0, false), first);
+        s.run_until(s.now() + 200.0);
+        assert_eq!((s.pax.len(), s.stats.delivered), (2, 3));
     }
 
     #[test]

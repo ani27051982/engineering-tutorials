@@ -43,7 +43,14 @@ const VALID: &[&[&str]] = &[
     &["--throttle-bytes-per-s", "100000"],
 ];
 /// Flags or values the server refuses (exit 2).
-const BAD: &[&[&str]] = &[&["--bogus", "1"], &["--addr"], &["--nodes", "x"]];
+const BAD: &[&[&str]] = &[
+    &["--bogus", "1"],
+    &["--addr"],
+    &["--nodes", "x"],
+    // Out of range: refused, not cut to 32 bits.
+    &["--partitions", "4294967298"],
+    &["--nodes", "0"],
+];
 const BUSY_ERR: &str = "cannot listen on";
 /// Flags for the real start, what its first line says and a path that answers 200.
 const START: &[&str] = &["--preload", "10"];

@@ -99,7 +99,7 @@ pub fn one_hit_items() -> Value {
     let slots = capacity / workload.item(1).size;
     let one_offs = trace.iter().filter(|i| i.key > COLD_BASE).count();
     let best = {
-        // An endless cache still misses the first read of every item.
+        // An endless cache hits every read but the first of each item.
         let mut seen = std::collections::HashSet::new();
         trace.iter().filter(|i| !seen.insert(i.key)).count()
     };
@@ -133,7 +133,7 @@ pub fn one_hit_items() -> Value {
         "reads": trace.len(),
         "one_off_reads_pct": pct(one_offs as u64, trace.len() as u64),
         "cache_items": slots,
-        "best_possible_hit_pct": pct((trace.len() - best) as u64, trace.len() as u64),
+        "best_possible_hit_pct": pct(best as u64, trace.len() as u64),
         "policies": rows,
     })
 }

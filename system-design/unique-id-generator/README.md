@@ -36,13 +36,13 @@ first" be an index scan, and fit in 64 bits.
 | Functional | Non-functional |
 |---|---|
 | Never issue the same ID twice, across threads, processes and machines | Thousands of IDs per millisecond per node, no network call per ID (except ticket servers, amortised by segments) |
-| Roughly time ordered (Snowflake, UUID v7, ULID) | Survive clock jumps: never reissue an ID when NTP steps the clock back |
+| Roughly time ordered (Snowflake, UUID v7, ULID) | Survive clock jumps: a running generator never reissues an ID when NTP steps the clock back |
 | Decode an ID back into its parts (time, datacenter, worker, sequence) | Keep working through a short outage of the ID database (ticket servers) |
 | HTTP API: `GET /snowflake?count=N`, `/uuid/v4`, `/uuid/v7`, `/ulid`, `/ticket` | Safe for JavaScript clients: IDs sent as JSON strings |
 | Refuse rather than guess: `503` and `Retry-After` when uniqueness cannot be guaranteed | Deterministic tests: injected clock and random source |
-| Worker numbers come from leases (TTL, renewal, fencing), never from two processes at once | Zero duplicates through a GC pause, a lease store outage and clock steps (load test: 340,000 IDs, 0 duplicates) |
+| Worker numbers in a fleet come from leases (TTL, renewal, fencing), never the same one for two processes at once (library and simulation; `idserver` takes a fixed number) | Zero duplicates through clock steps (load test: about 340,000 IDs in each of four runs, 0 duplicates), a GC pause and a lease store outage (leases.json and the scale tests) |
 | A fleet behind a router, in more than one datacenter | 256,000 IDs/s per node with the load-test layout; p99 under 5 ms; IDs across nodes out of order by at most about 2x the clock skew |
-| `GET /metrics` (Prometheus text) and a request id on every response | Lease renewals cost under 3 store writes per second for 9 nodes |
+| `GET /metrics` (Prometheus text) and a request id on every answer of the service | Lease renewals cost under 3 store writes per second for 9 nodes |
 
 ## Architecture
 
@@ -59,8 +59,8 @@ flowchart LR
     end
     SF & U7 & UL -.->|now_ms| CL[(Clock)]
     U4 & U7 & UL -.->|random bits| RN[(Rng)]
-    SA -->|"segment of N"| TA[(Ticket server A<br/>1, 3, 5, ...)]
-    SA -->|failover| TB[(Ticket server B<br/>2, 4, 6, ...)]
+    SA -->|"segment of N, in turn<br/>(B covers if A is down)"| TA[(Ticket server A<br/>1, 3, 5, ...<br/>counter in a file)]
+    SA -->|"segment of N, in turn<br/>(A covers if B is down)"| TB[(Ticket server B<br/>2, 4, 6, ...<br/>counter in a file)]
 ```
 
 Each generator sits behind its own mutex, so a burst of UUID requests never
@@ -68,6 +68,19 @@ waits for Snowflake. Snowflake is the only scheme that needs configuration
 that must be unique per instance: the `(datacenter, worker)` pair. UUIDs and
 ULIDs need no coordination at all. Ticket servers need a database but are
 called once per segment, not once per ID.
+
+In a real system the two ticket servers are two databases on two machines.
+Here each is a counter inside `idserver` with a small file of its own in the
+folder `--tickets` (`make run` uses `ticket-data/`). Every byte in that file
+is one block of 1,000 tickets that is gone. Before a server hands out the
+first ticket of a block it appends the byte and flushes it to disk, so after
+a restart, a crash or a power cut it goes on with a block that nobody has
+had. The rest of the old block is a gap: `/ticket` starts with 1, 3, 5 on a
+new folder and with 2001, 2003, 2005 after a restart. Instances on one
+machine may share the folder, because the system gives every append its own
+place in the file. Two instances on different machines have two folders and
+would issue the same tickets, which is why a fleet needs one pair of
+databases that all of them call.
 
 ### A Snowflake request through a sequence overflow
 
@@ -85,9 +98,9 @@ sequenceDiagram
         alt same ms and sequence < 4095
             G-->>S: (1011 << 22) | (1 << 17) | (7 << 12) | seq
         else sequence would pass 4095
-            G->>K: sleep(1 ms) until now_ms() > 1011
+            G->>K: sleep(1 ms) while now_ms() = 1011
             G-->>S: (1012 << 22) | ... | 0
-        else clock went backwards
+        else clock went backwards (before the call or during that sleep)
             G-->>S: ClockMovedBackwards (state unchanged)
             S-->>C: 503, Retry-After: 1
         end
@@ -107,8 +120,8 @@ sequenceDiagram
 | 2 | UUID v4 and v7 | [uuid.rs](uuid.rs) | [uuid.json](tests/regression/golden/uuid.json): v4 is 122 random bits plus the version and variant (`db9c5598-9194-4d23-...`). v7 puts the 48-bit Unix millisecond first (`019b76da-a800-7...` for 2026-01-01T00:00:00Z), so v7 UUIDs from different milliseconds sort by time as strings. Two from the same millisecond are in random order: this generator does not use RFC 9562's optional counter. |
 | 3 | ULID | [ulid.rs](ulid.rs) | [ulid.json](tests/regression/golden/ulid.json): 48-bit ms plus 80 random bits in 26 Crockford base32 characters (`01KDVDNA001QBG8K1WTZT3RSGW`). Inside one millisecond the random part is the previous one plus 1 (`...RSGW`, `...RSGX`, `...RSGY`). When the clock steps back 2 ms the generator keeps the last timestamp and adds 1 again, so the order still holds. |
 | 4 | Ticket servers with segments | [ticket.rs](ticket.rs) | [tickets.json](tests/regression/golden/tickets.json): two servers with step 2 and offsets 1 and 2 (A issues 1, 3, 5, ...; B issues 2, 4, 6, ...). Taking 10,000 IDs costs 10,001 round trips with segments of 1, then 1,001, 101 and 11 with segments of 10, 100 and 1,000. The extra one is the next segment, fetched before it is needed. |
-| 5 | The segment cache through an outage | [ticket.rs](ticket.rs) | The outage trace in [tickets.json](tests/regression/golden/tickets.json), segment 10: both servers go down from call 6, yet calls 6 to 20 are still served from the two cached segments. Calls 21 and 22 fail; B is back at call 23 and serves 22. An ID is never issued twice, and the unused rest of a segment is lost (a gap, not a duplicate). |
-| + | Side by side | [comparison.json](tests/regression/golden/comparison.json) | Snowflake: 64 bits, 15 to 19 digits, needs a unique worker number. UUID v4 and v7: 128 bits, 36 characters, no coordination. ULID: 128 bits, 26 characters. Ticket: 64 bits, as short as `1`, needs a database. |
+| 5 | The segment cache through an outage | [ticket.rs](ticket.rs) | The outage trace in [tickets.json](tests/regression/golden/tickets.json), segment 10: both servers go down from call 6, yet calls 6 to 20 are still served from the two cached segments. Calls 21 and 22 fail; B is back at call 23 and serves 22. An ID is never issued twice. What a client had cached when it crashes is lost (a gap, not a duplicate). |
+| + | Side by side | [comparison.json](tests/regression/golden/comparison.json) | Snowflake: 64 bits, up to 19 digits (15 one day after the epoch, 10 in the first seconds), needs a unique worker number. UUID v4 and v7: 128 bits, 36 characters, no coordination. ULID: 128 bits, 26 characters. Ticket: 64 bits, as short as `1`, needs a database. |
 
 ### Usage
 
@@ -122,7 +135,7 @@ let parts = decompose(id);               // timestamp_ms, datacenter, worker, se
 ```
 
 ```
-make run                                          # idserver on 127.0.0.1:18004, datacenter 0, worker 0
+make run                                          # idserver on 127.0.0.1:18004, datacenter 0, worker 0, tickets in ticket-data/
 curl 'http://127.0.0.1:18004/snowflake?count=3'   # {"ids":["...","...","..."]}
 curl 'http://127.0.0.1:18004/snowflake/4194463745'
 ```
@@ -135,7 +148,7 @@ curl 'http://127.0.0.1:18004/snowflake/4194463745'
 | **Discord**, **Instagram** | Discord's developer documentation describes its IDs as Snowflakes counted from the first second of 2015. Instagram's engineering blog describes 64-bit IDs made inside PostgreSQL from 41 bits of time, a logical shard number and an auto-increment sequence. | The same layout idea with different field widths: time first so IDs sort, then whatever makes the generator unique. |
 | **RFC 9562** (UUID v7), **MongoDB ObjectId** | RFC 9562 (2024) replaced RFC 4122 and added version 7: a 48-bit Unix millisecond timestamp followed by random bits, so that UUID keys insert near the end of a B-tree. MongoDB's ObjectId is 12 bytes that start with a timestamp in seconds, followed by a per-process random value and a counter. | `Uuid::new_v7` in [uuid.rs](uuid.rs). Time first, then randomness or a counter, is the shared pattern. |
 | **ULID** | A community specification: 48-bit millisecond timestamp and 80 random bits, encoded as 26 Crockford base32 characters, with an optional monotonic mode that increments the random part inside one millisecond. | `MonotonicUlid` in [ulid.rs](ulid.rs) implements the monotonic mode. |
-| **Flickr ticket servers**, **Meituan Leaf** | Flickr's engineering blog described two MySQL "ticket servers" using `auto_increment` with an increment of 2 and offsets of 1 and 2, so either can fail. Meituan's open-source Leaf describes a segment mode that takes ranges of IDs from a database and loads the next range in the background before the current one runs out. | `TicketPair` and `SegmentAllocator` in [ticket.rs](ticket.rs): two servers with odd and even IDs, ranges, and prefetch. |
+| **Flickr ticket servers**, **Meituan Leaf** | Flickr's engineering blog described two MySQL "ticket servers" using `auto_increment` with an increment of 2 and offsets of 1 and 2, so either can fail. Meituan's open-source Leaf describes a segment mode that takes ranges of IDs from a database and loads the next range in the background before the current one runs out. | `TicketPair` and `SegmentAllocator` in [ticket.rs](ticket.rs): two servers with odd and even IDs, ranges, and prefetch (here in the thread of the caller, who waits for it). |
 
 ## Trade-offs and alternatives
 
@@ -167,7 +180,10 @@ second per service unless stated.
   epoch, so send them as strings.
 * **UUID v4 collisions:** 122 random bits. By the birthday bound, about
   2.7 × 10^18 UUIDs give a 50% chance of one collision. That is
-  **86 years at a billion per second**.
+  **86 years at a billion per second**. It needs 122 *good* bits: `idserver`
+  reads them from the operating system (`OsRng` in [rng.rs](rng.rs)). The
+  seeded `SplitMix64` of the tests has 64 bits of state in all, and with
+  1,024 instances on it the same 50% would come after about 140 days.
 * **UUID v7 collisions:** only the 74 random bits inside the same millisecond
   can collide. At 1 million per second (1,000 per ms) the chance is about
   1,000² / 2^75 ≈ 3 × 10^-17 per millisecond, or **about 1 in a million per
@@ -177,24 +193,30 @@ second per service unless stated.
   against **16 GB** for 128-bit UUIDs (and 36 GB if stored as text).
 * **Ticket segments:** at 10,000 IDs/s, segments of 1,000 cost **10 database
   round trips per second** instead of 10,000. With prefetch at 20% left,
-  the cache holds at most ≈ 1,200 IDs, which covers only ≈ 0.1 s of outage, so size segments for the outage you want to ride
-  out: 30 s needs ≈ 300,000 IDs cached.
+  the cache holds at most ≈ 1,200 IDs, which covers only ≈ 0.1 s of outage,
+  so size segments for the outage you want to ride out: 30 s needs ≈ 300,000
+  IDs cached.
 
 ## Failure modes and how the code handles them
 
 | Failure | Danger | Handling |
 |---|---|---|
 | Clock steps backwards (NTP correction, VM migration) | Snowflake would reissue IDs from an earlier millisecond | `ClockMovedBackwards`, no state change; HTTP `503` with `Retry-After` (seconds, rounded up). ULID keeps the last timestamp and increments, so it stays ordered |
-| More than 4,096 IDs in one millisecond | The sequence wraps into a duplicate | Wait for the next millisecond (on the injected clock) |
-| Two instances with the same `(datacenter, worker)` | Identical ID streams | Prevented with leases and a timestamp fence ([lease.rs](lease.rs), [node.rs](node.rs), see [Going deeper](#going-deeper-running-it-at-scale)). Out-of-range numbers are rejected, not masked into another worker |
+| Restart while the clock is behind the last ID | The new process has no memory of the old one's timestamps and repeats its IDs | With a lease, the number is only valid from the end of the old holder's time ([section 3](#3-worker-numbers-through-leases)). A **fixed** number has no such protection, and `idserver` has a fixed number: a real one would store its last timestamp and wait for the clock to pass it at the start |
+| More than 4,096 IDs in one millisecond | The sequence wraps into a duplicate | Wait for the next millisecond (on the injected clock). If the clock steps back during that wait, stop waiting and refuse as above: sleeping until the clock is back could take hours |
+| Two instances with the same `(datacenter, worker)` | Identical ID streams | `idserver` does not notice: its numbers come from the command line and must differ. The fleet code prevents it with leases and a timestamp fence ([lease.rs](lease.rs), [node.rs](node.rs), see [Going deeper](#going-deeper-running-it-at-scale)). Out-of-range numbers are rejected, not masked into another worker |
 | Clock before the epoch | Unsigned underflow into a huge timestamp | `SnowflakeError::BeforeEpoch` |
 | ULID random part at its maximum inside one ms | The increment would carry into the timestamp | `UlidError::RandomOverflow` |
 | One ticket server down | Half the IDs unavailable | Fail over to the other; each server keeps its own parity (odd or even), so they never overlap |
 | Both ticket servers down | No new segments | Serve from the cached segments; `503` only when the cache is empty |
-| Process restart with a cached segment | Reusing a segment would duplicate IDs | A segment is never written back; the unused rest becomes a gap |
+| A client restarts with a cached segment | Reusing the segment would duplicate IDs | A segment is never written back; the unused rest becomes a gap |
+| A ticket server restarts, crashes or loses power | A counter in memory starts at 1 again and repeats every ticket | The block is reserved in the server's file and flushed before its first ticket leaves (`TicketServer::open`); the rest of the block becomes a gap |
+| A ticket server's disk is full or its file is gone | Tickets that nobody would remember | The server counts as down, the other one covers. It never starts again at 1 while it runs; keep the folder, because an empty one at the start begins at 1 |
 | Segment size 0 | Fetch loop that never yields an ID | Rejected at construction |
 | JavaScript client reads a Snowflake as a number | Silent rounding to a different ID | IDs are JSON strings |
-| Predictable IDs used as secrets | `SplitMix64` output can be predicted | Documented in [rng.rs](rng.rs): use the operating system's random source for anything secret |
+| Predictable IDs used as secrets | `SplitMix64` output can be predicted; a ULID can be the previous one plus 1; Snowflakes and tickets can be counted | `idserver` takes its random bits from the operating system ([rng.rs](rng.rs)), so a v4 UUID cannot be guessed. Do not use the other schemes as secrets |
+| Endless, slow or very many requests | One client takes all memory, threads or time | [http.rs](http.rs): limits that hold while reading, 10 s for a whole request, at most 256 connections (then `503`); a thread that cannot start costs one connection, not the server |
+| The log cannot be written (full disk) | Every request fails for the sake of a log line | The line is dropped, the ID is delivered |
 
 ## API
 
@@ -208,18 +230,26 @@ second per service unless stated.
 | `GET /ticket?count=N` | IDs from the segment allocator over the ticket pair |
 | `GET /metrics` | Prometheus text: requests, IDs issued, sequence exhaustion waits, clock rollback events, a latency histogram |
 
-Every response carries an `X-Request-Id` header (the client's own, if it
-sent one, otherwise `req-<n>`), and every request writes one JSON log line
-with that id to stderr.
+Every answer of the service carries an `X-Request-Id` header (the client's
+own, if it is 1 to 64 visible ASCII characters, otherwise `req-<n>`), and
+each such request writes one JSON log line with that id to stderr.
 
 Errors: `400` for a bad `count` or ID, `404` for an unknown path, `405` for
 anything but `GET`, `503` with `Retry-After` when the clock moved back or no
-ticket server answers and the cache is empty.
+ticket server answers and the cache is empty. What the HTTP layer turns away
+before it is a request has no request id, no log line and is not in the
+metrics: `400` for a malformed or cut-off request, `408` when it has not
+arrived after 10 s, `411` for a chunked body, `413` for a body over 1 MiB,
+`431` for a head over 16 KiB, `503` when 256 connections are open.
+
+There is no login, and `/metrics` is on the same port as the IDs. The server
+listens on 127.0.0.1 by default; keep a real one inside your own network and
+let a gateway check who is calling.
 
 Library (`idgen`, [lib.rs](lib.rs)): `snowflake::{Snowflake, decompose,
 SnowflakeParts}`, `uuid::{Uuid, UuidV7Generator}`, `ulid::{Ulid,
 MonotonicUlid}`, `ticket::{TicketServer, TicketPair, SegmentAllocator}`,
-`clock::{Clock, SystemClock, FakeClock}`, `rng::{Rng, SplitMix64}`,
+`clock::{Clock, SystemClock, FakeClock}`, `rng::{Rng, OsRng, SplitMix64}`,
 `server::{IdService, ServiceConfig}` and `http::Server`. For the fleet:
 `node::{IdNode, Layout, Rollback}`, `lease::{LeaseStore, LeaseKeeper,
 Backoff}`, `fleet::{Fleet, FleetConfig, Policy, ksort}`,
@@ -232,7 +262,10 @@ The examples above are one process with a hand-picked worker number. A real
 deployment runs many ID nodes in several datacenters, restarts them all the
 time, and lives with clocks that jump. This part of the lesson builds that
 fleet in [node.rs](node.rs), [lease.rs](lease.rs), [fleet.rs](fleet.rs),
-[metrics.rs](metrics.rs) and [loadsim.rs](loadsim.rs), and measures it.
+[metrics.rs](metrics.rs) and [loadsim.rs](loadsim.rs), and measures it. The
+fleet is a library, its tests and a simulation: `idserver` itself stays a
+single `Snowflake` generator with the fixed number you give it, without
+leases, router or rollback strategies.
 
 ![A fleet of ID nodes in two datacenters behind a router, each node leasing its worker number from its datacenter's lease store; worker 0 passing from process A to process C through a GC pause with the fence at A's lease expiry; four clock-rollback strategies and how many requests each refused; load-test p99 latency for 1, 4 and 16 nodes; and how far IDs land out of order as clock skew grows](docs/scaling.png)
 
@@ -276,14 +309,15 @@ many small nodes or a few big ones. Many small nodes is the usual choice,
 because a node is also the unit of failure.
 
 * **Routing.** [`Fleet::route`](fleet.rs) sends a request to a node in the
-  client's own datacenter. `LeastLoaded` (the default) picks the node with
+  client's own datacenter. `LeastLoaded` (used in the load test) picks the node with
   the least queued work and takes ties in turn, `RoundRobin` ignores load,
   and `Sticky` pins a client to one node.
 * **Hot clients and skew.** Sticky routing is where a hot key hurts here:
-  one client sending 40% of the traffic lands on one node, whose 256 IDs per
-  ms run out during bursts. In the load test that node served 24% of all
-  requests (6% with least loaded), the fleet waited for the next millisecond
-  20 times instead of 0, and p99 rose from 30 us to 110 us. The fix is
+  one client sending 40% of the traffic lands on one node, and in a burst it
+  asks for 320 IDs per ms where the node has 256. In the load test that node
+  served 43% of all requests (the busiest one served 8% with least loaded),
+  the fleet waited for the next millisecond 286 times instead of 0, and p99
+  rose from 30 us to 7.5 ms while the other 15 nodes had room to spare. The fix is
   routing by load, not by client.
 * **Rebalancing.** [`Fleet::add_node`](fleet.rs) leases the lowest free
   worker number; [`Fleet::remove_node`](fleet.rs) releases it, telling the
@@ -374,13 +408,23 @@ IDs, one per millisecond; the clock steps back 5 ms at 10 ms and 30 ms at
 | Refuse | 33 of 80 | the node is down for the length of every step | a fleet with a router that retries elsewhere (the textbook default) |
 | Wait (up to 10 ms) | 19 of 80 | slept 14 ms; queued requests waited up to 10 ms; the 30 ms step is still refused | small NTP slews; keeps timestamps honest |
 | Borrow (up to 50 ms ahead) | 0 | 3,300 IDs carry a logical timestamp up to 29 ms ahead of the clock | latency matters more than the timestamp's accuracy |
-| Spare worker id | 0 | used up 2 spare worker numbers (each must be leased too) | rare steps, and worker numbers to spare |
+| Spare worker id | 0 | used up 2 spare worker numbers (each must belong to this node alone) | rare steps, and worker numbers to spare |
+
+A step can also come while the node is already asleep, waiting for the next
+millisecond or for a short step to pass. Then the same strategy decides
+again; no wait goes on for longer than its bound. A node that has switched
+to a spare stays on it. Its lease covers the first number only: a renewal
+moves the expiry (which also stops the spare), and a release reports the last
+timestamp used with the *leased* number, so that the next holder starts after
+it. The node must own its spares some other way, for example numbers set
+aside for it.
 
 Every strategy kept all its IDs distinct. Tests:
 `node::tests::rollback_refuse_is_down_for_the_whole_step`,
 `rollback_wait_sleeps_through_short_steps_and_refuses_long_ones`,
 `rollback_borrow_keeps_counting_on_the_last_millisecond`,
-`rollback_spare_worker_switches_history`, and the golden file. The load test
+`rollback_spare_worker_switches_history`, the regressions for steps during a
+wait and for leases with a spare, and the golden file. The load test
 uses Wait (10 ms) behind a router that retries: short steps cost a little
 latency and long ones move traffic to other nodes.
 
@@ -424,9 +468,9 @@ idgen_request_duration_seconds_count 5
 A rollback *event* is counted once per clock step, however many calls it
 refuses (`clock_rollback_refusals` counts those), so one NTP step does not
 look like a hundred. The `endpoint` label comes from a fixed list, so a
-scanner requesting random paths cannot create unbounded series. Every
-response carries `X-Request-Id` (the client's, or `req-<n>`), and every
-request writes one JSON log line with it:
+scanner requesting random paths cannot create unbounded series. Each request
+that reaches the service writes one JSON log line with its `X-Request-Id`
+(the client's, or `req-<n>`):
 
 ```
 {"ts_ms":1797537451249,"level":"info","msg":"request","request_id":"demo-42","method":"GET","path":"/snowflake","status":200,"duration_us":37}
@@ -447,7 +491,8 @@ request writes one JSON log line with it:
 `make load-test` runs [loadsim.rs](loadsim.rs) on a virtual clock: real
 `IdNode`s with leased worker numbers behind the real router, 2 s of 100 IDs
 per ms with a 20 ms burst of 800 IDs per ms every 200 ms, 10 IDs per
-request, 40% of requests from one hot client, nodes with ±2 ms of clock skew,
+request, 40% of requests from one hot client in datacenter 0 (the others are
+spread evenly over the datacenters), nodes with ±2 ms of clock skew,
 the 41/5/9/8 layout (256 IDs per ms per node), Wait (10 ms) for clock steps,
 and two injected steps: node 0 back 5 ms at 700 ms, the last node back 30 ms
 at 1,300 ms. The numbers are deterministic and checked against
@@ -456,17 +501,24 @@ at 1,300 ms. The numbers are deterministic and checked against
 | Configuration | IDs/s | Busiest 10 ms, per s | Errors | Retries | Sequence waits | p50 | p95 | p99 | Max lag | Duplicates |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 node | 168,975 | 257,000 | 0.60% | 0 | 899 | 11.1 ms | 39.3 ms | 42.4 ms | 0 ms | 0 |
-| 4 nodes (2 DCs) | 170,000 | 802,900 | 0% | 6 | 7 | 30 us | 56 us | 77 us | 33 ms | 0 |
+| 4 nodes (2 DCs) | 170,000 | 782,000 | 0% | 6 | 432 | 30 us | 1.6 ms | 2.0 ms | 34 ms | 0 |
 | 16 nodes (2 DCs) | 170,000 | 802,800 | 0% | 3 | 0 | 30 us | 30 us | 30 us | 34 ms | 0 |
-| 16 nodes, sticky routing | 170,000 | 804,000 | 0% | 3 | 20 | 30 us | 63 us | 110 us | 34 ms | 0 |
+| 16 nodes, sticky routing | 170,000 | 732,100 | 0% | 3 | 286 | 30 us | 5.7 ms | 7.5 ms | 34 ms | 0 |
 
 * One node is capped by its sequence at about 256,000 IDs per second (a
   10 ms window can catch the first IDs of an 11th millisecond, hence
   257,000), so every burst queues: 899 waits and a p99 of 42 ms. The 30 ms
   clock step on the only node refuses 205 requests (0.6%) with nowhere to
   retry.
-* Four nodes absorb the bursts (802,900 per second at peak) and retry the
-  refused requests elsewhere: 0 errors. Sixteen nodes never wait.
+* Four nodes retry the refused requests elsewhere: 0 errors. Together they
+  could make 1,024 IDs per ms, more than the 800 of a burst, but the hot
+  client puts 70% of the traffic into datacenter 0, whose two nodes make 512
+  per ms and get asked for 560. So they fall a little behind in every burst
+  (432 waits, p99 2.0 ms, still under the 5 ms goal) while datacenter 1 has
+  room to spare: each datacenter has to be sized for its own peak. Sixteen
+  nodes never wait.
+* The same sixteen nodes with sticky routing miss the goal: the hot client's
+  node is over its limit in every burst (p99 7.5 ms).
 * Max lag is the k-sortedness: the node whose clock stepped back 30 ms
   keeps issuing IDs 30 ms "older" than its peers until its clock is
   corrected.
@@ -495,8 +547,8 @@ regions.
   the HTTP layer is. Clients take IDs in batches of 100, so the service sees
   10,000 requests per second at peak.
 * **Nodes:** at a conservative 5,000 requests per second per node, 2 nodes
-  carry the peak; for availability run 3 per region, 9 in total, using 9 of
-  the 32 worker numbers per datacenter.
+  carry the peak; for availability run 3 per region, 9 in total, using 3 of
+  the 32 worker numbers in each datacenter.
 * **Bandwidth:** a 19-digit ID is about 22 bytes in a JSON array, so a batch
   of 100 is about 2.3 KB: 10,000 requests per second is about 23 MB/s (180
   Mbit/s) across the fleet.
@@ -532,7 +584,7 @@ dedicated sequencer per partition instead.
 `make run` starts the ID service from [cmd/idserver](cmd/idserver/main.rs) on port 18004 (see [API](#api)); it serves until stopped, so `make run-all` builds it, starts it, waits for `/healthz` and stops it (commands run from this folder):
 
 ```bash
-make run        # cargo run --bin idserver -- --addr 127.0.0.1:18004 (Ctrl-C to stop)
+make run        # cargo run --bin idserver -- --addr 127.0.0.1:18004 --tickets ticket-data (Ctrl-C to stop)
 curl 'http://127.0.0.1:18004/snowflake?count=3'
 curl -i -H 'X-Request-Id: demo-42' 'http://127.0.0.1:18004/snowflake'
 curl 'http://127.0.0.1:18004/metrics'
@@ -552,6 +604,7 @@ make test-integration   # tests/integration: generators together and the HTTP se
 make test-regression    # tests/regression: golden JSON + named bug regressions
 make test               # all three
 make golden             # regenerate tests/regression/golden/*.json (review the diff!)
+make test-cmd           # tests/cmd: the server and the examples run as programs
 make load-test          # simulation + real HTTP run (see Going deeper)
 make lint               # clippy with warnings as errors
 ```
@@ -573,6 +626,10 @@ make lint               # clippy with warnings as errors
   storm, two datacenters never collide and fail over, scaling in and out
   under load, `/metrics` counting exactly what clients received, request ids
   and log lines, and a short real load run checked for correctness.
+* Command ([tests/cmd](tests/cmd/main.rs)): the server and the examples run as
+  programs. A server that is killed and started again, and two servers on one
+  ticket folder, never repeat a ticket; a log that cannot be written stops
+  nothing; bad flags and a busy address are reported.
 * Regression ([tests/regression](tests/regression/main.rs)): the scenarios in
   [internal/scenarios.rs](internal/scenarios.rs) against the
   [golden files](tests/regression/golden) that
@@ -594,8 +651,12 @@ make lint               # clippy with warnings as errors
   worker reissuing the old holder's last IDs, a round-robin counter shared
   across datacenters, least-loaded ties always picking the first node, the
   wait strategy hanging on a long clock step, a spare worker reused after a
-  second step, one clock step counted as many rollback events, and random
-  paths creating unbounded metric labels.
+  second step, a clock step during a wait hanging the generator or going
+  past the strategy, a renewal sending a node back from its spare to numbers
+  it had used, a release after a spare reporting the wrong history, a refusal
+  for a clock before the epoch during a wait not being counted, one clock
+  step counted as many rollback events, and random paths creating unbounded
+  metric labels.
 
 ## Further reading
 

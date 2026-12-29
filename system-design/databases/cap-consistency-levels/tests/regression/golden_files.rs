@@ -226,11 +226,18 @@ fn sloppy_quorum_claims() {
 #[test]
 fn anti_entropy_claims() {
     let g = by_name()["anti_entropy"];
+    // A differing leaf holds at least the key that differs, however deep the
+    // tree is, so fewer keys than that can never be exchanged.
+    for d in g["merkle"]["by_depth"].as_array().unwrap() {
+        assert!(d["keys_in_differing_leaves"].as_u64().unwrap() >= 25, "{d}");
+    }
     let runs = &g["replica_missed_500_writes"];
     let rr = named(runs, "name", "read repair only");
     let ae = named(runs, "name", "read repair + anti-entropy every 2 s");
     assert!(rr["divergent_after_20_s"].as_u64().unwrap() > 400);
     assert_eq!(ae["divergent_after_20_s"], 0);
+    // Nothing is repaired before the reads begin, 1.5 s after the restart.
+    assert!(ae["converged_ms_after_restart"].as_u64().unwrap() > 1_500);
     let hw = g["hint_window_5s"].as_array().unwrap();
     assert_eq!(
         (
