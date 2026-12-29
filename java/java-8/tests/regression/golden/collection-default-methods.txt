@@ -2,8 +2,8 @@
 getOrDefault pen=2, ink=0
 computeIfAbsent multimap: {a=[apple, avocado], b=[banana, blueberry], c=[cherry]}
 merge word count: {be=2, not=1, or=1, to=2}
-merge take pen: {pen=1}
-merge take pen again (reaches 0, removed): {}
+take pen: {pen=1}
+take pen again (reaches 0, removed): {}
 computeIfPresent: {a=11}
 compute twice on b: {a=11, b=2}
 compute -> null removes a: {b=2}

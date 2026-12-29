@@ -60,10 +60,13 @@ class JsonRendererTest {
         assertEquals("{\"x\\\"y\":null}", JsonRenderer.render(new JObject(Map.of("x\"y", new JNull()))));
     }
 
+    /** RFC 8259, section 6: "Infinity and NaN are not permitted", so no JNumber can hold them. */
     @Test
-    void infinityIsNotTreatedAsAWholeNumber() {
-        // Edge case for the guard: rint(Infinity) == Infinity, so the guard excludes it explicitly.
-        assertEquals("Infinity", JsonRenderer.render(new JNumber(Double.POSITIVE_INFINITY)));
+    void numbersThatJsonCannotWriteAreRejected() {
+        for (double value : new double[] {Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN}) {
+            assertThrows(IllegalArgumentException.class, () -> new JNumber(value));
+        }
+        assertEquals("1.7976931348623157E308", JsonRenderer.render(new JNumber(Double.MAX_VALUE)));
     }
 
     @Test

@@ -17,7 +17,8 @@ import java.util.List;
  *   <li><b>parenthesized patterns</b> {@code (p)}, e.g. {@code o instanceof (String s && s.isEmpty())}
  *       (removed again in Java 21);</li>
  *   <li><b>{@code case null}</b>: a pattern switch can handle {@code null} itself instead of
- *       throwing {@link NullPointerException} (without it, null still throws);</li>
+ *       throwing {@link NullPointerException} (without it, null still throws, unless a type
+ *       pattern covers the whole selector type: {@code case Object o} matches null until Java 18);</li>
  *   <li><b>exhaustiveness</b>: a switch over a sealed hierarchy that covers every permitted
  *       subtype needs no {@code default}; the compiler checks it;</li>
  *   <li><b>dominance</b>: a case that can never match because an earlier one catches all its

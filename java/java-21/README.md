@@ -88,8 +88,9 @@ if (obj instanceof Line(Point(var x1, var y1), Point(var x2, var y2))) {
 **When to use it.** Whenever code branches on the *shape* of data held in records, especially
 with sealed hierarchies.
 
-**Common mistakes.** A nested pattern such as `Box(String s)` does **not** match a `null`
-component; only `var`/total patterns do. Record patterns never match a `null` object. (Record
+**Common mistakes.** On a `Box<?>` the nested pattern `Box(String s)` does **not** match a `null`
+component; only `var` and types that cover the whole component type do (`Box(String s)` on a
+`Box<String>` matches it). Record patterns never match a `null` object. (Record
 patterns in enhanced `for` loops were in the Java 20 preview and were dropped in 21.)
 
 ## Pattern matching for switch (JEP 441, standard)

@@ -66,8 +66,10 @@ public final class UnixSocketsExample {
      */
     public static String echoUpperCase(Path socketFile, String request) {
         UnixDomainSocketAddress address = UnixDomainSocketAddress.of(socketFile);
+        boolean bound = false;
         try (ServerSocketChannel server = ServerSocketChannel.open(StandardProtocolFamily.UNIX)) {
             server.bind(address); // creates the socket file
+            bound = true;
             try (SocketChannel client = SocketChannel.open(address);
                  SocketChannel accepted = server.accept()) {
                 client.write(ByteBuffer.wrap(request.getBytes(StandardCharsets.UTF_8)));
@@ -81,7 +83,11 @@ public final class UnixSocketsExample {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } finally {
-            deleteQuietly(socketFile); // the file outlives the channel otherwise
+            // The file outlives the channel, so remove it, but only if this call created it: when bind
+            // fails because the path is taken, the file there belongs to somebody else.
+            if (bound) {
+                deleteQuietly(socketFile);
+            }
         }
     }
 
@@ -94,8 +100,10 @@ public final class UnixSocketsExample {
     @SuppressWarnings("try") // the client only needs to be connected, it is not used otherwise
     public static String peerUser(Path socketFile) {
         UnixDomainSocketAddress address = UnixDomainSocketAddress.of(socketFile);
+        boolean bound = false;
         try (ServerSocketChannel server = ServerSocketChannel.open(StandardProtocolFamily.UNIX)) {
             server.bind(address);
+            bound = true;
             try (SocketChannel client = SocketChannel.open(address);
                  SocketChannel accepted = server.accept()) {
                 // SO_PEERCRED: the kernel reports the uid/gid of the process on the other end.
@@ -105,7 +113,9 @@ public final class UnixSocketsExample {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } finally {
-            deleteQuietly(socketFile);
+            if (bound) {
+                deleteQuietly(socketFile);
+            }
         }
     }
 

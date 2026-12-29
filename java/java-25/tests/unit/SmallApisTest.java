@@ -178,9 +178,11 @@ class SmallApisTest {
         /** The code behind a completed task is interrupted too, it does not run to its end. */
         @Test
         void timeoutActionAlsoInterruptsTheRunningTask() throws Exception {
+            CountDownLatch started = new CountDownLatch(1);
             CountDownLatch interrupted = new CountDownLatch(1);
             try (ForkJoinPool pool = new ForkJoinPool(1)) {
                 assertEquals("cached", pool.submitWithTimeout(() -> {
+                    started.countDown();
                     try {
                         Thread.sleep(30_000);
                     } catch (InterruptedException e) {
@@ -188,7 +190,11 @@ class SmallApisTest {
                         throw e;
                     }
                     return "fresh";
-                }, 50, TimeUnit.MILLISECONDS, task -> task.complete("cached")).get());
+                }, 50, TimeUnit.MILLISECONDS, task -> {
+                    // On a busy machine the timeout can come first; a completed task never starts.
+                    awaitQuietly(started);
+                    task.complete("cached");
+                }).get());
                 assertTrue(interrupted.await(10, TimeUnit.SECONDS), "the sleeping task was interrupted");
             }
         }
@@ -196,17 +202,25 @@ class SmallApisTest {
         /** Closing a pool runs a delayed task that is still waiting, unless it is told to drop them. */
         @Test
         void closeRunsDelayedTasksUnlessTheyAreCancelled() {
-            assertTrue(delayedTaskRunsAtClose(false));
-            assertFalse(delayedTaskRunsAtClose(true));
+            assertTrue(delayedTaskRunsAtClose(false, 200));
+            assertFalse(delayedTaskRunsAtClose(true, 30_000)); // long, so that it cannot run before close()
         }
 
-        private boolean delayedTaskRunsAtClose(boolean cancelDelayed) {
+        private void awaitQuietly(CountDownLatch latch) {
+            try {
+                assertTrue(latch.await(10, TimeUnit.SECONDS));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        private boolean delayedTaskRunsAtClose(boolean cancelDelayed, long delayMillis) {
             AtomicBoolean ran = new AtomicBoolean();
             try (ForkJoinPool pool = new ForkJoinPool(1)) {
                 if (cancelDelayed) {
                     pool.cancelDelayedTasksOnShutdown();
                 }
-                pool.schedule(() -> ran.set(true), 500, TimeUnit.MILLISECONDS);
+                pool.schedule(() -> ran.set(true), delayMillis, TimeUnit.MILLISECONDS);
             }
             return ran.get();
         }

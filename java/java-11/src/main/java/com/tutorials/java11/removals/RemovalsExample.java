@@ -13,7 +13,8 @@ import java.util.Optional;
  *       ({@code javax.annotation.*}), {@code java.corba}, {@code java.transaction} and the
  *       aggregator {@code java.se.ee}. They were deprecated in Java 9. Code that used them must
  *       now add the libraries from Maven (Jakarta EE artifacts such as
- *       {@code jakarta.xml.bind:jakarta.xml.bind-api}). The tools {@code wsgen}, {@code wsimport},
+ *       {@code jakarta.xml.bind:jakarta.xml.bind-api}; versions 2.3.x keep the {@code javax}
+ *       package names, 3.0 and later use {@code jakarta}). The tools {@code wsgen}, {@code wsimport},
  *       {@code xjc}, {@code schemagen}, {@code idlj}, {@code orbd} went too.
  *       Note: {@code javax.transaction.xa} stayed, in the new {@code java.transaction.xa} module.</li>
  *   <li><b>JEP 335, Nashorn deprecated for removal</b>: the JavaScript engine module

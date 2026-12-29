@@ -10,7 +10,7 @@ import java.util.Locale;
  * <p>Java 10 understood Unicode 8. Java 11 jumps to Unicode 10, which added, for example,
  * U+20BF BITCOIN SIGN and emoji such as U+1F9D0 FACE WITH MONOCLE. On an older JDK
  * {@code Character.isDefined(0x20BF)} is false and {@code Character.getName} returns null;
- * on Java 11 they are known letters of the standard. Each later JDK keeps raising the version
+ * on Java 11 they are known characters. Each later JDK keeps raising the version
  * (Java 12: Unicode 11, Java 13: Unicode 12.1, ...).
  *
  * <p>Status: Standard (JEP 327).

@@ -83,6 +83,16 @@ class UnixSocketsExampleTest {
         assertTrue(Files.exists(taken.resolve("keep.txt")));
     }
 
+    /** A path that is taken, by another server's socket or any other file, is refused and left alone. */
+    @Test
+    void bindingOverAnExistingFileFailsAndKeepsTheFile() throws Exception {
+        Path taken = Files.writeString(dir.resolve("taken.txt"), "important");
+        assertThrows(UncheckedIOException.class, () -> UnixSocketsExample.echoUpperCase(taken, "abc"));
+        assertTrue(Files.exists(taken), "echoUpperCase deleted a file it did not create");
+        assertThrows(UncheckedIOException.class, () -> UnixSocketsExample.peerUser(taken));
+        assertEquals("important", Files.readString(taken));
+    }
+
     /** peerUser cannot bind inside a folder that does not exist. */
     @Test
     void peerUserNeedsAnExistingFolder() {

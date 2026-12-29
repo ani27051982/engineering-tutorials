@@ -21,8 +21,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * thousands of concurrent tasks. The API is the same as in Java 19 (first preview):
  * {@code Thread.ofVirtual()}, {@code Thread.startVirtualThread}, {@code Thread.isVirtual()},
  * {@code Executors.newVirtualThreadPerTaskExecutor()} and
- * {@code Executors.newThreadPerTaskExecutor(factory)}. What changed in this second preview is
- * mostly behind the scenes: the small APIs that came with the first preview
+ * {@code Executors.newThreadPerTaskExecutor(factory)}. The second preview changed no
+ * API; it gave the feature more time for feedback. The small APIs that came with the first preview
  * ({@code Thread.join(Duration)}, {@code Thread.sleep(Duration)}, {@code Thread.threadId()},
  * {@code Future.resultNow()}, {@code ExecutorService.close()}...) are already final since Java
  * 19, and JFR events and thread dumps cover virtual threads. Final in Java 21 (JEP 444).

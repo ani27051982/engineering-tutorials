@@ -47,6 +47,13 @@ class PresizedCollectionsTest {
         assertEquals(16, PresizedCollections.tableSizeFor(16));
     }
 
+    /** HashMap never uses more than 2^30 buckets; the next power of two would not fit an int. */
+    @Test
+    void tableSizeStopsAtTheLargestTable() {
+        assertEquals(1 << 30, PresizedCollections.tableSizeFor((1 << 30) + 1));
+        assertEquals(1 << 30, PresizedCollections.capacityFor(Integer.MAX_VALUE));
+    }
+
     @Test
     void negativeExpectedSizeIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> PresizedCollections.capacityFor(-1));

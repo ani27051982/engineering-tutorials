@@ -217,8 +217,8 @@ counts.merge(word, 1, Integer::sum);
 
 **Mistakes:** a remapping function that returns `null` *removes* the entry; `merge` on an absent key
 stores the given value without calling the function (so "take one from stock" written with `merge`
-alone puts 1 in stock); `removeIf` on
-`Arrays.asList` throws `UnsupportedOperationException`.
+alone puts 1 in stock; `computeIfPresent` does nothing for an absent key); `removeIf` on
+`Arrays.asList` throws `UnsupportedOperationException` as soon as an element matches.
 
 ## String.join and StringJoiner
 

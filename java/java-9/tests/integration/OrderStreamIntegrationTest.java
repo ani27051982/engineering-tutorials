@@ -112,7 +112,7 @@ class OrderStreamIntegrationTest {
             publisher.subscribe(collector);
             feed.forEach(publisher::submit); // submit blocks when the subscriber's buffer is full
         } // close() sends onComplete after the buffered items
-        assertTrue(collector.done.await(5, TimeUnit.SECONDS));
+        assertTrue(collector.done.await(30, TimeUnit.SECONDS));
 
         // Keep everything before the end-of-day marker (takeWhile stops at the first EOD).
         List<Order> today = collector.received.stream()

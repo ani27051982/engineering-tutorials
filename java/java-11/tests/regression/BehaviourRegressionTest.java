@@ -140,6 +140,7 @@ class BehaviourRegressionTest {
     /** HttpRequest.timeout ends when the headers arrive (until Java 26): a body that stalls is not covered. */
     @Test
     void requestTimeoutDoesNotCoverTheBody() throws Exception {
+        CountDownLatch headersArrived = new CountDownLatch(1);
         CountDownLatch sendBody = new CountDownLatch(1);
         HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/", exchange -> {
@@ -156,11 +157,15 @@ class BehaviourRegressionTest {
         server.start();
         try {
             HttpRequest request = HttpRequest.newBuilder(HttpClientExample.baseUri(server))
-                    .timeout(Duration.ofSeconds(1)).build();
+                    .timeout(Duration.ofSeconds(5)).build();
             CompletableFuture<HttpResponse<String>> response = HttpClientExample.newClient()
-                    .sendAsync(request, HttpResponse.BodyHandlers.ofString());
-            // Twice the request timeout later the call is still waiting. get(time, unit) does cover the body.
-            assertThrows(TimeoutException.class, () -> response.get(2, TimeUnit.SECONDS));
+                    .sendAsync(request, info -> {
+                        headersArrived.countDown();
+                        return HttpResponse.BodySubscribers.ofString(StandardCharsets.UTF_8);
+                    });
+            assertTrue(headersArrived.await(30, TimeUnit.SECONDS));
+            // Once the request timeout has passed the call is still waiting. get(time, unit) does cover the body.
+            assertThrows(TimeoutException.class, () -> response.get(6, TimeUnit.SECONDS));
             sendBody.countDown();
             assertEquals("late", response.get(30, TimeUnit.SECONDS).body());
         } finally {

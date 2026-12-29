@@ -15,8 +15,8 @@ import java.util.stream.IntStream;
 /**
  * Ahead-of-time class loading and linking (JEP 483, Java 24, first JEP of Project Leyden):
  * a training run records which classes the application loads; an AOT cache then stores them
- * already loaded and linked, so later starts skip that work (the JEP reports start-up gains of
- * up to 40% for large frameworks).
+ * already loaded and linked, so later starts skip that work (the JDK developers measured up to 42%
+ * less start-up time, with Spring PetClinic among others; the gain depends on the application).
  *
  * <p>Workflow in Java 24 (three commands, all on the same JDK, same class path of JAR files):
  * <pre>

@@ -35,11 +35,14 @@ class CollectionDefaultMethodsTest {
     }
 
     @Test
-    void mergeCountsAndRemovesOnNull() {
+    void mergeCountsAndTakeOneRemovesAtZero() {
         assertEquals("{a=2, b=1}", CollectionDefaultMethodsExample.wordCount(Arrays.asList("a", "b", "a")).toString());
         Map<String, Integer> stock = new TreeMap<>();
         stock.put("pen", 1);
         assertEquals("{}", CollectionDefaultMethodsExample.takeOne(stock, "pen").toString());
+        stock.put("pen", 0);
+        assertEquals("{}", CollectionDefaultMethodsExample.takeOne(stock, "pen").toString(),
+                "taking from an empty entry must not leave a negative count");
         // merge on an absent key would insert the given value (1) and create stock out of nothing.
         assertEquals("{}", CollectionDefaultMethodsExample.takeOne(new TreeMap<String, Integer>(), "ink").toString());
     }

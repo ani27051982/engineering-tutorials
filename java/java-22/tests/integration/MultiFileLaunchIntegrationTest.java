@@ -1,10 +1,14 @@
 package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java22.multifilelaunch.MultiFileLaunchExample;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import support.Processes;
 
 /**
@@ -36,11 +40,11 @@ class MultiFileLaunchIntegrationTest {
 
     /** A program that refers to a class that does not exist anywhere still fails to compile. */
     @Test
-    void missingClassIsStillACompileError() throws Exception {
-        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("jep458");
-        java.nio.file.Path main = dir.resolve("Broken.java");
-        java.nio.file.Files.writeString(main, "class Broken { public static void main(String[] a) { new Missing(); } }");
+    void missingClassIsStillACompileError(@TempDir Path dir) throws Exception {
+        Path main = dir.resolve("Broken.java");
+        Files.writeString(main, "class Broken { public static void main(String[] a) { new Missing(); } }");
         Processes.Result result = Processes.run(MultiFileLaunchExample.launchCommand(Processes.java(), main));
         assertEquals(1, result.exitCode());
+        assertTrue(result.stderr().contains("Missing"), result.stderr());
     }
 }

@@ -72,20 +72,18 @@ public final class CollectionDefaultMethodsExample {
     }
 
     /**
-     * merge returning null removes the key: here, consuming stock until it reaches zero. An item
-     * that is not in stock is left alone.
+     * computeIfPresent returning null removes the key: here, consuming stock until it reaches zero.
+     * An item that is not in stock is left alone. merge would be wrong here: for an absent key it
+     * stores the given value without calling the function, so taking an item that is out of stock
+     * would put 1 of it in stock.
      *
      * @param stock stock levels (modified)
      * @param item the item to take
      * @return the stock map after the change
      */
     public static Map<String, Integer> takeOne(Map<String, Integer> stock, String item) {
-        // For an absent key merge stores the given value without calling the function, so without
-        // this check, taking an item that is out of stock would put 1 of it in stock.
-        if (stock.containsKey(item)) {
-            // When the result would be 0 we return null, and merge deletes the entry.
-            stock.merge(item, 1, (old, one) -> old - one == 0 ? null : old - one);
-        }
+        // One call, so it is also safe on a ConcurrentHashMap; containsKey followed by an update is not.
+        stock.computeIfPresent(item, (key, count) -> count > 1 ? count - 1 : null);
         return stock;
     }
 
@@ -186,8 +184,8 @@ public final class CollectionDefaultMethodsExample {
         out.println("computeIfAbsent multimap: "
                 + groupByFirstLetter(Arrays.asList("apple", "avocado", "banana", "blueberry", "cherry")));
         out.println("merge word count: " + wordCount(Arrays.asList("to", "be", "or", "not", "to", "be")));
-        out.println("merge take pen: " + takeOne(stock, "pen"));
-        out.println("merge take pen again (reaches 0, removed): " + takeOne(stock, "pen"));
+        out.println("take pen: " + takeOne(stock, "pen"));
+        out.println("take pen again (reaches 0, removed): " + takeOne(stock, "pen"));
         for (String line : computeVariants()) {
             out.println(line);
         }

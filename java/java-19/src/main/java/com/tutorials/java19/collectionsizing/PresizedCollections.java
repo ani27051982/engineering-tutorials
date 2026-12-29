@@ -49,10 +49,10 @@ public final class PresizedCollections {
         return tableSizeFor(raw);
     }
 
-    /** What HashMap does with a requested capacity: round up to a power of two (minimum 1). */
+    /** What HashMap does with a requested capacity: round up to a power of two (1 to 2^30). */
     public static int tableSizeFor(int capacity) {
         int n = -1 >>> Integer.numberOfLeadingZeros(Math.max(capacity, 1) - 1);
-        return n < 0 ? 1 : n + 1;
+        return n < 0 ? 1 : Math.min(n, (1 << 30) - 1) + 1;
     }
 
     /** Resize threshold of a table of {@code capacity} buckets with load factor 0.75. */

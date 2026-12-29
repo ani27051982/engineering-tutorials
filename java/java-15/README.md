@@ -274,7 +274,7 @@ mvn -q compile && java --enable-preview -cp target/classes \
   constructors can no longer assign fields). Preview code compiled for 14 must be recompiled for 15.
 * Nashorn is gone: code using `ScriptEngineManager().getEngineByName("nashorn")` now gets `null`.
 * `-XX:+UseBiasedLocking` must be set explicitly if an old, uncontended-lock-heavy application really
-  benefits; expect a warning, and the option disappears in 18.
+  benefits; expect a warning. JDK 18 ignores the option and JDK 19 refuses to start with it.
 * NPE messages now appear by default; log parsers that matched `java.lang.NullPointerException` with
   no message may need updating.
 * RMI Activation users should plan a migration before 17.

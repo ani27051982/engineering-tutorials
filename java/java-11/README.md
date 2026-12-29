@@ -271,7 +271,8 @@ Both need `-XX:+UnlockExperimentalVMOptions` before `-XX:+UseEpsilonGC` / `-XX:+
   `java.activation`, `java.xml.ws.annotation` (`javax.annotation.*`), `java.transaction`, the
   CORBA module `java.corba`, and their tools (`wsgen`, `wsimport`, `xjc`, `schemagen`, `idlj`,
   `orbd`...). `javax.transaction.xa` survived in the new `java.transaction.xa` module. Fix: add the
-  Jakarta artifacts (for example `jakarta.xml.bind:jakarta.xml.bind-api` plus an implementation).
+  Jakarta artifacts (for example `jakarta.xml.bind:jakarta.xml.bind-api` plus an implementation). Take
+  version 2.3.x to keep your `javax.xml.bind` imports: from 3.0 on the package is `jakarta.xml.bind`.
 - **Deprecated for removal:** Nashorn (`jdk.scripting.nashorn`, removed in 15) and Pack200
   (removed in 14). The example reads the `@Deprecated(forRemoval = true)` annotations at run time.
 - Also removed: `Thread.destroy()`, `Thread.stop(Throwable)`, the Applet/Web Start support of

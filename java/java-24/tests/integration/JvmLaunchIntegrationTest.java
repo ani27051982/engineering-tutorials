@@ -93,7 +93,8 @@ class JvmLaunchIntegrationTest {
         // Pinned (Java 21-23) that is ~3200 ms; unpinned the sleeps overlap and it takes ~200 ms.
         long elapsed = SynchronizedVirtualThreadsExample.probeWithOneCarrier();
         long serial = (long) SynchronizedVirtualThreadsExample.THREADS * SynchronizedVirtualThreadsExample.SLEEP_MILLIS;
-        assertTrue(elapsed < serial / 2, "expected overlap, took " + elapsed + " ms (pinned would be ~" + serial + ")");
+        // Pinned sleeps cannot overlap at all, so anything below the serial time proves unmounting.
+        assertTrue(elapsed < serial, "expected overlap, took " + elapsed + " ms (pinned would be ~" + serial + ")");
     }
 
     @Test

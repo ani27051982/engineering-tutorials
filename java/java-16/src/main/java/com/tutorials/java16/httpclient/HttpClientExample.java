@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Flow;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiPredicate;
 
 /**
@@ -108,9 +109,11 @@ public final class HttpClientExample {
      *
      * @param publisher a body publisher
      * @return its content decoded as UTF-8
+     * @throws IllegalStateException if the publisher fails or the calling thread is interrupted
      */
     public static String drain(HttpRequest.BodyPublisher publisher) {
         List<ByteBuffer> buffers = new ArrayList<>();
+        AtomicReference<Throwable> failure = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         publisher.subscribe(new Flow.Subscriber<>() {
             @Override
@@ -125,6 +128,7 @@ public final class HttpClientExample {
 
             @Override
             public void onError(Throwable throwable) {
+                failure.set(throwable);
                 done.countDown();
             }
 
@@ -137,6 +141,11 @@ public final class HttpClientExample {
             done.await();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted while reading the body", e);
+        }
+        if (failure.get() != null) {
+            // What arrived before the error is only part of the body: never pass it off as the whole.
+            throw new IllegalStateException("the body publisher failed", failure.get());
         }
         // Join the bytes first and decode once: a multi-byte character may be split between buffers.
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

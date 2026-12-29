@@ -155,7 +155,7 @@ public final class SynchronizedVirtualThreadsExample {
         long elapsed = probeWithOneCarrier();
         long serial = (long) THREADS * SLEEP_MILLIS;
         out.println(THREADS + " threads sleeping " + SLEEP_MILLIS + " ms inside synchronized, 1 carrier thread:");
-        out.println("  pinned would take about " + serial + " ms; overlapped (not pinned): " + (elapsed < serial / 2));
+        out.println("  pinned would take about " + serial + " ms; overlapped (not pinned): " + (elapsed < serial));
     }
 
     /**

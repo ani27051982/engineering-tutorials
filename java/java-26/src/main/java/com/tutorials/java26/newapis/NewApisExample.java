@@ -24,8 +24,9 @@ import java.util.UUID;
  *       which keeps database B-tree indexes compact, unlike random version 4 ids;</li>
  *   <li>{@link Process} now has {@code close()} (it implements {@code Closeable}): closing
  *       closes its three pipes and then waits for the process to end, so a try-with-resources
- *       block cannot leak a child process or its file descriptors. It does not kill the process:
- *       a child that never ends blocks {@code close()} until the thread is interrupted;</li>
+ *       block cannot leak a child process or its file descriptors. A child that
+ *       never ends blocks {@code close()} until the waiting thread is interrupted; only then is
+ *       it destroyed forcibly;</li>
  *   <li>{@link ByteOrder} is now an {@code enum}, so it works in a {@code switch};</li>
  *   <li>{@link MemoryMXBean#getTotalGcCpuTime()}: CPU time all GC threads used, in nanoseconds
  *       (or -1 if not supported), to tell how much of the CPU the collector costs.</li>

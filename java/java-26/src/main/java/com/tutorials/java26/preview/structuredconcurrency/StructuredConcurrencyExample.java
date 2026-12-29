@@ -201,7 +201,9 @@ public final class StructuredConcurrencyExample {
          */
         @Override
         public List<String> result() {
-            return results.stream().sorted().toList();
+            // After a timeout a subtask that is just finishing can still call onComplete. The
+            // synchronized list protects single calls, not iteration, so sort a copy of it.
+            return List.copyOf(results).stream().sorted().toList();
         }
     }
 

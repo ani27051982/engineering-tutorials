@@ -65,6 +65,9 @@ class GatherersPreviewTest {
         assertEquals(List.of(List.of("ab", "cd"), List.of("efghij"), List.of("k")),
                 Stream.of("ab", "cd", "efghij", "k").gather(GatherersExample.batchByLength(5)).toList());
         assertEquals(List.of(), Stream.<String>empty().gather(GatherersExample.batchByLength(5)).toList());
+        // Downstream stops after one batch: the gatherer stops too, also on an endless stream.
+        assertEquals(List.of(List.of("ab", "ab")),
+                Stream.generate(() -> "ab").gather(GatherersExample.batchByLength(5)).limit(1).toList());
     }
 
     /** Error path: a non-positive batch size is a programming error. */

@@ -47,7 +47,7 @@ public final class ResolverExample {
         };
     }
 
-    /** Resolves {@code host} with the given resolver and IPv4-first policy; "host -> a, b" or the error. */
+    /** Resolves {@code host} with the given resolver and IPv4-only policy; "host -> a, b" or the error. */
     public static String resolve(InetAddressResolver resolver, String host) {
         try {
             return host + " -> " + resolver.lookupByName(host, LookupPolicy.of(LookupPolicy.IPV4))

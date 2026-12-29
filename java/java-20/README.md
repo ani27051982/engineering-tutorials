@@ -134,7 +134,9 @@ compiles both.
 Parenthesized patterns still exist in Java 20 but were removed in 21, so they are not used here.
 
 **Common mistakes.** An unguarded case before the guarded case of the same type (compile error:
-dominated); forgetting that without `case null` the switch throws `NullPointerException`.
+dominated); forgetting that without `case null` the switch throws `NullPointerException`. Rendering
+JSON with string concatenation: quotes, backslashes and control characters must be escaped (`quote`
+does it), and `Infinity` and `NaN` are not JSON numbers, so `JNumber` refuses them.
 
 ## Virtual threads (JEP 436, PREVIEW)
 

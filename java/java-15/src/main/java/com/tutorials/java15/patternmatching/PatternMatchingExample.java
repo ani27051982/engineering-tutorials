@@ -52,7 +52,7 @@ public final class PatternMatchingExample {
             return "string of length " + s.length();
         }
         if (value instanceof List<?> list) {
-            // a generic type can be matched with a wildcard (List<String> would be unchecked)
+            // a generic type can be matched with a wildcard (List<String> does not compile here)
             return "list with " + list.size() + " element(s)";
         }
         return "something else: " + value;

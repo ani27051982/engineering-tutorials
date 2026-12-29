@@ -127,7 +127,7 @@ public final class SmallApisExample {
     }
 
     /**
-     * Prints a deterministic walkthrough (process examples run in the integration tests only,
+     * Prints a deterministic walkthrough (process examples run in the tests only,
      * because their output depends on the installed JDK).
      *
      * @param out where to print

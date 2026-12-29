@@ -2,6 +2,7 @@ package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java16.httpclient.HttpClientExample;
@@ -66,9 +67,9 @@ class HttpClientExampleTest {
         assertEquals("", HttpClientExample.drain(body));
     }
 
-    /** A publisher that fails ends the drain with whatever arrived before the error. */
+    /** A publisher that fails half-way must not look like a complete, shorter body. */
     @Test
-    void drainStopsAtAnError() {
+    void drainReportsAnError() {
         Flow.Publisher<ByteBuffer> failing = subscriber -> {
             subscriber.onSubscribe(new Flow.Subscription() {
                 @Override
@@ -82,7 +83,9 @@ class HttpClientExampleTest {
             subscriber.onNext(ByteBuffer.wrap("part".getBytes(StandardCharsets.UTF_8)));
             subscriber.onError(new IllegalStateException("connection lost"));
         };
-        assertEquals("part", HttpClientExample.drain(HttpRequest.BodyPublishers.fromPublisher(failing)));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> HttpClientExample.drain(HttpRequest.BodyPublishers.fromPublisher(failing)));
+        assertEquals("connection lost", e.getCause().getMessage());
     }
 
     /** An interrupted caller does not wait for a publisher that never finishes, and stays interrupted. */
@@ -99,7 +102,8 @@ class HttpClientExampleTest {
         });
         Thread.currentThread().interrupt();
         try {
-            assertEquals("", HttpClientExample.drain(HttpRequest.BodyPublishers.fromPublisher(silent)));
+            assertThrows(IllegalStateException.class,
+                    () -> HttpClientExample.drain(HttpRequest.BodyPublishers.fromPublisher(silent)));
             assertTrue(Thread.currentThread().isInterrupted());
         } finally {
             Thread.interrupted(); // leave the JUnit thread clean

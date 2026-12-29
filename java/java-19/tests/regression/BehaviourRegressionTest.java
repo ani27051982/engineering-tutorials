@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java19.collectionsizing.PresizedCollections;
 import com.tutorials.java19.threadapis.ThreadApis;
+import java.io.File;
 import java.lang.reflect.Constructor;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.CompletableFuture;
@@ -55,7 +57,20 @@ class BehaviourRegressionTest {
 
     @Test
     void newHashMapSizesForEntriesNotBuckets() {
-        assertEquals(256, PresizedCollections.capacityFor(97));
+        // The table is private, so a child JVM opens java.util and reads the real sizes. Each line
+        // is: expected entries, buckets of new HashMap<>(n), buckets of HashMap.newHashMap(n).
+        Jvm.Result result = Jvm.run("--add-opens=java.base/java.util=ALL-UNNAMED", "-cp",
+                Jvm.mainClasses() + File.pathSeparator + Path.of("target", "test-classes").toAbsolutePath(),
+                "support.HashTableSizeProbe", "12", "13", "96", "97", "100");
+        assertEquals(0, result.exitCode, result.toString());
+        assertEquals("12 16 16\n13 16 32\n96 128 128\n97 128 256\n100 128 256\n", result.stdout);
+        // The lesson's own arithmetic says the same.
+        for (String line : result.stdout.split("\n")) {
+            String[] sizes = line.split(" ");
+            int expected = Integer.parseInt(sizes[0]);
+            assertEquals(Integer.parseInt(sizes[1]), PresizedCollections.tableSizeFor(expected), line);
+            assertEquals(Integer.parseInt(sizes[2]), PresizedCollections.capacityFor(expected), line);
+        }
     }
 
     @Test

@@ -173,7 +173,9 @@ the same type (`case 0` before `case Integer i && i > 0`), and exhaustiveness is
 for sealed generic hierarchies.
 
 **Common mistakes.** Putting the unguarded case first (compile error: it dominates the guarded
-one); forgetting that without `case null` the switch still throws `NullPointerException`;
+one); forgetting that without `case null` the switch still throws `NullPointerException` (in
+Java 17 and 18 a type pattern for the whole selector type, `case Object o` here, matches `null`
+too; from 19 on it does not);
 falling through into a pattern that binds a variable (compile error). The syntax changed later
 (`when` guards in 19, parenthesized patterns removed in 21), so preview code must be updated
 when you move JDKs.
@@ -328,7 +330,7 @@ your OS locale; add `-Dfile.encoding=COMPAT` by hand to see the pre-18 default.
 ## Previews in this release
 
 Pattern matching for `switch` (JEP 420) is a preview: its classes compile and run only with
-`--enable-preview` on JDK 18. The syntax shown here (`&&` guards, parenthesized patterns) is
-specific to Java 17/18; Java 19 switched to `when` guards and Java 21 made the feature final
-without parenthesized patterns. The preview code lives in `com.tutorials.java18.preview` and
+`--enable-preview` on JDK 18. The `&&` guards shown here exist only in Java 17 and 18: Java 19
+switched to `when`. Parenthesized patterns lasted until Java 20; Java 21 made the feature final
+without them. The preview code lives in `com.tutorials.java18.preview` and
 its tests in `tests/*/preview`.

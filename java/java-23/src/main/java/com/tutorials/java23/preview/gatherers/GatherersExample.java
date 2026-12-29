@@ -134,7 +134,9 @@ public final class GatherersExample {
                 Batch::new,
                 (batch, item, downstream) -> {
                     if (!batch.items.isEmpty() && batch.chars + item.length() > maxChars) {
-                        downstream.push(List.copyOf(batch.items)); // full: emit and start again
+                        if (!downstream.push(List.copyOf(batch.items))) { // full: emit and start again
+                            return false;                                 // nobody wants more: stop
+                        }
                         batch.items.clear();
                         batch.chars = 0;
                     }

@@ -58,7 +58,8 @@ public final class HiddenClassesExample {
      *
      * @param bytes class-file bytes of a class in this package
      * @return the hidden class
-     * @throws IllegalAccessException if the bytes describe a class in another package
+     * @throws IllegalAccessException if the lookup lacks full privilege access (never for our own lookup)
+     * @throws IllegalArgumentException if the bytes describe a class in another package
      */
     public static Class<?> defineHidden(byte[] bytes) throws IllegalAccessException {
         // Our own lookup has full privileges in this package, which defineHiddenClass requires.

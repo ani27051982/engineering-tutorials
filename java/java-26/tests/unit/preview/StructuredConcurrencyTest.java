@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java26.preview.structuredconcurrency.StructuredConcurrencyExample;
 import com.tutorials.java26.preview.structuredconcurrency.StructuredConcurrencyExample.Dashboard;
+import com.tutorials.java26.preview.structuredconcurrency.StructuredConcurrencyExample.PartialResults;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.StructuredTaskScope;
+import java.util.concurrent.StructuredTaskScope.Subtask;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -128,6 +130,27 @@ class StructuredConcurrencyTest {
     void partialResultsWithoutTimeoutContainEverything() throws Exception {
         List<Callable<String>> tasks = List.of(() -> "x", () -> "y");
         assertEquals(List.of("x", "y"), StructuredConcurrencyExample.partialWithin(tasks, Duration.ofSeconds(30)));
+    }
+
+    /** After a timeout a subtask that is just finishing may still report while result() reads. */
+    @Test
+    void partialResultsCanBeReadWhileASubtaskStillReports() throws Exception {
+        Subtask<String> finished;
+        try (var scope = StructuredTaskScope.open(StructuredTaskScope.Joiner.<String>awaitAll())) {
+            finished = scope.fork(() -> "late");
+            scope.join();
+        }
+        PartialResults joiner = new PartialResults();
+        Thread reporter = Thread.ofPlatform().start(() -> {
+            for (int i = 0; i < 20_000; i++) {
+                joiner.onComplete(finished);
+            }
+        });
+        while (reporter.isAlive()) {
+            joiner.result(); // threw ConcurrentModificationException when it read the live list
+        }
+        reporter.join();
+        assertEquals(20_000, joiner.result().size());
     }
 
     @Test

@@ -202,7 +202,7 @@ of a counter, so the receiver has to open them with one `Cipher` in the same ord
 | `Duration.MIN`, `Duration.MAX` | "no limit" defaults without magic numbers |
 | `Instant.plusSaturating(Duration)` | deadlines that clamp to `Instant.MAX`/`MIN` instead of throwing |
 | `UUID.ofEpochMillis(long)` | version 7 UUIDs: millisecond timestamp in the top 48 bits, then random; they sort by time, which keeps database indexes compact |
-| `Process.close()` (`Process` is `Closeable`) | `try (Process p = pb.start()) { ... }` closes its pipes, then waits until the process has ended (it does not kill it) |
+| `Process.close()` (`Process` is `Closeable`) | `try (Process p = pb.start()) { ... }` closes its pipes, then waits until the process has ended; it kills it only if the waiting thread is interrupted |
 | `ByteOrder` is an `enum` | `switch (order) { case BIG_ENDIAN -> ...; case LITTLE_ENDIAN -> ...; }` |
 | `MemoryMXBean.getTotalGcCpuTime()` | CPU nanoseconds spent in GC (or -1), to watch GC overhead |
 
@@ -264,8 +264,10 @@ try (var scope = StructuredTaskScope.open(new PartialResults(), cf -> cf.withTim
 }
 ```
 
-Common mistake: calling `Subtask.get()` before `join()` (it throws), or letting a subtask escape
-the `try` block.
+Common mistakes: calling `Subtask.get()` before `join()` (it throws), or letting a subtask escape
+the `try` block. After a timeout, a subtask that is just finishing can still call `onComplete` while
+`join()` reads `result()`, so `PartialResults` sorts a copy of its list; iterating over the
+synchronized list itself can throw `ConcurrentModificationException`.
 
 ## Primitive types in patterns (JEP 530, preview)
 

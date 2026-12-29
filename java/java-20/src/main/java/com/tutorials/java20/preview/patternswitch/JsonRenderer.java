@@ -41,8 +41,14 @@ public final class JsonRenderer {
     public record JBool(boolean value) implements Json {
     }
 
-    /** A number. */
+    /** A number. JSON cannot write infinity or NaN (RFC 8259), so they are refused here. */
     public record JNumber(double value) implements Json {
+        /** Rejects the three doubles that have no JSON form. */
+        public JNumber {
+            if (!Double.isFinite(value)) {
+                throw new IllegalArgumentException("not a JSON number: " + value);
+            }
+        }
     }
 
     /** A string. */

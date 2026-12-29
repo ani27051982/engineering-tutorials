@@ -94,7 +94,7 @@ public final class RecordPatternsExample {
             case Box(String s) -> "box of text \"" + s + "\"";
             case Box(Integer i) when i > 100 -> "box of a big number " + i;
             case Box(Integer i) -> "box of a number " + i;
-            // A nested type pattern never matches null, so a null value falls through to here:
+            // A type narrower than the component's never matches null, so null falls through to here:
             // 'var v' (like any total pattern on the component) does match null.
             case Box(var v) -> "box of " + (v == null ? "nothing" : v.getClass().getSimpleName());
         };

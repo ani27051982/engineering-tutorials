@@ -97,7 +97,7 @@ public final class AotCacheExample {
 
     /**
      * Production run with the cache. {@code -XX:AOTMode=on} makes the JVM fail instead of
-     * starting without an unusable cache, which is what a test wants.
+     * starting without the cache when it is unusable, which is what a test wants.
      *
      * @param jar the application JAR (same class path as in training)
      * @param cache the cache
