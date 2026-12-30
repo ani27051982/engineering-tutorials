@@ -25,6 +25,7 @@ on:
       - "system-design/scalability/auto-scaling/**"
       - "system-design/scalability/latency-percentiles-capacity-planning/**"
       - "system-design/scalability/metastable-failures/**"
+      - "system-design/scalability/model-serving-capacity/**"
       - "system-design/full-systems/hotel-booking/**"
       - "system-design/full-systems/photo-feed/**"
   pull_request:
@@ -50,6 +51,7 @@ on:
       - "system-design/scalability/auto-scaling/**"
       - "system-design/scalability/latency-percentiles-capacity-planning/**"
       - "system-design/scalability/metastable-failures/**"
+      - "system-design/scalability/model-serving-capacity/**"
       - "system-design/full-systems/hotel-booking/**"
       - "system-design/full-systems/photo-feed/**"
   workflow_dispatch:
@@ -86,6 +88,7 @@ jobs:
           - system-design/scalability/auto-scaling
           - system-design/scalability/latency-percentiles-capacity-planning
           - system-design/scalability/metastable-failures
+          - system-design/scalability/model-serving-capacity
           - system-design/full-systems/hotel-booking
           - system-design/full-systems/photo-feed
         # The line-coverage gate is 90% unless a project sets its own here.
@@ -93,6 +96,8 @@ jobs:
           - project: system-design/caching-layers/cache-consistency-checker
             gate: 99
           - project: system-design/scalability/metastable-failures
+            gate: 99
+          - project: system-design/scalability/model-serving-capacity
             gate: 99
     defaults:
       run:

@@ -1,0 +1,308 @@
+{
+ "again": {
+  "cached_tokens": 900,
+  "prompt_tokens": 972,
+  "words": 5
+ },
+ "brought_by_time": 170,
+ "first_events": [
+  "event: word\ndata: {\"n\": 1, \"word\": \"kaxi\"}",
+  "event: word\ndata: {\"n\": 2, \"word\": \"puxi\"}"
+ ],
+ "last_event": "event: end\ndata: {\"id\": \"r-000002\", \"finish\": \"stop\", \"model\": \"large-1\", \"prompt_tokens\": 950, \"cached_tokens\": 0, \"words\": 12, \"moves\": 0}",
+ "limit": [
+  {
+   "tokens_left": 20000,
+   "when": "before"
+  },
+  {
+   "tokens_left": 18550,
+   "when": "after the question"
+  },
+  {
+   "tokens_left": 19208,
+   "when": "at the end"
+  }
+ ],
+ "log": {
+  "again": 0,
+  "at": 0.3,
+  "cached": 0,
+  "customer": "mia",
+  "finish": "stop",
+  "first": 0.268,
+  "id": "r-000002",
+  "kind": "chat",
+  "model": "large-1",
+  "moves": 0,
+  "prompt": 950,
+  "read": 950,
+  "seconds": 0.51,
+  "taken": 1450,
+  "used": 962,
+  "written": 12
+ },
+ "said": [
+  "kaxi",
+  "puxi",
+  "bazu",
+  "rame",
+  "huta",
+  "mita",
+  "noyo",
+  "puve",
+  "puma",
+  "huve",
+  "deni",
+  "huxi"
+ ],
+ "steps": [
+  {
+   "at_ms": 14.0,
+   "batch": [
+    "noor"
+   ],
+   "held": 114,
+   "read": 0,
+   "step_ms": 21.0,
+   "used": 114,
+   "wrote": [
+    "noor"
+   ]
+  },
+  {
+   "at_ms": 113.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1065,
+   "read": 390,
+   "step_ms": 99.0,
+   "used": 1065,
+   "wrote": [
+    "noor"
+   ]
+  },
+  {
+   "at_ms": 212.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1066,
+   "read": 390,
+   "step_ms": 99.0,
+   "used": 1066,
+   "wrote": [
+    "noor"
+   ]
+  },
+  {
+   "at_ms": 268.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1068,
+   "read": 170,
+   "step_ms": 56.0,
+   "used": 1068,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 290.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1070,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1070,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 312.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1072,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1072,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 334.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1074,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1074,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 356.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1076,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1076,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 378.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1078,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1078,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 400.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1080,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1080,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 422.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1082,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1082,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 444.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1084,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1084,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 466.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1086,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1086,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 488.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1088,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1088,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 510.0,
+   "batch": [
+    "mia",
+    "noor"
+   ],
+   "held": 1090,
+   "read": 0,
+   "step_ms": 22.0,
+   "used": 1090,
+   "wrote": [
+    "noor",
+    "mia"
+   ]
+  },
+  {
+   "at_ms": 531.0,
+   "batch": [
+    "noor"
+   ],
+   "held": 129,
+   "read": 0,
+   "step_ms": 21.0,
+   "used": 1029,
+   "wrote": [
+    "noor"
+   ]
+  },
+  {
+   "at_ms": 552.0,
+   "batch": [
+    "noor"
+   ],
+   "held": 130,
+   "read": 0,
+   "step_ms": 21.0,
+   "used": 1030,
+   "wrote": [
+    "noor"
+   ]
+  }
+ ]
+}

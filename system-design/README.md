@@ -1,10 +1,10 @@
 # System design
 
-Eighty system-design lessons, each built as a small, runnable, fully tested
+Eighty-one system-design lessons, each built as a small, runnable, fully tested
 service rather than only a whiteboard sketch: 21 core patterns and case studies
 plus seven deeper sections ([Patterns](#patterns), [Caching layers](#caching-layers),
 [Databases](#databases), [Architectures](#architectures), [Messaging](#messaging),
-[Scalability](#scalability) and [Full systems](#full-systems)) with 59 more lessons.
+[Scalability](#scalability) and [Full systems](#full-systems)) with 60 more lessons.
 All of them are written at an advanced level: how the data is partitioned, which
 consistency model is chosen and what anomaly the alternative allows, how failures
 are detected and handled, what a service exposes at `GET /metrics`, and a load
@@ -212,7 +212,7 @@ replicate, what exactly-once really means, and what to do with failures and over
 
 ## [Scalability](scalability/README.md)
 
-Thirteen lessons on growing a service: scaling up or out, keeping servers stateless,
+Fourteen lessons on growing a service: scaling up or out, keeping servers stateless,
 pooling, partitioning, measuring the tail, staying up when load is too high,
 splitting the product into cells, serving on while the admin system is down, and
 deciding which customers share a server.
@@ -232,6 +232,7 @@ deciding which customers share a server.
 | [Control plane and data plane](scalability/control-plane-data-plane/README.md) | Java 21 | One settings change from draft to request; an hour without the admin system for five designs, with and without a restart; cold starts from disk, store and release image; changes only against one full file on a quiet day, in a storm and after an outage; eight bad files and the check that stops each; a wrong but valid change; a key that leaks during the outage; one simulated day | [<img src="scalability/control-plane-data-plane/docs/architecture.png" width="280" alt="Control plane and data plane">](scalability/control-plane-data-plane/docs/architecture.png) |
 | [Tenant placement](scalability/tenant-placement/README.md) | Node.js 22 | One request with forged names, an old map and a forgotten filter; all shared, one server each and mixed for 1,000 customers; four packing rules against the lower bound and the true optimum; average, percentile, peak and hourly profile; a noisy neighbour with five kinds of protection; a move under load with a mover that dies after every step; a new plan against a few good moves; a customer split over several servers; room for a dead server; one simulated day and the night of a tenfold growth | [<img src="scalability/tenant-placement/docs/architecture.png" width="280" alt="Tenant placement">](scalability/tenant-placement/docs/architecture.png) |
 | [Metastable failures](scalability/metastable-failures/README.md) | Python 3.12 | One page in the healthy, the failing and the stuck shop; retries, a cold cache and late work, each alone and together, with the measured danger point against a formula; a map of load against the size of the shock; twenty fixes against three loops with their price on an ordinary day; four alarms on a day of growing traffic; the recovery drill against six wrong ways out; a guard that does it alone and dies after every step; one simulated day with four small troubles | [<img src="scalability/metastable-failures/docs/architecture.png" width="280" alt="Metastable failures">](scalability/metastable-failures/docs/architecture.png) |
+| [Model-serving capacity](scalability/model-serving-capacity/README.md) | Python 3.12 | One request step by step and fourteen at the door; limits in requests, in tokens and in what runs; one at a time, fixed and running batches, and the size where useful answers peak; long prompts in pieces and who reads first; a full memory with seven rules; choosing a server in turn, by queue or by score, with old reports and a new server; six signals in three hours; servers in reserve, batch jobs that give way and draining; a server that dies in the middle of its answers; a flood of books; capacity on paper against the simulation; one simulated day for three ways to build it | [<img src="scalability/model-serving-capacity/docs/architecture.png" width="280" alt="Model-serving capacity">](scalability/model-serving-capacity/docs/architecture.png) |
 
 | Lesson | Second image shows |
 |---|---|
@@ -248,6 +249,7 @@ deciding which customers share a server.
 | Control plane and data plane | the file that has the same size for 10 and 10,000 customers, what a server serves after a cold start, eight refused files, failed requests of five designs in an hour without a control plane |
 | Tenant placement | 1,000 customers packed on 15 servers by CPU and connections, busy hours that do not meet, the slowest 1% beside a noisy neighbour, a move step by step with who accepts writes |
 | Metastable failures | three loops as timelines after a short trigger, four maps of load against shock size with the predicted border, the recovery step by step beside eight other ways out |
+| Model-serving capacity | a fixed against a running batch step by step, the batch size where useful words peak, a long prompt in pieces, a memory that fills up until the last one is put back, the three marks of four servers for one question, limits in requests against tokens |
 
 ## [Full systems](full-systems/README.md)
 
@@ -313,11 +315,11 @@ golden generator) on the first run:
 |---|---|---|
 | `load-balancing`, `rate-limiting`, `consistent-hashing`, `distributed-cache`, `leader-election`, `web-crawler`, `patterns/circuit-breaker`, `patterns/retry-backoff`, `patterns/api-gateway`, `caching-layers/stampede-protection`, `caching-layers/cross-region-cache`, `databases/replication-read-replicas`, `messaging/back-pressure`, `scalability/sticky-sessions`, `scalability/load-shedding`, `scalability/cell-based-architecture`, `full-systems/food-delivery`, `full-systems/collaborative-editing`, `full-systems/job-scheduler`, `full-systems/permission-service` | Go 1.22+ (standard library only) | `go version` |
 | `url-shortener`, `chat-app`, `file-storage`, `video-streaming`, `patterns/backend-for-frontend`, `patterns/strangler-fig`, `caching-layers/cdn-edge-cache`, `caching-layers/query-result-caching`, `architectures/event-driven`, `architectures/serverless`, `messaging/dead-letter-queues`, `scalability/stateless-services`, `scalability/tenant-placement`, `full-systems/ecommerce-checkout`, `full-systems/messaging-app` | Node.js 22+ (zero dependencies, `node:test`) | `node --version` |
-| `caching`, `sharding`, `notification-service`, `news-feed`, `search-autocomplete`, `patterns/idempotency-keys`, `caching-layers/hot-keys`, `caching-layers/cache-consistency-checker`, `databases/sql-vs-nosql`, `databases/time-series-and-search`, `architectures/hexagonal`, `messaging/rabbitmq-routing`, `scalability/vertical-vs-horizontal`, `scalability/auto-scaling`, `scalability/latency-percentiles-capacity-planning`, `scalability/metastable-failures`, `full-systems/hotel-booking`, `full-systems/photo-feed` | Python 3.12+ and pytest | `python3 -m pytest --version` |
+| `caching`, `sharding`, `notification-service`, `news-feed`, `search-autocomplete`, `patterns/idempotency-keys`, `caching-layers/hot-keys`, `caching-layers/cache-consistency-checker`, `databases/sql-vs-nosql`, `databases/time-series-and-search`, `architectures/hexagonal`, `messaging/rabbitmq-routing`, `scalability/vertical-vs-horizontal`, `scalability/auto-scaling`, `scalability/latency-percentiles-capacity-planning`, `scalability/metastable-failures`, `scalability/model-serving-capacity`, `full-systems/hotel-booking`, `full-systems/photo-feed` | Python 3.12+ and pytest | `python3 -m pytest --version` |
 | `event-sourcing-cqrs`, `message-queue`, `ride-sharing`, `payment-system`, `patterns/saga`, `patterns/transactional-outbox`, `caching-layers/write-policies`, `caching-layers/change-log-invalidation`, `databases/indexing-at-scale`, `architectures/microservices-vs-modular-monolith`, `messaging/kafka-partitions-consumer-groups`, `scalability/connection-pooling`, `scalability/graceful-degradation`, `scalability/control-plane-data-plane`, `full-systems/parking-lot`, `full-systems/ticket-booking` | JDK 21+ and Maven 3 (tested with 3.9) | `java -version`, `mvn -v` |
 | `unique-id-generator`, `distributed-kv-store`, `patterns/bulkhead`, `patterns/sidecar`, `caching-layers/multi-level-cache`, `caching-layers/cost-aware-eviction`, `databases/cap-consistency-levels`, `architectures/multi-region-active-active`, `messaging/exactly-once`, `scalability/partitioning-rebalancing`, `full-systems/elevator-system` | Rust 1.82+ with Cargo (standard library only; `serde_json` is a test-only dependency) | `cargo --version` |
 
-To run everything in this section (all 80 folders), from the repository root:
+To run everything in this section (all 81 folders), from the repository root:
 
 ```bash
 for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
@@ -325,12 +327,12 @@ for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
 done
 ```
 
-`make test-system-design` at the repository root runs the same 80 folders and
+`make test-system-design` at the repository root runs the same 81 folders and
 stops at the first failure.
 
 ## Regenerating the images
 
-All 242 images (three per folder: `architecture`, `algorithms` and `scaling`;
+All 247 images (three per folder: `architecture`, `algorithms` and `scaling`;
 from Metastable failures on also `deployment` and `lld`,
 each written as PNG and SVG) are produced by one script,
 [tools/render_diagrams.py](tools/render_diagrams.py).

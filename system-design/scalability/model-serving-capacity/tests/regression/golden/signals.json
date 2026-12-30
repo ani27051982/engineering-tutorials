@@ -1,0 +1,816 @@
+{
+ "alarms": [
+  "busy, 90%",
+  "rate, 1.4",
+  "queue, 2",
+  "queue, 0.5",
+  "memory, 80%",
+  "memory, 37%",
+  "first word, 1 s over 1 minute",
+  "first word, 1 s over 5 minutes",
+  "inside, 18"
+ ],
+ "following": [
+  {
+   "alarm": "busy, 90%",
+   "hour": "more people",
+   "lowest_pct": 99.8,
+   "ordered": 5.0,
+   "server_hours": 7.3,
+   "useful_pct": 99.8
+  },
+  {
+   "alarm": "rate, 1.4",
+   "hour": "more people",
+   "lowest_pct": 99.6,
+   "ordered": 4.5,
+   "server_hours": 3.7,
+   "useful_pct": 99.7
+  },
+  {
+   "alarm": "queue, 2",
+   "hour": "more people",
+   "lowest_pct": 87.8,
+   "ordered": 18.5,
+   "server_hours": 4.9,
+   "useful_pct": 87.8
+  },
+  {
+   "alarm": "queue, 0.5",
+   "hour": "more people",
+   "lowest_pct": 99.8,
+   "ordered": 11.0,
+   "server_hours": 6.3,
+   "useful_pct": 99.8
+  },
+  {
+   "alarm": "memory, 80%",
+   "hour": "more people",
+   "lowest_pct": 87.9,
+   "ordered": 5.0,
+   "server_hours": 3.0,
+   "useful_pct": 89.0
+  },
+  {
+   "alarm": "memory, 37%",
+   "hour": "more people",
+   "lowest_pct": 99.4,
+   "ordered": 9.0,
+   "server_hours": 4.0,
+   "useful_pct": 99.5
+  },
+  {
+   "alarm": "first word, 1 s over 1 minute",
+   "hour": "more people",
+   "lowest_pct": 99.7,
+   "ordered": 3.0,
+   "server_hours": 4.3,
+   "useful_pct": 99.8
+  },
+  {
+   "alarm": "first word, 1 s over 5 minutes",
+   "hour": "more people",
+   "lowest_pct": 99.6,
+   "ordered": 4.0,
+   "server_hours": 3.7,
+   "useful_pct": 99.7
+  },
+  {
+   "alarm": "inside, 18",
+   "hour": "more people",
+   "lowest_pct": 98.4,
+   "ordered": 11.0,
+   "server_hours": 4.3,
+   "useful_pct": 99.0
+  },
+  {
+   "alarm": "busy, 90%",
+   "hour": "longer answers",
+   "lowest_pct": 99.8,
+   "ordered": 5.0,
+   "server_hours": 7.3,
+   "useful_pct": 99.8
+  },
+  {
+   "alarm": "rate, 1.4",
+   "hour": "longer answers",
+   "lowest_pct": 79.0,
+   "ordered": 2.0,
+   "server_hours": 3.2,
+   "useful_pct": 80.0
+  },
+  {
+   "alarm": "queue, 2",
+   "hour": "longer answers",
+   "lowest_pct": 81.4,
+   "ordered": 22.0,
+   "server_hours": 5.4,
+   "useful_pct": 81.7
+  },
+  {
+   "alarm": "queue, 0.5",
+   "hour": "longer answers",
+   "lowest_pct": 99.7,
+   "ordered": 16.0,
+   "server_hours": 6.0,
+   "useful_pct": 99.7
+  },
+  {
+   "alarm": "memory, 80%",
+   "hour": "longer answers",
+   "lowest_pct": 92.2,
+   "ordered": 5.0,
+   "server_hours": 3.3,
+   "useful_pct": 92.3
+  },
+  {
+   "alarm": "memory, 37%",
+   "hour": "longer answers",
+   "lowest_pct": 99.2,
+   "ordered": 10.0,
+   "server_hours": 4.8,
+   "useful_pct": 99.5
+  },
+  {
+   "alarm": "first word, 1 s over 1 minute",
+   "hour": "longer answers",
+   "lowest_pct": 99.7,
+   "ordered": 4.5,
+   "server_hours": 4.8,
+   "useful_pct": 99.8
+  },
+  {
+   "alarm": "first word, 1 s over 5 minutes",
+   "hour": "longer answers",
+   "lowest_pct": 99.6,
+   "ordered": 3.5,
+   "server_hours": 4.1,
+   "useful_pct": 99.7
+  },
+  {
+   "alarm": "inside, 18",
+   "hour": "longer answers",
+   "lowest_pct": 99.3,
+   "ordered": 9.5,
+   "server_hours": 4.5,
+   "useful_pct": 99.5
+  },
+  {
+   "alarm": "busy, 90%",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 5.0,
+   "server_hours": 7.2,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "rate, 1.4",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 0.0,
+   "server_hours": 2.1,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "queue, 2",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 0.0,
+   "server_hours": 2.1,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "queue, 0.5",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 9.5,
+   "server_hours": 3.7,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "memory, 80%",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 0.0,
+   "server_hours": 2.1,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "memory, 37%",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 0.0,
+   "server_hours": 2.1,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "first word, 1 s over 1 minute",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 2.0,
+   "server_hours": 3.5,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "first word, 1 s over 5 minutes",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 0.0,
+   "server_hours": 2.5,
+   "useful_pct": 100.0
+  },
+  {
+   "alarm": "inside, 18",
+   "hour": "a quiet hour",
+   "lowest_pct": 100.0,
+   "ordered": 0.0,
+   "server_hours": 2.1,
+   "useful_pct": 100.0
+  }
+ ],
+ "hours": [
+  {
+   "breaks_s": 2820.0,
+   "curve": [
+    {
+     "busy": 0.99,
+     "first": 0.67,
+     "first over a minute": 0.68,
+     "inside": 3.19,
+     "memory": 0.07,
+     "minute": 0,
+     "queue": 0.12,
+     "rate": 0.54,
+     "useful_pct": 99.7
+    },
+    {
+     "busy": 1.0,
+     "first": 0.76,
+     "first over a minute": 0.8,
+     "inside": 5.19,
+     "memory": 0.12,
+     "minute": 4,
+     "queue": 0.17,
+     "rate": 0.67,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 1.0,
+     "first": 0.79,
+     "first over a minute": 0.72,
+     "inside": 5.81,
+     "memory": 0.11,
+     "minute": 8,
+     "queue": 0.19,
+     "rate": 0.7,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 1.0,
+     "first": 0.76,
+     "first over a minute": 0.8,
+     "inside": 7.31,
+     "memory": 0.16,
+     "minute": 12,
+     "queue": 0.21,
+     "rate": 0.81,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 1.0,
+     "first": 0.79,
+     "first over a minute": 0.8,
+     "inside": 9.33,
+     "memory": 0.2,
+     "minute": 16,
+     "queue": 0.23,
+     "rate": 1.0,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 1.0,
+     "first": 0.8,
+     "first over a minute": 0.77,
+     "inside": 10.54,
+     "memory": 0.21,
+     "minute": 20,
+     "queue": 0.23,
+     "rate": 1.04,
+     "useful_pct": 99.7
+    },
+    {
+     "busy": 1.0,
+     "first": 0.88,
+     "first over a minute": 0.89,
+     "inside": 12.1,
+     "memory": 0.25,
+     "minute": 24,
+     "queue": 0.6,
+     "rate": 1.11,
+     "useful_pct": 99.7
+    },
+    {
+     "busy": 1.0,
+     "first": 0.97,
+     "first over a minute": 1.05,
+     "inside": 15.6,
+     "memory": 0.32,
+     "minute": 28,
+     "queue": 0.44,
+     "rate": 1.28,
+     "useful_pct": 99.5
+    },
+    {
+     "busy": 1.0,
+     "first": 0.98,
+     "first over a minute": 0.96,
+     "inside": 16.42,
+     "memory": 0.35,
+     "minute": 32,
+     "queue": 0.56,
+     "rate": 1.28,
+     "useful_pct": 99.6
+    },
+    {
+     "busy": 1.0,
+     "first": 1.23,
+     "first over a minute": 1.38,
+     "inside": 25.81,
+     "memory": 0.54,
+     "minute": 36,
+     "queue": 1.0,
+     "rate": 1.53,
+     "useful_pct": 97.6
+    },
+    {
+     "busy": 1.0,
+     "first": 1.31,
+     "first over a minute": 1.26,
+     "inside": 27.02,
+     "memory": 0.55,
+     "minute": 40,
+     "queue": 0.79,
+     "rate": 1.55,
+     "useful_pct": 98.4
+    },
+    {
+     "busy": 1.0,
+     "first": 1.43,
+     "first over a minute": 1.51,
+     "inside": 31.19,
+     "memory": 0.65,
+     "minute": 44,
+     "queue": 0.73,
+     "rate": 1.59,
+     "useful_pct": 98.6
+    },
+    {
+     "busy": 1.0,
+     "first": 2.69,
+     "first over a minute": 3.83,
+     "inside": 38.79,
+     "memory": 0.81,
+     "minute": 48,
+     "queue": 2.67,
+     "rate": 1.76,
+     "useful_pct": 75.4
+    },
+    {
+     "busy": 1.0,
+     "first": 5.31,
+     "first over a minute": 6.06,
+     "inside": 41.69,
+     "memory": 0.86,
+     "minute": 52,
+     "queue": 4.38,
+     "rate": 1.75,
+     "useful_pct": 56.0
+    },
+    {
+     "busy": 1.0,
+     "first": 6.47,
+     "first over a minute": 6.38,
+     "inside": 45.69,
+     "memory": 0.85,
+     "minute": 56,
+     "queue": 5.77,
+     "rate": 1.93,
+     "useful_pct": 41.5
+    }
+   ],
+   "fires_s": {
+    "busy, 90%": 30.0,
+    "first word, 1 s over 1 minute": 405.0,
+    "first word, 1 s over 5 minutes": 2205.0,
+    "inside, 18": 1875.0,
+    "memory, 37%": 1650.0,
+    "memory, 80%": 2865.0,
+    "queue, 0.5": 435.0,
+    "queue, 2": 2925.0,
+    "rate, 1.4": 1785.0
+   },
+   "hour": "more people",
+   "lead_s": {
+    "busy, 90%": 2775.0,
+    "first word, 1 s over 1 minute": 1560.0,
+    "first word, 1 s over 5 minutes": 720.0,
+    "inside, 18": 825.0,
+    "memory, 37%": 900.0,
+    "memory, 80%": -60.0,
+    "queue, 0.5": 2025.0,
+    "queue, 2": -60.0,
+    "rate, 1.4": 1035.0
+   }
+  },
+  {
+   "breaks_s": 2460.0,
+   "curve": [
+    {
+     "busy": 0.99,
+     "first": 0.73,
+     "first over a minute": 0.75,
+     "inside": 4.6,
+     "memory": 0.09,
+     "minute": 0,
+     "queue": 0.33,
+     "rate": 1.02,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 1.0,
+     "first": 0.77,
+     "first over a minute": 0.74,
+     "inside": 7.06,
+     "memory": 0.14,
+     "minute": 4,
+     "queue": 0.27,
+     "rate": 0.99,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 1.0,
+     "first": 0.81,
+     "first over a minute": 0.8,
+     "inside": 9.4,
+     "memory": 0.2,
+     "minute": 8,
+     "queue": 0.31,
+     "rate": 1.03,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 1.0,
+     "first": 0.84,
+     "first over a minute": 0.88,
+     "inside": 11.27,
+     "memory": 0.24,
+     "minute": 12,
+     "queue": 0.33,
+     "rate": 1.05,
+     "useful_pct": 99.9
+    },
+    {
+     "busy": 1.0,
+     "first": 0.82,
+     "first over a minute": 0.83,
+     "inside": 12.44,
+     "memory": 0.26,
+     "minute": 16,
+     "queue": 0.42,
+     "rate": 0.96,
+     "useful_pct": 99.9
+    },
+    {
+     "busy": 1.0,
+     "first": 0.81,
+     "first over a minute": 0.88,
+     "inside": 15.79,
+     "memory": 0.35,
+     "minute": 20,
+     "queue": 0.44,
+     "rate": 1.01,
+     "useful_pct": 99.7
+    },
+    {
+     "busy": 1.0,
+     "first": 1.04,
+     "first over a minute": 1.12,
+     "inside": 19.44,
+     "memory": 0.45,
+     "minute": 24,
+     "queue": 0.44,
+     "rate": 0.99,
+     "useful_pct": 99.2
+    },
+    {
+     "busy": 1.0,
+     "first": 1.06,
+     "first over a minute": 1.05,
+     "inside": 22.54,
+     "memory": 0.5,
+     "minute": 28,
+     "queue": 0.12,
+     "rate": 0.99,
+     "useful_pct": 99.6
+    },
+    {
+     "busy": 1.0,
+     "first": 1.22,
+     "first over a minute": 1.54,
+     "inside": 30.19,
+     "memory": 0.72,
+     "minute": 32,
+     "queue": 0.58,
+     "rate": 1.01,
+     "useful_pct": 96.7
+    },
+    {
+     "busy": 1.0,
+     "first": 5.11,
+     "first over a minute": 5.7,
+     "inside": 36.06,
+     "memory": 0.84,
+     "minute": 36,
+     "queue": 2.02,
+     "rate": 1.01,
+     "useful_pct": 68.9
+    },
+    {
+     "busy": 1.0,
+     "first": 6.38,
+     "first over a minute": 5.29,
+     "inside": 36.67,
+     "memory": 0.84,
+     "minute": 40,
+     "queue": 2.17,
+     "rate": 0.98,
+     "useful_pct": 64.2
+    },
+    {
+     "busy": 1.0,
+     "first": 8.81,
+     "first over a minute": 10.45,
+     "inside": 39.65,
+     "memory": 0.89,
+     "minute": 44,
+     "queue": 3.83,
+     "rate": 1.0,
+     "useful_pct": 39.3
+    },
+    {
+     "busy": 1.0,
+     "first": 11.52,
+     "first over a minute": 13.1,
+     "inside": 40.58,
+     "memory": 0.9,
+     "minute": 48,
+     "queue": 5.42,
+     "rate": 1.05,
+     "useful_pct": 18.9
+    },
+    {
+     "busy": 1.0,
+     "first": 12.87,
+     "first over a minute": 13.24,
+     "inside": 38.73,
+     "memory": 0.88,
+     "minute": 52,
+     "queue": 3.56,
+     "rate": 0.95,
+     "useful_pct": 43.1
+    },
+    {
+     "busy": 1.0,
+     "first": 11.79,
+     "first over a minute": 11.23,
+     "inside": 38.29,
+     "memory": 0.89,
+     "minute": 56,
+     "queue": 4.75,
+     "rate": 1.05,
+     "useful_pct": 18.3
+    }
+   ],
+   "fires_s": {
+    "busy, 90%": 30.0,
+    "first word, 1 s over 1 minute": 225.0,
+    "first word, 1 s over 5 minutes": 1590.0,
+    "inside, 18": 1395.0,
+    "memory, 37%": 1395.0,
+    "memory, 80%": 2070.0,
+    "queue, 0.5": 180.0,
+    "queue, 2": 2310.0,
+    "rate, 1.4": null
+   },
+   "hour": "longer answers",
+   "lead_s": {
+    "busy, 90%": 2430.0,
+    "first word, 1 s over 1 minute": 1695.0,
+    "first word, 1 s over 5 minutes": 870.0,
+    "inside, 18": 1065.0,
+    "memory, 37%": 1065.0,
+    "memory, 80%": 195.0,
+    "queue, 0.5": 1995.0,
+    "queue, 2": -75.0,
+    "rate, 1.4": null
+   }
+  },
+  {
+   "breaks_s": null,
+   "curve": [
+    {
+     "busy": 0.95,
+     "first": 0.66,
+     "first over a minute": 0.67,
+     "inside": 2.56,
+     "memory": 0.05,
+     "minute": 0,
+     "queue": 0.08,
+     "rate": 0.42,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.98,
+     "first": 0.72,
+     "first over a minute": 0.69,
+     "inside": 2.9,
+     "memory": 0.07,
+     "minute": 4,
+     "queue": 0.12,
+     "rate": 0.42,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.96,
+     "first": 0.75,
+     "first over a minute": 0.83,
+     "inside": 2.08,
+     "memory": 0.05,
+     "minute": 8,
+     "queue": 0.06,
+     "rate": 0.37,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.97,
+     "first": 0.77,
+     "first over a minute": 0.67,
+     "inside": 2.67,
+     "memory": 0.05,
+     "minute": 12,
+     "queue": 0.12,
+     "rate": 0.4,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.97,
+     "first": 0.66,
+     "first over a minute": 0.7,
+     "inside": 2.69,
+     "memory": 0.06,
+     "minute": 16,
+     "queue": 0.02,
+     "rate": 0.4,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.97,
+     "first": 0.69,
+     "first over a minute": 0.77,
+     "inside": 3.35,
+     "memory": 0.07,
+     "minute": 20,
+     "queue": 0.02,
+     "rate": 0.43,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.96,
+     "first": 0.72,
+     "first over a minute": 0.65,
+     "inside": 2.75,
+     "memory": 0.06,
+     "minute": 24,
+     "queue": 0.15,
+     "rate": 0.4,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.98,
+     "first": 0.64,
+     "first over a minute": 0.71,
+     "inside": 2.35,
+     "memory": 0.04,
+     "minute": 28,
+     "queue": 0.06,
+     "rate": 0.42,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.98,
+     "first": 0.74,
+     "first over a minute": 0.75,
+     "inside": 3.06,
+     "memory": 0.07,
+     "minute": 32,
+     "queue": 0.04,
+     "rate": 0.44,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.96,
+     "first": 0.72,
+     "first over a minute": 0.66,
+     "inside": 2.29,
+     "memory": 0.05,
+     "minute": 36,
+     "queue": 0.12,
+     "rate": 0.39,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.97,
+     "first": 0.66,
+     "first over a minute": 0.67,
+     "inside": 2.75,
+     "memory": 0.06,
+     "minute": 40,
+     "queue": 0.19,
+     "rate": 0.42,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.96,
+     "first": 0.67,
+     "first over a minute": 0.71,
+     "inside": 2.54,
+     "memory": 0.05,
+     "minute": 44,
+     "queue": 0.06,
+     "rate": 0.36,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.96,
+     "first": 0.78,
+     "first over a minute": 0.81,
+     "inside": 2.38,
+     "memory": 0.04,
+     "minute": 48,
+     "queue": 0.19,
+     "rate": 0.37,
+     "useful_pct": 99.6
+    },
+    {
+     "busy": 0.97,
+     "first": 0.67,
+     "first over a minute": 0.57,
+     "inside": 2.48,
+     "memory": 0.05,
+     "minute": 52,
+     "queue": 0.08,
+     "rate": 0.39,
+     "useful_pct": 100.0
+    },
+    {
+     "busy": 0.98,
+     "first": 0.67,
+     "first over a minute": 0.76,
+     "inside": 3.27,
+     "memory": 0.08,
+     "minute": 56,
+     "queue": 0.17,
+     "rate": 0.43,
+     "useful_pct": 97.4
+    }
+   ],
+   "fires_s": {
+    "busy, 90%": 45.0,
+    "first word, 1 s over 1 minute": 495.0,
+    "first word, 1 s over 5 minutes": null,
+    "inside, 18": null,
+    "memory, 37%": null,
+    "memory, 80%": null,
+    "queue, 0.5": null,
+    "queue, 2": null,
+    "rate, 1.4": null
+   },
+   "hour": "a quiet hour",
+   "lead_s": {
+    "busy, 90%": null,
+    "first word, 1 s over 1 minute": null,
+    "first word, 1 s over 5 minutes": null,
+    "inside, 18": null,
+    "memory, 37%": null,
+    "memory, 80%": null,
+    "queue, 0.5": null,
+    "queue, 2": null,
+    "rate, 1.4": null
+   }
+  }
+ ],
+ "seeds": 4,
+ "seeds_following": 2,
+ "servers": 3,
+ "start_s": 240.0
+}

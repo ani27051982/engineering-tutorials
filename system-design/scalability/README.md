@@ -2,15 +2,16 @@
 
 Author: Animesh Kumar Dubey
 
-Thirteen lessons on growing a service and keeping it up under load. They cover the
+Fourteen lessons on growing a service and keeping it up under load. They cover the
 choices made before the traffic arrives (scale up or out, keep servers stateless or
 pin users to them, size the connection pools, split the data), the ones made while
 it grows (auto-scaling, rebalancing partitions) and the ones that matter when it is
 too much (measuring the tail, shedding load, degrading gracefully). Two more
 limit what one failure can reach: cells split the whole product, and a separate control
 plane may fail while the customers are served. One decides which customers share
-a server and which get their own, and the last one brings back a system that stays down
-after the cause is gone. Each lesson measures the effect in a load test, so the
+a server and which get their own, and one brings back a system that stays down
+after the cause is gone. The last one plans servers for a language model: few of them,
+slow to start, and each request costs something else. Each lesson measures the effect in a load test, so the
 answer to "how many servers?" comes with the arithmetic behind it.
 
 Back to [the system-design index](../README.md).
@@ -32,10 +33,11 @@ Back to [the system-design index](../README.md).
 | [Control plane and data plane](control-plane-data-plane/README.md) | Java 21 | Serving customers while the admin system is down: one signed settings file of fixed size, written in full every few seconds, agents that check it and save it before they use it, cold starts without a control plane, and what constant work costs |
 | [Tenant placement](tenant-placement/README.md) | Node.js 22 | Which customer lives on which server: shared, own or mixed, sized by a high percentile, packed by four resources, protected by a fair queue and a cap, and moved or split while they write when they outgrow their place |
 | [Metastable failures](metastable-failures/README.md) | Python 3.12 | Outages that go on after their cause is gone: three loops (retries, a cold cache, work for people who have left), the load below which a system always comes back, which fix breaks which loop, and the recovery in the right order, by hand and by a guard |
+| [Model-serving capacity](model-serving-capacity/README.md) | Python 3.12 | Serving a language model on few servers that start slowly: limits counted in tokens, a batch that anybody may join at every step, a server chosen by queue, free memory and cached beginning, how many servers to keep in reserve, answers that go on when their server dies, and a capacity plan on paper checked by simulation |
 
 Every lesson has the same three images in `docs/` (`architecture.png`,
 `algorithms.png` and `scaling.png`) and serves its metrics at `GET /metrics`. Metastable
-failures also has `deployment.png` (how it would run in the cloud) and `lld.png` (the
+failures and Model-serving capacity also have `deployment.png` (how it would run in the cloud) and `lld.png` (the
 classes and the calls inside).
 
 ## Suggested order
@@ -53,6 +55,7 @@ classes and the calls inside).
 11. **Control plane and data plane**: letting the system that changes things fail without the one that serves.
 12. **Tenant placement**: deciding which customers share a server, and moving the one who has outgrown it.
 13. **Metastable failures**: getting back up when the cause is gone and the system keeps itself down.
+14. **Model-serving capacity**: planning for servers that start slowly and requests whose cost nobody knows before they end.
 
 ## How to run
 

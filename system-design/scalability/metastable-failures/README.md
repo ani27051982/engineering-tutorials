@@ -1542,4 +1542,5 @@ A property test can be blind. `test_the_histories_notice_a_fetch_that_is_joined_
 The pages under [Real-world examples](#real-world-examples), the lessons named at the [top](#metastable-failures-python), and
 [auto-scaling](../auto-scaling/) (which does not help here, and can be the trigger), [latency percentiles and capacity
 planning](../latency-percentiles-capacity-planning/) (the advertised capacity) and [cell-based
-architecture](../cell-based-architecture/) (so that only a part gets stuck).
+architecture](../cell-based-architecture/) (so that only a part gets stuck). Next lesson here:
+[model-serving capacity](../model-serving-capacity/README.md), where the servers are few and slow to start.

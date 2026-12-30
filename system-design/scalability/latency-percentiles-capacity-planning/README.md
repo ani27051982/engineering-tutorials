@@ -578,6 +578,7 @@ All tests use fixed seeds, and all but the small real load run a fake clock; non
 
 ## Further reading
 
+- Next lesson here: [Model-serving capacity](../model-serving-capacity/README.md), a capacity plan for requests of very different cost, with formulas that a simulation checks.
 - Gil Tene, "How NOT to Measure Latency" (talk, several versions online), and the HdrHistogram project documentation.
 - Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Communications of the ACM* 56(2), 2013.
 - Betsy Beyer et al. (eds.), *Site Reliability Engineering* (O'Reilly, 2016): "Service Level Objectives" and "Monitoring Distributed Systems"; and *The Site Reliability Workbook* (2018): "Implementing SLOs" and "Alerting on SLOs".

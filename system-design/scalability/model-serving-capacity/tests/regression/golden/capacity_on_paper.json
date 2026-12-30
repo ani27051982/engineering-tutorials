@@ -1,0 +1,179 @@
+{
+ "averages": [
+  {
+   "answer": 250,
+   "batch": 14.0,
+   "by_memory": 1.84,
+   "by_memory_naive": 1.84,
+   "by_words": 1.78,
+   "held": 1120,
+   "held_formula": 1125,
+   "held_naive": 1125,
+   "mix": "all alike",
+   "prompt": 1000,
+   "step_ms": 42.1,
+   "step_ms_formula": 43.5,
+   "writers": 13.5,
+   "writers_formula": 13.0
+  },
+  {
+   "answer": 251,
+   "batch": 14.2,
+   "by_memory": 1.81,
+   "by_memory_naive": 1.84,
+   "by_words": 1.77,
+   "held": 1252,
+   "held_formula": 1232,
+   "held_naive": 1126,
+   "mix": "usual",
+   "prompt": 1001,
+   "step_ms": 42.0,
+   "step_ms_formula": 43.6,
+   "writers": 13.6,
+   "writers_formula": 13.1
+  },
+  {
+   "answer": 250,
+   "batch": 14.4,
+   "by_memory": 1.77,
+   "by_memory_naive": 1.84,
+   "by_words": 1.78,
+   "held": 1513,
+   "held_formula": 1390,
+   "held_naive": 1127,
+   "mix": "long tail",
+   "prompt": 1002,
+   "step_ms": 41.9,
+   "step_ms_formula": 43.5,
+   "writers": 13.8,
+   "writers_formula": 13.1
+  }
+ ],
+ "beyond_pct": 6.7,
+ "by_batch": 1.8,
+ "by_memory": 1.77,
+ "by_words": 1.77,
+ "dollars_an_hour": 4.0,
+ "enough": [
+  {
+   "holds_to_pct": 70,
+   "lowest_pct": {
+    "60": 97.9,
+    "70": 97.7,
+    "80": 92.2,
+    "85": 87.0,
+    "90": 79.5,
+    "95": 76.1
+   },
+   "servers": 1,
+   "useful_pct": {
+    "60": 99.3,
+    "70": 98.8,
+    "80": 94.8,
+    "85": 90.0,
+    "90": 83.4,
+    "95": 77.0
+   }
+  },
+  {
+   "holds_to_pct": 85,
+   "lowest_pct": {
+    "60": 99.4,
+    "70": 98.9,
+    "80": 98.0,
+    "85": 96.3,
+    "90": 91.9,
+    "95": 83.2
+   },
+   "servers": 2,
+   "useful_pct": {
+    "60": 99.7,
+    "70": 99.6,
+    "80": 98.8,
+    "85": 98.0,
+    "90": 94.4,
+    "95": 87.2
+   }
+  },
+  {
+   "holds_to_pct": 85,
+   "lowest_pct": {
+    "60": 99.7,
+    "70": 99.6,
+    "80": 99.1,
+    "85": 96.9,
+    "90": 89.5,
+    "95": 83.6
+   },
+   "servers": 4,
+   "useful_pct": {
+    "60": 99.8,
+    "70": 99.7,
+    "80": 99.5,
+    "85": 99.3,
+    "90": 98.8,
+    "95": 97.2
+   }
+  },
+  {
+   "holds_to_pct": 90,
+   "lowest_pct": {
+    "60": 99.7,
+    "70": 99.6,
+    "80": 99.3,
+    "85": 99.1,
+    "90": 98.4,
+    "95": 81.1
+   },
+   "servers": 8,
+   "useful_pct": {
+    "60": 99.8,
+    "70": 99.8,
+    "80": 99.5,
+    "85": 99.3,
+    "90": 99.0,
+    "95": 97.8
+   }
+  }
+ ],
+ "paper": 1.77,
+ "plans": [
+  {
+   "dollars_month": 26280,
+   "losses": 1,
+   "peak_s": 10.0,
+   "servers": 7,
+   "spare": 2,
+   "spare_share_pct": 22.2,
+   "times": 1,
+   "tokens_s": 12513,
+   "zones": 12
+  },
+  {
+   "dollars_month": 201480,
+   "losses": 1,
+   "peak_s": 100.0,
+   "servers": 63,
+   "spare": 6,
+   "spare_share_pct": 8.7,
+   "times": 10,
+   "tokens_s": 125128,
+   "zones": 96
+  },
+  {
+   "dollars_month": 1976840,
+   "losses": 7,
+   "peak_s": 1000.0,
+   "servers": 628,
+   "spare": 49,
+   "spare_share_pct": 7.2,
+   "times": 100,
+   "tokens_s": 1251279,
+   "zones": 942
+  }
+ ],
+ "promise_ms": 100,
+ "seeds": 4,
+ "target_pct": 90,
+ "target_servers": 8
+}

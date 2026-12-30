@@ -1,0 +1,78 @@
+{
+ "chats_s": 2.5,
+ "flood_s": 3.0,
+ "rows": [
+  {
+   "before_useful_pct": 100.0,
+   "first_p50_s": 5.51,
+   "first_p95_s": 9.32,
+   "flood_answered_pct": 12.65,
+   "flood_tokens_min": 336260.75,
+   "shield": "nothing",
+   "unanswered_pct": 3.95,
+   "useful_pct": 0.95
+  },
+  {
+   "before_useful_pct": 100.0,
+   "first_p50_s": 5.49,
+   "first_p95_s": 9.46,
+   "flood_answered_pct": 12.5,
+   "flood_tokens_min": 332730.75,
+   "shield": "120 requests a minute",
+   "unanswered_pct": 4.1,
+   "useful_pct": 0.95
+  },
+  {
+   "before_useful_pct": 100.0,
+   "first_p50_s": 0.48,
+   "first_p95_s": 6.14,
+   "flood_answered_pct": 9.35,
+   "flood_tokens_min": 245646.75,
+   "shield": "200,000 tokens a minute",
+   "unanswered_pct": 0.2,
+   "useful_pct": 74.25
+  },
+  {
+   "before_useful_pct": 100.0,
+   "first_p50_s": 0.8,
+   "first_p95_s": 5.3,
+   "flood_answered_pct": 11.35,
+   "flood_tokens_min": 314968.5,
+   "shield": "a line that is fair between customers",
+   "unanswered_pct": 0.75,
+   "useful_pct": 76.9
+  },
+  {
+   "before_useful_pct": 100.0,
+   "first_p50_s": 0.42,
+   "first_p95_s": 2.56,
+   "flood_answered_pct": 9.35,
+   "flood_tokens_min": 245644.38,
+   "shield": "both",
+   "unanswered_pct": 0.0,
+   "useful_pct": 92.0
+  },
+  {
+   "before_useful_pct": 100.0,
+   "first_p50_s": 0.43,
+   "first_p95_s": 3.6,
+   "flood_answered_pct": 23.2,
+   "flood_tokens_min": 633830.12,
+   "shield": "the flood is batch work, first come, first served",
+   "unanswered_pct": 98.85,
+   "useful_pct": 0.95
+  },
+  {
+   "before_useful_pct": 100.0,
+   "first_p50_s": 0.56,
+   "first_p95_s": 2.56,
+   "flood_answered_pct": 11.05,
+   "flood_tokens_min": 297675.25,
+   "shield": "the flood is batch work, chat first",
+   "unanswered_pct": 1.95,
+   "useful_pct": 89.8
+  }
+ ],
+ "seeds": 4,
+ "servers": 3
+}

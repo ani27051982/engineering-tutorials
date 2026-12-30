@@ -1,0 +1,153 @@
+{
+ "guesses": [
+  {
+   "overdrawn": 0.0,
+   "refused_pct": 55.5,
+   "running_most": 5.5,
+   "taken": "the largest answer: 2,000 words",
+   "used_pct": 98.7
+  },
+  {
+   "overdrawn": 0.0,
+   "refused_pct": 64.0,
+   "running_most": 3.0,
+   "taken": "the largest answer: 8,000 words",
+   "used_pct": 88.2
+  },
+  {
+   "overdrawn": 0.0,
+   "refused_pct": 78.4,
+   "running_most": 1.0,
+   "taken": "the largest answer: 16,000 words",
+   "used_pct": 50.3
+  },
+  {
+   "overdrawn": 0.0,
+   "refused_pct": 51.9,
+   "running_most": 8.0,
+   "taken": "a guess of 1,000 words",
+   "used_pct": 99.1
+  },
+  {
+   "overdrawn": 488.0,
+   "refused_pct": 48.9,
+   "running_most": 8.5,
+   "taken": "a guess of 500 words",
+   "used_pct": 99.4
+  },
+  {
+   "overdrawn": 646.5,
+   "refused_pct": 47.7,
+   "running_most": 8.5,
+   "taken": "a guess of 250 words",
+   "used_pct": 99.4
+  },
+  {
+   "overdrawn": 14944.5,
+   "refused_pct": 63.6,
+   "running_most": 11.5,
+   "taken": "nothing, counted afterwards",
+   "used_pct": 99.7
+  }
+ ],
+ "limit_tokens_min": 20000,
+ "limits": [
+  {
+   "bot_answered_pct": 20.3,
+   "bot_first_p95_s": 590.8,
+   "bot_tokens_min": 1158.3,
+   "bot_useful_pct": 0.0,
+   "limit": "none",
+   "person_answered_pct": 17.5,
+   "person_first_p95_s": 590.6,
+   "person_tokens_min": 4409.7,
+   "person_useful_pct": 0.0,
+   "reports_answered_pct": 9.7,
+   "reports_first_p95_s": 559.6,
+   "reports_tokens_min": 29166.7,
+   "reports_useful_pct": 0.0
+  },
+  {
+   "bot_answered_pct": 37.4,
+   "bot_first_p95_s": 534.0,
+   "bot_tokens_min": 2254.2,
+   "bot_useful_pct": 0.0,
+   "limit": "20 requests a minute",
+   "person_answered_pct": 34.5,
+   "person_first_p95_s": 538.5,
+   "person_tokens_min": 8645.8,
+   "person_useful_pct": 0.0,
+   "reports_answered_pct": 15.2,
+   "reports_first_p95_s": 524.1,
+   "reports_tokens_min": 45416.7,
+   "reports_useful_pct": 0.0
+  },
+  {
+   "bot_answered_pct": 55.7,
+   "bot_first_p95_s": 434.2,
+   "bot_tokens_min": 3270.8,
+   "bot_useful_pct": 29.0,
+   "limit": "40,000 tokens a minute, counted afterwards",
+   "person_answered_pct": 46.8,
+   "person_first_p95_s": 436.1,
+   "person_tokens_min": 11701.4,
+   "person_useful_pct": 22.1,
+   "reports_answered_pct": 4.3,
+   "reports_first_p95_s": 227.8,
+   "reports_tokens_min": 12916.7,
+   "reports_useful_pct": 0.0
+  },
+  {
+   "bot_answered_pct": 100.0,
+   "bot_first_p95_s": 1.7,
+   "bot_tokens_min": 5837.5,
+   "bot_useful_pct": 95.1,
+   "limit": "40,000 tokens a minute, reserved",
+   "person_answered_pct": 99.3,
+   "person_first_p95_s": 1.6,
+   "person_tokens_min": 25000.0,
+   "person_useful_pct": 94.8,
+   "reports_answered_pct": 5.0,
+   "reports_first_p95_s": 6.8,
+   "reports_tokens_min": 15000.0,
+   "reports_useful_pct": 0.0
+  },
+  {
+   "bot_answered_pct": 69.8,
+   "bot_first_p95_s": 42.8,
+   "bot_tokens_min": 4137.5,
+   "bot_useful_pct": 59.1,
+   "limit": "4 at a time",
+   "person_answered_pct": 55.2,
+   "person_first_p95_s": 42.9,
+   "person_tokens_min": 14027.8,
+   "person_useful_pct": 45.3,
+   "reports_answered_pct": 10.0,
+   "reports_first_p95_s": 46.8,
+   "reports_tokens_min": 30000.0,
+   "reports_useful_pct": 0.0
+  },
+  {
+   "bot_answered_pct": 92.1,
+   "bot_first_p95_s": 0.2,
+   "bot_tokens_min": 5350.0,
+   "bot_useful_pct": 88.8,
+   "limit": "2 at a time",
+   "person_answered_pct": 55.4,
+   "person_first_p95_s": 0.4,
+   "person_tokens_min": 13993.1,
+   "person_useful_pct": 53.5,
+   "reports_answered_pct": 5.0,
+   "reports_first_p95_s": 6.7,
+   "reports_tokens_min": 15000.0,
+   "reports_useful_pct": 0.0
+  }
+ ],
+ "requests_min": 20,
+ "seeds": 4,
+ "tokens": {
+  "bot": 150,
+  "person": 1250,
+  "reports": 15000
+ }
+}

@@ -651,6 +651,7 @@ Tests are deterministic where it matters: the simulations and the controller run
 
 ## Further reading
 
+- Next lesson here: [Model-serving capacity](../model-serving-capacity/README.md), where a new server needs minutes, a processor signal is always at the top, and the question is how many servers to keep in reserve.
 - Kubernetes documentation: "Horizontal Pod Autoscaling" (the algorithm, readiness and missing metrics, the `behavior` field with stabilisation windows and policies) and "HorizontalPodAutoscaler Walkthrough" (kubernetes.io).
 - KEDA documentation: "Scaling Deployments", the Apache Kafka scaler (`lagThreshold`, `allowIdleConsumers`) (keda.sh).
 - AWS documentation: "Target tracking scaling policies", "Step and simple scaling policies", "Predictive scaling for Amazon EC2 Auto Scaling", "Scheduled scaling", "Amazon EC2 Auto Scaling lifecycle hooks", and the Elastic Load Balancing guide on deregistration delay and slow start.

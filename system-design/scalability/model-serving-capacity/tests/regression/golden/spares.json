@@ -1,0 +1,130 @@
+{
+ "dollars_an_hour": 4.0,
+ "formula": 2,
+ "formula_with_a_death": 3,
+ "growth_a_minute": 0.6,
+ "jobs": [
+  {
+   "again_tokens": 0.0,
+   "calm_useful_pct": 100.0,
+   "crowd_useful_pct": 99.9,
+   "job_tokens_min": 0.0,
+   "put_back": 0.0,
+   "way": "no batch jobs"
+  },
+  {
+   "again_tokens": 0.0,
+   "calm_useful_pct": 99.5,
+   "crowd_useful_pct": 5.9,
+   "job_tokens_min": 475912.8,
+   "put_back": 0.0,
+   "way": "batch jobs, first come, first served"
+  },
+  {
+   "again_tokens": 0.0,
+   "calm_useful_pct": 99.5,
+   "crowd_useful_pct": 61.8,
+   "job_tokens_min": 412624.8,
+   "put_back": 0.0,
+   "way": "batch jobs, a line that is fair between customers"
+  },
+  {
+   "again_tokens": 0.0,
+   "calm_useful_pct": 99.3,
+   "crowd_useful_pct": 78.7,
+   "job_tokens_min": 410125.3,
+   "put_back": 0.0,
+   "way": "batch jobs, chat first in line"
+  },
+  {
+   "again_tokens": 489591.0,
+   "calm_useful_pct": 99.3,
+   "crowd_useful_pct": 91.1,
+   "job_tokens_min": 385854.3,
+   "put_back": 522.5,
+   "way": "batch jobs that give way"
+  }
+ ],
+ "leaving": [
+  {
+   "cut": 24.5,
+   "moved": 0.0,
+   "retired": 7.0,
+   "server_hours": 1.3,
+   "stood_still_s": 0.0,
+   "useful_pct": 99.2,
+   "way": "cut the answers off"
+  },
+  {
+   "cut": 0.0,
+   "moved": 22.0,
+   "retired": 7.5,
+   "server_hours": 1.3,
+   "stood_still_s": 2.0,
+   "useful_pct": 99.8,
+   "way": "send them on to other servers"
+  },
+  {
+   "cut": 0.0,
+   "moved": 0.0,
+   "retired": 7.0,
+   "server_hours": 1.3,
+   "stood_still_s": 0.0,
+   "useful_pct": 99.8,
+   "way": "let them finish"
+  }
+ ],
+ "one_server": 1.42,
+ "rows": [
+  {
+   "broken_pct": 13.6,
+   "death": false,
+   "server_hours": 1.5,
+   "spare": 0
+  },
+  {
+   "broken_pct": 2.9,
+   "death": false,
+   "server_hours": 1.7,
+   "spare": 1
+  },
+  {
+   "broken_pct": 0.2,
+   "death": false,
+   "server_hours": 1.6,
+   "spare": 2
+  },
+  {
+   "broken_pct": 0.1,
+   "death": false,
+   "server_hours": 1.6,
+   "spare": 3
+  },
+  {
+   "broken_pct": 21.7,
+   "death": true,
+   "server_hours": 1.5,
+   "spare": 0
+  },
+  {
+   "broken_pct": 14.5,
+   "death": true,
+   "server_hours": 1.7,
+   "spare": 1
+  },
+  {
+   "broken_pct": 6.2,
+   "death": true,
+   "server_hours": 1.9,
+   "spare": 2
+  },
+  {
+   "broken_pct": 0.2,
+   "death": true,
+   "server_hours": 1.8,
+   "spare": 3
+  }
+ ],
+ "seeds": 4,
+ "start_s": 240.0
+}

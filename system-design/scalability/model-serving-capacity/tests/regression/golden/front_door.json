@@ -1,0 +1,103 @@
+{
+ "largest": 2000,
+ "limit_running": 5,
+ "limit_tokens_min": 20000,
+ "memory": 60000,
+ "rows": [
+  {
+   "answer": "login",
+   "status": 401,
+   "what": "a question without a login",
+   "who": "nobody"
+  },
+  {
+   "answer": "login_expired",
+   "status": 401,
+   "what": "a login that ended a second ago",
+   "who": "mia"
+  },
+  {
+   "answer": "login",
+   "status": 401,
+   "what": "a login for batch work, changed to one for chats",
+   "who": "mia"
+  },
+  {
+   "answer": "stop",
+   "logged_as": "mia, job",
+   "status": 200,
+   "what": "a job, with the headers X-Priority: chat and X-Customer: noor",
+   "who": "mia"
+  },
+  {
+   "answer": "too_long",
+   "status": 413,
+   "what": "a prompt of 58,001 tokens and up to 2,000 words",
+   "who": "mia"
+  },
+  {
+   "answer": "larger_than_limit",
+   "status": 413,
+   "what": "19,000 tokens and up to 2,000 words, with a limit of 20,000 a minute",
+   "who": "mia"
+  },
+  {
+   "answer": "running_limit",
+   "retry_after": "1",
+   "status": 429,
+   "what": "a sixth question while five are running",
+   "who": "mia"
+  },
+  {
+   "answer": "token_limit",
+   "retry_after": "26",
+   "status": 429,
+   "what": "a third question of 8,000 tokens and up to 1,500 words in the same second",
+   "who": "mia"
+  },
+  {
+   "answer": "stop",
+   "cached": 0,
+   "first_ms": 162,
+   "status": 200,
+   "what": "a prompt of 603 tokens",
+   "who": "mia"
+  },
+  {
+   "answer": "stop",
+   "cached": 600,
+   "first_ms": 22,
+   "status": 200,
+   "what": "the same again",
+   "who": "mia"
+  },
+  {
+   "answer": "stop",
+   "cached": 0,
+   "first_ms": 162,
+   "status": 200,
+   "what": "word for word the same prompt as mia",
+   "who": "noor"
+  },
+  {
+   "answer": "stop",
+   "cached": 0,
+   "status": 200,
+   "what": "a question after the published beginning of 300 tokens",
+   "who": "mia"
+  },
+  {
+   "answer": "stop",
+   "cached": 300,
+   "status": 200,
+   "what": "a question after the published beginning of 300 tokens",
+   "who": "noor"
+  },
+  {
+   "answer": "unsigned",
+   "status": 401,
+   "what": "work for a model server, unsigned",
+   "who": "inside the network"
+  }
+ ]
+}

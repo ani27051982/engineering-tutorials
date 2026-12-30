@@ -1,0 +1,560 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2384" viewBox="0 0 1800 2384" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Inside the services: one question on its way in, and its words on their way back">
+<title>Inside the services: one question on its way in, and its words on their way back</title>
+<rect x="0" y="0" width="1800" height="2384" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Inside the services: one question on its way in, and its words on their way back</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/model-serving-capacity/serving/. Names and files as in the code. Numbers: one question. Letters: how servers come and go.</text>
+<rect x="20" y="212" width="546" height="964" rx="16" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+<text x="300" y="238" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">Gateway</text>
+<rect x="636" y="212" width="534" height="964" rx="16" fill="#f8fafc" stroke="#0d9488" stroke-width="2"/>
+<text x="652" y="238" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Router</text>
+<rect x="1240" y="212" width="544" height="964" rx="16" fill="#f8fafc" stroke="#0d9488" stroke-width="2"/>
+<text x="1256" y="238" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Model server</text>
+<rect x="87" y="124" width="160" height="48" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="167" y="154" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Customers</text>
+<rect x="52" y="252" width="230" height="112" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="55" y="333" width="224" height="28" rx="9" fill="#f5f0ff"/>
+<text x="64" y="275" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">CustomerDoor</text>
+<text x="64" y="295" font-size="15" fill="#4b5563" xml:space="preserve">doors.py</text>
+<text x="64" y="319" font-size="15" fill="#1f2937" xml:space="preserve">_read(), handle()</text>
+<text x="64" y="349" font-size="15" fill="#7c3aed" xml:space="preserve">_beginnings</text>
+<rect x="336" y="252" width="198" height="104" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="348" y="275" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Functions</text>
+<text x="348" y="295" font-size="15" fill="#4b5563" xml:space="preserve">keys.py</text>
+<text x="348" y="319" font-size="15" fill="#1f2937" xml:space="preserve">read_login()</text>
+<text x="348" y="341" font-size="15" fill="#1f2937" xml:space="preserve">sign_call()</text>
+<rect x="52" y="428" width="230" height="134" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="55" y="509" width="224" height="50" rx="9" fill="#f5f0ff"/>
+<text x="64" y="451" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Gateway</text>
+<text x="64" y="471" font-size="15" fill="#4b5563" xml:space="preserve">gateway.py</text>
+<text x="64" y="495" font-size="15" fill="#1f2937" xml:space="preserve">open(), first_words()</text>
+<text x="64" y="525" font-size="15" fill="#7c3aed" xml:space="preserve">count, tokens, recent,</text>
+<text x="64" y="547" font-size="15" fill="#7c3aed" xml:space="preserve">kept, missed, inside</text>
+<rect x="336" y="428" width="198" height="134" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<rect x="339" y="509" width="192" height="50" rx="9" fill="#f5f0ff"/>
+<text x="348" y="451" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Limiter</text>
+<text x="348" y="471" font-size="15" fill="#4b5563" xml:space="preserve">limits.py</text>
+<text x="348" y="495" font-size="15" fill="#1f2937" xml:space="preserve">admit(), settle(), set()</text>
+<text x="348" y="525" font-size="15" fill="#7c3aed" xml:space="preserve">Bucket: per_minute</text>
+<text x="348" y="547" font-size="15" fill="#7c3aed" xml:space="preserve">Grant: taken, open</text>
+<rect x="52" y="640" width="230" height="200" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="55" y="743" width="224" height="94" rx="9" fill="#f5f0ff"/>
+<text x="64" y="663" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">_Visit</text>
+<text x="64" y="683" font-size="15" fill="#4b5563" xml:space="preserve">gateway.py</text>
+<text x="64" y="707" font-size="15" fill="#1f2937" xml:space="preserve">words(), ended()</text>
+<text x="64" y="729" font-size="15" fill="#1f2937" xml:space="preserve">_end(), _too_late()</text>
+<text x="64" y="759" font-size="15" fill="#7c3aed" xml:space="preserve">Work (work.py): id,</text>
+<text x="64" y="781" font-size="15" fill="#7c3aed" xml:space="preserve">customer, prompt, largest,</text>
+<text x="64" y="803" font-size="15" fill="#7c3aed" xml:space="preserve">kind, written, smaller</text>
+<text x="64" y="825" font-size="15" fill="#7c3aed" xml:space="preserve">grant, came, first, last</text>
+<rect x="336" y="640" width="198" height="112" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="339" y="721" width="192" height="28" rx="9" fill="#f5f0ff"/>
+<text x="348" y="663" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Link</text>
+<text x="348" y="683" font-size="15" fill="#4b5563" xml:space="preserve">live.py</text>
+<text x="348" y="707" font-size="15" fill="#1f2937" xml:space="preserve">send(work, listener)</text>
+<text x="348" y="737" font-size="15" fill="#7c3aed" xml:space="preserve">to, path, key, port</text>
+<rect x="336" y="842" width="198" height="112" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="339" y="923" width="192" height="28" rx="9" fill="#ece2ff"/>
+<text x="348" y="865" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">UsageLog</text>
+<text x="348" y="885" font-size="15" fill="#4b5563" xml:space="preserve">usage.py</text>
+<text x="348" y="909" font-size="15" fill="#1f2937" xml:space="preserve">write(), flush()</text>
+<text x="348" y="939" font-size="15" fill="#7c3aed" xml:space="preserve">waiting, lost</text>
+<rect x="336" y="1000" width="198" height="156" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="339" y="1081" width="192" height="72" rx="9" fill="#ece2ff"/>
+<text x="348" y="1023" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">UsageStore</text>
+<text x="348" y="1043" font-size="15" fill="#4b5563" xml:space="preserve">usage.py</text>
+<text x="348" y="1067" font-size="15" fill="#1f2937" xml:space="preserve">write(), sums()</text>
+<text x="348" y="1097" font-size="15" fill="#7c3aed" xml:space="preserve">Line: id, customer,</text>
+<text x="348" y="1119" font-size="15" fill="#7c3aed" xml:space="preserve">prompt, written, used,</text>
+<text x="348" y="1141" font-size="15" fill="#7c3aed" xml:space="preserve">taken, cached, moves</text>
+<rect x="52" y="984" width="230" height="112" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="55" y="1065" width="224" height="28" rx="9" fill="#f5f0ff"/>
+<text x="64" y="1007" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">_Teller</text>
+<text x="64" y="1027" font-size="15" fill="#4b5563" xml:space="preserve">doors.py</text>
+<text x="64" y="1051" font-size="15" fill="#1f2937" xml:space="preserve">words(), begin(), ended()</text>
+<text x="64" y="1081" font-size="15" fill="#7c3aed" xml:space="preserve">Stream: kind, state</text>
+<polyline points="167,172 167,242" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="167,252 160.5,237.4 173.5,237.4" fill="#646e7d"/>
+<circle cx="187" cy="194" r="12" fill="#646e7d"/>
+<text x="187" y="198.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<polyline points="282,306 326,306" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="336,306 321.4,312.5 321.4,299.5" fill="#646e7d"/>
+<circle cx="309" cy="286" r="12" fill="#646e7d"/>
+<text x="309" y="290.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="167,364 167,418" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="167,428 160.5,413.4 173.5,413.4" fill="#646e7d"/>
+<circle cx="147" cy="396" r="12" fill="#646e7d"/>
+<text x="147" y="400.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="282,500 326,500" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="336,500 321.4,506.5 321.4,493.5" fill="#646e7d"/>
+<circle cx="309" cy="480" r="12" fill="#646e7d"/>
+<text x="309" y="484.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<polyline points="167,562 167,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="167,640 160.5,625.4 173.5,625.4" fill="#646e7d"/>
+<circle cx="187" cy="606" r="12" fill="#646e7d"/>
+<text x="187" y="610.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<polyline points="282,716 326,716" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="336,716 321.4,722.5 321.4,709.5" fill="#646e7d"/>
+<circle cx="309" cy="736" r="12" fill="#646e7d"/>
+<text x="309" y="740.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="668" y="252" width="230" height="112" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="671" y="333" width="224" height="28" rx="9" fill="#f5f0ff"/>
+<text x="680" y="275" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">RouterDoor</text>
+<text x="680" y="295" font-size="15" fill="#4b5563" xml:space="preserve">doors.py</text>
+<text x="680" y="319" font-size="15" fill="#1f2937" xml:space="preserve">_read(), handle(): /ask</text>
+<text x="680" y="349" font-size="15" fill="#7c3aed" xml:space="preserve">_once: calls it has had</text>
+<rect x="668" y="428" width="230" height="222" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="671" y="597" width="224" height="50" rx="9" fill="#f5f0ff"/>
+<text x="680" y="451" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Router</text>
+<text x="680" y="471" font-size="15" fill="#4b5563" xml:space="preserve">router.py</text>
+<text x="680" y="495" font-size="15" fill="#1f2937" xml:space="preserve">send(), _dispatch()</text>
+<text x="680" y="517" font-size="15" fill="#1f2937" xml:space="preserve">_open(), _choose()</text>
+<text x="680" y="539" font-size="15" fill="#1f2937" xml:space="preserve">score(), _go()</text>
+<text x="680" y="561" font-size="15" fill="#1f2937" xml:space="preserve">_words(), _ended()</text>
+<text x="680" y="583" font-size="15" fill="#1f2937" xml:space="preserve">add(), load(), _look()</text>
+<text x="680" y="613" font-size="15" fill="#7c3aed" xml:space="preserve">entries, line, _moved,</text>
+<text x="680" y="635" font-size="15" fill="#7c3aed" xml:space="preserve">_trips, count, pauses</text>
+<rect x="960" y="252" width="194" height="134" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<rect x="963" y="355" width="188" height="28" rx="9" fill="#f5f0ff"/>
+<text x="972" y="275" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">FairLine</text>
+<text x="972" y="295" font-size="15" fill="#4b5563" xml:space="preserve">line.py</text>
+<text x="972" y="319" font-size="15" fill="#1f2937" xml:space="preserve">come(), put(), take()</text>
+<text x="972" y="341" font-size="15" fill="#1f2937" xml:space="preserve">charge(), go()</text>
+<text x="972" y="371" font-size="15" fill="#7c3aed" xml:space="preserve">_accounts: spent, here</text>
+<rect x="960" y="424" width="194" height="134" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<rect x="963" y="527" width="188" height="28" rx="9" fill="#f5f0ff"/>
+<text x="972" y="447" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Breaker</text>
+<text x="972" y="467" font-size="15" fill="#4b5563" xml:space="preserve">breaker.py</text>
+<text x="972" y="491" font-size="15" fill="#1f2937" xml:space="preserve">ready(), enter()</text>
+<text x="972" y="513" font-size="15" fill="#1f2937" xml:space="preserve">heard(), result()</text>
+<text x="972" y="543" font-size="15" fill="#7c3aed" xml:space="preserve">in_a_row, opened</text>
+<rect x="960" y="588" width="194" height="156" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="963" y="647" width="188" height="94" rx="9" fill="#f5f0ff"/>
+<text x="972" y="611" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Entry</text>
+<text x="972" y="631" font-size="15" fill="#4b5563" xml:space="preserve">router.py</text>
+<text x="972" y="663" font-size="15" fill="#7c3aed" xml:space="preserve">report, trips, unread</text>
+<text x="972" y="685" font-size="15" fill="#7c3aed" xml:space="preserve">Report (engine.py):</text>
+<text x="972" y="707" font-size="15" fill="#7c3aed" xml:space="preserve">waiting, unread, free,</text>
+<text x="972" y="729" font-size="15" fill="#7c3aed" xml:space="preserve">pace, blocks</text>
+<rect x="960" y="806" width="194" height="156" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="963" y="865" width="188" height="94" rx="9" fill="#f5f0ff"/>
+<text x="972" y="829" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">_Trip</text>
+<text x="972" y="849" font-size="15" fill="#4b5563" xml:space="preserve">router.py</text>
+<text x="972" y="881" font-size="15" fill="#7c3aed" xml:space="preserve">work: words so far</text>
+<text x="972" y="903" font-size="15" fill="#7c3aed" xml:space="preserve">total: End (work.py)</text>
+<text x="972" y="925" font-size="15" fill="#7c3aed" xml:space="preserve">entry, waits, losses,</text>
+<text x="972" y="947" font-size="15" fill="#7c3aed" xml:space="preserve">avoid, charged</text>
+<rect x="668" y="806" width="230" height="112" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="671" y="887" width="224" height="28" rx="9" fill="#f5f0ff"/>
+<text x="680" y="829" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Link</text>
+<text x="680" y="849" font-size="15" fill="#4b5563" xml:space="preserve">live.py</text>
+<text x="680" y="873" font-size="15" fill="#1f2937" xml:space="preserve">send(), ask()</text>
+<text x="680" y="903" font-size="15" fill="#7c3aed" xml:space="preserve">to, path, key, port</text>
+<rect x="668" y="1000" width="230" height="112" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="671" y="1081" width="224" height="28" rx="9" fill="#f5f0ff"/>
+<text x="680" y="1023" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">_Lines</text>
+<text x="680" y="1043" font-size="15" fill="#4b5563" xml:space="preserve">doors.py</text>
+<text x="680" y="1067" font-size="15" fill="#1f2937" xml:space="preserve">words(), ended()</text>
+<text x="680" y="1097" font-size="15" fill="#7c3aed" xml:space="preserve">_stream, about, _told</text>
+<polyline points="534,690 578,690 578,276 658,276" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="668,276 653.4,282.5 653.4,269.5" fill="#646e7d"/>
+<circle cx="652" cy="256" r="12" fill="#646e7d"/>
+<text x="652" y="260.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<polyline points="783,364 783,418" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="783,428 776.5,413.4 789.5,413.4" fill="#646e7d"/>
+<circle cx="803" cy="400" r="12" fill="#646e7d"/>
+<text x="803" y="404.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<polyline points="898,446 929,446 929,330 950,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,330 945.4,336.5 945.4,323.5" fill="#646e7d"/>
+<circle cx="909" cy="386" r="12" fill="#646e7d"/>
+<text x="909" y="390.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">9</text>
+<circle cx="947" cy="386" r="12" fill="#646e7d"/>
+<text x="947" y="390.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<polyline points="898,500 950,500" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,500 945.4,506.5 945.4,493.5" fill="#646e7d"/>
+<circle cx="929" cy="481" r="12" fill="#646e7d"/>
+<text x="929" y="485.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">10</text>
+<circle cx="929" cy="519" r="12" fill="#646e7d"/>
+<text x="929" y="523.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">13</text>
+<polyline points="898,602 950,602" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,602 945.4,608.5 945.4,595.5" fill="#646e7d"/>
+<circle cx="929" cy="582" r="12" fill="#646e7d"/>
+<text x="929" y="586.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">12</text>
+<polyline points="740,650 740,796" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,806 733.5,791.4 746.5,791.4" fill="#646e7d"/>
+<circle cx="720" cy="780" r="12" fill="#646e7d"/>
+<text x="720" y="784.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">14</text>
+<polyline points="898,632 944,632 944,870 950,870" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,870 945.4,876.5 945.4,863.5" fill="#646e7d"/>
+<rect x="1272" y="252" width="240" height="134" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="1275" y="355" width="234" height="28" rx="9" fill="#f5f0ff"/>
+<text x="1284" y="275" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">ModelDoor</text>
+<text x="1284" y="295" font-size="15" fill="#4b5563" xml:space="preserve">doors.py</text>
+<text x="1284" y="319" font-size="15" fill="#1f2937" xml:space="preserve">_read(), handle():</text>
+<text x="1284" y="341" font-size="15" fill="#1f2937" xml:space="preserve">/write, /report</text>
+<text x="1284" y="371" font-size="15" fill="#7c3aed" xml:space="preserve">_once: calls it has had</text>
+<rect x="1272" y="448" width="240" height="200" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="1275" y="595" width="234" height="50" rx="9" fill="#f5f0ff"/>
+<text x="1284" y="471" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">ModelServer</text>
+<text x="1284" y="491" font-size="15" fill="#4b5563" xml:space="preserve">engine.py</text>
+<text x="1284" y="515" font-size="15" fill="#1f2937" xml:space="preserve">submit(), cancel(), report()</text>
+<text x="1284" y="537" font-size="15" fill="#1f2937" xml:space="preserve">_between(), _join(), _room()</text>
+<text x="1284" y="559" font-size="15" fill="#1f2937" xml:space="preserve">_begin(), _share(), _do()</text>
+<text x="1284" y="581" font-size="15" fill="#1f2937" xml:space="preserve">_put_back(), _tell_word()</text>
+<text x="1284" y="611" font-size="15" fill="#7c3aed" xml:space="preserve">reading, writing, chats, jobs</text>
+<text x="1284" y="633" font-size="15" fill="#7c3aed" xml:space="preserve">count: Counts</text>
+<rect x="1566" y="448" width="190" height="178" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="1569" y="573" width="184" height="50" rx="9" fill="#ece2ff"/>
+<text x="1578" y="471" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Memory</text>
+<text x="1578" y="491" font-size="15" fill="#4b5563" xml:space="preserve">memory.py</text>
+<text x="1578" y="515" font-size="15" fill="#1f2937" xml:space="preserve">known(), cost()</text>
+<text x="1578" y="537" font-size="15" fill="#1f2937" xml:space="preserve">use(), grow()</text>
+<text x="1578" y="559" font-size="15" fill="#1f2937" xml:space="preserve">publish(), leave()</text>
+<text x="1578" y="589" font-size="15" fill="#7c3aed" xml:space="preserve">private, blocks,</text>
+<text x="1578" y="611" font-size="15" fill="#7c3aed" xml:space="preserve">_kept, limit</text>
+<rect x="1566" y="680" width="190" height="112" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="1569" y="761" width="184" height="28" rx="9" fill="#ece2ff"/>
+<text x="1578" y="703" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Text</text>
+<text x="1578" y="723" font-size="15" fill="#4b5563" xml:space="preserve">prompts.py</text>
+<text x="1578" y="747" font-size="15" fill="#1f2937" xml:space="preserve">names(), write()</text>
+<text x="1578" y="777" font-size="15" fill="#7c3aed" xml:space="preserve">words, owner, public</text>
+<rect x="1272" y="806" width="240" height="112" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="1275" y="865" width="234" height="50" rx="9" fill="#f5f0ff"/>
+<text x="1284" y="829" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Run</text>
+<text x="1284" y="849" font-size="15" fill="#4b5563" xml:space="preserve">engine.py</text>
+<text x="1284" y="881" font-size="15" fill="#7c3aed" xml:space="preserve">work, to_read, shared,</text>
+<text x="1284" y="903" font-size="15" fill="#7c3aed" xml:space="preserve">written, put_back, seen</text>
+<rect x="1272" y="1000" width="240" height="112" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="1275" y="1081" width="234" height="28" rx="9" fill="#f5f0ff"/>
+<text x="1284" y="1023" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">_Lines</text>
+<text x="1284" y="1043" font-size="15" fill="#4b5563" xml:space="preserve">doors.py</text>
+<text x="1284" y="1067" font-size="15" fill="#1f2937" xml:space="preserve">words(), ended()</text>
+<text x="1284" y="1097" font-size="15" fill="#7c3aed" xml:space="preserve">_stream, _cuts</text>
+<polyline points="850,918 850,981 1205,981 1205,276 1262,276" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1272,276 1257.4,282.5 1257.4,269.5" fill="#646e7d"/>
+<circle cx="1256" cy="256" r="12" fill="#646e7d"/>
+<text x="1256" y="260.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">15</text>
+<polyline points="1392,386 1392,438" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1392,448 1385.5,433.4 1398.5,433.4" fill="#646e7d"/>
+<circle cx="1412" cy="420" r="12" fill="#646e7d"/>
+<text x="1412" y="424.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">16</text>
+<polyline points="1512,520 1556,520" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1566,520 1551.4,526.5 1551.4,513.5" fill="#646e7d"/>
+<circle cx="1539" cy="500" r="12" fill="#646e7d"/>
+<text x="1539" y="504.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">17</text>
+<polyline points="1512,610 1539,610 1539,736 1556,736" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1566,736 1551.4,742.5 1551.4,729.5" fill="#646e7d"/>
+<circle cx="1539" cy="590" r="12" fill="#646e7d"/>
+<text x="1539" y="594.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">18</text>
+<polyline points="1392,648 1392,796" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1392,806 1385.5,791.4 1398.5,791.4" fill="#646e7d"/>
+<polyline points="1290,648 1290,760 1253,760 1253,1050 1262,1050" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1272,1050 1257.4,1056.5 1257.4,1043.5" fill="#2563eb"/>
+<circle cx="1273" cy="960" r="12" fill="#2563eb"/>
+<text x="1273" y="964.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">19</text>
+<rect x="1201" y="760" width="8" height="16" rx="0" fill="#ffffff"/>
+<rect x="940" y="760" width="8" height="16" rx="0" fill="#f8fafc"/>
+<polyline points="1272,1080 1224,1080 1224,768 860,768 860,660" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="860,650 866.5,664.6 853.5,664.6" fill="#2563eb"/>
+<circle cx="840" cy="740" r="12" fill="#2563eb"/>
+<text x="840" y="744.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">20</text>
+<polyline points="668,560 648,560 648,1040 658,1040" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="668,1040 653.4,1046.5 653.4,1033.5" fill="#2563eb"/>
+<polyline points="668,1086 610,1086 610,796 292,796" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="282,796 296.6,789.5 296.6,802.5" fill="#2563eb"/>
+<circle cx="309" cy="776" r="12" fill="#2563eb"/>
+<text x="309" y="780.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">21</text>
+<polyline points="150,840 150,974" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="150,984 143.5,969.4 156.5,969.4" fill="#2563eb"/>
+<circle cx="130" cy="930" r="12" fill="#2563eb"/>
+<text x="130" y="934.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">22</text>
+<circle cx="170" cy="930" r="12" fill="#2563eb"/>
+<text x="170" y="934.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">26</text>
+<polyline points="52,1040 36,1040 36,148 77,148" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="87,148 72.4,154.5 72.4,141.5" fill="#2563eb"/>
+<polyline points="282,666 309,666 309,544 326,544" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="336,544 321.4,550.5 321.4,537.5" fill="#2563eb"/>
+<circle cx="331" cy="606" r="12" fill="#2563eb"/>
+<text x="331" y="610.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">23</text>
+<polyline points="282,824 309,824 309,900 326,900" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="336,900 321.4,906.5 321.4,893.5" fill="#2563eb"/>
+<circle cx="309" cy="922" r="12" fill="#2563eb"/>
+<text x="309" y="926.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">24</text>
+<polyline points="435,954 435,990" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="435,1000 428.5,985.4 441.5,985.4" fill="#2563eb"/>
+<circle cx="455" cy="976" r="12" fill="#2563eb"/>
+<text x="455" y="980.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">25</text>
+<rect x="190" y="1226" width="1594" height="424" rx="16" fill="#f8fafc" stroke="#059669" stroke-width="2"/>
+<text x="1010" y="1252" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">Enough servers: no question waits for this</text>
+<rect x="40" y="1303" width="120" height="54" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="100" y="1335.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
+<rect x="210" y="1282" width="230" height="134" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="213" y="1385" width="224" height="28" rx="9" fill="#f5f0ff"/>
+<text x="222" y="1305" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">AdminDoor</text>
+<text x="222" y="1325" font-size="15" fill="#4b5563" xml:space="preserve">admin.py</text>
+<text x="222" y="1349" font-size="15" fill="#1f2937" xml:space="preserve">handle(), _enter()</text>
+<text x="222" y="1371" font-size="15" fill="#1f2937" xml:space="preserve">_look(), _change()</text>
+<text x="222" y="1401" font-size="15" fill="#7c3aed" xml:space="preserve">audit, turned_away</text>
+<rect x="540" y="1282" width="250" height="112" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<rect x="543" y="1363" width="244" height="28" rx="9" fill="#f5f0ff"/>
+<text x="552" y="1305" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Autoscaler</text>
+<text x="552" y="1325" font-size="15" fill="#4b5563" xml:space="preserve">autoscaler.py</text>
+<text x="552" y="1349" font-size="15" fill="#1f2937" xml:space="preserve">_round(), look(), switch()</text>
+<text x="552" y="1379" font-size="15" fill="#7c3aed" xml:space="preserve">on, want, looked, log</text>
+<rect x="540" y="1522" width="250" height="112" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<rect x="543" y="1603" width="244" height="28" rx="9" fill="#f5f0ff"/>
+<text x="552" y="1545" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Gauges</text>
+<text x="552" y="1565" font-size="15" fill="#4b5563" xml:space="preserve">autoscaler.py</text>
+<text x="552" y="1589" font-size="15" fill="#1f2937" xml:space="preserve">read(): six signals</text>
+<text x="552" y="1619" font-size="15" fill="#7c3aed" xml:space="preserve">_at, _asked, _busy</text>
+<rect x="900" y="1282" width="260" height="156" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<rect x="903" y="1407" width="254" height="28" rx="9" fill="#f5f0ff"/>
+<text x="912" y="1305" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Fleet</text>
+<text x="912" y="1325" font-size="15" fill="#4b5563" xml:space="preserve">fleet.py</text>
+<text x="912" y="1349" font-size="15" fill="#1f2937" xml:space="preserve">order(), retire(), here()</text>
+<text x="912" y="1371" font-size="15" fill="#1f2937" xml:space="preserve">_load(), _warm(), _ready()</text>
+<text x="912" y="1393" font-size="15" fill="#1f2937" xml:space="preserve">_gone()</text>
+<text x="912" y="1423" font-size="15" fill="#7c3aed" xml:space="preserve">members, dead, done</text>
+<rect x="900" y="1522" width="260" height="112" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="903" y="1581" width="254" height="50" rx="9" fill="#ece2ff"/>
+<text x="912" y="1545" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Member</text>
+<text x="912" y="1565" font-size="15" fill="#4b5563" xml:space="preserve">fleet.py</text>
+<text x="912" y="1597" font-size="15" fill="#7c3aed" xml:space="preserve">name, model, ordered,</text>
+<text x="912" y="1619" font-size="15" fill="#7c3aed" xml:space="preserve">state, ready, server</text>
+<rect x="1270" y="1282" width="220" height="112" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="1273" y="1363" width="214" height="28" rx="9" fill="#ece2ff"/>
+<text x="1282" y="1305" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">WeightsStore</text>
+<text x="1282" y="1325" font-size="15" fill="#4b5563" xml:space="preserve">fleet.py</text>
+<text x="1282" y="1349" font-size="15" fill="#1f2937" xml:space="preserve">load(model, done)</text>
+<text x="1282" y="1379" font-size="15" fill="#7c3aed" xml:space="preserve">up, slow</text>
+<rect x="1560" y="1282" width="204" height="134" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<rect x="1563" y="1385" width="198" height="28" rx="9" fill="#f5f0ff"/>
+<text x="1572" y="1305" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">LiveSystem</text>
+<text x="1572" y="1325" font-size="15" fill="#4b5563" xml:space="preserve">live.py</text>
+<text x="1572" y="1349" font-size="15" fill="#1f2937" xml:space="preserve">_server_opens()</text>
+<text x="1572" y="1371" font-size="15" fill="#1f2937" xml:space="preserve">_server_closes()</text>
+<text x="1572" y="1401" font-size="15" fill="#7c3aed" xml:space="preserve">ports: Server</text>
+<polyline points="160,1330 200,1330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="210,1330 195.4,1336.5 195.4,1323.5" fill="#646e7d"/>
+<polyline points="440,1330 530,1330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="540,1330 525.4,1336.5 525.4,1323.5" fill="#646e7d"/>
+<polyline points="790,1316 890,1316" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,1316 885.4,1322.5 885.4,1309.5" fill="#059669"/>
+<circle cx="826" cy="1296" r="12" fill="#059669"/>
+<text x="826" y="1300.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<circle cx="860" cy="1296" r="12" fill="#059669"/>
+<text x="860" y="1300.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">d</text>
+<circle cx="772" cy="1300" r="12" fill="#059669"/>
+<text x="772" y="1304.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<polyline points="330,1416 330,1474 845,1474 845,1380 890,1380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,1380 885.4,1386.5 885.4,1373.5" fill="#646e7d"/>
+<rect x="661" y="1466" width="8" height="16" rx="0" fill="#f8fafc"/>
+<polyline points="665,1394 665,1512" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="665,1522 658.5,1507.4 671.5,1507.4" fill="#059669"/>
+<circle cx="685" cy="1500" r="12" fill="#059669"/>
+<text x="685" y="1504.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<polyline points="1030,1438 1030,1512" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1030,1522 1023.5,1507.4 1036.5,1507.4" fill="#059669"/>
+<polyline points="1160,1330 1260,1330" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1270,1330 1255.4,1336.5 1255.4,1323.5" fill="#059669"/>
+<circle cx="1215" cy="1310" r="12" fill="#059669"/>
+<text x="1215" y="1314.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">e</text>
+<polyline points="1160,1424 1525,1424 1525,1360 1550,1360" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1560,1360 1545.4,1366.5 1545.4,1353.5" fill="#059669"/>
+<circle cx="1342" cy="1446" r="12" fill="#059669"/>
+<text x="1342" y="1450.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">f</text>
+<polyline points="1660,1282 1660,1202 1770,1202 1770,310 1522,310" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1512,310 1526.6,303.5 1526.6,316.5" fill="#059669"/>
+<rect x="542" y="792" width="16" height="8" rx="0" fill="#f8fafc"/>
+<rect x="542" y="686" width="16" height="8" rx="0" fill="#f8fafc"/>
+<polyline points="400,1282 400,1192 550,1192 550,540 544,540" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="534,540 548.6,533.5 548.6,546.5" fill="#646e7d"/>
+<rect x="574" y="396" width="8" height="16" rx="0" fill="#ffffff"/>
+<rect x="584" y="792" width="16" height="8" rx="0" fill="#ffffff"/>
+<rect x="618" y="1082" width="16" height="8" rx="0" fill="#ffffff"/>
+<rect x="482" y="1326" width="16" height="8" rx="0" fill="#f8fafc"/>
+<rect x="482" y="1470" width="16" height="8" rx="0" fill="#f8fafc"/>
+<polyline points="540,1600 490,1600 490,1490" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="490,1490 490,1210 592,1210 592,404 262,404 262,418" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="262,428 255.5,413.4 268.5,413.4" fill="#059669"/>
+<polyline points="626,1210 626,470 658,470" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="668,470 653.4,476.5 653.4,463.5" fill="#059669"/>
+<polyline points="592,1210 626,1210" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="592" cy="1210" r="6" fill="#059669"/>
+<rect x="918" y="977" width="16" height="8" rx="0" fill="#f8fafc"/>
+<rect x="918" y="764" width="16" height="8" rx="0" fill="#f8fafc"/>
+<polyline points="980,1272 980,1200 926,1200 926,700 884,700 884,660" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="884,650 890.5,664.6 877.5,664.6" fill="#059669"/>
+<polygon points="980,1282 973.5,1267.4 986.5,1267.4" fill="#059669"/>
+<circle cx="946" cy="1130" r="12" fill="#059669"/>
+<text x="946" y="1134.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">g</text>
+<circle cx="906" cy="1130" r="12" fill="#059669"/>
+<text x="906" y="1134.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">h</text>
+<text x="1240" y="1515" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Member.state</text>
+<rect x="1240" y="1546" width="84.5" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1282.2" y="1567" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">machine</text>
+<rect x="1356.5" y="1546" width="78.4" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1395.6" y="1567" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">weights</text>
+<polyline points="1324.5,1562 1346.5,1562" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1356.5,1562 1341.8,1568.5 1341.8,1555.5" fill="#059669"/>
+<rect x="1466.8" y="1546" width="85.2" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1509.4" y="1567" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">warming</text>
+<polyline points="1434.8,1562 1456.8,1562" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1466.8,1562 1452.2,1568.5 1452.2,1555.5" fill="#059669"/>
+<rect x="1584" y="1546" width="62.7" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1615.3" y="1567" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">ready</text>
+<polyline points="1552,1562 1574,1562" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1584,1562 1569.4,1568.5 1569.4,1555.5" fill="#059669"/>
+<rect x="1678.6" y="1546" width="81.7" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1719.5" y="1567" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">draining</text>
+<polyline points="1646.6,1562 1668.6,1562" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1678.6,1562 1664,1568.5 1664,1555.5" fill="#059669"/>
+<polyline points="1160,1562 1230,1562" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1240,1562 1225.4,1568.5 1225.4,1555.5" fill="#646e7d"/>
+<text x="1240" y="1606" font-size="15" fill="#4b5563" xml:space="preserve">60 s, 150 s and 30 s for a new large-1; then until it is not needed</text>
+<rect x="20" y="1690" width="1760" height="572" rx="16" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<rect x="20" y="1690" width="1760" height="42" rx="16" fill="#6b7280"/>
+<rect x="20" y="1716" width="1760" height="16" rx="0" fill="#6b7280"/>
+<text x="40" y="1717" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">The calls in words</text>
+<circle cx="52" cy="1760" r="12" fill="#646e7d"/>
+<text x="52" y="1764.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="74" y="1764" font-size="16" fill="#1f2937" xml:space="preserve">POST /v1/answers comes in: _read(), then handle()</text>
+<circle cx="52" cy="1793" r="12" fill="#646e7d"/>
+<text x="52" y="1797.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<text x="74" y="1797" font-size="16" fill="#1f2937" xml:space="preserve">read_login(): only the signed login says who it is</text>
+<circle cx="52" cy="1826" r="12" fill="#646e7d"/>
+<text x="52" y="1830.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<text x="74" y="1830" font-size="16" fill="#1f2937" xml:space="preserve">open(): a name for the question; does it fit at all?</text>
+<circle cx="52" cy="1859" r="12" fill="#646e7d"/>
+<text x="52" y="1863.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="74" y="1863" font-size="16" fill="#1f2937" xml:space="preserve">admit(): prompt and largest answer, from the Bucket</text>
+<circle cx="52" cy="1892" r="12" fill="#646e7d"/>
+<text x="52" y="1896.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<text x="74" y="1896" font-size="16" fill="#1f2937" xml:space="preserve">let in, and a timer of 600 s if it is a chat</text>
+<circle cx="52" cy="1925" r="12" fill="#646e7d"/>
+<text x="52" y="1929.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<text x="74" y="1929" font-size="16" fill="#1f2937" xml:space="preserve">send(): the Work, on a thread of its own</text>
+<circle cx="52" cy="1958" r="12" fill="#646e7d"/>
+<text x="52" y="1962.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<text x="74" y="1962" font-size="16" fill="#1f2937" xml:space="preserve">POST /ask: check_call(), and Once.check()</text>
+<circle cx="52" cy="1991" r="12" fill="#646e7d"/>
+<text x="52" y="1995.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<text x="74" y="1995" font-size="16" fill="#1f2937" xml:space="preserve">send(): a _Trip, and a patience of 5 s for a chat</text>
+<circle cx="52" cy="2024" r="12" fill="#646e7d"/>
+<text x="52" y="2028.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">9</text>
+<text x="74" y="2028" font-size="16" fill="#1f2937" xml:space="preserve">come(), put(): it stands in line</text>
+<circle cx="52" cy="2057" r="12" fill="#646e7d"/>
+<text x="52" y="2061.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">10</text>
+<text x="74" y="2061" font-size="16" fill="#1f2937" xml:space="preserve">ready(): which servers may get something</text>
+<circle cx="52" cy="2090" r="12" fill="#646e7d"/>
+<text x="52" y="2094.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<text x="74" y="2094" font-size="16" fill="#1f2937" xml:space="preserve">take(): whose turn is it, for whom is there a place?</text>
+<circle cx="52" cy="2123" r="12" fill="#646e7d"/>
+<text x="52" y="2127.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">12</text>
+<text x="74" y="2127" font-size="16" fill="#1f2937" xml:space="preserve">score() of every server that _fits(): the best one</text>
+<circle cx="52" cy="2156" r="12" fill="#646e7d"/>
+<text x="52" y="2160.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">13</text>
+<text x="74" y="2160" font-size="16" fill="#1f2937" xml:space="preserve">enter(): a ticket, for the result later</text>
+<circle cx="52" cy="2189" r="12" fill="#646e7d"/>
+<text x="52" y="2193.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">14</text>
+<text x="74" y="2193" font-size="16" fill="#1f2937" xml:space="preserve">send(): prompt, and the words that are out already</text>
+<circle cx="52" cy="2222" r="12" fill="#646e7d"/>
+<text x="52" y="2226.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">15</text>
+<text x="74" y="2226" font-size="16" fill="#1f2937" xml:space="preserve">POST /write: check_call(), and Once.check()</text>
+<circle cx="652" cy="1760" r="12" fill="#646e7d"/>
+<text x="652" y="1764.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">16</text>
+<text x="674" y="1764" font-size="16" fill="#1f2937" xml:space="preserve">submit(): a Run, in the line for chats or for jobs</text>
+<circle cx="652" cy="1793" r="12" fill="#646e7d"/>
+<text x="652" y="1797.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">17</text>
+<text x="674" y="1797" font-size="16" fill="#1f2937" xml:space="preserve">_join(): known(), cost(), use(), grow()</text>
+<circle cx="652" cy="1826" r="12" fill="#646e7d"/>
+<text x="652" y="1830.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">18</text>
+<text x="674" y="1830" font-size="16" fill="#1f2937" xml:space="preserve">_do(): the step is over; write() is the next word</text>
+<circle cx="652" cy="1859" r="12" fill="#2563eb"/>
+<text x="652" y="1863.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">19</text>
+<text x="674" y="1863" font-size="16" fill="#1f2937" xml:space="preserve">words(): a line of JSON for each word</text>
+<circle cx="652" cy="1892" r="12" fill="#2563eb"/>
+<text x="652" y="1896.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">20</text>
+<text x="674" y="1896" font-size="16" fill="#1f2937" xml:space="preserve">_words(): heard() by the breaker, kept in the _Trip</text>
+<circle cx="652" cy="1925" r="12" fill="#2563eb"/>
+<text x="652" y="1929.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">21</text>
+<text x="674" y="1929" font-size="16" fill="#1f2937" xml:space="preserve">words(): the first one is timed</text>
+<circle cx="652" cy="1958" r="12" fill="#2563eb"/>
+<text x="652" y="1962.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">22</text>
+<text x="674" y="1962" font-size="16" fill="#1f2937" xml:space="preserve">words(): an event for the customer</text>
+<text x="674" y="1995" font-size="16" fill="#1f2937" xml:space="preserve">At the end leave() frees the memory, and ended()</text>
+<text x="674" y="2028" font-size="16" fill="#1f2937" xml:space="preserve">comes the same way, through _ended() of the Router.</text>
+<circle cx="652" cy="2057" r="12" fill="#2563eb"/>
+<text x="652" y="2061.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">23</text>
+<text x="674" y="2061" font-size="16" fill="#1f2937" xml:space="preserve">settle(): what was taken and not used goes back</text>
+<circle cx="652" cy="2090" r="12" fill="#2563eb"/>
+<text x="652" y="2094.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">24</text>
+<text x="674" y="2094" font-size="16" fill="#1f2937" xml:space="preserve">write(): one Line, with counts and without a word</text>
+<circle cx="652" cy="2123" r="12" fill="#2563eb"/>
+<text x="652" y="2127.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">25</text>
+<text x="674" y="2127" font-size="16" fill="#1f2937" xml:space="preserve">write(): or it waits in the UsageLog</text>
+<circle cx="652" cy="2156" r="12" fill="#2563eb"/>
+<text x="652" y="2160.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">26</text>
+<text x="674" y="2160" font-size="16" fill="#1f2937" xml:space="preserve">ended(): the last event</text>
+<text x="674" y="2193" font-size="16" fill="#1f2937" xml:space="preserve">A server is lost: _ended() puts the _Trip into _moved,</text>
+<text x="674" y="2226" font-size="16" fill="#1f2937" xml:space="preserve">and _choose() finds another one with the same model.</text>
+<circle cx="1252" cy="1760" r="12" fill="#059669"/>
+<text x="1252" y="1764.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<text x="1274" y="1764" font-size="16" fill="#1f2937" xml:space="preserve">every 15 s: _round(), then look()</text>
+<circle cx="1252" cy="1793" r="12" fill="#059669"/>
+<text x="1252" y="1797.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<text x="1274" y="1797" font-size="16" fill="#1f2937" xml:space="preserve">here(): how many are ready, how many are coming?</text>
+<circle cx="1252" cy="1826" r="12" fill="#059669"/>
+<text x="1252" y="1830.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<text x="1274" y="1830" font-size="16" fill="#1f2937" xml:space="preserve">read(): load(), the reports, first_words()</text>
+<circle cx="1252" cy="1859" r="12" fill="#059669"/>
+<text x="1252" y="1863.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">d</text>
+<text x="1274" y="1863" font-size="16" fill="#1f2937" xml:space="preserve">order(), or retire(): first one that is still coming</text>
+<circle cx="1252" cy="1892" r="12" fill="#059669"/>
+<text x="1252" y="1896.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">e</text>
+<text x="1274" y="1896" font-size="16" fill="#1f2937" xml:space="preserve">_load(): the weights, when there is a machine</text>
+<circle cx="1252" cy="1925" r="12" fill="#059669"/>
+<text x="1252" y="1929.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">f</text>
+<text x="1274" y="1929" font-size="16" fill="#1f2937" xml:space="preserve">_ready(): a ModelServer, its door and its port</text>
+<circle cx="1252" cy="1958" r="12" fill="#059669"/>
+<text x="1252" y="1962.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">g</text>
+<text x="1274" y="1962" font-size="16" fill="#1f2937" xml:space="preserve">add(): an Entry; whoever waits can go there</text>
+<circle cx="1252" cy="1991" r="12" fill="#059669"/>
+<text x="1252" y="1995.5" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">h</text>
+<text x="1274" y="1995" font-size="16" fill="#1f2937" xml:space="preserve">_look(): two questions without an answer, no word</text>
+<text x="1274" y="2028" font-size="16" fill="#1f2937" xml:space="preserve">between them: on_gone(), and _gone() takes it out.</text>
+<text x="1274" y="2061" font-size="16" fill="#1f2937" xml:space="preserve">By hand: _enter() writes the audit first, then</text>
+<text x="1274" y="2094" font-size="16" fill="#1f2937" xml:space="preserve">_change() orders or retires a server, sets the limit</text>
+<text x="1274" y="2127" font-size="16" fill="#1f2937" xml:space="preserve">of a customer, or switches the autoscaler.</text>
+<text x="1274" y="2160" font-size="16" fill="#1f2937" xml:space="preserve">retire(): the server is draining, _empty() looks</text>
+<text x="1274" y="2193" font-size="16" fill="#1f2937" xml:space="preserve">once a second, _out() takes it away.</text>
+<polyline points="30,1690 30,1186" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="30,1176 36.5,1190.6 23.5,1190.6" fill="#646e7d"/>
+<polyline points="1000,1690 1000,1660" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1000,1650 1006.5,1664.6 993.5,1664.6" fill="#646e7d"/>
+<rect x="20" y="2286" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="2316" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="2299" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="2316" font-size="18" fill="#4b5563" xml:space="preserve">people, words</text>
+<rect x="338.5" y="2299" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="380.5" y="2316" font-size="18" fill="#4b5563" xml:space="preserve">doors</text>
+<rect x="460.8" y="2299" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="502.8" y="2316" font-size="18" fill="#4b5563" xml:space="preserve">services</text>
+<rect x="606.6" y="2299" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="648.6" y="2316" font-size="18" fill="#4b5563" xml:space="preserve">brakes, and what sets the number of servers</text>
+<rect x="1083" y="2299" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1125" y="2316" font-size="18" fill="#4b5563" xml:space="preserve">measures</text>
+<rect x="1242.9" y="2299" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1284.9" y="2316" font-size="18" fill="#4b5563" xml:space="preserve">data that is kept or handed over</text>
+<polyline points="140.5,2344 176.5,2344" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,2344 171.9,2350.5 171.9,2337.5" fill="#646e7d"/>
+<text x="198.5" y="2350" font-size="18" fill="#4b5563" xml:space="preserve">a question, a call</text>
+<polyline points="382.1,2344 418.1,2344" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="428.1,2344 413.5,2350.5 413.5,2337.5" fill="#2563eb"/>
+<text x="440.1" y="2350" font-size="18" fill="#4b5563" xml:space="preserve">its words, and the end</text>
+<polyline points="671.1,2344 707.1,2344" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="717.1,2344 702.5,2350.5 702.5,2337.5" fill="#059669"/>
+<text x="729.1" y="2350" font-size="18" fill="#4b5563" xml:space="preserve">the autoscaler and the fleet</text>
+<polyline points="1009.8,2344 1045.8,2344" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1055.8,2344 1041.1,2350.5 1041.1,2337.5" fill="#646e7d"/>
+<text x="1067.8" y="2350" font-size="18" fill="#4b5563" xml:space="preserve">detail of</text>
+</svg>
