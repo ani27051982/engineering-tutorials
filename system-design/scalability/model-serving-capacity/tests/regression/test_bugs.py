@@ -837,9 +837,11 @@ def test_bug_ctrl_c_twice_in_a_simulation_hung_for_ever():
     and the program for the workers. Now each process ends on the spot. (Found by a test run that was timed out.)"""
     code = "import time; from serving.sim.lab import spread; spread([(print, 'go'), *[(time.sleep, 0.05)] * 100_000])"
     for _ in range(3):
-        program = subprocess.Popen([sys.executable, "-u", "-c", code], cwd=Path(__file__).parents[2], stdout=subprocess.PIPE, text=True,
-                                   stderr=subprocess.DEVNULL, start_new_session=True)
+        # PYTHONUNBUFFERED and not -u: it reaches the workers too, and one of them says "go".
+        program = subprocess.Popen([sys.executable, "-c", code], cwd=Path(__file__).parents[2], stdout=subprocess.PIPE, text=True,
+                                   stderr=subprocess.DEVNULL, start_new_session=True, env={**os.environ, "PYTHONUNBUFFERED": "1"})
         try:
+            assert select.select([program.stdout], [], [], 60)[0], "it did not start"
             assert program.stdout.readline() == "go\n"
             os.killpg(program.pid, signal.SIGINT)
             os.killpg(program.pid, signal.SIGINT)
